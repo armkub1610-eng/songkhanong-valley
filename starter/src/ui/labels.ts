@@ -10,6 +10,7 @@ export interface WorldLabel {
 export interface Labels {
   add(key: string, text: string, position: THREE.Vector3, range?: number): WorldLabel
   setText(key: string, text: string): void
+  remove(key: string): void
   clear(): void
   /** วางป้าย HTML ตามจุดในโลก 3D ด้วย Vector3.project(camera) */
   update(camera: THREE.Camera, width: number, height: number, player?: { x: number; z: number }): void
@@ -34,6 +35,10 @@ export function createLabels(layer: HTMLElement): Labels {
     setText(key, text) {
       const it = items.get(key)
       if (it && it.el.textContent !== text) it.el.textContent = text
+    },
+    remove(key) {
+      items.get(key)?.el.remove()
+      items.delete(key)
     },
     clear() {
       for (const it of items.values()) it.el.remove()

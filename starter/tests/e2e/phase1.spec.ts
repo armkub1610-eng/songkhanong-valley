@@ -219,7 +219,7 @@ test('ไถ หว่าน รด เก็บ ด้วยปุ่ม: เ�
 })
 
 test('คุยกับชาวบ้าน: แตะที่ตัวคนในฉาก เดินไปหาเอง กล่องบทพูดแสดงบทเดิม', async ({ page }, info) => {
-  await openGame(page)
+  await openGame(page, '?time=17:00&weather=sun') // มะปรางมาดูแปลงหลังเลิกงาน
   await page.evaluate(() => {
     window.__valley!.teleport(-7.6, 2.6) // ทางตะวันตกของแปลง มองเห็นมะปรางไม่มีอะไรบัง
     window.__valley!.setCamera(0, 0, 7.35)

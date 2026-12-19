@@ -1,4 +1,5 @@
 // ตัวโหลดโซน: ใช้ของจริงจาก world/zones/*.mjs ถ้ามี ไม่มีก็ใช้โซนทดสอบใน starter/
+import { INTERIOR_PREFIX, interiorZone, TOWN_ZONES } from './town'
 import type { ZoneData } from './types'
 
 const real = import.meta.glob<{ default?: ZoneData; zone?: ZoneData }>('../../../world/zones/*.mjs', {
@@ -8,12 +9,14 @@ const tests = import.meta.glob<{ default: ZoneData }>('./testZones/*.ts', { eage
 
 const zones = new Map<string, { data: ZoneData; source: 'world' | 'test' }>()
 for (const mod of Object.values(tests)) zones.set(mod.default.id, { data: mod.default, source: 'test' })
+for (const data of TOWN_ZONES) zones.set(data.id, { data, source: 'test' })
 for (const mod of Object.values(real)) {
   const data = mod.default ?? mod.zone
   if (data?.id) zones.set(data.id, { data, source: 'world' })
 }
 
 export function getZone(id: string): ZoneData {
+  if (id.startsWith(INTERIOR_PREFIX)) return interiorZone(id.slice(INTERIOR_PREFIX.length)) // ฉากภายในอาคาร
   const z = zones.get(id)
   if (!z) throw new RangeError(`ไม่พบโซน ${id}`)
   return z.data

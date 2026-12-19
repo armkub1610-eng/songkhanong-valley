@@ -1,6 +1,6 @@
 // โซนทดสอบ "สวนกลาง" — ผังตามเกมต้นฉบับ (readable/game.mjs: ฉาก 24108–24553, แปลง 34447, ทางเดิน St() 24714)
 // ใช้จนกว่า world/zones/z01-farm.mjs ของจริงจะเข้ามา (id เดียวกันจะทับไฟล์นี้เอง)
-// คนในโซน: ลุงเข่ง (อยู่ประจำที่กระท่อมประตูน้ำ) + มะปราง นที ตามฉากเปิดเกมของต้นฉบับ — คนอื่นอยู่ในเมืองตาม CAST_AND_TOWN
+// คนในโซนมาตามตารางประจำวัน (data/town.ts + sim/schedule.ts): ลุงเข่งประจำประตูน้ำ คนอื่นแวะมาตามเวลา
 import type { ZoneData, ZonePlot } from '../types'
 
 // แปลง 12 ช่องเดิม: 3 คอลัมน์ × 4 แถว ระยะ 1.55 × 1.52
@@ -36,17 +36,16 @@ const zone: ZoneData = {
   ],
   solids: [{ at: [3.5, 2.6, -10.5], half: [4.4, 2.6, 2.8] }], // ตัวบ้าน: กันกล้องทะลุ
   objects: [
-    { key: 'maprang', category: 'characters', id: 'maprang', at: [-6, 0], label: 'มะปราง', facePlayer: true },
-    { key: 'natee', category: 'characters', id: 'natee', at: [1.85, 0.4], label: 'นที', facePlayer: true },
-    { key: 'kheng', category: 'characters', id: 'kheng', at: [4.3, -4], label: 'ลุงเข่ง', facePlayer: true },
     { key: 'dog', category: 'animals', id: 'dog', at: [-0.9, 7.1], rot: 150, label: 'ข้าวตัง' },
     { key: 'horse', category: 'animals', id: 'horse', at: [-5.74, 7.25], rot: 80, facePlayer: true },
     { key: 'hen', category: 'animals', id: 'hen', at: [-4.48, 7.25], rot: 100, facePlayer: true },
   ],
+  // ชาวบ้านมาตามตารางประจำวัน (sim/schedule): ลุงเข่งเฝ้าประตูน้ำทั้งวัน มะปรางมาดูแปลงหลังเลิกงาน
+  hangouts: { kheng: [4.3, -4], maprang: [-6, 0], natee: [1.85, 0.4] },
+  plaza: [-4.5, -4.5],
   markers: [
     { key: 'sell', label: 'กล่องส่งของ', at: [1.4, -4.5], action: 'ship' },
-    // ร้านของชำตัวจริงอยู่ในเมือง (โซน D เฟส 5) — ระหว่างนี้พี่จันทร์ตั้งแผงชั่วคราวข้างทางขึ้นเมือง ใช้ร้าน/เวลาเปิดเดียวกัน
-    { key: 'grocery', label: 'แผงของชำ · พี่จันทร์', at: [-4.6, -5.8], action: 'shop' },
+    { key: 'door:gatehut', label: 'กระท่อมลุงเข่ง', at: [3.0, -3.8], action: 'enter', building: 'gatehut' },
     { key: 'home', label: 'บ้าน · นอน', at: [3.5, -5.5], action: 'sleep' },
     { key: 'sluice', label: 'ประตูน้ำ', at: [4.7, -3.35], action: 'gate' },
     { key: 'chest', label: 'หีบเครื่องมือ', at: [1.9, -6.6], action: 'chest' },
@@ -63,7 +62,7 @@ const zone: ZoneData = {
   exits: [
     { to: 'z05-nipa-forest', edge: 'west', span: [0, 4] },
     { to: 'z02-riverside', edge: 'north', span: [-9, -2.75] },
-    { to: 'z07-ranch', edge: 'east', span: [-7.3, -3.48] },
+    { to: 'z07-ranch', edge: 'east', span: [-7.3, -4.5] },
   ],
 }
 

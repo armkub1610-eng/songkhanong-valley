@@ -6,6 +6,7 @@ import { VISUAL } from '../data/visual'
 import type { Physics } from '../physics/physics'
 import { groundCells, zoneBounds } from '../world/geometry'
 import type { ZoneData, ZoneObject } from '../world/types'
+import { buildInterior } from './interior'
 import { buildScenery, type Scenery } from './scenery'
 import { contactShadowMaterial, grassTexture } from './textures'
 import { createWater } from './water'
@@ -46,7 +47,11 @@ export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics):
   const disposers: (() => void)[] = []
   let scenery: Scenery
 
-  if (zone.scenery) {
+  if (zone.indoor) {
+    // ฉากภายในอาคาร: ห้องมาตรฐาน ไม่มีน้ำ
+    disposers.push(buildInterior(zone, root, physics))
+    scenery = { update() {}, waterTime: () => 0, waterLevel: () => -1, dispose() {} }
+  } else if (zone.scenery) {
     scenery = buildScenery(zone.scenery, root)
     disposers.push(() => scenery.dispose())
   } else {
