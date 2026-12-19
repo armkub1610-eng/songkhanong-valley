@@ -2,11 +2,14 @@
 import * as THREE from 'three'
 import * as assets from './assets/registry'
 import { createFollowCamera } from './camera/followCamera'
+import { CALENDAR } from './data/calendar'
 import { CONTROLS, TOOL_USE } from './data/controls'
+import { ENERGY, MONEY } from './data/energy'
 import { CROP_NAME, SEED_CROPS, TOOL_NAME } from './data/farm'
 import { HUD_DEFAULTS, TOOLS, type ToolId } from './data/hud'
 import { FIXED_DT, PLAYER } from './data/player'
 import { VISUAL, type Quality } from './data/visual'
+import { WEATHER_NAME, type Weather } from './data/weather'
 import { villagerByName } from './data/villagers'
 import { createLoop } from './engine/loop'
 import { createEngine } from './engine/renderer'
@@ -15,10 +18,18 @@ import { createPhysics } from './physics/physics'
 import { createPlotView, type PlotView } from './render/plotView'
 import { createSky } from './render/sky'
 import { buildZone } from './render/zoneView'
+import { advanceClock, dateOf, dayIndexOf, formatDate, formatTime, hourOf, type Clock } from './sim/clock'
 import { tide } from './sim/daylight'
+import { addFatigue, collapse, condition, createVitals, sleep, spendForTool, type Wake } from './sim/energy'
 import { neededTool, useToolOnPlot } from './sim/farm'
 import { speedForStrength } from './sim/movement'
+import { nextMorning, type MorningReport } from './sim/overnight'
 import { createPlot, type PlotState } from './sim/plot'
+import { hashSeed } from './sim/rng'
+import type { SaveV3 } from './sim/save'
+import type { GameState } from './sim/state'
+import { isWet, toolCostMultiplier, weatherOn } from './sim/weather'
+import { exportSave, importSave, listSlots, readSlot, writeSlot, type SlotId } from './storage/saveStore'
 import { createHud, type WheelOption } from './ui/hud'
 import { el, type IconName } from './ui/icons'
 import { createLabels } from './ui/labels'
@@ -32,12 +43,22 @@ export interface GameOptions {
   quality?: Quality
   /** แสดงแผงทดสอบ (เวลา คุณภาพภาพ fps) */
   debug?: boolean
+  /** วัน (1–30) ฤดู (0–3) ปี ของวันเริ่ม — สำหรับดีบัก/เทสต์ */
+  day?: number
+  season?: number
+  year?: number
+  money?: number
+  /** บังคับอากาศของวันนี้ */
+  weather?: Weather
+  /** เร่งเวลา (1 วัน ≈ 14 วินาทีจริง) */
+  fast?: boolean
 }
 
 type Target =
   | { kind: 'plot'; id: string; x: number; z: number }
   | { kind: 'npc'; id: string; x: number; z: number }
   | { kind: 'item'; id: string; x: number; z: number }
+  | { kind: 'spot'; id: string; x: number; z: number }
 
 interface GroundItem {
   id: string
@@ -47,7 +68,7 @@ interface GroundItem {
   z: number
 }
 
-const RANGE = { plot: PLAYER.interactRange, npc: 1.85, item: 1.2 } as const
+const RANGE = { plot: PLAYER.interactRange, npc: 1.85, item: 1.2, spot: 1.6 } as const
 const CROP_COLOR: Record<string, string> = { chili: '#e2452f', eggplant: '#7a3fb0', lemongrass: '#7fb24a' }
 const TOOL_CLIP: Record<ToolId, string> = { hoe: 'hoe', seed: 'hold', can: 'can', sickle: 'sickle' }
 
@@ -66,7 +87,16 @@ export async function createGame(opts: GameOptions = {}) {
 
   // ---- สถานะเกม ----
   const state = {
-    hour: opts.hour ?? 7,
+    clock: {
+      dayIndex: dayIndexOf(opts.year ?? 1, opts.season ?? 0, opts.day ?? 1),
+      minute: opts.hour !== undefined ? opts.hour * 60 : CALENDAR.wakeMinute,
+    } as Clock,
+    weatherSeed: hashSeed('new-game', Date.now()),
+    /** อากาศที่บังคับไว้เฉพาะวันนี้ (ดีบัก) */
+    forcedWeather: (opts.weather ?? null) as Weather | null,
+    vitals: createVitals(),
+    money: opts.money ?? MONEY.start,
+    hearts: {} as Record<string, number>,
     plots: new Map<string, PlotState>(),
     tool: 'can' as ToolId,
     seed: SEED_CROPS[0] as string,
@@ -78,6 +108,11 @@ export async function createGame(opts: GameOptions = {}) {
     target: null as Target | null,
     running: false,
   }
+  /** ข้อมูลเซฟเดิมรุ่น 2 ที่ระบบยังไม่ได้ใช้ — เก็บไว้เขียนกลับทุกครั้งที่บันทึก */
+  let v2Rest: Record<string, unknown> | undefined
+  let lastReport: MorningReport | null = null
+  const hour = () => hourOf(state.clock)
+  const weatherToday = (): Weather => state.forcedWeather ?? weatherOn(state.weatherSeed, state.clock.dayIndex)
   let settings = loadSettings()
   let groundSeq = 0
   /** ตัวนับการกระทำ (ใช้ตรวจว่าไม่มีการกดพลาดระหว่างเดินกับกดปุ่ม) */
@@ -97,6 +132,9 @@ export async function createGame(opts: GameOptions = {}) {
   const npcs = zone.objects
     .filter((o) => o.category === 'characters')
     .map((o) => ({ id: o.key, name: o.label ?? assets.nameOf('characters', o.id) ?? o.id, obj: view.objects.get(o.key)! }))
+
+  // จุดที่กดใช้ได้ (เช่น ที่นอน) จาก markers ของโซน
+  const spots = (zone.markers ?? []).filter((m) => m.action)
 
   // ---- คำใบ้สิ่งที่ทำได้ตรงหน้า: วงเรือง + ลูกศรเล็กเหนือหัว (แทนป้ายปุ่ม) ----
   const R = VISUAL.selectRing
@@ -134,6 +172,14 @@ export async function createGame(opts: GameOptions = {}) {
   const follow = createFollowCamera(camera)
   const raycaster = new THREE.Raycaster()
   const ndc = new THREE.Vector2()
+
+  function teleport(x: number, z: number) {
+    physics.teleportPlayer(x, z)
+    curr.set(x, 0, z)
+    prev.copy(curr)
+    vel.set(0, 0)
+    auto = null
+  }
 
   // ---------- ของในมือ / กระเป๋า ----------
   const itemSlots = () => [
@@ -252,13 +298,15 @@ export async function createGame(opts: GameOptions = {}) {
     if (best) return best
     for (const n of npcs) consider({ kind: 'npc', id: n.id, x: n.obj.position.x, z: n.obj.position.z }, RANGE.npc)
     if (best) return best
+    for (const m of spots) consider({ kind: 'spot', id: m.key, x: m.at[0], z: m.at[1] }, RANGE.spot)
+    if (best) return best
     for (const pv of plotViews.values()) consider({ kind: 'plot', id: pv.id, x: pv.position.x, z: pv.position.z }, RANGE.plot)
     return best
   }
   const useIconFor = (t: Target | null): IconName => {
     if (!t) return 'hand'
     if (t.kind === 'npc') return 'talk'
-    if (t.kind === 'item') return 'hand'
+    if (t.kind === 'item' || t.kind === 'spot') return 'hand'
     // แปลง: แสดงเครื่องมือที่แปลงต้องการ (ถ้าไม่ตรงกับที่ถือ ผู้เล่นจะเห็นว่าต้องสลับเป็นอะไร)
     return neededTool(state.plots.get(t.id)!) ?? state.tool
   }
@@ -267,7 +315,7 @@ export async function createGame(opts: GameOptions = {}) {
     state.target = t
     ring.visible = arrow.visible = !!t
     if (t) {
-      const s = t.kind === 'plot' ? 1 : t.kind === 'npc' ? 0.75 : 0.5
+      const s = t.kind === 'plot' || t.kind === 'spot' ? 1 : t.kind === 'npc' ? 0.75 : 0.5
       ring.scale.setScalar(s)
       ring.position.set(t.x, 0.15, t.z)
       arrow.position.set(t.x, t.kind === 'npc' ? playerHeight + 0.45 : t.kind === 'plot' ? 1.5 : 0.9, t.z)
@@ -304,6 +352,7 @@ export async function createGame(opts: GameOptions = {}) {
       refreshTarget()
       return
     }
+    if (t.kind === 'spot') return openBed()
     if (state.carried) return hud.toast('มือไม่ว่าง กดปุ่มเก็บเพื่อใส่กระเป๋าก่อน')
     const p = state.plots.get(t.id)!
     const need = neededTool(p)
@@ -311,7 +360,12 @@ export async function createGame(opts: GameOptions = {}) {
     if (need !== state.tool) return hud.toast(`ลองใช้${TOOL_NAME[need]}`)
     faceTo(t.x, t.z)
     const tool = state.tool
+    // หักพลังตามเครื่องมือ (ฝน/หมอกเปลืองขึ้น); พลังหมดแล้วฝืน = ความล้าสะสม ถึง 100 หมดสติ
+    const spend = spendForTool(state.vitals, tool, toolCostMultiplier(weatherToday()))
+    state.vitals = spend.vitals
+    if (spend.strained && !spend.collapsed) hud.toast('หมดแรงแล้ว ฝืนทำจะล้าสะสม')
     startUse(tool, () => {
+      if (spend.collapsed) pendingCollapse = true
       const r = useToolOnPlot(state.plots.get(t.id)!, tool, state.seed)
       state.plots.set(t.id, r.plot)
       plotViews.get(t.id)!.sync(r.plot)
@@ -427,13 +481,160 @@ export async function createGame(opts: GameOptions = {}) {
         range('ความชัดของปุ่ม', 'set-opacity', 'buttonOpacity', 40, 100),
         check('สั่นเบา ๆ เมื่อกดปุ่ม', 'set-vibrate', 'vibrate'),
       )
+      const saves = el('button', { type: 'button', textContent: 'บันทึก / โหลดเกม', testid: 'menu-saves' })
+      saves.addEventListener('click', () => void openSaves())
+      body.append(saves)
     })
   }
 
   // ---------- UI ----------
+  const refreshStatus = () => {
+    hud.setClock(formatTime(state.clock.minute), hour(), tide(hour()) > 0)
+    hud.setDate(formatDate(state.clock.dayIndex))
+    hud.setWeather(WEATHER_NAME[weatherToday()])
+    hud.setMoney(state.money)
+    hud.setEnergy(state.vitals.energy, state.vitals.energyMax)
+  }
+  /** ตั้งเวลาของวันนี้ (แผงทดสอบ/ดีบัก) */
   const setHour = (h: number) => {
-    state.hour = Math.min(24, Math.max(0, h))
-    hud.setHour(state.hour, tide(state.hour) > 0)
+    state.clock = { ...state.clock, minute: Math.min(24, Math.max(0, h)) * 60 }
+    refreshStatus()
+  }
+
+  // ---------- สถานะ ↔ เซฟ ----------
+  const toGameState = (): GameState => ({
+    clock: { ...state.clock },
+    weatherSeed: state.weatherSeed,
+    vitals: { ...state.vitals },
+    money: state.money,
+    tool: state.tool,
+    seed: state.seed,
+    // ของที่ยกอยู่นับรวมเข้ากระเป๋าในเซฟ
+    bag: state.carried ? { ...state.bag, [state.carried.crop]: (state.bag[state.carried.crop] ?? 0) + 1 } : { ...state.bag },
+    plots: [...state.plots.values()].map((p) => ({ ...p })),
+    player: { zone: zone.id, x: curr.x, z: curr.z },
+    hearts: { ...state.hearts },
+  })
+  const applyGameState = (g: GameState, movePlayer: boolean) => {
+    dropCarried()
+    for (const item of state.ground.splice(0)) assets.dispose(item.obj)
+    state.clock = { ...g.clock }
+    state.weatherSeed = g.weatherSeed
+    state.forcedWeather = null
+    state.vitals = { ...g.vitals }
+    state.money = g.money
+    state.seed = g.seed
+    state.bag = { ...g.bag }
+    state.hearts = { ...g.hearts }
+    for (const p of g.plots) {
+      if (!state.plots.has(p.id)) continue
+      state.plots.set(p.id, { ...p })
+      plotViews.get(p.id)!.sync(p)
+    }
+    if (movePlayer) teleport(g.player.x, g.player.z)
+    useAnim = null
+    auto = null
+    setTool(g.tool)
+    refreshItemHud()
+    refreshStatus()
+  }
+  const autosave = () => {
+    writeSlot('auto', toGameState(), v2Rest).catch((err) => console.warn('บันทึกอัตโนมัติไม่สำเร็จ', err))
+  }
+
+  // ---------- จบวัน: นอน / หมดสติ ----------
+  let pendingCollapse = false
+  const endDay = (wake: Wake, reason: 'sleep' | 'collapse') => {
+    const { state: next, report } = nextMorning(toGameState(), wake)
+    applyGameState(next, reason === 'collapse')
+    lastReport = report
+    autosave() // autosave ตอนเช้า
+    const grew = report.grown.length ? ` · พืชโต ${report.grown.length} แปลง` : ''
+    const lost = report.damaged.length ? ` · พายุทำพืชเสียหาย ${report.damaged.length} แปลง` : ''
+    hud.toast(
+      reason === 'collapse'
+        ? `หมดสติ… ตื่นที่คลินิก เสียค่ารักษา ${report.fee} ฿`
+        : `${formatDate(report.dayIndex)} · ${WEATHER_NAME[report.weather]}${grew}${lost}`,
+    )
+  }
+  const passOut = () => {
+    pendingCollapse = false
+    if (dialogue.isOpen()) dialogue.close()
+    if (panel.isOpen()) panel.close()
+    endDay(collapse(state.vitals, state.money), 'collapse')
+  }
+  const goToSleep = async (slot?: SlotId) => {
+    panel.close()
+    endDay(sleep(state.vitals, state.clock.minute, CALENDAR.wakeMinute), 'sleep')
+    if (slot) {
+      await writeSlot(slot, toGameState(), v2Rest)
+      hud.toast(`บันทึกช่อง ${slot} แล้ว · ${formatDate(state.clock.dayIndex)}`)
+    }
+  }
+  /** สมุดบันทึกข้างเตียง: บันทึกแล้วนอน หรือนอนเลย */
+  const openBed = () => {
+    panel.open('สมุดบันทึกข้างเตียง', (body) => {
+      body.append(el('p', { textContent: `${formatDate(state.clock.dayIndex)} · ${formatTime(state.clock.minute)} — นอนแล้วจะข้ามไปเช้าวันถัดไป` }))
+      const row = el('div', { className: 'hud-panel-row' })
+      for (const slot of [1, 2, 3] as const) {
+        const b = el('button', { type: 'button', textContent: `บันทึกช่อง ${slot} แล้วนอน`, testid: `bed-save-${slot}` })
+        b.addEventListener('click', () => void goToSleep(slot))
+        row.append(b)
+      }
+      const b = el('button', { type: 'button', textContent: 'นอนโดยไม่บันทึก', testid: 'bed-sleep' })
+      b.addEventListener('click', () => void goToSleep())
+      row.append(b)
+      body.append(row)
+    })
+  }
+  const loadSave = (save: SaveV3) => {
+    v2Rest = save.v2
+    applyGameState(save.state, true)
+    hud.toast(`โหลดแล้ว · ${formatDate(state.clock.dayIndex)}`)
+  }
+  /** หน้าบันทึก/โหลด: ช่องอัตโนมัติ + 3 ช่อง, ส่งออก/นำเข้าไฟล์เซฟ */
+  const openSaves = async () => {
+    const slots = await listSlots()
+    panel.open('บันทึก / โหลดเกม', (body) => {
+      for (const info of slots) {
+        const name = info.slot === 'auto' ? 'อัตโนมัติ' : `ช่อง ${info.slot}`
+        const what = info.error
+          ? `อ่านไม่ได้: ${info.error}`
+          : info.save
+            ? `${formatDate(info.save.state.clock.dayIndex)} · ${info.save.state.money} ฿${info.legacy ? ' · ย้ายจากเกมเดิม' : ''}`
+            : 'ว่าง'
+        const row = el('div', { className: 'hud-panel-row', testid: `slot-${info.slot}` }, [el('span', { textContent: `${name} · ${what}` })])
+        if (info.save) {
+          const load = el('button', { type: 'button', textContent: 'โหลด', testid: `load-${info.slot}` })
+          load.addEventListener('click', () => {
+            panel.close()
+            loadSave(info.save!)
+          })
+          row.append(load)
+        }
+        body.append(row)
+      }
+      const file = el('input', { type: 'file', accept: '.json,application/json', testid: 'import-file' })
+      file.addEventListener('change', async () => {
+        const f = file.files?.[0]
+        if (!f) return
+        try {
+          const save = importSave(await f.text())
+          panel.close()
+          loadSave(save)
+        } catch (err) {
+          hud.toast(err instanceof Error ? err.message : 'ไฟล์เซฟใช้ไม่ได้')
+        }
+      })
+      const out = el('button', { type: 'button', textContent: 'ส่งออกไฟล์เซฟ', testid: 'export-file' })
+      out.addEventListener('click', () => {
+        const blob = new Blob([exportSave({ version: 3, savedAt: new Date().toISOString(), state: toGameState(), ...(v2Rest ? { v2: v2Rest } : {}) })], { type: 'application/json' })
+        const a = el('a', { href: URL.createObjectURL(blob), download: 'songkhanong-save.json' })
+        a.click()
+        URL.revokeObjectURL(a.href)
+      })
+      body.append(el('h3', { textContent: 'ไฟล์เซฟ' }), el('div', { className: 'hud-panel-row' }, [out, el('label', {}, ['นำเข้า', file])]))
+    })
   }
   const setQuality = (q: Quality) => {
     engine.setQuality(q)
@@ -503,8 +704,15 @@ export async function createGame(opts: GameOptions = {}) {
     inputKind: () => hud.wake(),
   })
 
+  // วันฝน/หมอกลง: ดินที่ปลูกไว้เปียกเองตั้งแต่เช้า (ไม่ต้องรดน้ำ)
+  if (isWet(weatherToday()))
+    for (const [id, p] of state.plots)
+      if (p.crop && !p.wet) {
+        state.plots.set(id, { ...p, wet: true })
+        plotViews.get(id)!.sync(state.plots.get(id)!)
+      }
   hud.setZone(zone.name)
-  setHour(state.hour)
+  refreshStatus()
   setQuality(opts.quality ?? 'mid')
   applySettings()
   setTool(state.tool)
@@ -516,6 +724,18 @@ export async function createGame(opts: GameOptions = {}) {
   let strength = 0
   const loop = createLoop({
     fixed(dt) {
+      // เวลาเดินเฉพาะตอนไม่ได้เปิดเมนู/บทสนทนา (ในอาคารจะหยุดเวลาเมื่อมีฉากภายในในเฟส 5)
+      if (!modal()) {
+        const tick = advanceClock(state.clock, dt, opts.fast ? CALENDAR.fastMultiplier : 1)
+        state.clock = tick.clock
+        if (tick.lateHours) {
+          const late = addFatigue(state.vitals, ENERGY.lateHourFatigue * tick.lateHours) // ดึกแล้วยังไม่นอน: ล้าทุกชั่วโมง
+          state.vitals = late.vitals
+          if (late.collapsed) pendingCollapse = true
+        }
+        if (tick.collapsed) pendingCollapse = true // 05:00 ล้มหลับ
+        if (pendingCollapse && !useAnim) passOut()
+      }
       // ทิศเดินตามมุมกล้อง; ระหว่างคุย/เปิดเมนู/เล่นท่าใช้เครื่องมือ ห้ามเดิน
       let mx = actions.state.moveX
       let my = actions.state.moveY
@@ -617,10 +837,11 @@ export async function createGame(opts: GameOptions = {}) {
       arrow.rotation.y = time * 2
 
       follow.update(dt, drawn, physics)
-      sky.update(state.hour, camera.position)
+      refreshStatus()
+      sky.update(hour(), camera.position)
       sky.sun.target.position.copy(drawn)
       sky.sun.position.add(drawn)
-      view.scenery.update(time, tide(state.hour))
+      view.scenery.update(time, tide(hour()))
       renderer.render(scene, camera)
       labels.update(camera, engine.width, engine.height, drawn)
       frames++
@@ -656,7 +877,13 @@ export async function createGame(opts: GameOptions = {}) {
       return {
         zone: zone.id,
         zoneSource: zoneSource(zone.id),
-        hour: state.hour,
+        hour: hour(),
+        clock: { ...state.clock, time: formatTime(state.clock.minute), ...dateOf(state.clock.dayIndex) },
+        weather: weatherToday(),
+        wetWeather: isWet(weatherToday()),
+        vitals: { ...state.vitals, condition: condition(state.vitals) },
+        money: state.money,
+        lastReport,
         player: { x: curr.x, y: curr.y, z: curr.z, speed, heading, strength, running: state.running },
         camera: {
           x: camera.position.x,
@@ -731,6 +958,21 @@ export async function createGame(opts: GameOptions = {}) {
     setHour,
     setQuality,
     setTool,
+    /** ---- ดีบัก/เทสต์เฟส 2 ---- */
+    sleepNow: () => endDay(sleep(state.vitals, state.clock.minute, CALENDAR.wakeMinute), 'sleep'),
+    setVitals(energy: number, fatigue: number) {
+      state.vitals = { ...state.vitals, energy, fatigue }
+    },
+    setMoney(amount: number) {
+      state.money = amount
+    },
+    gameState: toGameState,
+    saveSlot: (slot: SlotId) => writeSlot(slot, toGameState(), v2Rest),
+    loadSlot: async (slot: SlotId) => {
+      const info = await readSlot(slot)
+      if (info.save) loadSave(info.save)
+      return info
+    },
     /** ตั้งสถานะแปลงตรง ๆ (เฉพาะเทสต์/ดีบัก) */
     setPlot(id: string, patch: Partial<PlotState>) {
       const p = { ...state.plots.get(id)!, ...patch }
@@ -739,11 +981,7 @@ export async function createGame(opts: GameOptions = {}) {
       refreshTarget()
     },
     teleport(x: number, z: number) {
-      physics.teleportPlayer(x, z)
-      curr.set(x, 0, z)
-      prev.copy(curr)
-      vel.set(0, 0)
-      auto = null
+      teleport(x, z)
       refreshTarget()
     },
     zoomBy: (factor: number) => follow.zoomBy(factor),

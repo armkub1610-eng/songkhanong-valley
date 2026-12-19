@@ -4,7 +4,6 @@
 import { CONTROLS } from '../data/controls'
 import { HUD_DEFAULTS, TOOLS, type ToolId } from '../data/hud'
 import { QUALITY_ORDER, VISUAL, type Quality } from '../data/visual'
-import { formatClock } from '../sim/daylight'
 import { el, icon, setIcon, type IconName } from './icons'
 import type { Settings } from './settings'
 
@@ -31,7 +30,11 @@ export interface WheelOption {
 }
 
 export interface Hud {
-  setHour(hour: number, highTide: boolean): void
+  /** นาฬิกา + น้ำขึ้นลง (hour = ชั่วโมงทศนิยมสำหรับแถบเวลาในแผงทดสอบ) */
+  setClock(text: string, hour: number, highTide: boolean): void
+  setDate(text: string): void
+  setWeather(text: string): void
+  setEnergy(energy: number, max: number): void
   setZone(name: string): void
   setMoney(amount: number): void
   setUseIcon(name: IconName): void
@@ -105,12 +108,15 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
   const zone = el('b', { testid: 'zone' })
   const clock = el('span', { className: 'hud-clock', testid: 'clock' })
   const tide = el('span', { testid: 'tide' })
-  const money = el('span', { testid: 'money', textContent: `${HUD_DEFAULTS.money} ฿` })
-  const energy = el('progress', { max: HUD_DEFAULTS.energyMax, value: HUD_DEFAULTS.energy })
+  const money = el('span', { testid: 'money' })
+  const energy = el('progress', { max: 100, value: 100 })
   energy.setAttribute('aria-label', 'พลัง')
+  const energyText = el('span', { testid: 'energy' })
+  const date = el('span', { testid: 'date' })
+  const weather = el('span', { testid: 'weather' })
   const status = el('aside', { className: 'hud-status', testid: 'status' }, [
-    el('div', {}, [zone, el('span', { textContent: HUD_DEFAULTS.date, testid: 'date' }), clock, tide]),
-    el('div', {}, [money, icon('bolt', '#f08a3c'), energy, el('span', { textContent: String(HUD_DEFAULTS.energy), testid: 'energy' })]),
+    el('div', {}, [zone, date, clock, weather]),
+    el('div', {}, [money, icon('bolt', '#f08a3c'), energy, energyText, tide]),
   ])
   status.dataset.hudArea = '1'
 
@@ -199,10 +205,25 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
     )
 
   const hud: Hud = {
-    setHour(hour, highTide) {
-      slider.value = String(hour)
-      clock.textContent = formatClock(hour)
-      tide.textContent = `${highTide ? 'น้ำสูง' : 'น้ำต่ำ'} ${HUD_DEFAULTS.salinity}‰`
+    setClock(text, hour, highTide) {
+      if (clock.textContent !== text) {
+        clock.textContent = text
+        if (document.activeElement !== slider) slider.value = String(hour)
+      }
+      const t = `${highTide ? 'น้ำสูง' : 'น้ำต่ำ'} ${HUD_DEFAULTS.salinity}‰`
+      if (tide.textContent !== t) tide.textContent = t
+    },
+    setDate(text) {
+      if (date.textContent !== text) date.textContent = text
+    },
+    setWeather(text) {
+      if (weather.textContent !== text) weather.textContent = text
+    },
+    setEnergy(value, max) {
+      energy.max = max
+      energy.value = value
+      const t = String(Math.round(value))
+      if (energyText.textContent !== t) energyText.textContent = t
     },
     setZone(name) {
       zone.textContent = name

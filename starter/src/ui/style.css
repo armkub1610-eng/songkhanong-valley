@@ -119,7 +119,9 @@ html, body {
 .hud-dialogue small { font-size: 12px; opacity: 0.8; }
 .hud-dialogue p { margin: 4px 0 0; font-size: 16px; line-height: 1.5; min-height: 48px; }
 .hud-dialogue-more { position: absolute; right: 14px; bottom: 6px; color: var(--color-accent); }
-.hud-backdrop { position: absolute; inset: 0; display: grid; place-items: center; background: #143c4055; pointer-events: auto; }
+.hud-backdrop { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: #143c4055; pointer-events: auto; }
+/* ระหว่างเปิดแผ่นเมนู/บทพูด ข้อความแจ้งย้ายลงล่างและอยู่เหนือแผ่น ไม่ทับหัวข้อ */
+#hud[data-modal='1'] .hud-toast { top: auto; bottom: var(--safe-b); z-index: 6; }
 .hud-panel {
   width: min(440px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; padding: 14px 16px;
   border-radius: 20px; background: var(--color-card); border: 3px solid var(--color-card-border); box-shadow: var(--shadow-card);
@@ -150,7 +152,7 @@ html, body {
 /* แนวตั้ง: ผังเดิม ปุ่มรองย่อเป็น 44px แถบสถานะสองบรรทัดแคบ */
 @media (orientation: portrait) {
   #hud { --sec: calc(44px * var(--btn-scale)); }
-  .hud-status [data-testid='zone'], .hud-status [data-testid='tide'] { display: none; }
+  .hud-status [data-testid='zone'], .hud-status [data-testid='tide'], .hud-status [data-testid='weather'] { display: none; }
   .hud-status progress { width: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { .hud-btn { transition: none; } .hud-btn.pressed { transform: none; } }

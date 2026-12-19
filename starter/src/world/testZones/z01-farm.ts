@@ -35,7 +35,7 @@ const zone: ZoneData = {
   ],
   markers: [
     { key: 'sell', label: 'ขายผลผลิต', at: [1.4, -4.5] },
-    { key: 'home', label: 'บ้าน · นอน', at: [3.5, -5.5] },
+    { key: 'home', label: 'บ้าน · นอน', at: [3.5, -5.5], action: 'sleep' },
     { key: 'sluice', label: 'ประตูน้ำ', at: [4.7, -3.35] },
     { key: 'pond', label: 'บ่อปลา', at: [0.6, 9.65] },
     { key: 'pier', label: 'ท่าตกปลา', at: [2.1, 1.2] },
