@@ -1,4 +1,4 @@
-// ตัวแทนชิ้นงานสไตล์เกมต้นฉบับ (ย้ายจาก readable/game.mjs) — ใช้ผ่าน registry เท่านั้น
+﻿// ตัวแทนชิ้นงานสไตล์เกมต้นฉบับ (ย้ายจาก readable/game.mjs) — ใช้ผ่าน registry เท่านั้น
 // ชิ้นไหนใช้ตัวแทนนี้กำหนดใน data/assets.ts (LEGACY_STANDIN) เมื่อ models/ เข้าสไตล์แล้วให้ลบออกจากตารางนั้น
 import * as THREE from 'three'
 import {
@@ -10,6 +10,7 @@ import {
   type DogRig,
 } from '../render/legacy/rigs'
 import { buildCropPlant, buildWateringCan, LEGACY_CROPS } from '../render/legacy/cropPlant'
+import { withCharacterLod } from '../render/legacy/kit'
 
 const BASE_VARIANT: Record<string, number> = { playera: 0, playerb: 1, maprang: 2, natee: 3, kheng: 4 }
 const LIVESTOCK: Record<string, { kind: number; scale: number }> = {
@@ -33,6 +34,13 @@ function measure(root: THREE.Object3D) {
 
 /** คืน null ถ้าตัวแทนแบบต้นฉบับไม่มีชิ้นนี้ */
 export function makeLegacy(category: string, id: string, options: Record<string, unknown>, villagerIndex: number): THREE.Group | null {
+  // ตัวละครและสัตว์สร้างด้วยระดับรายละเอียด "ตัวละคร" (ชิ้นจิ๋วบนหน้าใช้ทรงหยาบ) เพื่องบสามเหลี่ยมของฉาก
+  return category === 'characters' || category === 'animals'
+    ? withCharacterLod(() => makeLegacyFull(category, id, options, villagerIndex))
+    : makeLegacyFull(category, id, options, villagerIndex)
+}
+
+function makeLegacyFull(category: string, id: string, options: Record<string, unknown>, villagerIndex: number): THREE.Group | null {
   if (!legacyAvailable()) return null
   let root: THREE.Group | null = null
   const data: Record<string, unknown> = {}
