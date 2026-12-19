@@ -11,6 +11,8 @@
 //   clip=walk&t=0.25       ท่าทาง และเวลาคงที่ของท่า (วินาที) สำหรับถ่ายหลายเฟรม
 //   yaw=0.6&zoom=6         หมุนชิ้นงานทุกชิ้นบนแท่น (เรเดียน; 3.14 = หันหลัง) และระยะกล้อง (ไม่ใส่ = พอดีแถว)
 //   player=0               ไม่วางตัวละครผู้เล่น (ใช้เมื่อชิ้นที่ตรวจคือตัวละครเอง)
+//   hold=tools/hoe         ให้ตัวละครทุกตัวในแถวถือชิ้นนี้ในมือ (ใช้คู่กับ clip=hoe ฯลฯ)
+//   carry=flowers/bouquet  ให้ตัวละครทุกตัวชูชิ้นนี้เหนือหัว (ใช้คู่กับ clip=carry)
 import * as THREE from 'three'
 import * as assets from '../../assets/registry'
 import { VISUAL } from '../../data/visual'
@@ -88,6 +90,12 @@ export function startReview(): void {
     const name = assets.nameOf(category, id) ?? id
     const item: ReviewItem = { category, id, name, source, size: { ...assets.sizeOf(obj) }, triangles: triangleCount(obj) }
     row.push({ obj, label: `${name} · ${id}`, item })
+  }
+  // ของในมือ/ของชูเหนือหัวของตัวละครในแถว
+  for (const [param, attach] of [['hold', assets.hold], ['carry', assets.carry]] as const) {
+    const spec = q.get(param)?.split('/')
+    if (!spec || spec.length !== 2) continue
+    for (const entry of row) if (entry.obj.userData.kind === 'character') attach(entry.obj, assets.make(spec[0], spec[1]))
   }
   let cursor = 0
   for (const [i, entry] of row.entries()) {

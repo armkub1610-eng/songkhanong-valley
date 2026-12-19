@@ -94,8 +94,10 @@ export function animateLegacy(root: THREE.Object3D, clip: string, t: number): vo
       const side = i === 0 ? 1 : -1
       leg.rotation.x = c * moving * side * (run ? 0.94 : 0.6)
       rig.arms[i].rotation.x = -0.73 * leg.rotation.x - 0.096
+      rig.arms[i].rotation.y = 0
       rig.arms[i].rotation.z = side * (-0.16 - 0.034 * Math.sin(t * 3))
     })
+    poseTool(root, rig, clip, t)
   } else if (kind === 'dog') {
     const rig = root.userData.legacyRig as DogRig
     const k = clip === 'walk' || clip === 'run' ? 1 : 0
@@ -117,13 +119,101 @@ export function animateLegacy(root: THREE.Object3D, clip: string, t: number): vo
   }
 }
 
+/** ระยะเวลาหนึ่งจังหวะใช้เครื่องมือของเกมต้นฉบับ (วินาที) */
+export const TOOL_SWING_SECONDS = 0.58
+
+/**
+ * ท่าใช้เครื่องมือและถือของ — สูตรจากลูปของเกมต้นฉบับ (readable/game.mjs 36436–36459) แล้วต่อยอดให้ครบชุด
+ * t = วินาทีนับจากเริ่มท่า; ท่าที่เป็นจังหวะเดียว (hoe can sickle axe hammer hold) จบที่ TOOL_SWING_SECONDS
+ *   hoe ไถ: ยกสองมือแล้วสับลง · can รดน้ำ: ยื่นแขนเอียงบัว · sickle เกี่ยว: กวาดแขนในแนวราบ
+ *   axe ฟัน: เงื้อสูงกว่าจอบ · hammer ทุบ: เงื้อเหนือหัวแล้วทุบ · hold หว่าน/ยื่นของ: ยื่นมือก้มตัว
+ *   fish ตกปลา: เหวี่ยงคันเบ็ดแล้วถือค้าง · carry ชูของเหนือหัว (ค้าง ใช้ร่วมกับ walk ได้โดยเรียกหลังท่าเดิน)
+ */
+function poseTool(root: THREE.Object3D, rig: CharacterRig, clip: string, t: number): void {
+  const u = Math.min(1, Math.max(0, t / TOOL_SWING_SECONDS)) // 0 → 1 ตลอดจังหวะ
+  const beat = Math.sin(Math.PI * u) // ขึ้นแล้วลง
+  const windUp = (power: number) => Math.sin(Math.PI * Math.pow(1 - u, power)) // เงื้อค้างแล้วฟาดเร็วตอนท้าย
+  const both = (x: number, y = 0) => {
+    for (const arm of rig.arms) {
+      arm.rotation.x = x
+      arm.rotation.y = y
+    }
+  }
+  // บัวรดน้ำในมือเอียงเทตามจังหวะรด (ต้นฉบับ: 0.16 − 1.1 × จังหวะ) และกลับตั้งตรงเมื่อไม่ได้รด
+  for (const held of rig.arms[0].children) {
+    const asset = held.userData.asset as { category: string; id: string } | undefined
+    if (asset?.category === 'tools' && asset.id === 'can') held.rotation.z = 0.16 - (clip === 'can' ? beat * 1.1 : 0)
+  }
+  switch (clip) {
+    case 'hoe':
+      both(-windUp(3.3) * 2.1)
+      root.rotation.x += beat * 0.27
+      break
+    case 'axe':
+      both(-windUp(2.6) * 2.4, 0.25 * beat)
+      root.rotation.x += beat * 0.33
+      break
+    case 'hammer':
+      both(-windUp(3.6) * 2.75)
+      root.rotation.x += beat * 0.4
+      break
+    case 'can':
+      both(-beat * 1.24)
+      root.rotation.x += beat * 0.27
+      break
+    case 'sickle':
+      both(-beat * 1.24, (0.5 - u) * 2.5)
+      root.rotation.x += beat * 0.27
+      break
+    case 'hold':
+      both(-beat * 0.58)
+      root.rotation.x += beat * 0.56
+      break
+    case 'fish': {
+      // 0.6 วินาทีแรกเหวี่ยงจากหลังไปหน้า แล้วถือคันค้างโยกเบา ๆ
+      const cast = Math.min(1, t / 0.6)
+      const eased = cast * cast * (3 - 2 * cast)
+      both(-2.7 + eased * 1.55 + (cast >= 1 ? 0.05 * Math.sin(t * 2.2) : 0))
+      root.rotation.x += cast >= 1 ? -0.06 : (1 - eased) * -0.18
+      break
+    }
+    case 'carry':
+      rig.arms.forEach((arm, i) => {
+        // แขนสั้นกว่าหัว: กางออกข้างให้เห็นมือประคองของข้างหัว
+        arm.rotation.x = -2.7
+        arm.rotation.z = (i === 0 ? -1 : 1) * 0.85
+      })
+      break
+  }
+}
+
 /** ให้ตัวละครแบบต้นฉบับถือของ (ตำแหน่งบัวรดน้ำตามต้นฉบับ) — คืน false ถ้าไม่ใช่ร่างแบบต้นฉบับ */
 export function holdLegacy(character: THREE.Object3D, item: THREE.Object3D): boolean {
   const rig = character.userData.legacyRig as CharacterRig | undefined
   if (character.userData.kind !== 'character' || !rig) return false
   rig.arms[0].add(item)
-  item.position.set(-0.12, -0.58, 0.035)
-  item.rotation.z = 0.16
+  const asset = item.userData.asset as { category: string; id: string } | undefined
+  if (asset?.category === 'tools' && asset.id !== 'can') {
+    // เครื่องมือมีด้าม (จุดกำเนิดที่จุดจับ ด้ามชี้ +Y): จับที่มือ ให้ด้ามชี้ไปข้างหน้าเฉียงขึ้น คมหันลง
+    item.position.set(-0.02, -0.5, 0.08)
+    item.rotation.set(1.25, 0, 0)
+  } else {
+    // บัวรดน้ำและของทั่วไป: แขวนที่มือ ตำแหน่งเดียวกับต้นฉบับ
+    item.position.set(-0.12, -0.58, 0.035)
+    item.rotation.set(0, 0, 0.16)
+  }
+  return true
+}
+
+/** ชูของเหนือหัว (ของในมือที่ยกอยู่ ตาม HARVEST_PLAN 5.1) — คืน false ถ้าไม่ใช่ร่างแบบต้นฉบับ; ใช้คู่กับท่า 'carry' */
+export function carryLegacy(character: THREE.Object3D, item: THREE.Object3D): boolean {
+  if (character.userData.kind !== 'character' || !character.userData.legacyRig) return false
+  // วางของให้แตะยอดหัว/หมวกพอดี (ตัวละครหัวโตแขนสั้น ยกของสูงกว่านี้จะดูลอย)
+  character.updateWorldMatrix(true, true)
+  const top = new THREE.Box3().setFromObject(character).max.y - character.getWorldPosition(new THREE.Vector3()).y
+  character.add(item)
+  item.position.set(0, top / character.scale.y + 0.01, 0.05)
+  item.rotation.set(0, 0, 0)
   return true
 }
 

@@ -12,7 +12,7 @@ import {
   type PlaceholderSpec,
 } from '../data/assets'
 import { artModules } from '../art/models'
-import { animateLegacy, disposeLegacy, holdLegacy, legacyAvailable, makeLegacy } from './legacy'
+import { animateLegacy, carryLegacy, disposeLegacy, holdLegacy, legacyAvailable, makeLegacy } from './legacy'
 
 export type AssetOptions = Record<string, string | number | boolean>
 
@@ -228,6 +228,11 @@ export function hold(character: THREE.Object3D, item: THREE.Object3D): void {
   const hand = anchor(character, 'hand') ?? [0.3, 0.9, 0.2]
   character.add(item)
   item.position.set(hand[0], hand[1], hand[2])
+}
+
+/** ให้ตัวละครชูของเหนือหัว (ใช้คู่กับท่า 'carry') — คืน false ถ้าตัวละครนั้นชูของไม่ได้ */
+export function carry(character: THREE.Object3D, item: THREE.Object3D): boolean {
+  return carryLegacy(character, item)
 }
 
 /** จริงเมื่อชิ้นนี้มาจากโมดูลสไตล์ต้นฉบับใน src/art/models */
