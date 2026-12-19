@@ -65,7 +65,7 @@ await check('flowers', 22, 300)
 
 // animals
 // Tests for animals
-await check('animals', 23, 1200)
+await check('animals', 47, 1200)
 // End animals
 
 // buildings

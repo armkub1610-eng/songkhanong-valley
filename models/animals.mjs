@@ -8,6 +8,41 @@ const fish = {
   catfish: 0x425984,
   gourami: 0xe2b231,
 };
+const additions = {
+  tilapia: "ปลานิล",
+  carp: "ปลาไน",
+  catla: "ปลากระโห้",
+  climbingperch: "ปลาหมอ",
+  mullet: "ปลากระบอก",
+  needlefish: "ปลาเข็ม",
+  goby: "ปลาบู่",
+  eel: "ปลาไหล",
+  pangasius: "ปลาสวาย",
+  trevally: "ปลากะมง",
+  pomfret: "ปลาจาระเม็ด",
+  snapper: "ปลากะพงแดง",
+  mackerel: "ปลาทู",
+  archer: "ปลาเสือพ่นน้ำ",
+  featherback: "ปลากราย",
+  loach: "ปลาหมู",
+  ray: "ปลากระเบน",
+  betta: "ปลากัด",
+  moonfin: "ครีบจันทร์",
+  sunscale: "เกล็ดตะวัน",
+  reedking: "ราชากอจาก",
+  fogcarp: "ไนหมอก",
+  pearlray: "กระเบนมุก",
+  thunderbarb: "ตะเพียนสายฟ้า",
+};
+Object.keys(additions).forEach(
+  (id, i) =>
+    (fish[id] = [
+      0x56988f, 0xbb793b, 0x9e9da7, 0x8ba739, 0x42b3cd, 0xb66ca2, 0x3588bb,
+      0x63a26a, 0x817fb3, 0xc4915b, 0x76acc6, 0xef6151, 0x4b8aa4, 0xe7be54,
+      0x8979bf, 0xd7924f, 0x3b826e, 0x3564ce, 0x9887fc, 0xffaa14, 0x45c59a,
+      0xbae5ee, 0xe8b6d4, 0x5255cf,
+    ][i]),
+);
 const spirits = {
   rain: 0x419fea,
   leaf: 0x83ce37,
@@ -18,6 +53,7 @@ const spirits = {
   root: 0xbf6142,
 };
 const labels = {
+  ...additions,
   hen: "ไก่",
   chick: "ลูกเจี๊ยบ",
   cow: "วัว",
@@ -63,8 +99,31 @@ function draw(id, o, { joint, pen, oval, round, gem, box, anchors }) {
     cream = 0xffebc6;
   if (fish[id]) {
     const i = Object.keys(fish).indexOf(id),
-      l = 0.135 + i * 0.021,
-      h = [0.086, 0.09, 0.061, 0.114, 0.082, 0.15][i];
+      l = id === "eel" ? 0.45 : 0.135 + (i % 9) * 0.021,
+      h =
+        [0.086, 0.09, 0.061, 0.114, 0.082, 0.15][i] ??
+        (id === "eel" || id === "needlefish"
+          ? 0.043
+          : id.endsWith("ray")
+            ? 0.049
+            : 0.062 + 0.013 * (i % 7));
+    if (i >= 6)
+      for (let k of [-1, 1]) {
+        if (id.endsWith("ray"))
+          gem(color, k * 0.112, h, 0, 0.18, 0.042, l * 0.9);
+        for (let j = 0; j < 1 + (i % 4); j++)
+          oval(
+            i >= 24 ? 0xffe98c : 0x304253,
+            k * 0.06,
+            h * 1.06,
+            (j - 1) * l * 0.24,
+            0.009,
+            h * 0.42,
+            l * 0.07,
+          );
+        if (i >= 24)
+          gem(0xffda61, k * 0.036, h * 1.78, l * 0.31, 0.024, 0.088, 0.045);
+      }
     round(color, 0, h, 0, 0.064, h, l);
     const head = pen(joint("head", 0, h, l * 0.64));
     head.oval(color, 0, 0, 0, 0.06, h * 0.71, l * 0.51);

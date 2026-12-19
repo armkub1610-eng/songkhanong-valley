@@ -193,3 +193,33 @@ id | ชื่อไทย
  spinach | ผักโขม 
  fodder | หญ้าเลี้ยงสัตว์ 
  kumquat | ส้มจี๊ด 
+
+## ปลาเพิ่มเติม
+ใช้ `animal("moonfin",{color:0x928aff})` ปลา 6 ตัวท้ายเป็นปลาตำนาน
+
+id | ชื่อ
+---|---
+ tilapia | ปลานิล 
+ carp | ปลาไน 
+ catla | ปลากระโห้ 
+ climbingperch | ปลาหมอ 
+ mullet | ปลากระบอก 
+ needlefish | ปลาเข็ม 
+ goby | ปลาบู่ 
+ eel | ปลาไหล 
+ pangasius | ปลาสวาย 
+ trevally | ปลากะมง 
+ pomfret | ปลาจาระเม็ด 
+ snapper | ปลากะพงแดง 
+ mackerel | ปลาทู 
+ archer | ปลาเสือพ่นน้ำ 
+ featherback | ปลากราย 
+ loach | ปลาหมู 
+ ray | ปลากระเบน 
+ betta | ปลากัด 
+ moonfin | ครีบจันทร์ 
+ sunscale | เกล็ดตะวัน 
+ reedking | ราชากอจาก 
+ fogcarp | ไนหมอก 
+ pearlray | กระเบนมุก 
+ thunderbarb | ตะเพียนสายฟ้า 
