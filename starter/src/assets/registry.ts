@@ -1,4 +1,4 @@
-// ชั้นกลางขอชิ้นงานภาพ: make(หมวด, id, options)
+﻿// ชั้นกลางขอชิ้นงานภาพ: make(หมวด, id, options)
 // - ถ้ามีของจริงใน models/ หรือ crops/ → ใช้ของจริง
 // - ถ้ายังไม่มี → คืนกล่องสีชั่วคราวขนาดตามจริงพร้อมป้ายชื่อ และจดรายการที่ขาด
 // โค้ดระบบเกมห้าม import จาก models/ หรือ crops/ ตรง ๆ ให้ผ่านไฟล์นี้เท่านั้น
@@ -11,6 +11,7 @@ import {
   PLACEHOLDER_FALLBACK,
   type PlaceholderSpec,
 } from '../data/assets'
+import { artModules } from '../art/models'
 import { animateLegacy, disposeLegacy, holdLegacy, legacyAvailable, makeLegacy } from './legacy'
 
 export type AssetOptions = Record<string, string | number | boolean>
@@ -65,16 +66,21 @@ function moduleFor(category: string): AssetModule | undefined {
 
 export function has(category: string, id: string): boolean {
   const mod = moduleFor(category)
-  return !!mod && Object.hasOwn(mod.names, id)
+  return hasArt(category, id) || (!!mod && Object.hasOwn(mod.names, id))
+}
+
+function hasArt(category: string, id: string): boolean {
+  const art = artModules[category]
+  return !!art && Object.hasOwn(art.names, id)
 }
 
 export function nameOf(category: string, id: string): string | undefined {
-  return moduleFor(category)?.names[id]
+  return artModules[category]?.names[id] ?? moduleFor(category)?.names[id]
 }
 
 export function list(category: string): string[] {
   const mod = moduleFor(category)
-  return mod ? Object.keys(mod.names) : []
+  return [...new Set([...Object.keys(artModules[category]?.names ?? {}), ...(mod ? Object.keys(mod.names) : [])])]
 }
 
 export function placeholderSpec(category: string, id: string): PlaceholderSpec {
@@ -155,11 +161,23 @@ export function make(category: string, id: string, options: AssetOptions = {}): 
   const mod = moduleFor(category)
   let out: THREE.Group | null = null
   let reason: MissingAsset['reason'] = 'no-module'
-  if (wantsLegacy(category, id)) {
+  // ลำดับ: ชิ้นงานสไตล์ต้นฉบับที่ทำเสร็จใน src/art/models → ตัวแทนต้นฉบับ (legacy) → ของเก่าใน models/ crops/ → กล่องชั่วคราว
+  const art = artModules[category]
+  const inArt = !!art && Object.hasOwn(art.names, id) && typeof document !== 'undefined'
+  if (!inArt && wantsLegacy(category, id)) {
     const order = mod ? Object.keys(mod.names).indexOf(id) : -1
     out = makeLegacy(category, id, options, Math.max(0, order))
   }
-  if (!out && mod) {
+  if (!out && inArt) {
+    try {
+      out = art.make(id, options)
+      out.userData.art = true
+    } catch (err) {
+      if (!(err instanceof RangeError)) throw err
+      reason = 'bad-option'
+    }
+  }
+  if (!out && mod && !inArt) {
     reason = 'no-id'
     if (Object.hasOwn(mod.names, id)) {
       try {
@@ -199,6 +217,7 @@ export function anchor(obj: THREE.Object3D, name: string): [number, number, numb
 export function animate(obj: THREE.Object3D, clip: string, t: number): void {
   if (isPlaceholder(obj)) return
   if (obj.userData.legacy) return animateLegacy(obj, clip, t)
+  if (obj.userData.art) return artModules[(obj.userData.asset as { category: string }).category]?.animate?.(obj, clip, t)
   const a = obj.userData.asset as { category: string } | undefined
   if (a) moduleFor(a.category)?.animate?.(obj, clip, t)
 }
@@ -211,12 +230,21 @@ export function hold(character: THREE.Object3D, item: THREE.Object3D): void {
   item.position.set(hand[0], hand[1], hand[2])
 }
 
+/** จริงเมื่อชิ้นนี้มาจากโมดูลสไตล์ต้นฉบับใน src/art/models */
+export function isArt(obj: THREE.Object3D): boolean {
+  return obj.userData.art === true
+}
+
 export function isLegacy(obj: THREE.Object3D): boolean {
   return obj.userData.legacy === true
 }
 
 export function dispose(obj: THREE.Object3D): void {
   if (obj.userData.legacy) return disposeLegacy(obj)
+  if (obj.userData.art) {
+    const art = artModules[(obj.userData.asset as { category: string }).category]
+    if (art?.dispose) return art.dispose(obj)
+  }
   if (isPlaceholder(obj)) {
     obj.traverse((o) => {
       const mesh = o as THREE.Mesh

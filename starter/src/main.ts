@@ -1,4 +1,4 @@
-import { DEBUG_ENABLED, parseDebugParams } from './debug'
+﻿import { DEBUG_ENABLED, parseDebugParams } from './debug'
 import { createGame, type Game } from './game'
 
 declare global {
@@ -9,7 +9,11 @@ declare global {
 
 const boot = document.querySelector<HTMLElement>('#boot')!
 
-createGame(parseDebugParams(location.search))
+// ฉากตรวจชิ้นงานของฝั่งงานภาพ (?review=assets) — โค้ดอยู่ใน src/art/review โหลดเฉพาะเมื่อเรียก
+const reviewing = DEBUG_ENABLED && new URLSearchParams(location.search).get('review') === 'assets'
+if (reviewing) void import('./art/review').then((m) => m.startReview())
+
+if (!reviewing) createGame(parseDebugParams(location.search))
   .then((game) => {
     if (DEBUG_ENABLED) window.__valley = game
     game.start()
