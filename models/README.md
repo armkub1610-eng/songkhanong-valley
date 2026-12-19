@@ -150,7 +150,75 @@ bridge | สะพานเต่าเฒ่า | —
 
 ## characters
 
-<!-- characters -->
+![Preview](./characters.png)
+ข้อมูลร่วม appearance.mjs ปรับสี hair skin color และ style 0–6 รองรับ idle walk run hoe can sickle axe hammer hold sit sleep wave tired fall ใช้ anchors.hand หรือ armR
+```js
+import { character, dispose, animate } from '../../models/characters.mjs'
+const model = character('maprang',{season:'wedding'})
+scene.add(model)
+// ในลูปแต่ละเฟรม ใช้เวลาเป็นวินาที
+animate(model, 'walk', elapsedSeconds)
+// เมื่อเลิกใช้ เรียก dispose(model)
+```
+
+id | ชื่อ | ตัวเลือก
+---|---|---
+natee | นที | accessory = cap, none, hat, glasses, flower, headphones, bow, band / style = 0, 1, 2, 3, 4, 5, 6 / season = spring, summer, autumn, winter, wedding
+maprang | มะปราง | accessory = none, hat, glasses, flower, cap, headphones, bow, band / style = 1, 0, 2, 3, 4, 5, 6 / season = spring, summer, autumn, winter, wedding
+saeng | แสง | accessory = none, hat, glasses, flower, cap, headphones, bow, band / style = 2, 0, 1, 3, 4, 5, 6
+or | อ้อ | accessory = none, hat, glasses, flower, cap, headphones, bow, band / style = 3, 0, 1, 2, 4, 5, 6
+bua | บัวผัน | accessory = none, hat, glasses, flower, cap, headphones, bow, band / style = 4, 0, 1, 2, 3, 5, 6
+phanadet | เดช | accessory = none, hat, glasses, flower, cap, headphones, bow, band / style = 5, 0, 1, 2, 3, 4, 6
+pen | เพ็ญ | accessory = none, hat, glasses, flower, cap, headphones, bow, band / style = 6, 0, 1, 2, 3, 4, 5
+son | สน | accessory = hat, none, glasses, flower, cap, headphones, bow, band / style = 0, 1, 2, 3, 4, 5, 6
+kheng | ลุงเข่ง | accessory = hat, none, glasses, flower, cap, headphones, bow, band / style = 1, 0, 2, 3, 4, 5, 6
+waree | วารี | accessory = hat, none, glasses, flower, cap, headphones, bow, band / style = 2, 0, 1, 3, 4, 5, 6
+ploy | พลอย | accessory = hat, none, glasses, flower, cap, headphones, bow, band / style = 3, 0, 1, 2, 4, 5, 6 / season = spring, summer, autumn, winter, wedding
+phop | ภพ | accessory = hat, none, glasses, flower, cap, headphones, bow, band / style = 4, 0, 1, 2, 3, 5, 6
+lamiet | ป้าละเมียด | accessory = hat, none, glasses, flower, cap, headphones, bow, band / style = 5, 0, 1, 2, 3, 4, 6
+phrae | แพร | accessory = hat, none, glasses, flower, cap, headphones, bow, band / style = 6, 0, 1, 2, 3, 4, 5
+chit | ชิด | accessory = glasses, none, hat, flower, cap, headphones, bow, band / style = 0, 1, 2, 3, 4, 5, 6
+chan | พี่จันทร์ | accessory = glasses, none, hat, flower, cap, headphones, bow, band / style = 1, 0, 2, 3, 4, 5, 6
+nueng | หนึ่ง | accessory = glasses, none, hat, flower, cap, headphones, bow, band / style = 2, 0, 1, 3, 4, 5, 6
+dao | ดาว | accessory = glasses, none, hat, flower, cap, headphones, bow, band / style = 3, 0, 1, 2, 4, 5, 6
+niam | ยายเนียม | accessory = glasses, none, hat, flower, cap, headphones, bow, band / style = 4, 0, 1, 2, 3, 5, 6
+kuea | เกื้อ | accessory = glasses, none, hat, flower, cap, headphones, bow, band / style = 5, 0, 1, 2, 3, 4, 6
+kaem | แก้ม | accessory = glasses, none, hat, flower, cap, headphones, bow, band / style = 6, 0, 1, 2, 3, 4, 5
+tong | ช่างโต้ง | accessory = hat, none, glasses, flower, cap, headphones, bow, band / style = 0, 1, 2, 3, 4, 5, 6
+som | ส้ม | accessory = flower, none, hat, glasses, cap, headphones, bow, band / style = 1, 0, 2, 3, 4, 5, 6
+ladda | ลัดดา | accessory = flower, none, hat, glasses, cap, headphones, bow, band / style = 2, 0, 1, 3, 4, 5, 6
+sombat | ผู้ใหญ่สมบัติ | accessory = flower, none, hat, glasses, cap, headphones, bow, band / style = 3, 0, 1, 2, 4, 5, 6
+jet | เจตน์ | accessory = flower, none, hat, glasses, cap, headphones, bow, band / style = 4, 0, 1, 2, 3, 5, 6 / season = spring, summer, autumn, winter, wedding
+busaba | บุษบา | accessory = flower, none, hat, glasses, cap, headphones, bow, band / style = 5, 0, 1, 2, 3, 4, 6 / season = spring, summer, autumn, winter, wedding
+nuan | นวล | accessory = flower, none, hat, glasses, cap, headphones, bow, band / style = 6, 0, 1, 2, 3, 4, 5
+waew | ครูแววดาว | accessory = cap, none, hat, glasses, flower, headphones, bow, band / style = 0, 1, 2, 3, 4, 5, 6
+piak | เปี๊ยก | accessory = cap, none, hat, glasses, flower, headphones, bow, band / style = 1, 0, 2, 3, 4, 5, 6
+mai | ไหม | accessory = cap, none, hat, glasses, flower, headphones, bow, band / style = 2, 0, 1, 3, 4, 5, 6
+tham | หมอธาม | accessory = glasses, none, hat, flower, cap, headphones, bow, band / style = 3, 0, 1, 2, 4, 5, 6 / season = spring, summer, autumn, winter, wedding
+ing | อิง | accessory = band, none, hat, glasses, flower, cap, headphones, bow / style = 4, 0, 1, 2, 3, 5, 6 / season = spring, summer, autumn, winter, wedding
+khun | ขุน | accessory = cap, none, hat, glasses, flower, headphones, bow, band / style = 5, 0, 1, 2, 3, 4, 6
+pim | พิม | accessory = cap, none, hat, glasses, flower, headphones, bow, band / style = 6, 0, 1, 2, 3, 4, 5
+chai | ชัย | accessory = headphones, none, hat, glasses, flower, cap, bow, band / style = 0, 1, 2, 3, 4, 5, 6
+phakin | ภาคิน | accessory = headphones, none, hat, glasses, flower, cap, bow, band / style = 1, 0, 2, 3, 4, 5, 6 / season = spring, summer, autumn, winter, wedding
+june | จูน | accessory = headphones, none, hat, glasses, flower, cap, bow, band / style = 2, 0, 1, 3, 4, 5, 6 / season = spring, summer, autumn, winter, wedding
+boon | บูรณ์ | accessory = headphones, none, hat, glasses, flower, cap, bow, band / style = 3, 0, 1, 2, 4, 5, 6
+it | อิฐ | accessory = headphones, none, hat, glasses, flower, cap, bow, band / style = 4, 0, 1, 2, 3, 5, 6 / season = spring, summer, autumn, winter, wedding
+pan | ป่าน | accessory = headphones, none, hat, glasses, flower, cap, bow, band / style = 5, 0, 1, 2, 3, 4, 6
+arunee | อรุณี | accessory = headphones, none, hat, glasses, flower, cap, bow, band / style = 6, 0, 1, 2, 3, 4, 5
+rung | รุ้ง | accessory = bow, none, hat, glasses, flower, cap, headphones, band / style = 0, 1, 2, 3, 4, 5, 6
+hin | หิน | accessory = bow, none, hat, glasses, flower, cap, headphones, band / style = 1, 0, 2, 3, 4, 5, 6
+kan | กานต์ | accessory = bow, none, hat, glasses, flower, cap, headphones, band / style = 2, 0, 1, 3, 4, 5, 6
+yaibua | ยายบัว | accessory = bow, none, hat, glasses, flower, cap, headphones, band / style = 3, 0, 1, 2, 4, 5, 6
+king | กิ่ง | accessory = bow, none, hat, glasses, flower, cap, headphones, band / style = 4, 0, 1, 2, 3, 5, 6
+yodfon | หยดฝน | accessory = bow, none, hat, glasses, flower, cap, headphones, band / style = 5, 0, 1, 2, 3, 4, 6
+sampao | เฮียสำเภา | accessory = bow, none, hat, glasses, flower, cap, headphones, band / style = 6, 0, 1, 2, 3, 4, 5
+khram | คราม | accessory = band, none, hat, glasses, flower, cap, headphones, bow / style = 0, 1, 2, 3, 4, 5, 6
+monk | หลวงตา | accessory = none, hat, glasses, flower, cap, headphones, bow, band / style = 1, 0, 2, 3, 4, 5, 6
+playera | ผู้เล่นหนึ่ง | accessory = band, none, hat, glasses, flower, cap, headphones, bow / style = 2, 0, 1, 3, 4, 5, 6
+playerb | ผู้เล่นสอง | accessory = band, none, hat, glasses, flower, cap, headphones, bow / style = 3, 0, 1, 2, 4, 5, 6
+baby | ทารก | accessory = band, none, hat, glasses, flower, cap, headphones, bow / style = 4, 0, 1, 2, 3, 5, 6
+crawler | วัยคลาน | accessory = band, none, hat, glasses, flower, cap, headphones, bow / style = 5, 0, 1, 2, 3, 4, 6
+toddler | วัยเดิน | accessory = band, none, hat, glasses, flower, cap, headphones, bow / style = 6, 0, 1, 2, 3, 4, 5
 
 ---
 
