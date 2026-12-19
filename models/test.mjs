@@ -69,7 +69,7 @@ await check('animals', 23, 1200)
 
 // buildings
 // Tests for buildings
-// insert-buildings
+await check('buildings', 33, 3000)
 // End buildings
 
 // props
