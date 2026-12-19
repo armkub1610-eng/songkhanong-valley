@@ -1,0 +1,39 @@
+// โซนทดสอบ "สวนกลาง" — ใช้จนกว่า world/zones/z01-farm.mjs ของจริงจะเข้ามา
+import type { ZoneData } from '../types'
+
+const zone: ZoneData = {
+  id: 'z01-farm',
+  name: 'สวนกลาง (โซนทดสอบ)',
+  size: [34, 28],
+  spawn: { at: [0, 5], facing: 180 },
+  water: [
+    { at: [10, 0], size: [4, 28] }, // คลองหลักฝั่งตะวันออก
+    { at: [-2, -2.5], size: [20, 1] }, // ร่องน้ำสวนยกร่อง
+  ],
+  objects: [
+    { key: 'house', category: 'buildings', id: 'grandpa', at: [-8, -8], solid: true, label: 'บ้านปู่' },
+    { key: 'shipping', category: 'buildings', id: 'shipping', at: [-3.5, -5.2], solid: true, label: 'กล่องส่งของ' },
+    { key: 'kennel', category: 'buildings', id: 'kennel', at: [-12.5, -3], rot: 90, solid: true, label: 'บ้านข้าวตัง' },
+    { key: 'gate', category: 'buildings', id: 'gate', at: [10, -9], solid: true, label: 'ประตูน้ำ' },
+    { key: 'dock', category: 'buildings', id: 'dock', at: [7.2, 6], rot: 90, solid: false, label: 'ท่าเรือ' },
+    { key: 'cassia', category: 'nature', id: 'cassia', at: [-11, 6], solid: true, label: 'ต้นคูนใหญ่' },
+    { key: 'mango', category: 'nature', id: 'mango', at: [4.5, -7], solid: true, label: 'ต้นมะม่วง' },
+    { key: 'rock', category: 'nature', id: 'rock', at: [5, 9], solid: true },
+    { key: 'dog', category: 'animals', id: 'dog', at: [-11, -1.2], rot: 140, solid: false, label: 'ข้าวตัง' },
+  ],
+  plots: [
+    { id: 'p1', at: [-1, 1], crop: 'chili', stage: 3 },
+    { id: 'p2', at: [0, 1], crop: 'eggplant', stage: 2 },
+    { id: 'p3', at: [1, 1], crop: 'lemongrass', stage: 1 },
+    { id: 'p4', at: [-1, 2] },
+    { id: 'p5', at: [0, 2], crop: 'sunflower', stage: 3 },
+    { id: 'p6', at: [1, 2] },
+  ],
+  exits: [
+    { to: 'z02-riverside', edge: 'north', span: [-4, 0] },
+    { to: 'z05-nipa-forest', edge: 'south', span: [-4, 0] },
+    { to: 'z07-ranch', edge: 'west', span: [-2, 2] },
+  ],
+}
+
+export default zone
