@@ -138,13 +138,223 @@ bridge | สะพานเต่าเฒ่า | —
 
 ## props
 
-<!-- props -->
+![Preview](./props.png)
+เลือก level ของเครื่องมือหรือ grade ของผลผลิตสัตว์ ตำแหน่งจับอยู่ใน userData.anchors.grip สำหรับเครื่องมือหลัก
+```js
+import { prop, dispose } from '../../models/props.mjs'
+const model = prop('hoe',{level:3})
+scene.add(model)
+// เมื่อเลิกใช้ เรียก dispose(model)
+```
+
+id | ชื่อ | ตัวเลือก
+---|---|---
+hoe | จอบ | level = 1, 2, 3, 4, 5, cursed, 6
+can | บัวรดน้ำ | level = 1, 2, 3, 4, 5, cursed, 6
+sickle | เคียว | level = 1, 2, 3, 4, 5, cursed, 6
+axe | ขวาน | level = 1, 2, 3, 4, 5, cursed, 6
+hammer | ค้อน | level = 1, 2, 3, 4, 5, cursed, 6
+rod | เบ็ด | level = 1, 2, 3
+brush | แปรง | —
+pail | ถังรีดนม | —
+shears | กรรไกร | —
+basket | ตะกร้า | —
+bag | กระเป๋า | level = 1, 2, 3
+bell | กระดิ่ง | —
+medicine | ยาสัตว์ | —
+tonic | ยาบำรุงแม่พันธุ์ | —
+ball | ลูกบอล | —
+flute | ขลุ่ย | —
+key | กุญแจคู่ | —
+feed | อาหารไก่ | —
+hay | หญ้าแห้ง | —
+pellets | อาหารปลา | —
+disc | จานร่อน | —
+saddle | กระเป๋าอาน | —
+seedmarigold | ซองดาวเรือง | —
+seedzinnia | ซองบานชื่น | —
+seedsunflower | ซองทานตะวัน | —
+seedbutterflypea | ซองอัญชัน | —
+seedixora | ซองเข็มแดง | —
+seedradish | ซองหัวไชเท้า | —
+seedmorningglory | ซองผักบุ้ง | —
+seedcucumber | ซองแตงกวา | —
+seedcabbage | ซองกะหล่ำปลี | —
+seedstrawberry | ซองสตรอว์เบอร์รี | —
+seedchili | ซองพริก | —
+seedtomato | ซองมะเขือเทศ | —
+seedcorn | ซองข้าวโพด | —
+seedwatermelon | ซองแตงโม | —
+seedpumpkin | ซองฟักทอง | —
+seedeggplant | ซองมะเขือม่วง | —
+seedlemongrass | ซองตะไคร้ | —
+seedcarrot | ซองแครอท | —
+seedyam | ซองมันเทศ | —
+seedspinach | ซองผักโขม | —
+seedfodder | ซองหญ้าเลี้ยงสัตว์ | —
+seedkumquat | ซองส้มจี๊ด | —
+egg | ไข่ | grade = normal, good, excellent, gold
+milk | นม | grade = normal, good, excellent, gold
+wool | ขนแกะ | grade = normal, good, excellent, gold
+mayo | มายองเนส | grade = normal, good, excellent, gold
+cheese | ชีส | grade = normal, good, excellent, gold
+yarn | ไหมพรม | grade = normal, good, excellent, gold
+scrap | แร่ขยะ | —
+copper | ทองแดง | —
+silver | เงิน | —
+gold | ทอง | —
+canalstar | ดาวคลอง | —
+flake | เกล็ดน้ำ | —
+shimmer | ประกายคลอง | —
+gift | ของขวัญ | —
+necklace | สร้อย | —
+bracelet | กำไล | —
+ring | แหวน | —
+earring | ต่างหู | —
+goldseed | เมล็ดคูนทอง | —
+indigoseed | เมล็ดคราม | —
+wrapping | กระดาษห่อ | —
+flour | แป้ง | —
+oil | น้ำมัน | —
+paste | เครื่องแกง | —
+wood | ไม้ | —
+coin | เหรียญแข่งเรือ | —
+boot | รองเท้าเก่า | —
+tin | กระป๋อง | —
+bottle | ขวดจดหมาย | —
+letter | จดหมาย | —
+invite | คำเชิญ | —
+notice | ใบแจ้งจากร้าน | —
+cure | ยาฟื้นพลัง | —
+boost | ยาฟื้นพลังพิเศษ | —
+relief | ยาลดล้า | —
+refresh | ยาลดล้าพิเศษ | —
+journal | สมุดแดง | —
+photo | รูปถ่าย | —
+tape | เทป | —
+garland | มาลัย | —
+paddle | ไม้พาย | —
+gem | อัญมณี | —
+burnt | อาหารพัง | —
+knife | มีด | —
+pan | กระทะ | —
+pot | หม้อ | —
+oven | เตาอบ | —
+blender | เครื่องปั่น | —
+roller | ไม้นวด | —
+seasoning | เครื่องปรุงรส | —
+omelet | ไข่เจียวพริกสวน | —
+gratin | มะเขืออบชีส | —
+steamed | ปลานึ่งตะไคร้ | —
+warmmilk | นมสดอุ่น | —
+springegg | ไข่ต้มบ่อน้ำอุ่น | —
+soup | แกงจืดหัวไชเท้า | —
+curry | แกงฟักทอง | —
+salad | สลัดสวน | —
+stirfry | ผักบุ้งไฟแดง | —
+pickles | แตงกวาดอง | —
+toast | ขนมปังชีส | —
+cake | เค้กสตรอว์เบอร์รี | —
+jam | แยมสตรอว์เบอร์รี | —
+juice | น้ำส้มจี๊ด | —
+tea | ชาอัญชัน | —
+lemonade | น้ำผึ้งมะนาว | —
+smoothie | แตงโมปั่น | —
+pudding | พุดดิ้งนม | —
+tart | ทาร์ตข้าวโพด | —
+pie | พายฟักทอง | —
+pancake | แพนเค้กน้ำผึ้ง | —
+noodles | บะหมี่ผักโขม | —
+pasta | พาสต้ามะเขือเทศ | —
+roast | มันเผา | —
+rice | ข้าวผัดไข่ | —
+porridge | ข้าวต้มปลา | —
+grill | ปลาย่าง | —
+chili | น้ำพริกปลา | —
+fritter | ข้าวโพดทอด | —
+chips | มันทอด | —
+stew | สตูเห็ด | —
+skewer | ผักเสียบไม้ | —
+dumpling | เกี๊ยวเห็ด | —
+hotpot | แกงหม้อรวม | —
+wrap | กะหล่ำปลีห่อไข่ | —
+muffin | มัฟฟินแครอท | —
+biscuit | คุกกี้ดอกไม้ | —
+buns | ซาลาเปาเห็ด | —
+nipa | ขนมจาก | —
+icecream | ไอศกรีมนม | —
+fence | รั้ว | —
+stump | ตอไม้ | —
+branch | กิ่งไม้ | —
+stone | หินเล็ก | —
+boulder | หินใหญ่ | —
+weed | วัชพืช | —
+boat | เรือพาย | —
+bench | ม้านั่ง | —
+lamp | โคมไฟ | —
+sign | ป้าย | —
+mailbox | ตู้จดหมาย | —
+bed | เตียง | —
+doublebed | เตียงคู่ | —
+fridge | ตู้เย็น | —
+stove | เตา | —
+radio | วิทยุ | —
+chest | หีบ | —
+cupboard | ตู้เก็บของ | —
+table | โต๊ะ | —
+chair | เก้าอี้ | —
+bookshelf | ชั้นหนังสือ | —
+calendar | ปฏิทิน | —
+fireplace | เตาผิง | —
+phone | โทรศัพท์ | —
+incubator | ตู้ฟัก | —
+churn | เครื่องมายองเนส | —
+press | เครื่องชีส | —
+spinner | เครื่องปั่นไหม | —
+counter | เคาน์เตอร์ | —
+trough | รางอาหาร | —
+ladder | บันได | —
+pit | จุดตก | —
+flag | ธง | —
+lantern | โคมดาว | —
+banner | ธงราว | —
+drum | กลอง | —
+trophy | ถ้วยรางวัล | —
+buoy | ทุ่น | —
 
 ---
 
 ## nature
 
-<!-- nature -->
+![Preview](./nature.png)
+เลือก level สำหรับคูน stage สำหรับหญ้า และ season สำหรับไม้ตามฤดู
+```js
+import { nature, dispose } from '../../models/nature.mjs'
+const model = nature('cassia',{level:4})
+scene.add(model)
+// เมื่อเลิกใช้ เรียก dispose(model)
+```
+
+id | ชื่อ | ตัวเลือก
+---|---|---
+cassia | คูน | level = 1, 2, 3, 4, 5
+nipa | ต้นจาก | season = spring, summer, autumn, winter
+mango | มะม่วง | season = spring, summer, autumn, winter
+tamarind | มะขาม | season = spring, summer, autumn, winter
+coconut | มะพร้าว | season = spring, summer, autumn, winter
+banyan | ไทร | season = spring, summer, autumn, winter
+bush | พุ่มไม้ | season = spring, summer, autumn, winter
+grass | หญ้าเลี้ยงสัตว์ | stage = 1, 2, 3
+lotus | กอบัว | season = spring, summer, autumn, winter
+rock | หิน | season = spring, summer, autumn, winter
+shoot | หน่อไม้ | —
+mushroom | เห็ด | —
+berries | ผลไม้ป่า | —
+redherb | สมุนไพรแดง | —
+blueherb | สมุนไพรฟ้า | —
+greenherb | สมุนไพรเขียว | —
+honey | น้ำผึ้ง | —
+nipafruit | ลูกจาก | —
 
 ---
 

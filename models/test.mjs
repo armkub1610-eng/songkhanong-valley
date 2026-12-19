@@ -85,12 +85,12 @@ await check("buildings", 39, 3000);
 
 // props
 // Tests for props
-// insert-props
+await check('props', 172, 300)
 // End props
 
 // nature
 // Tests for nature
-// insert-nature
+await check('nature', 18, 300)
 // End nature
 
 // characters
@@ -109,3 +109,5 @@ await silhouettes(
 await silhouettes("animals", [{}], 220);
 await silhouettes("buildings", [{}], 32);
 await silhouettes('characters',[{}],110)
+await silhouettes('props',[{}],110)
+await silhouettes('nature',[{}],72)
