@@ -13,7 +13,8 @@ export interface HudCallbacks {
   /** กดปุ่มเก็บค้าง / ปล่อย */
   onStowHold(active: boolean): void
   onToolNext(): void
-  onToolPick(tool: ToolId): void
+  /** เลือกจากวงล้อเครื่องมือ (ลำดับตาม setToolOptions) */
+  onToolPick(index: number): void
   onItemNext(): void
   onItemPick(index: number): void
   onBag(): void
@@ -38,8 +39,10 @@ export interface Hud {
   setZone(name: string): void
   setMoney(amount: number): void
   setUseIcon(name: IconName): void
-  setTool(tool: ToolId): void
-  setItem(label: string, iconName: IconName, color: string): void
+  setTool(tool: ToolId | null): void
+  /** ของในมือ: ชื่อ รูป สี และจำนวน (0 = ไม่แสดงตัวเลข) */
+  setItem(label: string, iconName: IconName, color: string, count: number): void
+  setToolOptions(options: WheelOption[]): void
   /** มีของยกอยู่ไหม (เปลี่ยนไอคอนปุ่มเก็บ) */
   setCarrying(on: boolean): void
   /** รายการของสำหรับวงล้อ (กดปุ่มสลับของค้าง) */
@@ -53,7 +56,7 @@ export interface Hud {
   wake(): void
 }
 
-const TOOL_ICON: Record<ToolId, IconName> = { hoe: 'hoe', seed: 'seed', can: 'can', sickle: 'sickle' }
+const TOOL_ICON: Record<ToolId, IconName> = { hoe: 'hoe', can: 'can', sickle: 'sickle' }
 
 export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): Hud {
   let vibrate = true
@@ -133,13 +136,15 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
   const stowIcon = icon('run')
   const stow = button('btn-stow', 'วิ่ง หรือยกเลิก', [stowIcon], { tap: cb.onStow, hold: cb.onStowHold })
   const toolIcon = icon('can')
+  let toolOptions: WheelOption[] = []
   const tool = button('btn-tool', 'สลับเครื่องมือ', [toolIcon], {
     tap: cb.onToolNext,
-    hold: (on) => on && wheel(tool, TOOLS.map((t) => ({ label: t.label, icon: TOOL_ICON[t.id] })), (i) => cb.onToolPick(TOOLS[i].id)),
+    hold: (on) => on && wheel(tool, toolOptions, cb.onToolPick),
   })
   const itemIcon = icon('seed')
   let itemOptions: WheelOption[] = []
-  const item = button('btn-item', 'สลับของ', [itemIcon], {
+  const itemBadge = el('span', { className: 'hud-badge', testid: 'item-count' })
+  const item = button('btn-item', 'สลับของ', [itemIcon, itemBadge], {
     tap: cb.onItemNext,
     hold: (on) => on && wheel(item, itemOptions, cb.onItemPick),
   })
@@ -236,11 +241,16 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
       use.dataset.icon = name
     },
     setTool(t) {
-      setIcon(toolIcon, TOOL_ICON[t])
-      tool.dataset.tool = t
-      tool.setAttribute('aria-label', `สลับเครื่องมือ (ตอนนี้: ${TOOLS.find((x) => x.id === t)!.label})`)
+      setIcon(toolIcon, t ? TOOL_ICON[t] : 'hand')
+      tool.dataset.tool = t ?? ''
+      tool.setAttribute('aria-label', `สลับเครื่องมือ (ตอนนี้: ${t ? TOOLS.find((x) => x.id === t)!.label : 'ไม่มี'})`)
     },
-    setItem(label, iconName, color) {
+    setToolOptions(options) {
+      toolOptions = options
+    },
+    setItem(label, iconName, color, count) {
+      const badge = count > 1 ? String(count) : ''
+      if (itemBadge.textContent !== badge) itemBadge.textContent = badge
       // ชื่อของยาวเกินปุ่ม 48px (ป้ายเล็กสุดต้อง ≥ 12px) จึงบอกด้วยรูป+สี ชื่ออยู่ใน aria-label และข้อความแจ้งตอนสลับ
       setIcon(itemIcon, iconName, color)
       item.dataset.item = label

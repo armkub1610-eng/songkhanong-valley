@@ -1,10 +1,12 @@
 // ไฟล์เซฟรุ่น 3 + ย้ายเซฟรุ่น 1–2 ของเกมต้นฉบับ (HARVEST_PLAN 13.4) — ฟังก์ชันล้วน ทดสอบได้
 import { MONEY } from '../data/energy'
 import { SEED_CROPS } from '../data/farm'
-import { TOOLS, type ToolId } from '../data/hud'
+import { BAG_SIZES } from '../data/items'
 import { createVitals } from './energy'
+import { addToBag, createInventory, type Inventory } from './inventory'
 import type { PlotState } from './plot'
 import { hashSeed } from './rng'
+import { createShipping, putInBox } from './shipping'
 import type { GameState } from './state'
 
 export const SAVE_VERSION = 3
@@ -41,10 +43,22 @@ export function validateSave(raw: unknown): SaveV3 {
   if (num(s.money, 'เงิน') < 0) throw new SaveError('เซฟเสียหาย: เงินติดลบ')
   if (!isObj(s.vitals)) throw new SaveError('เซฟเสียหาย: ไม่มีพลัง')
   for (const k of ['energy', 'energyMax', 'fatigue']) num(s.vitals[k], k)
-  if (!TOOLS.some((t) => t.id === s.tool)) throw new SaveError('เซฟเสียหาย: เครื่องมือไม่รู้จัก')
-  if (typeof s.seed !== 'string') throw new SaveError('เซฟเสียหาย: เมล็ด')
-  if (!isObj(s.bag) || !isObj(s.hearts)) throw new SaveError('เซฟเสียหาย: กระเป๋า')
-  for (const [k, v] of Object.entries(s.bag)) if (num(v, `กระเป๋า ${k}`) < 0) throw new SaveError('เซฟเสียหาย: จำนวนของติดลบ')
+  upgradeEarlyV3(s)
+  if (!isObj(s.hearts)) throw new SaveError('เซฟเสียหาย: หัวใจ')
+  const inv = s.inventory
+  if (!isObj(inv) || !(String(inv.size) in BAG_SIZES)) throw new SaveError('เซฟเสียหาย: กระเป๋า')
+  if (!Array.isArray(inv.tools) || !Array.isArray(inv.items) || !Array.isArray(inv.basket)) throw new SaveError('เซฟเสียหาย: ช่องกระเป๋า')
+  const stack = (v: unknown, where: string) => {
+    if (v === null) return
+    if (!isObj(v) || typeof v.id !== 'string' || num(v.count, where) <= 0) throw new SaveError(`เซฟเสียหาย: ${where}`)
+  }
+  stack(inv.handItem ?? null, 'ของในมือ')
+  inv.items.forEach((v) => stack(v, 'ของในกระเป๋า'))
+  inv.basket.forEach((v) => stack(v, 'ของในตะกร้า'))
+  for (const t of [inv.handTool, ...inv.tools]) if (t !== null && typeof t !== 'string') throw new SaveError('เซฟเสียหาย: เครื่องมือ')
+  const ship = s.shipping
+  if (!isObj(ship) || !Array.isArray(ship.box) || !isObj(ship.shipped)) throw new SaveError('เซฟเสียหาย: กล่องส่งของ')
+  ship.box.forEach((v) => stack(v, 'ของในกล่องส่งของ'))
   if (!Array.isArray(s.plots)) throw new SaveError('เซฟเสียหาย: ไม่มีแปลง')
   for (const p of s.plots) {
     if (!isObj(p) || typeof p.id !== 'string' || typeof p.tilled !== 'boolean' || typeof p.wet !== 'boolean')
@@ -57,6 +71,30 @@ export function validateSave(raw: unknown): SaveV3 {
   num(s.player.z, 'z')
   if (typeof raw.savedAt !== 'string') throw new SaveError('เซฟเสียหาย: เวลาบันทึก')
   return raw as unknown as SaveV3
+}
+
+/** ผลผลิตแบบนับจำนวน → ช่องกระเป๋า; ที่ล้นช่องใส่กล่องส่งของให้ (ไม่มีของหาย) */
+function stashCounts(counts: Record<string, number>): { inventory: Inventory; overflow: { id: string; count: number }[] } {
+  let inventory: Inventory = { ...createInventory(), handItem: null }
+  const overflow: { id: string; count: number }[] = []
+  for (const [id, n] of Object.entries(counts)) {
+    if (!(n > 0)) continue
+    const r = addToBag(inventory, id, n)
+    inventory = r.inv
+    if (r.left > 0) overflow.push({ id, count: r.left })
+  }
+  return { inventory, overflow }
+}
+
+/** เซฟรุ่น 3 ช่วงเฟส 2 (ยังเป็น tool/seed/bag แบบนับจำนวน) → โครงกระเป๋าของเฟส 3 */
+function upgradeEarlyV3(s: Record<string, unknown>): void {
+  if (isObj(s.inventory)) return
+  const { inventory, overflow } = stashCounts(isObj(s.bag) ? (s.bag as Record<string, number>) : {})
+  s.inventory = inventory
+  s.shipping = putInBox(createShipping(), overflow)
+  delete s.bag
+  delete s.tool
+  delete s.seed
 }
 
 // ---------- ย้ายเซฟรุ่น 1–2 ของเกมต้นฉบับ ----------
@@ -80,11 +118,13 @@ export function migrateV2(raw: unknown, savedAt = new Date().toISOString()): Sav
   const time = num(old.time ?? 420, 'time')
   const energy = Math.min(100, Math.max(0, num(old.energy ?? 100, 'energy')))
   const bagOld = Array.isArray(old.bag) ? old.bag : []
-  const bag: Record<string, number> = {}
+  const counts: Record<string, number> = {}
   SEED_CROPS.forEach((crop, i) => {
     const n = Math.max(0, Math.floor(Number(bagOld[i]) || 0))
-    if (n > 0) bag[crop] = n
+    if (n > 0) counts[crop] = n
   })
+  // กระเป๋านับจำนวนของเดิม → ช่องกระเป๋า (เครื่องมือ 3 ชิ้นเดิมติดมาด้วย)
+  const { inventory, overflow } = stashCounts(counts)
   // แปลง 12 ช่องเดิม → ช่องตำแหน่งเดียวกัน (p1..p12)
   const plots = (old.plots as unknown[]).map((p, i): PlotState => {
     const o = isObj(p) ? p : {}
@@ -106,9 +146,8 @@ export function migrateV2(raw: unknown, savedAt = new Date().toISOString()): Sav
     weatherSeed: hashSeed('migrated', String(old.name ?? ''), day),
     vitals: { ...vitals, energy },
     money: Math.max(0, Math.floor(num(old.cash ?? 0, 'cash'))) + MONEY.migrationBonus,
-    tool: 'can' satisfies ToolId,
-    seed: SEED_CROPS[0],
-    bag,
+    inventory,
+    shipping: putInBox(createShipping(), overflow),
     plots,
     player: { zone: 'z01-farm', x: num(old.x ?? 0, 'x'), z: num(old.z ?? 6, 'z') },
     hearts,

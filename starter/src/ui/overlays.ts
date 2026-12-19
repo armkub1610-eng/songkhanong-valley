@@ -74,7 +74,8 @@ export function createDialogue(root: HTMLElement, onClose: () => void): Dialogue
 
 // ---------- แผ่นเมนู (กระเป๋า / เมนูหลัก) ----------
 export interface Panel {
-  open(title: string, build: (body: HTMLElement) => void): void
+  /** sheet = แผ่นเลื่อนขึ้นจากล่าง (กระเป๋า) สูงไม่เกิน 60% ของจอแนวนอน เห็นตัวละครด้านบน */
+  open(title: string, build: (body: HTMLElement) => void, sheet?: boolean): void
   close(): void
   isOpen(): boolean
 }
@@ -90,7 +91,8 @@ export function createPanel(root: HTMLElement, onChange: (open: boolean) => void
   root.append(backdrop)
   let pushed = false
   const p: Panel = {
-    open(t, build) {
+    open(t, build, sheet = false) {
+      backdrop.dataset.sheet = sheet ? '1' : '0'
       title.textContent = t
       body.replaceChildren()
       build(body)

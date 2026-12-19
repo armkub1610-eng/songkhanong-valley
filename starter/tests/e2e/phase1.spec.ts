@@ -153,14 +153,13 @@ test('ไถ หว่าน รด เก็บ ด้วยปุ่ม: เ�
   await expect.poll(async () => (await plot(page, 'p1')).tilled, { timeout: 30_000 }).toBe(true)
   await expect.poll(async () => (await snap(page)).using, { timeout: 30_000 }).toBeNull()
 
-  // สลับของ: เลือกเมล็ดมะเขือ แล้วหว่าน
-  await page.getByTestId('btn-item').tap()
-  expect((await snap(page)).seed).toBe('eggplant')
-  await expect(page.getByTestId('btn-item')).toHaveAttribute('data-item', 'เมล็ดมะเขือม่วง')
-  await expect(page.getByTestId('toast')).toHaveText('เมล็ดมะเขือม่วง')
-  await pickTool(page, 'seed')
+  // หว่าน: เมล็ดเป็น "ของในมือ" (ซองแรกจากลุงเข่ง 9 เมล็ด) — กดใช้ที่แปลงพรวนแล้ว
+  await expect(page.getByTestId('btn-item')).toHaveAttribute('data-item', 'เมล็ดหัวไชเท้า')
+  await expect(page.getByTestId('item-count')).toHaveText('9')
+  await expect(page.getByTestId('btn-use')).toHaveAttribute('data-icon', 'seed') // แปลงนี้ต้องการเมล็ด
   await pressUse(page)
-  expect(await plot(page, 'p1')).toMatchObject({ crop: 'eggplant', stage: 0, wet: false })
+  expect(await plot(page, 'p1')).toMatchObject({ crop: 'radish', stage: 0, wet: false })
+  await expect(page.getByTestId('item-count')).toHaveText('8')
   await pickTool(page, 'can')
   await pressUse(page)
   expect((await plot(page, 'p1')).wet).toBe(true)
@@ -170,6 +169,12 @@ test('ไถ หว่าน รด เก็บ ด้วยปุ่ม: เ�
   await waitSim(page, 2)
   expect((await snap(page)).toolInHand).toBe(0)
 
+  // ปุ่มเก็บ: เมล็ดในมือเข้ากระเป๋า (มือว่างไว้รับผล)
+  await page.getByTestId('btn-stow').tap()
+  let s = await snap(page)
+  expect(s.handItem).toBeNull()
+  expect(s.inventory.items[0]).toEqual({ id: 'seed:radish', count: 8 })
+
   // เก็บผลที่แปลง 2 (มะเขือสุก) ด้วยเคียว → ชูเหนือหัว
   await page.evaluate(() => window.__valley!.teleport(-3.55, 6.6))
   await expect.poll(async () => (await snap(page)).target?.id).toBe('p2')
@@ -177,6 +182,7 @@ test('ไถ หว่าน รด เก็บ ด้วยปุ่ม: เ�
   await pressUse(page)
   const got = await snap(page)
   expect(got.carried).toBe('eggplant')
+  expect(got.handItem).toEqual({ id: 'eggplant', count: 1 })
   expect(got.plots.find((p) => p.id === 'p2')).toMatchObject({ crop: null, tilled: false })
   await expect(page.getByTestId('btn-stow')).toHaveAttribute('data-carrying', '1')
   await waitSim(page, 0.6)
@@ -184,14 +190,13 @@ test('ไถ หว่าน รด เก็บ ด้วยปุ่ม: เ�
 
   // ปุ่มเก็บ: แตะ = เข้ากระเป๋า
   await page.getByTestId('btn-stow').tap()
-  let s = await snap(page)
+  s = await snap(page)
   expect(s.carried).toBeNull()
-  expect(s.bag.eggplant).toBe(1)
+  expect(s.inventory.items[1]).toEqual({ id: 'eggplant', count: 1 })
   // สลับของวนไปถึงมะเขือในกระเป๋า → หยิบขึ้นมาถือ
   for (let i = 0; i < 4 && (await snap(page)).carried !== 'eggplant'; i++) await page.getByTestId('btn-item').tap()
   s = await snap(page)
   expect(s.carried).toBe('eggplant')
-  expect(s.bag.eggplant).toBe(0)
   // กดปุ่มเก็บค้างแล้วปล่อย = วางลงพื้นตรงหน้า
   const f = await fingers(page)
   const stow = await center(page, 'btn-stow')
@@ -199,7 +204,7 @@ test('ไถ หว่าน รด เก็บ ด้วยปุ่ม: เ�
   s = await snap(page)
   expect(s.carried).toBeNull()
   expect(s.ground).toHaveLength(1)
-  expect(s.ground[0].crop).toBe('eggplant')
+  expect(s.ground[0]).toMatchObject({ item: 'eggplant', count: 1 })
   await shot(page, info, 1, '06-placed-on-ground')
   // ปุ่มใช้ตอนของอยู่ตรงหน้า = หยิบขึ้นมา (ไอคอนมือ)
   await expect.poll(async () => (await snap(page)).target?.kind).toBe('item')
@@ -251,27 +256,36 @@ test('คุยกับชาวบ้าน: แตะที่ตัวคน
 test('กระเป๋า วงล้อเลือก เมนูตั้งค่า (สลับมือ ขนาดปุ่ม)', async ({ page }, info) => {
   await openGame(page)
   const vp = page.viewportSize()!
-  // กระเป๋า: เลือกเครื่องมือ แล้วแตะนอกกรอบเพื่อปิด
+  // กระเป๋า: แผ่นเลื่อนขึ้นจากล่าง สูงไม่เกิน 60% ของจอ เห็นตัวละครด้านบน
   await page.getByTestId('btn-bag').tap()
-  await expect(page.getByTestId('panel-title')).toHaveText('กระเป๋า')
+  await expect(page.getByTestId('panel-title')).toHaveText('กระเป๋า · กระเป๋าเล็ก')
+  const sheet = (await page.getByTestId('panel').boundingBox())!
+  expect(sheet.height).toBeLessThanOrEqual(vp.height * 0.6 + 1)
+  expect(Math.round(sheet.y + sheet.height)).toBe(vp.height) // ชิดขอบล่าง
   await shot(page, info, 1, '08-bag')
-  await page.getByTestId('bag-tool-sickle').tap()
-  expect((await snap(page)).tool).toBe('sickle')
-  await expect(page.getByTestId('bag-tool-sickle')).toHaveAttribute('aria-pressed', 'true')
-  await page.getByTestId('bag-item-seed-lemongrass').tap()
-  expect((await snap(page)).seed).toBe('lemongrass')
+  // แตะช่องเครื่องมือ → รายละเอียด + ปุ่มถือ
+  const second = (await snap(page)).inventory.tools[1]!
+  await page.getByTestId('bag-tool-1').tap()
+  await expect(page.getByTestId('bag-detail')).toBeVisible()
+  await page.getByTestId('bag-act-hold').tap()
+  expect((await snap(page)).tool).toBe(second)
+  // ช่องล็อก: บอกวิธีปลดล็อก
+  await page.getByTestId('bag-lock-item-2').tap()
+  await expect(page.getByTestId('toast')).toHaveText('ซื้อกระเป๋าใบใหญ่ขึ้นได้ที่ร้านของชำ')
+  // แตะนอกกรอบเพื่อปิด
   const f = await fingers(page)
-  await f.tap(1, 6, vp.height - 6)
+  await f.tap(1, vp.width / 2, 12)
   await expect(page.getByTestId('panel')).toBeHidden()
   expect((await snap(page)).panel).toBe(false)
 
   // กดปุ่มสลับเครื่องมือค้าง = วงล้อ เลือกด้วยการแตะ
+  const want = (await snap(page)).inventory.tools[0]!
   const tool = await center(page, 'btn-tool')
   await f.tap(1, tool.x, tool.y, 650)
   await expect(page.getByTestId('wheel')).toBeVisible()
   await shot(page, info, 1, '09-tool-wheel')
   await page.getByTestId('wheel-0').tap()
-  expect((await snap(page)).tool).toBe('hoe')
+  expect((await snap(page)).tool).toBe(want)
   await expect(page.getByTestId('wheel')).toBeHidden()
 
   // เมนู: สลับมือ → ปุ่มใช้ย้ายไปซ้าย และจอยทำงานที่ครึ่งขวา

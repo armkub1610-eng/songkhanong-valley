@@ -79,6 +79,25 @@ assets.missingAssets()    // รายการที่ถูกขอแต่
 - ตัวเลขทั้งหมดของการบังคับอยู่ใน `data/controls.ts`; กติกาแปลงอยู่ใน `sim/farm.ts`; ความเร็วตามแรงโยกใน `sim/movement.ts`
 - ข้อมูลที่ย้ายจากเกมต้นฉบับ: `data/generated/places.json` (สร้างด้วย `scripts/extract-data.mjs`) อ่านผ่าน `data/villagers.ts`
 
+## ระบบเกมฝั่งกติกา (เฟส 2–3)
+
+ทั้งหมดเป็นฟังก์ชันล้วนใน `sim/` (คืนค่าใหม่ ไม่แก้ของเดิม) ตัวเลขอยู่ใน `data/`; `game.ts` เป็นผู้ถือสถานะและเรียกใช้
+
+| โมดูล | หน้าที่ | ข้อมูล |
+|---|---|---|
+| `sim/clock.ts` | นาฬิกา ปฏิทิน วันในสัปดาห์ เทศกาล เวลาหลังเที่ยงคืน/ล้มหลับ | `data/calendar.ts` |
+| `sim/weather.ts` | อากาศแบบ seed ต่อวัน ผลของฝน/พายุ | `data/weather.ts` |
+| `sim/energy.ts` | พลัง ความล้า ค่าใช้ต่อเครื่องมือ นอน/หมดสติ | `data/energy.ts` |
+| `sim/overnight.ts` | ข้ามคืน: พืชโต ดินแห้ง พายุ ค่ารักษา รอบเก็บกล่องส่งของ | — |
+| `sim/farm.ts`, `sim/plot.ts` | กติกาแปลง: พรวน หว่าน รด เก็บ | `data/farm.ts` |
+| `sim/inventory.ts` | กระเป๋า ของในมือ ตะกร้า | `data/items.ts` |
+| `sim/shipping.ts` | กล่องส่งของ รอบเก็บ 17:00 สมุดของที่เคยส่ง | `data/shops.ts` |
+| `sim/shop.ts` | เวลาเปิดร้าน สต็อกตามฤดู การซื้อ | `data/shops.ts`, `data/items.ts` |
+| `sim/state.ts`, `sim/save.ts` | `GameState` (เนื้อของเซฟ), เซฟรุ่น 3, ตรวจโครง, ย้ายเซฟรุ่น 1–2 | — |
+| `storage/saveStore.ts` | IndexedDB (`songkhanong`/`slots` ฐานเดียวกับเกมต้นฉบับ): ช่อง 1–3 + อัตโนมัติ, สำรองเซฟเดิม | — |
+
+จุดที่กดใช้ได้ในโซนมาจาก `ZoneMarker.action` (`sleep` ที่นอน, `ship` กล่องส่งของ, `shop` ร้าน) — `game.ts` เปิดหน้าที่ตรงกัน
+
 ## ค่าภาพอ้างอิง
 
 ค่าภาพอยู่ใน `src/data/visual.ts` และค่าแสง/น้ำขึ้นลงตามเวลาอยู่ใน `src/data/light.ts` (สูตรใน `sim/daylight.ts`) ตาม Handoff.pdf หน้า 2–3 และ frame loop ของต้นฉบับ (FOV 48, near 0.08, far 150, แสงอาทิตย์ (−12,14,9) เข้ม 2, hemisphere 1.75, เงา PCF 1024 ขอบ ±17 bias −0.0005, หมอก 14–84, ท้องฟ้าทรงกลมรัศมี 100, หญ้า canvas 512 วงรี 6,400 seed 2805, pixel ratio 0.65/1/1.35)

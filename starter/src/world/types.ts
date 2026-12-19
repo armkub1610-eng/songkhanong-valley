@@ -39,8 +39,8 @@ export interface ZoneMarker {
   height?: number
   /** ระยะที่ป้ายเริ่มแสดง (ค่าตั้งต้น 3.2 ตามเกมต้นฉบับ) */
   range?: number
-  /** จุดที่กดใช้ได้: sleep = เข้านอน/สมุดบันทึกข้างเตียง */
-  action?: 'sleep'
+  /** จุดที่กดใช้ได้: sleep = เข้านอน/สมุดบันทึกข้างเตียง, ship = กล่องส่งของ, shop = ร้านค้า */
+  action?: 'sleep' | 'ship' | 'shop'
 }
 
 export interface ZonePlot {

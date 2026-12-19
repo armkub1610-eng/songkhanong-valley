@@ -54,6 +54,12 @@ describe('กระเป๋า (5.1)', () => {
     expect(inv.items).toEqual([{ id: 'chili', count: 99 }, { id: 'chili', count: 51 }])
     expect(addToBag(inv, 'chili', 60).inv.handItem).toEqual({ id: 'chili', count: 12 }) // ล้นช่อง → ขึ้นมือ
   })
+  it('ซื้อของชนิดเดียวกับที่ถืออยู่: เติมกองในมือก่อน', () => {
+    const r = addToBag(createInventory(), 'seed:radish', 18)
+    expect(r.inv.handItem).toEqual({ id: 'seed:radish', count: 27 })
+    expect(r.inv.items).toEqual([null, null])
+    expect(r.left).toBe(0)
+  })
   it('ปุ่มเก็บ/สลับของ/ใช้ของในมือ', () => {
     let inv = createInventory()
     let s = stowHand(inv)

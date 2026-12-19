@@ -34,7 +34,9 @@ const zone: ZoneData = {
     { key: 'hen', category: 'animals', id: 'hen', at: [-4.48, 7.25], rot: 100, facePlayer: true },
   ],
   markers: [
-    { key: 'sell', label: 'ขายผลผลิต', at: [1.4, -4.5] },
+    { key: 'sell', label: 'กล่องส่งของ', at: [1.4, -4.5], action: 'ship' },
+    // ร้านของชำตัวจริงอยู่ในเมือง (โซน D เฟส 5) — ระหว่างนี้พี่จันทร์ตั้งแผงชั่วคราวข้างทางขึ้นเมือง ใช้ร้าน/เวลาเปิดเดียวกัน
+    { key: 'grocery', label: 'แผงของชำ · พี่จันทร์', at: [-4.6, -5.8], action: 'shop' },
     { key: 'home', label: 'บ้าน · นอน', at: [3.5, -5.5], action: 'sleep' },
     { key: 'sluice', label: 'ประตูน้ำ', at: [4.7, -3.35] },
     { key: 'pond', label: 'บ่อปลา', at: [0.6, 9.65] },

@@ -105,10 +105,16 @@ export function pickUp(inv: Inventory, id: string, count = 1): AddResult {
   return { inv: next, left, where: left < count ? 'bag' : 'none' }
 }
 
-/** ใส่เข้ากระเป๋าโดยตรง (ซื้อของ): ลงช่องก่อน ถ้าเต็มจึงขึ้นมือ */
+/** ได้ของเข้ากระเป๋า (ซื้อของ): เติมกองชนิดเดียวกันในมือก่อน → ลงช่อง → ถ้าเต็มและมือว่างจึงขึ้นมือ */
 export function addToBag(inv: Inventory, id: string, count: number): AddResult {
   const next = clone(inv)
-  let left = intoSlots(next.items, id, count)
+  let left = count
+  if (next.handItem?.id === id) {
+    const n = Math.min(left, STACK_MAX - next.handItem.count)
+    next.handItem.count += n
+    left -= n
+  }
+  left = intoSlots(next.items, id, left)
   if (left > 0 && (!next.handItem || next.handItem.id === id)) {
     const have = next.handItem?.count ?? 0
     const n = Math.min(left, STACK_MAX - have)

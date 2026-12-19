@@ -22,8 +22,8 @@ export interface Spend {
 }
 
 /** ใช้เครื่องมือหนึ่งครั้ง: หักพลังตามเครื่องมือ × ตัวคูณอากาศ; พลังหมดแล้วฝืน → ความล้าเพิ่ม */
-export function spendForTool(v: Vitals, tool: ToolId, weatherMultiplier = 1): Spend {
-  const cost = ENERGY.toolCost[tool] * weatherMultiplier
+export function spendForTool(v: Vitals, tool: ToolId | 'sow', weatherMultiplier = 1): Spend {
+  const cost = (tool === 'sow' ? ENERGY.sowCost : ENERGY.toolCost[tool]) * weatherMultiplier
   if (v.energy >= cost) return { vitals: { ...v, energy: v.energy - cost }, collapsed: false, strained: false }
   return addFatigue({ ...v, energy: 0 }, ENERGY.exhaustedFatigue, true)
 }
