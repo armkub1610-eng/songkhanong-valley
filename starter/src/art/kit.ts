@@ -20,7 +20,9 @@ export const POST_LOW = 4
 export const BALL_TINY = 5
 /** ใบหญ้าปลายแหลม: กรวย 3 เหลี่ยมไม่มีฐาน (3 สามเหลี่ยม) */
 export const BLADE = 6
-export type Shape = 0 | 1 | 2 | 3 | 4 | 5 | 6
+/** ทรงกลมกลาง 8×5 (64 สามเหลี่ยม) สำหรับแขน ขา ปอยผม ที่ต้องดูมนแต่มีหลายชิ้นต่อตัว */
+export const BALL_MID = 7
+export type Shape = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7
 
 const GEOMETRY: THREE.BufferGeometry[] = [
   new THREE.BoxGeometry(),
@@ -30,6 +32,7 @@ const GEOMETRY: THREE.BufferGeometry[] = [
   new THREE.CylinderGeometry(0.36, 0.5, 1, 3, 1, true),
   new THREE.SphereGeometry(0.5, 4, 2),
   new THREE.ConeGeometry(0.5, 1, 3, 1, true),
+  new THREE.SphereGeometry(0.5, 8, 5),
 ]
 
 const lambertBySolidColor = new Map<number, THREE.MeshLambertMaterial>()

@@ -161,13 +161,13 @@ export function make(category: string, id: string, options: AssetOptions = {}): 
   const mod = moduleFor(category)
   let out: THREE.Group | null = null
   let reason: MissingAsset['reason'] = 'no-module'
-  if (wantsLegacy(category, id)) {
+  // ลำดับ: ชิ้นงานสไตล์ต้นฉบับที่ทำเสร็จใน src/art/models → ตัวแทนต้นฉบับ (legacy) → ของเก่าใน models/ crops/ → กล่องชั่วคราว
+  const art = artModules[category]
+  const inArt = !!art && Object.hasOwn(art.names, id) && typeof document !== 'undefined'
+  if (!inArt && wantsLegacy(category, id)) {
     const order = mod ? Object.keys(mod.names).indexOf(id) : -1
     out = makeLegacy(category, id, options, Math.max(0, order))
   }
-  // ชิ้นงานสไตล์ต้นฉบับที่สร้างใหม่ใน src/art/models (มาก่อนของเก่าใน models/ crops/)
-  const art = artModules[category]
-  const inArt = !!art && Object.hasOwn(art.names, id)
   if (!out && inArt) {
     try {
       out = art.make(id, options)
