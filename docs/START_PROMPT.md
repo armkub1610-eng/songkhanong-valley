@@ -10,6 +10,8 @@
 | **กราฟิก** | feat/art | starter/src/art, starter/src/assets, starter/src/render/legacy (เฉพาะรูปทรงเพื่อลดภาระ), starter/src/audio (เสียงและเพลง), docs/shots, docs/ART_STYLE.md, docs/ART_REVIEW.md, docs/audio, CREDITS.md, เพิ่มแถวใน docs/ASSETS.md, starter/src/main.ts เฉพาะจุดเปิดฉากตรวจ | sim, input, ui, data, world, tests ของระบบเกม |
 | **ระบบเกม** | feat/harvest-systems | starter/src ส่วน sim, input, ui, data, world, camera, physics, engine, game.ts, starter/tests, starter/scripts, docs/PROGRESS.md, docs/ARCHITECTURE.md, starter/README.md | starter/src/art, starter/src/assets, starter/src/render/legacy, starter/src/audio |
 
+**ภาพ 2D จาก GPT:** อ่าน art2d/README.md ตัวกราฟิกเป็นผู้รับภาพจาก art2d/incoming/ (โฟลเดอร์นี้ไม่ขึ้น git) ตรวจ แปลงเป็น WebP ย้ายเข้า starter/ และใส่ใน registry รูปหน้าใช้ในกล่องบทสนทนา (ระบบเกมเรียกผ่าน registry) ถ้ายังไม่มีภาพ ให้ใช้ภาพเรนเดอร์จากโมเดล 3D แทน
+
 **GPT (ทีมเขียนบท):** เขียนเฉพาะ docs/content/ (บทพูด ฉากหัวใจ เทศกาล จดหมาย วิทยุ เหตุการณ์ คำอธิบายของ) เป็น JSON ตาม docs/content/README.md ตัวระบบเกมนำเข้าไปใช้ใน starter/src/data ตอนทำเฟสที่เกี่ยวข้อง (ถ้ามีบทใน docs/content ให้ใช้บทนั้นแทนบทที่เขียนเอง) ห้าม Claude Code ทั้งสองตัวแก้ docs/content/
 
 ทั้งสองตัวห้ามแตะ: dist/, readable/, .openai/, models/, crops/, world/ (โฟลเดอร์บนสุด), docs/HARVEST_PLAN.md, docs/START_PROMPT.md, docs/CAST_AND_TOWN.md
