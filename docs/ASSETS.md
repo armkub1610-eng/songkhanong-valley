@@ -29,6 +29,9 @@
 | flowers | spinach | ผักโขม | stage=ripe/seedling/young/growing/spent | models/flowers.mjs | เสร็จ |
 | flowers | fodder | หญ้าเลี้ยงสัตว์ | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
 | flowers | kumquat | ส้มจี๊ด | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
+| flowers | jasmine | มะลิ | stage 1–4 · เก็บซ้ำ | starter/src/art/models/flowers.ts | ยังไม่ทำ |
+| flowers | cassia-bloom | ดอกคูน (ช่อร่วงใต้ต้นคูนใหญ่) | — | starter/src/art/models/flowers.ts | ยังไม่ทำ |
+| flowers | bouquet | ช่อดอกไม้ | ผสม 3 ดอก | starter/src/art/models/flowers.ts | ยังไม่ทำ |
 | animals | hen | ไก่ | color | models/animals.mjs | เสร็จ |
 | animals | chick | ลูกเจี๊ยบ | color | models/animals.mjs | เสร็จ |
 | animals | cow | วัว | color | models/animals.mjs | เสร็จ |
