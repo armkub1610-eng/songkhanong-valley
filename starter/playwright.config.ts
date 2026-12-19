@@ -1,4 +1,4 @@
-import { defineConfig } from '@playwright/test'
+﻿import { defineConfig } from '@playwright/test'
 
 // ใช้ Edge ที่ติดตั้งในเครื่อง (ไม่ต้องดาวน์โหลดเบราว์เซอร์เพิ่ม)
 // ค่าเริ่มต้นเรนเดอร์ด้วย GPU ของเครื่อง (เฟรมเร็ว จังหวะแตะ/แตะสองครั้งตรงกับการใช้งานจริง)
@@ -9,10 +9,14 @@ const gl =
     : ['--ignore-gpu-blocklist', '--enable-gpu', '--use-angle=d3d11']
 const touch = { hasTouch: true, isMobile: true, deviceScaleFactor: 2 }
 
+// เครื่องที่ใช้ GPU/CPU ร่วมกับงานอื่น (เช่น มีอีกสำเนาของโปรเจกต์รันอยู่) วาดช้าลงจนเทสต์หมดเวลา
+// ตั้ง E2E_SLOW=3 เพื่อคูณเวลารอทั้งหมด 3 เท่า (ไม่ได้ปิดหรือข้ามเทสต์ใด)
+const slow = Math.max(1, Number(process.env.E2E_SLOW ?? 1))
+
 export default defineConfig({
   testDir: 'tests/e2e',
-  timeout: 240_000, // เผื่อเครื่องที่มีงานอื่นใช้ GPU พร้อมกัน
-  expect: { timeout: 15_000 },
+  timeout: 240_000 * slow, // เผื่อเครื่องที่มีงานอื่นใช้ GPU พร้อมกัน
+  expect: { timeout: 15_000 * slow },
   workers: 1,
   reporter: [['list']],
   use: {

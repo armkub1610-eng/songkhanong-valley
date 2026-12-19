@@ -1,4 +1,4 @@
-# บัญชีภาพและเสียง • ทรงคนอง Valley
+﻿# บัญชีภาพและเสียง • ทรงคนอง Valley
 
 อิง HARVEST_PLAN สาขา docs/harvest-plan 5343d30 ขอบเขต id ต่อโมดูล ใช้หมวดร่วมกับ id เสมอ รายชื่อปลา อาหาร และสีที่แผนเว้นไว้เป็นข้อเสนอของชุดนี้ ชาวบ้านเดิม 48 รวมร่างคนของหยดฝน แยกภูตออกจากร่างคน และเพิ่มเจ้าของร้านกับหลวงตา รหัสโซนคงตามข้อกำหนดแผนที่
 
@@ -181,6 +181,7 @@
 | characters | mai | ไหม | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
 | characters | tham | หมอธาม | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | เสร็จ |
 | characters | ing | อิง | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | เสร็จ |
+| characters | rin | หมอริน | outfit=work (ชุดอื่นยังไม่ทำ) | starter/src/art/models/characters.ts | เสร็จ (ชุดทำงาน) |
 | characters | khun | ขุน | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
 | characters | pim | พิม | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
 | characters | chai | ชัย | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
