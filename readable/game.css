@@ -1,0 +1,272 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  font:
+    16px/1.55 Tahoma,
+    sans-serif;
+  color: #284737;
+  user-select: none;
+}
+canvas {
+  display: block;
+}
+aside,
+nav,
+footer,
+#toast,
+#tip,
+article {
+  position: fixed;
+}
+aside,
+nav,
+footer,
+#toast,
+article {
+  background: #fff9e7f5;
+  border: 3px solid #fffdf3;
+  border-radius: 22px;
+  padding: 12px 19px;
+  box-shadow:
+    0 5px 0 #61341030,
+    0 9px 24px #182b4026;
+}
+aside {
+  left: 20px;
+  top: 20px;
+}
+nav {
+  right: 20px;
+  top: 20px;
+  padding: 6px;
+}
+footer,
+#toast,
+#tip {
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+footer {
+  bottom: 18px;
+  padding: 7px;
+}
+#tip {
+  bottom: 94px;
+}
+#toast {
+  top: 22%;
+  pointer-events: none;
+}
+button,
+input,
+select {
+  font: inherit;
+  border-radius: 14px;
+  border: none;
+  background: #f2e7c9;
+  padding: 8px 13px;
+  margin: 3px;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  font-weight: bold;
+}
+button:hover,
+button:focus-visible,
+.on {
+  background: #247963;
+  color: white;
+}
+button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+b,
+h2 {
+  color: #166758;
+}
+h2 {
+  margin: 0 0 10px;
+}
+dialog {
+  background: none;
+  border: none;
+  padding: 0;
+  max-width: 96vw;
+}
+dialog::backdrop {
+  background: #143c4055;
+  backdrop-filter: blur(3px);
+}
+article {
+  position: relative;
+  width: min(490px, 94vw);
+  max-height: 88vh;
+  overflow: auto;
+  padding: 24px;
+}
+small {
+  font-size: 14px;
+}
+hr {
+  border: 1px solid #eadcb9;
+}
+progress {
+  accent-color: #52ab50;
+  height: 14px;
+  width: 115px;
+}
+#tip button {
+  background: #184e44eb;
+  color: white;
+  border: 2px solid white;
+}
+#labels {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+}
+#labels span {
+  position: absolute;
+  background: #fff9e8ec;
+  padding: 3px 11px;
+  border-radius: 18px;
+  transform: translate(-50%, -100%);
+  font-size: 14px;
+  font-weight: bold;
+  box-shadow: 0 3px 0 #42371633;
+}
+#toast:empty {
+  display: none;
+}
+@media (max-width: 850px) {
+  aside,
+  nav,
+  footer {
+    zoom: 0.76;
+  }
+  nav {
+    top: 125px;
+    right: 6px;
+  }
+  footer {
+    white-space: normal;
+    width: 94%;
+    text-align: center;
+  }
+  #tip {
+    bottom: 110px;
+  }
+}
+dialog.past {
+  margin: auto auto 2vh;
+}
+dialog.past::backdrop {
+  background: none;
+  backdrop-filter: none;
+}
+dialog.past article {
+  width: min(620px, 94vw);
+  padding: 15px 22px;
+}
+dialog.past h2 {
+  font-size: 20px;
+}
+nav {
+  font-size: 14px;
+}
+body:has(dialog.past[open]) :is(aside, nav, footer, #labels, #tip, #toast) {
+  visibility: hidden;
+}
+#lens {
+  position: fixed;
+  right: 18px;
+  bottom: 24px;
+  background: #163f36df;
+  color: white;
+  padding: 5px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+#lens button {
+  font-size: 18px;
+  line-height: 20px;
+  margin: 0;
+  padding: 7px 11px;
+  border-radius: 16px;
+}
+#lens output {
+  font: 14px Tahoma;
+  min-width: 43px;
+  text-align: center;
+}
+body:has(dialog[open]) #lens {
+  display: none;
+}
+@media (max-width: 1080px) {
+  #lens {
+    bottom: 133px;
+    right: 8px;
+    zoom: 0.85;
+  }
+}
+#local,
+#locator {
+  position: fixed;
+  left: 19px;
+  bottom: 90px;
+  background: #fffae8e8;
+  box-shadow: 0 3px 0 #6b4d332f;
+  font-size: 14px;
+}
+#locator {
+  bottom: 140px;
+  background: #135646;
+  color: white;
+}
+body:has(dialog[open]) :is(#local, #locator) {
+  display: none;
+}
+article:has(.mapspace) {
+  width: min(880px, 94vw);
+}
+.mapspace {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr;
+  gap: 18px;
+  font-size: 14px;
+}
+#directory {
+  overflow: auto;
+  max-height: 48vh;
+}
+#directory button {
+  display: block;
+  text-align: left;
+  width: 96%;
+  padding: 5px 12px;
+}
+#directory button:first-child {
+  background: #306a5c;
+  color: white;
+}
+@media (max-width: 800px) {
+  .mapspace {
+    display: block;
+  }
+  #local,
+  #locator {
+    zoom: 0.76;
+    bottom: 190px;
+  }
+  #locator {
+    bottom: 245px;
+  }
+}

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="th">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>สมุดผลผลิต • ทรงคนอง Valley</title>
+  <style>
+    body {
+      background: #faf5e6;
+      color: #204936;
+      margin: 3vw auto;
+      padding: 0 5%;
+      max-width: 960px;
+      font:
+        16px Arial,
+        sans-serif;
+    }
+    small {
+      letter-spacing: 3px;
+      font-weight: bold;
+      color: #976034;
+    }
+    h1 {
+      margin: 8px 0;
+    }
+    button {
+      background: #21513d;
+      border: none;
+      border-radius: 30px;
+      color: white;
+      padding: 9px 16px;
+      cursor: pointer;
+      float: right;
+    }
+    main {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    h2 {
+      grid-column: 1/-1;
+      border-bottom: 1px solid #cfc7ac;
+      padding-bottom: 6px;
+      font-size: 17px;
+      margin: 24px 0 0;
+    }
+    article {
+      text-align: center;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      background: radial-gradient(
+        ellipse 31% 6% at 50% 87%,
+        #75421e40,
+        transparent
+      );
+      cursor: grab;
+      touch-action: pan-y;
+    }
+    canvas:active {
+      cursor: grabbing;
+    }
+    @media (max-width: 650px) {
+      main {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      h1 {
+        font-size: 25px;
+      }
+      small {
+        letter-spacing: 1px;
+      }
+    }
+  </style>
+  <small>SONGKHANONG VALLEY</small
+  ><button>คืนมุมมอง</button>
+  <h1>สมุดผลผลิต</h1>
+  ลากซ้ายหรือขวาเพื่อหมุนดูแต่ละชิ้น
+  <main></main>
+  <script src="gallery.js"></script>
+</html>
