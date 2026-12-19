@@ -99,12 +99,14 @@ describe('zone geometry', () => {
     }
   })
   it('สวนกลาง: แปลง 12 ช่องตามผังเดิม', () => {
-    expect(farm.plots).toHaveLength(12)
+    const legacy = farm.plots.slice(0, 12)
+    expect(farm.plots).toHaveLength(18) // 12 ช่องเดิม + 6 ช่องที่ยังรก (เฟส 4)
+    expect(farm.plots.slice(12).every((p) => p.debris && !p.crop)).toBe(true)
     expect(farm.plots[0]).toEqual({ id: 'p1', at: [-2, 5.8] })
     expect(farm.plots[4].at[0]).toBeCloseTo(-3.55, 6)
     expect(farm.plots[4].at[1]).toBeCloseTo(4.28, 6)
-    expect(farm.plots.slice(1).every((p) => p.tilled && p.wet && p.stage === 3)).toBe(true)
-    expect(farm.plots.map((p) => p.crop)).toEqual([
+    expect(legacy.slice(1).every((p) => p.tilled && p.wet && p.stage === 3)).toBe(true)
+    expect(legacy.map((p) => p.crop)).toEqual([
       undefined, 'eggplant', 'eggplant', 'chili', 'chili', 'chili', 'eggplant', 'eggplant', 'eggplant', 'lemongrass', 'lemongrass', 'lemongrass',
     ])
     for (const p of farm.plots) expect(isWalkable(farm, ...p.at)).toBe(true)

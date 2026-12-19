@@ -9,7 +9,9 @@ test('เปิดเกมได้ ไม่มี error ใช้ชิ้น
   const s = await snap(page)
   expect(s.zone).toBe('z01-farm')
   expect(s.legacyPlayer).toBe(true)
-  expect(s.missingAssets).toEqual([])
+  // ชิ้นที่ยังรอฝั่งกราฟิก: เศษซากในช่องรก (วัชพืช หิน กิ่งไม้) — นอกนั้นต้องมีของจริงครบ
+  const pending = ['nature/weed', 'nature/rock', 'nature/twig']
+  expect(s.missingAssets.map((m) => `${m.category}/${m.id}`).filter((id) => !pending.includes(id))).toEqual([])
   expect(s.render.calls).toBeGreaterThan(20)
   await expect(page.getByTestId('clock')).toHaveText(/^06:\d\d$/) // ตื่น 06:00 แล้วเวลาเดินต่อ
   await expect(page.getByTestId('debug')).toHaveCount(0) // แผงทดสอบอยู่ในโหมด debug เท่านั้น
@@ -169,6 +171,7 @@ test('สลับดินแห้ง/เปียก และสร้าง
   await openGame(page)
   await page.evaluate(() => {
     window.__valley!.setPlot('p1', { tilled: true, crop: 'chili', stage: 1, wet: false }) // ต้นอ่อนในดินแห้ง
+    window.__valley!.setGate(true) // เปิดประตูน้ำ: น้ำในร่องสวนจืดพอรด
     window.__valley!.teleport(-2, 6.6)
   })
   await expect.poll(async () => (await snap(page)).target?.id).toBe('p1')

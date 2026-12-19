@@ -2,7 +2,7 @@
 //   ขวาล่าง: ใช้ (64) · เก็บ/วาง (48) · สลับเครื่องมือ (48) · สลับของ (48)   ขวาบน: กระเป๋า · แผนที่ · เมนู (44)
 // ปุ่มทุกปุ่มเรียก handlers ของ action map เดียวกับคีย์บอร์ด/จอยเกม — แผงทดสอบแสดงเฉพาะ ?debug=1
 import { CONTROLS } from '../data/controls'
-import { HUD_DEFAULTS, TOOLS, type ToolId } from '../data/hud'
+import { TOOLS, type ToolId } from '../data/hud'
 import { QUALITY_ORDER, VISUAL, type Quality } from '../data/visual'
 import { el, icon, setIcon, type IconName } from './icons'
 import type { Settings } from './settings'
@@ -32,7 +32,7 @@ export interface WheelOption {
 
 export interface Hud {
   /** นาฬิกา + น้ำขึ้นลง (hour = ชั่วโมงทศนิยมสำหรับแถบเวลาในแผงทดสอบ) */
-  setClock(text: string, hour: number, highTide: boolean): void
+  setClock(text: string, hour: number, highTide: boolean, salinity: number): void
   setDate(text: string): void
   setWeather(text: string): void
   setEnergy(energy: number, max: number): void
@@ -56,7 +56,7 @@ export interface Hud {
   wake(): void
 }
 
-const TOOL_ICON: Record<ToolId, IconName> = { hoe: 'hoe', can: 'can', sickle: 'sickle' }
+const TOOL_ICON: Record<ToolId, IconName> = { hoe: 'hoe', can: 'can', sickle: 'sickle', axe: 'axe', hammer: 'hammer' }
 
 export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): Hud {
   let vibrate = true
@@ -210,12 +210,12 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
     )
 
   const hud: Hud = {
-    setClock(text, hour, highTide) {
+    setClock(text, hour, highTide, salinity) {
       if (clock.textContent !== text) {
         clock.textContent = text
         if (document.activeElement !== slider) slider.value = String(hour)
       }
-      const t = `${highTide ? 'น้ำสูง' : 'น้ำต่ำ'} ${HUD_DEFAULTS.salinity}‰`
+      const t = `${highTide ? 'น้ำสูง' : 'น้ำต่ำ'} เค็ม ${salinity}‰`
       if (tide.textContent !== t) tide.textContent = t
     },
     setDate(text) {

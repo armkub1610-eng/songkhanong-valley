@@ -1,7 +1,8 @@
 // ประมวลผลข้ามคืน (HARVEST_PLAN 4.4): พืชโต อากาศวันใหม่ ความเสียหายจากพายุ ค่ารักษา
-import { RIPE_STAGE } from '../data/farm'
 import { WEATHER_RULES, type Weather } from '../data/weather'
 import { CALENDAR } from '../data/calendar'
+import { dateOf } from './clock'
+import { clearPlot, growOvernight } from './crops'
 import type { Wake } from './energy'
 import type { PlotState } from './plot'
 import { createRng, hashSeed } from './rng'
@@ -14,6 +15,8 @@ export interface MorningReport {
   weather: Weather
   grown: string[]
   damaged: string[]
+  /** ช่องที่พืชเหี่ยว (เปลี่ยนฤดูหรือน้ำเค็ม) */
+  wilted: string[]
   fee: number
   /** เงินจากกล่องส่งของ ถ้าเข้านอนก่อน 17:00 (ชิดยังมาเก็บตามเวลา) */
   shipped: number
@@ -27,22 +30,26 @@ export function nextMorning(state: GameState, wake: Wake): { state: GameState; r
   const weather = weatherOn(state.weatherSeed, tomorrow)
   const grown: string[] = []
   const damaged: string[] = []
+  const wilted: string[] = []
 
+  const nextSeason = dateOf(tomorrow).season
+  const seasonChanged = nextSeason !== dateOf(today).season
+  const rained = isWet(todayWeather)
   const plots = state.plots.map((p): PlotState => {
-    if (!p.crop) return { ...p, wet: false }
-    // พายุวันนี้: พืชแต่ละแปลงมีโอกาสเสียหาย (สุ่มแบบ seed ต่อวันต่อแปลง)
+    if (!p.crop) return { ...p, wet: false, wetSalt: undefined }
+    // พายุวันนี้: พืชแต่ละช่องมีโอกาสเสียหาย (สุ่มแบบ seed ต่อวันต่อช่อง)
     if (isStormy(todayWeather)) {
       const roll = createRng(hashSeed('storm', state.weatherSeed, today, p.id)).next()
       if (roll < WEATHER_RULES.stormCropDamage) {
         damaged.push(p.id)
-        return { id: p.id, tilled: false, wet: false, crop: null, stage: 0 }
+        return clearPlot(p)
       }
     }
-    // โตวันละ 1 ขั้นเฉพาะวันที่ถูกรด หรือฝน/หมอกรดให้ (เงื่อนไขความเค็มจะเพิ่มในเฟส 4)
-    const watered = p.wet || isWet(todayWeather)
-    const stage = watered && p.stage < RIPE_STAGE ? p.stage + 1 : p.stage
-    if (stage !== p.stage) grown.push(p.id)
-    return { ...p, stage, wet: isWet(weather) } // เช้าวันฝนดินเปียกเอง
+    // โตวันละ 1 เฉพาะวันที่ได้น้ำและน้ำไม่เค็มเกินเกณฑ์ของพืช; เปลี่ยนฤดู/เค็มจัดติดกัน → เหี่ยว
+    const r = growOvernight(p, { rained, nextSeason, seasonChanged })
+    if (r.grew) grown.push(p.id)
+    if (r.wilted) wilted.push(p.id)
+    return { ...r.plot, wet: isWet(weather) && !r.plot.withered } // เช้าวันฝนดินเปียกเอง (น้ำจืด)
   })
 
   // นอนก่อน 17:00: รอบเก็บของของวันนี้ยังเกิดขึ้นตามปกติ
@@ -57,6 +64,6 @@ export function nextMorning(state: GameState, wake: Wake): { state: GameState; r
       plots,
       shipping: pickup.shipping,
     },
-    report: { dayIndex: tomorrow, weather, grown, damaged, fee: wake.fee, shipped: pickup.paid },
+    report: { dayIndex: tomorrow, weather, grown, damaged, wilted, fee: wake.fee, shipped: pickup.paid },
   }
 }

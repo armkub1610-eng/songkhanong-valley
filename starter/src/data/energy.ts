@@ -6,7 +6,7 @@ export const ENERGY = {
   perGoldenSeed: 10,
   hardMax: 200,
   fatigueMax: 100,
-  toolCost: { hoe: 2, can: 2, sickle: 2 } as Record<ToolId, number>,
+  toolCost: { hoe: 2, can: 2, sickle: 2, axe: 3, hammer: 3 } as Record<ToolId, number>,
   /** หว่านเมล็ด 1 ช่อง */
   sowCost: 1,
   /** พลังหมดแล้วยังฝืนทำ: ความล้าเพิ่มต่อครั้ง */

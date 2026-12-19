@@ -1,8 +1,6 @@
 // ไอคอน SVG ชั่วคราวของ HUD (วาดเป็นเส้นทางง่าย ๆ) — จะเปลี่ยนไปใช้ชุด ui/icons เมื่อทีมภาพส่งเข้ามา
 const SVG = 'http://www.w3.org/2000/svg'
 
-export const TOOL_ICONS = { hoe: 'hoe', can: 'can', sickle: 'sickle' } as const
-
 export const ICON_PATHS = {
   bolt: 'M9.5 0 3 9h4l-1 7 7-10H8.5z',
   sprout: 'M8 16V9C8 6 6 4 2 4c0 3 2 5 6 5m0 0c0-3 2-6 6-6 0 4-2 6-6 6',
@@ -18,6 +16,9 @@ export const ICON_PATHS = {
   stow: 'M7 1h2v6h3l-4 4-4-4h3zM2 11h2v2h8v-2h2v4H2z',
   run: 'M9.5 2.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0zM4 6l3-1.5 2.5 1L11 8l2.5.5-.3 1.5-3.2-.6-1-1.4-.8 2.3 2 2.2V16h-1.6v-2.9L6.6 11l-.9 2.6-3.6-.8.3-1.5 2.3.5L6.2 7 4.6 7.7 4 9.5 2.5 9z',
   crop: 'M8 2c1 0 1.5.8 1.5 1.5C12 4 13.5 6.5 13.5 9a5.5 5.5 0 0 1-11 0C2.5 6.5 4 4 6.5 3.5 6.5 2.8 7 2 8 2z',
+  axe: 'M3 14.5 9.2 5.4 7.6 3.8 9.5 1.5l5 5-2.3 1.9-1.6-1.6L4.5 16z',
+  hammer: 'M2 3h8l2 2v2H9.5v8h-2V7H2z',
+  gate: 'M2 2h2v12H2zm10 0h2v12h-2zM4 4h8v2H4zm0 4h8v2H4z',
   hand: 'M6 1.5a1.2 1.2 0 0 1 2.4 0V7l.6-.3V3.2a1.1 1.1 0 0 1 2.2 0v4l.5-.1V5a1.1 1.1 0 0 1 2.2 0v5.2c0 3-2 5.3-5 5.3-2.4 0-3.6-1-4.9-3.2L2.2 9.3a1.2 1.2 0 0 1 2-1.3L6 10z',
 } as const
 export type IconName = keyof typeof ICON_PATHS

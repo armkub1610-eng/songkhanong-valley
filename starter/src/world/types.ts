@@ -40,7 +40,8 @@ export interface ZoneMarker {
   /** ระยะที่ป้ายเริ่มแสดง (ค่าตั้งต้น 3.2 ตามเกมต้นฉบับ) */
   range?: number
   /** จุดที่กดใช้ได้: sleep = เข้านอน/สมุดบันทึกข้างเตียง, ship = กล่องส่งของ, shop = ร้านค้า */
-  action?: 'sleep' | 'ship' | 'shop'
+  /** gate = ประตูน้ำ (เปิด/ปิด), chest = หีบเครื่องมือ */
+  action?: 'sleep' | 'ship' | 'shop' | 'gate' | 'chest'
 }
 
 export interface ZonePlot {
@@ -50,6 +51,8 @@ export interface ZonePlot {
   stage?: number
   tilled?: boolean
   wet?: boolean
+  /** เศษซากที่ต้องเก็บก่อนไถ */
+  debris?: 'weed' | 'stone' | 'twig'
 }
 
 export interface ZoneExit {
