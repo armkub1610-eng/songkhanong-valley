@@ -175,8 +175,9 @@ describe('ร้านของชำ (8.3 / CAST_AND_TOWN)', () => {
   })
   it('ทุกพืชในตารางมีทั้งผลผลิตและเมล็ดในบัญชีของ', () => {
     for (const c of CROPS) {
-      expect(ITEMS[c.id]).toMatchObject({ kind: 'crop', sell: c.sell })
       expect(ITEMS[seedId(c.id)]).toMatchObject({ kind: 'seed', crop: c.id })
+      if (c.kind === 'fodder') expect(ITEMS[c.id]).toBeUndefined() // หญ้าเข้าไซโล ไม่เป็นของในกระเป๋า
+      else expect(ITEMS[c.id]).toMatchObject({ kind: c.kind === 'flower' ? 'flower' : 'crop', sell: c.sell })
     }
   })
 })

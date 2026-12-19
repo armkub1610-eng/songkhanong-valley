@@ -1,11 +1,12 @@
 // ไฟล์เซฟรุ่น 3 + ย้ายเซฟรุ่น 1–2 ของเกมต้นฉบับ (HARVEST_PLAN 13.4) — ฟังก์ชันล้วน ทดสอบได้
 import { MONEY } from '../data/energy'
 import { SEED_CROPS } from '../data/farm'
-import { BAG_SIZES } from '../data/items'
+import { BAG_SIZES, START_KIT } from '../data/items'
 import { createVitals } from './energy'
 import { addToBag, createInventory, type Inventory } from './inventory'
 import type { PlotState } from './plot'
 import { hashSeed } from './rng'
+import { createGate } from './salinity'
 import { createShipping, putInBox } from './shipping'
 import type { GameState } from './state'
 
@@ -44,6 +45,10 @@ export function validateSave(raw: unknown): SaveV3 {
   if (!isObj(s.vitals)) throw new SaveError('เซฟเสียหาย: ไม่มีพลัง')
   for (const k of ['energy', 'energyMax', 'fatigue']) num(s.vitals[k], k)
   upgradeEarlyV3(s)
+  // ฟิลด์ที่เพิ่มในเฟส 4: เซฟก่อนหน้าได้ค่าเริ่มต้น
+  if (!isObj(s.gate)) s.gate = createGate()
+  if (!Array.isArray(s.chest)) s.chest = [...START_KIT.chest]
+  if (typeof s.hay !== 'number') s.hay = 0
   if (!isObj(s.hearts)) throw new SaveError('เซฟเสียหาย: หัวใจ')
   const inv = s.inventory
   if (!isObj(inv) || !(String(inv.size) in BAG_SIZES)) throw new SaveError('เซฟเสียหาย: กระเป๋า')
@@ -148,6 +153,10 @@ export function migrateV2(raw: unknown, savedAt = new Date().toISOString()): Sav
     money: Math.max(0, Math.floor(num(old.cash ?? 0, 'cash'))) + MONEY.migrationBonus,
     inventory,
     shipping: putInBox(createShipping(), overflow),
+    // ประตูน้ำ: เซฟเดิม open = เปิดประตูแล้ว, quest ≥ 2 = ไล่น้ำเค็มแล้ว, extra = จำนวนประตูที่ซ่อม
+    gate: { open: !!old.open, flushed: !!old.open || Number(old.quest) >= 2, repaired: Math.max(0, Math.floor(Number(old.extra) || 0)) },
+    chest: [...START_KIT.chest],
+    hay: 0,
     plots,
     player: { zone: 'z01-farm', x: num(old.x ?? 0, 'x'), z: num(old.z ?? 6, 'z') },
     hearts,

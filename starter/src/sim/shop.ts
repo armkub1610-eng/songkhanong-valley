@@ -1,8 +1,9 @@
 // ร้านค้า: เวลาเปิดปิด วันหยุด สต็อกตามฤดู และการซื้อ (HARVEST_PLAN 8.3, CAST_AND_TOWN หัวข้อ 3)
 import { WEEKDAY_NAME, type Season } from '../data/calendar'
-import { BAG_SIZES, BASKET, CROPS, ITEMS, SEEDS_PER_POUCH, seedId, type BagSize } from '../data/items'
+import { BAG_SIZES, BASKET, ITEMS, SEEDS_PER_POUCH, seedId, type BagSize } from '../data/items'
 import type { ShopDef } from '../data/shops'
 import { dateOf, isFestival } from './clock'
+import { grocerySeeds } from './crops'
 import { canFit, addToBag, hasBasket, nextBag, upgradeBag, type Inventory } from './inventory'
 
 export function isOpen(shop: ShopDef, dayIndex: number, minute: number): boolean {
@@ -29,9 +30,9 @@ export interface Offer {
   single?: boolean
 }
 
-/** สินค้าร้านของชำ: เมล็ดตามฤดู + กระเป๋าใบถัดไป + ตะกร้า (ถ้ายังไม่มี) */
-export function groceryOffers(season: Season, inv: Inventory): Offer[] {
-  const offers: Offer[] = CROPS.filter((c) => c.season === season).map((c) => ({
+/** สินค้าร้านของชำ: เมล็ดตามฤดู (รวมพืชที่ปลดล็อกจากสมุดของที่เคยส่ง) + กระเป๋าใบถัดไป + ตะกร้า (ถ้ายังไม่มี) */
+export function groceryOffers(season: Season, inv: Inventory, shipped: Record<string, number> = {}): Offer[] {
+  const offers: Offer[] = grocerySeeds(season, shipped).map((c) => ({
     id: seedId(c.id),
     name: `ซองเมล็ด${c.name} (${SEEDS_PER_POUCH} เมล็ด)`,
     price: c.seedPrice,

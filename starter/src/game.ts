@@ -5,8 +5,9 @@ import { createFollowCamera } from './camera/followCamera'
 import { CALENDAR } from './data/calendar'
 import { CONTROLS, TOOL_USE } from './data/controls'
 import { ENERGY, MONEY } from './data/energy'
+import { CROP } from './data/crops'
 import { HUD_DEFAULTS, TOOLS, type ToolId } from './data/hud'
-import { BAG_SIZES, BASKET, ITEMS, itemName } from './data/items'
+import { BAG_SIZES, BASKET, ITEMS, START_KIT, itemName } from './data/items'
 import { FIXED_DT, PLAYER } from './data/player'
 import { SHIPPING, SHOPS } from './data/shops'
 import { VISUAL, type Quality } from './data/visual'
@@ -22,8 +23,9 @@ import { buildZone } from './render/zoneView'
 import { advanceClock, dateOf, dayIndexOf, formatDate, formatTime, hourOf, type Clock } from './sim/clock'
 import { tide } from './sim/daylight'
 import { addFatigue, collapse, condition, createVitals, sleep, spendForTool, type Wake } from './sim/energy'
-import { NEED_HINT, plotNeed, sowPlot, useToolOnPlot } from './sim/farm'
+import { needHint, plotNeed, sowPlot, useToolOnPlot } from './sim/farm'
 import {
+  addTool,
   basketCount,
   consumeHand,
   createInventory,
@@ -33,6 +35,7 @@ import {
   holdItem,
   holdTool,
   pickUp,
+  removeTool,
   selectTool,
   stowHand,
   takeHand,
@@ -43,6 +46,7 @@ import { speedForStrength } from './sim/movement'
 import { nextMorning, type MorningReport } from './sim/overnight'
 import { createPlot, type PlotState } from './sim/plot'
 import { hashSeed } from './sim/rng'
+import { createGate, salinity, toggleGate } from './sim/salinity'
 import { boxValue, canShip, createShipping, pickupIfDue, putInBox } from './sim/shipping'
 import { BUY_ERROR_TEXT, buy, groceryOffers, isOpen, shopSign } from './sim/shop'
 import type { SaveV3 } from './sim/save'
@@ -88,7 +92,9 @@ interface GroundItem {
 }
 
 const RANGE = { plot: PLAYER.interactRange, npc: 1.85, item: 1.2, spot: 1.6 } as const
-const TOOL_CLIP: Record<ToolId | 'sow', string> = { hoe: 'hoe', sow: 'hold', can: 'can', sickle: 'sickle' }
+const TOOL_CLIP: Record<ToolId | 'sow', string> = { hoe: 'hoe', sow: 'sow', can: 'can', sickle: 'sickle', axe: 'axe', hammer: 'hammer' }
+/** หว่านทีเดียวรอบช่องเป้า 3×3 (ระยะระหว่างช่อง ≤ 1.6 หน่วย) */
+const SOW_REACH = 1.6
 
 export async function createGame(opts: GameOptions = {}) {
   const canvas = document.querySelector<HTMLCanvasElement>('#scene')!
@@ -120,6 +126,12 @@ export async function createGame(opts: GameOptions = {}) {
     inventory: createInventory(),
     /** กล่องส่งของ (sim/shipping) */
     shipping: createShipping(),
+    /** ประตูน้ำของสวน (sim/salinity) */
+    gate: createGate(),
+    /** หีบเครื่องมือที่บ้าน */
+    chest: [...START_KIT.chest] as string[],
+    /** หญ้าแห้งในไซโล */
+    hay: 0,
     ground: [] as GroundItem[],
     target: null as Target | null,
     running: false,
@@ -129,6 +141,8 @@ export async function createGame(opts: GameOptions = {}) {
   let lastReport: MorningReport | null = null
   const hour = () => hourOf(state.clock)
   const weatherToday = (): Weather => state.forcedWeather ?? weatherOn(state.weatherSeed, state.clock.dayIndex)
+  /** ความเค็มของน้ำในร่องสวนตอนนี้ (‰) */
+  const saltNow = () => salinity(state.gate, state.clock.dayIndex, state.clock.minute, weatherToday())
   let settings = loadSettings()
   let groundSeq = 0
   /** ตัวนับการกระทำ (ใช้ตรวจว่าไม่มีการกดพลาดระหว่างเดินกับกดปุ่ม) */
@@ -137,7 +151,7 @@ export async function createGame(opts: GameOptions = {}) {
   const plotViews = new Map<string, PlotView>()
   const plotNumber = new Map<string, number>()
   zone.plots.forEach((p, i) => {
-    state.plots.set(p.id, createPlot(p.id, p.crop ?? null, p.stage ?? 0, p.tilled, p.wet))
+    state.plots.set(p.id, { ...createPlot(p.id, p.crop ?? null, p.stage ?? 0, p.tilled, p.wet), debris: p.debris ?? null })
     plotNumber.set(p.id, i + 1)
     const pv = createPlotView(p.id, p.at[0], p.at[1], i, view.root)
     pv.sync(state.plots.get(p.id)!)
@@ -303,11 +317,10 @@ export async function createGame(opts: GameOptions = {}) {
         best = t
       }
     }
-    // ลำดับความสำคัญ: ของบนพื้น → คน → แปลง (ของที่วางบนแปลงต้องหยิบได้ก่อน)
+    // ลำดับความสำคัญ: ของบนพื้น → คนหรือจุดใช้งาน (เอาอันที่ใกล้กว่า) → แปลง
     for (const g of state.ground) consider({ kind: 'item', id: g.id, x: g.x, z: g.z }, RANGE.item)
     if (best) return best
     for (const n of npcs) consider({ kind: 'npc', id: n.id, x: n.obj.position.x, z: n.obj.position.z }, RANGE.npc)
-    if (best) return best
     for (const m of spots) consider({ kind: 'spot', id: m.key, x: m.at[0], z: m.at[1] }, RANGE.spot)
     if (best) return best
     for (const pv of plotViews.values()) consider({ kind: 'plot', id: pv.id, x: pv.position.x, z: pv.position.z }, RANGE.plot)
@@ -372,30 +385,46 @@ export async function createGame(opts: GameOptions = {}) {
     const need = plotNeed(p)
     if (!need) return hud.toast('กำลังโต รอให้สุกก่อน')
     const cost = toolCostMultiplier(weatherToday())
+    const setPlot = (id: string, next: PlotState) => {
+      state.plots.set(id, next)
+      plotViews.get(id)!.sync(next)
+    }
     if (need === 'sow') {
-      // หว่าน: ต้องถือเมล็ดไว้ในมือ (เมล็ดเป็นของ ไม่ใช่เครื่องมือ)
+      // หว่าน: ต้องถือเมล็ดไว้ในมือ — หว่านทีเดียวได้ทุกช่องที่ไถแล้วในระยะ 3×3 รอบช่องเป้า (ใช้เมล็ดช่องละ 1)
       const h = inv().handItem
       const def = h ? ITEMS[h.id] : undefined
-      if (!h || def?.kind !== 'seed' || !def.crop) return hud.toast(NEED_HINT.sow)
+      if (!h || def?.kind !== 'seed' || !def.crop) return hud.toast(needHint('sow'))
       const crop = def.crop
+      const season = dateOf(state.clock.dayIndex).season
+      const first = sowPlot(p, crop, season)
+      if (!first.ok) return hud.toast(first.message)
       faceTo(t.x, t.z)
       const spend = spendForTool(state.vitals, 'sow', cost)
       state.vitals = spend.vitals
       if (spend.strained && !spend.collapsed) hud.toast('หมดแรงแล้ว ฝืนทำจะล้าสะสม')
       startUse('sow', () => {
         if (spend.collapsed) pendingCollapse = true
-        const r = sowPlot(state.plots.get(t.id)!, crop)
-        if (!r.ok) return
-        state.plots.set(t.id, r.plot)
-        plotViews.get(t.id)!.sync(r.plot)
-        setInventory(consumeHand(inv()))
-        hud.toast(r.message)
+        const around = [...plotViews.values()]
+          .filter((pv) => Math.abs(pv.position.x - t.x) <= SOW_REACH && Math.abs(pv.position.z - t.z) <= SOW_REACH)
+          .sort((a, b) => Math.hypot(a.position.x - t.x, a.position.z - t.z) - Math.hypot(b.position.x - t.x, b.position.z - t.z))
+        let sown = 0
+        for (const pv of around) {
+          if (!inv().handItem || inv().handItem!.id !== h.id) break
+          const r = sowPlot(state.plots.get(pv.id)!, crop, season)
+          if (!r.ok) continue
+          setPlot(pv.id, r.plot)
+          setInventory(consumeHand(inv()))
+          sown++
+        }
+        hud.toast(sown > 1 ? `ปลูก${CROP[crop].name} ${sown} ช่อง` : first.message)
+        refreshTarget()
       })
       return
     }
-    if (inv().handTool !== need) return hud.toast(NEED_HINT[need])
-    // เก็บผล: ต้องมีที่รับ (มือ/กระเป๋า/ตะกร้า) ก่อนลงเคียว
-    if (need === 'sickle' && pickUp(inv(), p.crop!).left > 0) return hud.toast('มือและกระเป๋าเต็ม เก็บของหรือใส่กล่องส่งของก่อน')
+    if (inv().handTool !== need) return hud.toast(needHint(need))
+    // เก็บผล: ต้องมีที่รับ (มือ/กระเป๋า/ตะกร้า) ก่อนลงเคียว (หญ้าเข้าไซโล ต้นเหี่ยวตัดทิ้งได้เลย)
+    const yields = need === 'sickle' && p.crop && !p.withered && CROP[p.crop]?.kind !== 'fodder'
+    if (yields && pickUp(inv(), p.crop!).left > 0) return hud.toast('มือและกระเป๋าเต็ม เก็บของหรือใส่กล่องส่งของก่อน')
     faceTo(t.x, t.z)
     const tool = need
     // หักพลังตามเครื่องมือ (ฝน/หมอกเปลืองขึ้น); พลังหมดแล้วฝืน = ความล้าสะสม ถึง 100 หมดสติ
@@ -404,15 +433,22 @@ export async function createGame(opts: GameOptions = {}) {
     if (spend.strained && !spend.collapsed) hud.toast('หมดแรงแล้ว ฝืนทำจะล้าสะสม')
     startUse(tool, () => {
       if (spend.collapsed) pendingCollapse = true
-      const r = useToolOnPlot(state.plots.get(t.id)!, tool)
-      state.plots.set(t.id, r.plot)
-      plotViews.get(t.id)!.sync(r.plot)
+      const salt = saltNow()
+      const r = useToolOnPlot(state.plots.get(t.id)!, tool, salt)
+      setPlot(t.id, r.plot)
       let message = r.message
-      if (r.harvested) {
-        const got = pickUp(inv(), r.harvested)
+      if (tool === 'can' && r.ok && r.plot.crop && salt > (CROP[r.plot.crop]?.saltLimit ?? 99))
+        message = `รดแล้ว แต่น้ำเค็ม ${salt}‰ เกินที่${CROP[r.plot.crop].name}ทนได้ วันนี้จะไม่โต` // บอกเหตุผลให้ผู้เล่นรู้ในเกม
+      if (r.hay) {
+        state.hay += r.hay
+        message += ` (ไซโล ${state.hay})`
+      }
+      if (r.item) {
+        const got = pickUp(inv(), r.item)
         setInventory(got.inv)
         if (got.where === 'bag') message += ' · เก็บเข้ากระเป๋า'
         else if (got.where === 'basket') message += ` · ใส่ตะกร้า (${basketCount(got.inv)}/${BASKET.capacity})`
+        else if (got.where === 'none') message += ' · มือและกระเป๋าเต็ม ของหล่นหาย'
       }
       hud.toast(message)
       refreshTarget()
@@ -423,6 +459,13 @@ export async function createGame(opts: GameOptions = {}) {
     const action = spots.find((m) => m.key === key)?.action
     if (action === 'sleep') return openBed()
     if (action === 'shop') return openShop()
+    if (action === 'chest') return openChest()
+    if (action === 'gate') {
+      // ประตูน้ำ: เปิดให้น้ำไหลตามน้ำขึ้นลง / ปิดเพื่อกักน้ำที่มีอยู่
+      state.gate = toggleGate(state.gate)
+      refreshStatus()
+      return hud.toast(`${state.gate.open ? 'เปิดประตูน้ำ' : 'ปิดประตูน้ำ กักน้ำไว้'} · น้ำในร่องสวนเค็ม ${saltNow()}‰`)
+    }
     if (action === 'ship') {
       const h = inv().handItem
       if (h?.id === BASKET.id && basketCount(inv()) > 0) {
@@ -464,8 +507,10 @@ export async function createGame(opts: GameOptions = {}) {
     raycaster.setFromCamera(ndc, camera)
     let hit: Target | null = null
     let hitD = Infinity
+    // แปลง: นับเฉพาะการแตะที่แผ่นดินของช่อง (ต้นพืช/เศษซากสูง ๆ จะได้ไม่บังคนที่ยืนอยู่ข้างหลัง)
     const test = (obj: THREE.Object3D, t: Target) => {
-      const h = raycaster.intersectObject(obj, true)[0]
+      const hits = raycaster.intersectObject(obj, true)
+      const h = t.kind === 'plot' ? hits.find((x) => x.object.userData.plotId) : hits[0]
       if (h && h.distance < hitD) {
         hitD = h.distance
         hit = t
@@ -549,6 +594,40 @@ export async function createGame(opts: GameOptions = {}) {
       true,
     )
   }
+  /** หีบเครื่องมือที่บ้าน: เก็บเครื่องมือที่ไม่ได้พก (ช่องเครื่องมือในกระเป๋ามีจำกัด) */
+  const openChest = () => {
+    const label = (t: string) => TOOLS.find((x) => x.id === t)?.label ?? t
+    panel.open('หีบเครื่องมือ', (body) => {
+      body.append(el('h3', { textContent: 'ในหีบ (แตะเพื่อหยิบ)' }))
+      const inChest = el('div', { className: 'hud-panel-row', testid: 'chest-list' })
+      if (!state.chest.length) inChest.append(el('span', { textContent: 'หีบว่าง' }))
+      state.chest.forEach((t) => {
+        const b = el('button', { type: 'button', testid: `chest-take-${t}` }, [icon(t as IconName), el('span', { textContent: label(t) })])
+        b.addEventListener('click', () => {
+          const r = addTool(inv(), t)
+          if (!r.ok) return hud.toast('ช่องเครื่องมือเต็ม เก็บชิ้นอื่นใส่หีบก่อน')
+          state.chest = state.chest.filter((x) => x !== t)
+          setInventory(r.inv)
+          openChest()
+        })
+        inChest.append(b)
+      })
+      body.append(inChest, el('h3', { textContent: 'ที่พกอยู่ (แตะเพื่อเก็บใส่หีบ)' }))
+      const carried = el('div', { className: 'hud-panel-row' })
+      for (const t of [inv().handTool, ...inv().tools].filter((x): x is string => !!x)) {
+        const b = el('button', { type: 'button', testid: `chest-store-${t}` }, [icon(t as IconName), el('span', { textContent: label(t) })])
+        b.addEventListener('click', () => {
+          const r = removeTool(inv(), t)
+          if (!r.ok) return
+          state.chest = [...state.chest, t]
+          setInventory(r.inv)
+          openChest()
+        })
+        carried.append(b)
+      }
+      body.append(carried)
+    })
+  }
   /** กล่องส่งของ: ดูของที่รอเก็บและสมุดของที่เคยส่ง */
   const openBox = () => {
     panel.open('กล่องส่งของ', (body) => {
@@ -570,7 +649,7 @@ export async function createGame(opts: GameOptions = {}) {
     if (!isOpen(shop, state.clock.dayIndex, state.clock.minute)) return hud.toast(shopSign(shop))
     panel.open(`${shop.name} · ${shop.owner}`, (body) => {
       body.append(el('p', { textContent: `เงินของคุณ ${state.money} ฿ · ${shopSign(shop)}`, testid: 'shop-money' }))
-      for (const offer of groceryOffers(dateOf(state.clock.dayIndex).season, inv())) {
+      for (const offer of groceryOffers(dateOf(state.clock.dayIndex).season, inv(), state.shipping.shipped)) {
         const qty = offer.single ? 1 : (shopQty.get(offer.id) ?? 1)
         const total = offer.price * qty
         const have = 'item' in offer.give ? countOfItem(offer.give.item) : 0
@@ -650,7 +729,7 @@ export async function createGame(opts: GameOptions = {}) {
 
   // ---------- UI ----------
   const refreshStatus = () => {
-    hud.setClock(formatTime(state.clock.minute), hour(), tide(hour()) > 0)
+    hud.setClock(formatTime(state.clock.minute), hour(), tide(hour()) > 0, saltNow())
     hud.setDate(formatDate(state.clock.dayIndex))
     hud.setWeather(WEATHER_NAME[weatherToday()])
     hud.setMoney(state.money)
@@ -670,6 +749,9 @@ export async function createGame(opts: GameOptions = {}) {
     money: state.money,
     inventory: structuredClone(state.inventory),
     shipping: structuredClone(state.shipping),
+    gate: { ...state.gate },
+    chest: [...state.chest],
+    hay: state.hay,
     plots: [...state.plots.values()].map((p) => ({ ...p })),
     player: { zone: zone.id, x: curr.x, z: curr.z },
     hearts: { ...state.hearts },
@@ -682,6 +764,9 @@ export async function createGame(opts: GameOptions = {}) {
     state.vitals = { ...g.vitals }
     state.money = g.money
     state.shipping = structuredClone(g.shipping)
+    state.gate = { ...g.gate }
+    state.chest = [...g.chest]
+    state.hay = g.hay
     state.hearts = { ...g.hearts }
     for (const p of g.plots) {
       if (!state.plots.has(p.id)) continue
@@ -708,11 +793,12 @@ export async function createGame(opts: GameOptions = {}) {
     autosave() // autosave ตอนเช้า
     const grew = report.grown.length ? ` · พืชโต ${report.grown.length} แปลง` : ''
     const lost = report.damaged.length ? ` · พายุทำพืชเสียหาย ${report.damaged.length} แปลง` : ''
+    const wilt = report.wilted.length ? ` · พืชเหี่ยว ${report.wilted.length} ช่อง (ตัดทิ้งด้วยเคียว)` : ''
     const sold = report.shipped ? ` · ${SHIPPING.collector}เก็บของไปแล้ว ได้ ${report.shipped} ฿` : ''
     hud.toast(
       reason === 'collapse'
         ? `หมดสติ… ตื่นที่คลินิก เสียค่ารักษา ${report.fee} ฿`
-        : `${formatDate(report.dayIndex)} · ${WEATHER_NAME[report.weather]}${grew}${lost}${sold}`,
+        : `${formatDate(report.dayIndex)} · ${WEATHER_NAME[report.weather]}${grew}${wilt}${lost}${sold}`,
     )
   }
   const passOut = () => {
@@ -1050,6 +1136,10 @@ export async function createGame(opts: GameOptions = {}) {
         wetWeather: isWet(weatherToday()),
         vitals: { ...state.vitals, condition: condition(state.vitals) },
         money: state.money,
+        salinity: saltNow(),
+        gate: { ...state.gate },
+        chest: [...state.chest],
+        hay: state.hay,
         lastReport,
         player: { x: curr.x, y: curr.y, z: curr.z, speed, heading, strength, running: state.running },
         camera: {
@@ -1127,6 +1217,11 @@ export async function createGame(opts: GameOptions = {}) {
     setHour,
     setQuality,
     setTool,
+    /** ตั้งประตูน้ำตรง ๆ (เฉพาะเทสต์/ดีบัก) */
+    setGate(open: boolean, flushed = open) {
+      state.gate = { ...state.gate, open, flushed }
+      refreshStatus()
+    },
     /** ตั้งกระเป๋าตรง ๆ (เฉพาะเทสต์/ดีบัก) */
     setInventory: (next: Inventory) => setInventory(structuredClone(next)),
     /** ---- ดีบัก/เทสต์เฟส 2 ---- */
@@ -1146,7 +1241,8 @@ export async function createGame(opts: GameOptions = {}) {
     },
     /** ตั้งสถานะแปลงตรง ๆ (เฉพาะเทสต์/ดีบัก) */
     setPlot(id: string, patch: Partial<PlotState>) {
-      const p = { ...state.plots.get(id)!, ...patch }
+      // ตั้ง stage โดยไม่ระบุ growth: ให้ประมาณวันโตจากระยะใหม่
+      const p = { ...state.plots.get(id)!, ...('stage' in patch && !('growth' in patch) ? { growth: undefined } : {}), ...patch }
       state.plots.set(id, p)
       plotViews.get(id)!.sync(p)
       refreshTarget()

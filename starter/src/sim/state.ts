@@ -1,8 +1,10 @@
 // สถานะเกมฝั่งกติกา (serializable ทั้งก้อน = เนื้อของไฟล์เซฟ) — ไม่มี three.js / DOM
 import { MONEY } from '../data/energy'
 import { createClock, type Clock } from './clock'
+import { START_KIT } from '../data/items'
 import { createVitals, type Vitals } from './energy'
 import { createInventory, type Inventory } from './inventory'
+import { createGate, type WaterGate } from './salinity'
 import { createShipping, type Shipping } from './shipping'
 import type { PlotState } from './plot'
 
@@ -16,6 +18,12 @@ export interface GameState {
   inventory: Inventory
   /** กล่องส่งของและสมุดของที่เคยส่ง (5.5) */
   shipping: Shipping
+  /** ประตูน้ำของสวน (ระบบน้ำเค็ม) */
+  gate: WaterGate
+  /** หีบเครื่องมือที่บ้าน (5.2) */
+  chest: string[]
+  /** ไซโล: จำนวนหญ้าแห้ง */
+  hay: number
   plots: PlotState[]
   player: { zone: string; x: number; z: number }
   /** หัวใจคู่จีบ 0–700 (ย้ายจากเซฟเดิม ×7 — ระบบจริงมาในเฟส 9) */
@@ -30,6 +38,9 @@ export function createNewGame(plots: PlotState[], zone: string, x: number, z: nu
     money: MONEY.start,
     inventory: createInventory(),
     shipping: createShipping(),
+    gate: createGate(),
+    chest: [...START_KIT.chest],
+    hay: 0,
     plots: plots.map((p) => ({ ...p })),
     player: { zone, x, z },
     hearts: {},

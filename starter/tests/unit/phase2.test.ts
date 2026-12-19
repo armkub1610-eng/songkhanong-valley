@@ -149,8 +149,8 @@ describe('ข้ามคืน (4.4)', () => {
     const { state, report } = nextMorning(s0, wakeFull(s0))
     expect(state.clock).toEqual({ dayIndex: 3, minute: 360 })
     const by = Object.fromEntries(state.plots.map((p) => [p.id, p]))
-    expect(by.p2.stage).toBe(1) // รดแล้ว → โต
-    expect(by.p3.stage).toBe(2) // ไม่ได้รด → ไม่โต
+    expect(by.p2.growth).toBe(1) // รดแล้ว → โต 1 วัน
+    expect(by.p3.growth).toBe(6) // ไม่ได้รด → ไม่โต (มะเขือระยะ 2 ≈ วันที่ 6 จาก 9)
     expect(by.p4.stage).toBe(3) // สุกแล้วไม่เกิน
     expect(state.plots.every((p) => !p.wet)).toBe(true)
     expect(report.grown).toEqual(['p2'])
@@ -161,7 +161,7 @@ describe('ข้ามคืน (4.4)', () => {
     const seed = seedWith(2, 'rain')
     const s0 = { ...fresh(seed), clock: { dayIndex: 2, minute: 1300 } }
     const { state } = nextMorning(s0, wakeFull(s0))
-    expect(state.plots.find((p) => p.id === 'p3')!.stage).toBe(3) // ฝนรดให้
+    expect(state.plots.find((p) => p.id === 'p3')!.growth).toBe(7) // ฝนรดให้ → โตโดยไม่ต้องรด
     const seed2 = seedWith(3, 'rain')
     const s1 = { ...fresh(seed2), clock: { dayIndex: 2, minute: 1300 } }
     expect(nextMorning(s1, wakeFull(s1)).state.plots.filter((p) => p.crop).every((p) => p.wet)).toBe(true)
@@ -200,7 +200,9 @@ describe('ข้ามคืน (4.4)', () => {
       expect(validateSave(JSON.parse(JSON.stringify(toSave(s)))).state.clock.dayIndex).toBe(i + 1)
     }
     expect(dateOf(s.clock.dayIndex)).toMatchObject({ year: 1, season: 'summer', day: 1 })
-    expect(s.plots.filter((p) => p.crop).every((p) => p.stage === 3)).toBe(true)
+    // พริกเป็นพืชฤดูร้อน → อยู่ต่อและสุก; มะเขือ (พืชฤดูใบไม้ร่วง) เหี่ยวตอนเปลี่ยนฤดู
+    expect(s.plots.filter((p) => p.crop === 'chili').every((p) => p.stage === 3 && !p.withered)).toBe(true)
+    expect(s.plots.find((p) => p.crop === 'eggplant')!.withered).toBe(true)
   })
 })
 
