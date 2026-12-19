@@ -173,7 +173,8 @@ function poseTool(root: THREE.Object3D, rig: CharacterRig, clip: string, t: numb
       // 0.6 วินาทีแรกเหวี่ยงจากหลังไปหน้า แล้วถือคันค้างโยกเบา ๆ
       const cast = Math.min(1, t / 0.6)
       const eased = cast * cast * (3 - 2 * cast)
-      both(-2.7 + eased * 1.55 + (cast >= 1 ? 0.05 * Math.sin(t * 2.2) : 0))
+      // จบที่ −0.45: คันเบ็ดเอนไปข้างหน้าราว 40° สายห้อยลงหน้าตัว
+      both(-2.7 + eased * 2.25 + (cast >= 1 ? 0.05 * Math.sin(t * 2.2) : 0))
       root.rotation.x += cast >= 1 ? -0.06 : (1 - eased) * -0.18
       break
     }
@@ -193,7 +194,8 @@ export function holdLegacy(character: THREE.Object3D, item: THREE.Object3D): boo
   if (character.userData.kind !== 'character' || !rig) return false
   rig.arms[0].add(item)
   const asset = item.userData.asset as { category: string; id: string } | undefined
-  if (asset?.category === 'tools' && asset.id !== 'can') {
+  const handled = (asset?.category === 'tools' && asset.id !== 'can') || (asset?.category === 'gear' && asset.id === 'rod')
+  if (handled) {
     // เครื่องมือมีด้าม (จุดกำเนิดที่จุดจับ ด้ามชี้ +Y): จับที่มือ ให้ด้ามชี้ไปข้างหน้าเฉียงขึ้น คมหันลง
     item.position.set(-0.02, -0.5, 0.08)
     item.rotation.set(1.25, 0, 0)

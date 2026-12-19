@@ -16,5 +16,6 @@ export interface ArtModule {
 export const artModules: Record<string, ArtModule> = {
   characters,
   flowers,
+  gear: tools.gear,
   tools,
 }

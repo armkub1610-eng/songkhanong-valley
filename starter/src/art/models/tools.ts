@@ -79,7 +79,21 @@ const BUILDERS: Record<string, { name: string; build: Builder }> = {
       return { width: 0.3, height: 0.96, depth: 0.52 }
     },
   },
-  can: {
+  rod: {
+    name: 'เบ็ดตกปลา',
+    build(q, _root, [metal, edge]) {
+      // คันไม้ไผ่ยาวเรียว รอกโลหะตามระดับ สายเบ็ดชี้ไปทางคม (+Z) ซึ่งเมื่อถือจะห้อยลงหน้าตัว ปลายสายมีทุ่นแดงขาว
+      handle(q, -0.2, 0.22, 0.085)
+      q(0xc9a45a, 0, 0.95, 0, 0.06, 1.5, 0.06, POST).rotation.x = Math.PI
+      for (const y of [0.55, 0.95, 1.35]) q(0x8a6a34, 0, y, 0, 0.055, 0.03, 0.055, POST) // ข้อไม้ไผ่
+      q(metal, 0.07, 0.3, 0, 0.16, 0.16, 0.1, BALL_MID) // รอก
+      q(edge, 0.13, 0.3, 0, 0.05, 0.05, 0.12, BALL_MID)
+      q(0xf4f4f0, 0, 1.69, 0.36, 0.012, 0.012, 0.72) // สายเบ็ด
+      q(0xe5473d, 0, 1.69, 0.74, 0.1, 0.1, 0.12, BALL_MID) // ทุ่น
+      q(0xffffff, 0, 1.69, 0.8, 0.08, 0.08, 0.07, BALL_MID)
+      return { width: 0.2, height: 1.95, depth: 0.9 }
+    },
+  },  can: {
     name: 'บัวรดน้ำ',
     build(q, root, [metal, edge]) {
       // ชิ้นและขนาดเดียวกับบัวรดน้ำของต้นฉบับ ระดับ 1 ใช้สีฟ้าเดิม ระดับอื่นย้อมตามโลหะ
@@ -97,7 +111,14 @@ const BUILDERS: Record<string, { name: string; build: Builder }> = {
   },
 }
 
-export const names: Record<string, string> = Object.fromEntries(Object.entries(BUILDERS).map(([id, b]) => [id, b.name]))
+/** id ที่อยู่หมวด gear ใน docs/ASSETS.md (สร้างด้วยชุดเดียวกับเครื่องมือ) */
+const GEAR_IDS = new Set(['rod'])
+
+export const names: Record<string, string> = Object.fromEntries(
+  Object.entries(BUILDERS)
+    .filter(([id]) => !GEAR_IDS.has(id))
+    .map(([id, b]) => [id, b.name]),
+)
 
 export function options(_id: string) {
   return { level: [...LEVELS] }
@@ -118,4 +139,12 @@ export function make(id: string, options: Record<string, string | number | boole
 export function dispose(root: THREE.Object3D): void {
   disposeBaked(root)
   root.removeFromParent()
+}
+
+/** หมวด gear: เบ็ดตกปลา (ระดับ 1–3 ตาม ASSETS.md ใช้สีโลหะชุดเดียวกับเครื่องมือ) */
+export const gear = {
+  names: Object.fromEntries(Object.entries(BUILDERS).filter(([id]) => GEAR_IDS.has(id)).map(([id, b]) => [id, b.name])) as Record<string, string>,
+  options,
+  make,
+  dispose,
 }
