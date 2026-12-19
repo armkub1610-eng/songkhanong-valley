@@ -257,6 +257,12 @@ function bouquet(): THREE.Group {
   return root
 }
 
+/** รูปทรงย่อของพืชแต่ละชนิดสำหรับไร่แบบ instancing (art/farm/field.ts): ใบ ความสูง จำนวนกอ */
+export function cropShape(id: string): { leaf: Spec['leaf']; leafBase: number; leafStep: number; leafCount: number; stem?: Spec['stem']; height: number } | undefined {
+  const s = SPECS[id]
+  return s && { leaf: s.leaf, leafBase: s.leafBase, leafStep: s.leafStep, leafCount: s.leafCount, stem: s.stem, height: s.size[1] }
+}
+
 export const names: Record<string, string> = {
   ...Object.fromEntries(Object.entries(SPECS).map(([id, s]) => [id, s.name])),
   bouquet: 'ช่อดอกไม้',

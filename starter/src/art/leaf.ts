@@ -1,4 +1,4 @@
-// ใบไม้ — ย้ายจากเกมต้นฉบับ (readable/game.mjs 23777) ตาม Handoff.pdf หน้า 2
+﻿// ใบไม้ — ย้ายจากเกมต้นฉบับ (readable/game.mjs 23777) ตาม Handoff.pdf หน้า 2
 // แผ่นใบแบ่งตามยาว 10 ช่วง แต่ละแถวมี 3 จุด (ขอบซ้าย เส้นกลาง ขอบขวา) ยกเส้นกลางใบให้เป็นสัน
 // ไล่สีจากโคน (เข้ม) ไปปลาย (สว่าง) เส้นกลางสว่างกว่า ขอบซ้ายเข้มกว่า → ใบดูอวบมีมิติโดยไม่ใช้ลาย
 import * as THREE from 'three'
@@ -11,6 +11,7 @@ const SEGMENTS = 10
  * @param rise      ความสูงที่ปลายใบจะขึ้นถ้าไม่ย้อย
  * @param droop     แรงย้อยของปลายใบ (ยิ่งมากปลายยิ่งตก)
  * @param color     สีใบ
+ * @param segments  จำนวนช่วงตามยาว (ต้นฉบับ 10; พืชในไร่แบบ instancing ใช้ 2 = 8 สามเหลี่ยมต่อใบ)
  */
 export function leafGeometry(
   halfWidth: number,
@@ -18,6 +19,7 @@ export function leafGeometry(
   rise: number,
   droop: number,
   color: THREE.ColorRepresentation,
+  segments = SEGMENTS,
 ): THREE.BufferGeometry {
   const positions: number[] = []
   const uvs: number[] = []
@@ -25,8 +27,8 @@ export function leafGeometry(
   const indices: number[] = []
   const tint = new THREE.Color()
 
-  for (let row = 0; row <= SEGMENTS; row++) {
-    const t = row / SEGMENTS
+  for (let row = 0; row <= segments; row++) {
+    const t = row / segments
     const width = halfWidth * Math.pow(Math.sin(Math.PI * t), 0.72)
     const z = t * length
     const y = t * rise - t * t * droop

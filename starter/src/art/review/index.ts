@@ -55,7 +55,12 @@ const smoothstep = (x: number, a: number, b: number) => {
 }
 
 export function startReview(): void {
+  assets.showPlaceholderLabels(true) // ฉากตรวจต้องเห็นว่าชิ้นไหนยังเป็นกล่องชั่วคราว (ฉากเล่นจริงไม่แสดงป้าย)
   const q = new URLSearchParams(location.search)
+  if (q.get('review') === 'farm') {
+    void import('./farm').then((m) => m.startFarmReview())
+    return
+  }
   if (q.get('review') === 'icons') {
     void import('./icons').then((m) => m.startIconReview())
     return
