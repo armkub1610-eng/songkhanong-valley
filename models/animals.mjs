@@ -93,20 +93,57 @@ export function palette(id) {
       0xfff2d9,
   };
 }
-function draw(id, o, { joint, pen, oval, round, gem, box, anchors }) {
+function draw(id, o, { joint, pen, oval, round, gem, box, rod, anchors }) {
   const color = o.color ?? palette(id).color,
     dark = 0x362536,
     cream = 0xffebc6;
   if (fish[id]) {
     const i = Object.keys(fish).indexOf(id),
-      l = id === "eel" ? 0.45 : 0.135 + (i % 9) * 0.021,
-      h =
-        [0.086, 0.09, 0.061, 0.114, 0.082, 0.15][i] ??
-        (id === "eel" || id === "needlefish"
-          ? 0.043
-          : id.endsWith("ray")
-            ? 0.049
-            : 0.062 + 0.013 * (i % 7));
+      // Half-length and depth profiles, metres.
+      [l, h] = [
+        [0.135, 0.086],
+        [0.24, 0.09],
+        [0.31, 0.061],
+        [0.194, 0.14],
+        [0.27, 0.082],
+        [0.116, 0.15],
+        [0.17, 0.105],
+        [0.33, 0.16],
+        [0.55, 0.21],
+        [0.095, 0.047],
+        [0.215, 0.064],
+        [0.385, 0.022],
+        [0.078, 0.039],
+        [0.46, 0.036],
+        [0.39, 0.104],
+        [0.242, 0.166],
+        [0.081, 0.173],
+        [0.25, 0.115],
+        [0.154, 0.046],
+        [0.108, 0.068],
+        [0.425, 0.151],
+        [0.122, 0.032],
+        [0.26, 0.046],
+        [0.064, 0.057],
+        [0.27, 0.23],
+        [0.435, 0.29],
+        [0.59, 0.114],
+        [0.312, 0.319],
+        [0.454, 0.092],
+        [0.601, 0.348],
+      ][i];
+    if (i >= 6)
+      for (let k = 0; k < (i % 4) + 1; k++)
+        gem(
+          color,
+          0,
+          h * 1.85,
+          l * (0.36 - 0.24 * k),
+          0.015,
+          h * (0.49 + (i % 3) * 0.24),
+          l * 0.146,
+          0.48,
+        );
     if (i >= 6)
       for (let k of [-1, 1]) {
         if (id.endsWith("ray"))
@@ -124,7 +161,7 @@ function draw(id, o, { joint, pen, oval, round, gem, box, anchors }) {
         if (i >= 24)
           gem(0xffda61, k * 0.036, h * 1.78, l * 0.31, 0.024, 0.088, 0.045);
       }
-    round(color, 0, h, 0, 0.064, h, l);
+    round(color, 0, h, 0, Math.min(0.16, l * 0.36), h, l);
     const head = pen(joint("head", 0, h, l * 0.64));
     head.oval(color, 0, 0, 0, 0.06, h * 0.71, l * 0.51);
     for (const k of [-1, 1]) {
@@ -164,6 +201,26 @@ function draw(id, o, { joint, pen, oval, round, gem, box, anchors }) {
     return;
   }
   if (spirits[id]) {
+    const type = Object.keys(spirits).indexOf(id);
+    if (type === 1)
+      for (let k of [-1, 1])
+        gem(color, k * 0.19, 0.42, 0, 0.094, 0.186, 0.052, 0, 0, -k * 0.86);
+    if (type === 2)
+      ring(6, (x, z, a) =>
+        gem(color, x * 0.14, 0.095, z * 0.14, 0.108, 0.16, 0.092, -0.78, a),
+      );
+    if (type === 3) rod(color, 0, 0.56, 0, 0.274, 0.09, 0.16, 8);
+    if (type === 4)
+      ring(10, (x, z, a) =>
+        oval(0xffcb30, x * 0.22, 0.4 + z * 0.225, -0.065, 0.061),
+      );
+    if (type === 5)
+      for (let k of [-1, 1])
+        oval(cream, k * 0.24, 0.27, 0, 0.124, 0.113, 0.099);
+    if (type === 6)
+      for (let k of [-1, 1])
+        gem(color, k * 0.086, -0.095, 0, 0.054, 0.21, 0.066, 0, 0, k * 0.35);
+
     oval(color, 0, 0.15, 0, 0.13, 0.15, 0.12);
     const head = pen(joint("head", 0, 0.34, 0));
     head.round(cream, 0, 0, 0, 0.15, 0.14, 0.145);
@@ -213,7 +270,8 @@ function draw(id, o, { joint, pen, oval, round, gem, box, anchors }) {
     dog: 0.36,
     turtle: 0.42,
   }[id];
-  const y = turtle ? 0.44 : horse ? 1.18 : 0.93,
+  const young = ["chick", "foal", "lamb", "calf"].includes(id);
+  const y = turtle ? 0.44 : horse ? (young ? 0.91 : 1.29) : young ? 0.72 : 0.93,
     z = bird ? 0.38 : 0.76;
   const fluffy = wool && o.stage !== "shorn";
   round(
@@ -253,7 +311,21 @@ function draw(id, o, { joint, pen, oval, round, gem, box, anchors }) {
     oval(dark, 0, 1.78 * u, 0.454 * u, 0.16 * u, 0.55 * u, 0.19 * u, 0.38);
   }
   const hy = turtle ? 0.51 : horse ? 2 : bird ? 1.44 : 1.23;
-  const head = pen(joint("head", 0, u * hy, u * z)),
+  const skull = joint("head", 0, u * (hy - (young ? 0.205 : 0)), u * z);
+  if (young) skull.scale.setScalar(1.22);
+  if (horse)
+    for (let j = 0; j < 7; j++)
+      gem(
+        dark,
+        0,
+        u * (1.52 + j * 0.103),
+        u * (0.265 + j * 0.065),
+        0.141 * u,
+        0.186 * u,
+        0.186 * u,
+        0.55,
+      );
+  const head = pen(skull),
     face = wool ? 0xbc8554 : color;
   head.round(face, 0, 0, 0, u * 0.39, u * 0.4, u * 0.39);
   if (bird) {
@@ -336,10 +408,10 @@ function draw(id, o, { joint, pen, oval, round, gem, box, anchors }) {
   pen(joint("tail", 0, u * y, -u * (bird ? 0.5 : 0.81))).oval(
     horse || bird ? dark : color,
     0,
-    horse ? -0.32 * u : 0.1 * u,
+    horse ? -0.45 * u : 0.1 * u,
     -0.16 * u,
     0.105 * u,
-    (horse ? 0.54 : 0.25) * u,
+    (horse ? 0.73 : 0.25) * u,
     0.14 * u,
     horse ? 0.36 : -0.7,
   );

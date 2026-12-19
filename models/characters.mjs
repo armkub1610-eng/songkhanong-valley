@@ -21,7 +21,14 @@ function draw(id, opts, { joint, pen, anchors }) {
     ...opts,
   };
   const child = ["baby", "crawler", "toddler"].includes(id);
-  const u = child ? 0.62 : height / 1.76,
+  const u =
+      id === "baby"
+        ? 0.44
+        : id === "crawler"
+          ? 0.54
+          : child
+            ? 0.66
+            : height / 1.76,
     ink = 0x2d2731,
     shirt =
       {
@@ -114,6 +121,141 @@ function draw(id, opts, { joint, pen, anchors }) {
     );
   }
   p.box(0x9f4544, 0, -0.106 * u, 0.205 * u, 0.067 * u, 0.016 * u, 0.016 * u);
+  if (!child) {
+    const { frame, cut, kit, lean } = looks[id];
+    body.scale.set(frame, 1, 2 - frame);
+    for (const k of [-1, 1]) {
+      const arm = body.getObjectByName(k < 0 ? "armL" : "armR");
+      arm.rotation.z = arm.userData.pose = k * (k < 0 ? lean : 0.06);
+      if (cut === 1)
+        p.oval(
+          hair,
+          k * 0.238 * u,
+          0.17 * u,
+          -0.13 * u,
+          0.141 * u,
+          0.13 * u,
+          0.135 * u,
+        );
+      if (cut === 2)
+        b.oval(
+          shirt,
+          k * 0.298 * u,
+          0.426 * u,
+          0,
+          0.145 * u,
+          0.168 * u,
+          0.144 * u,
+        );
+      if (cut === 3)
+        p.oval(
+          hair,
+          k * 0.215 * u,
+          -0.166 * u,
+          -0.169 * u,
+          0.117 * u,
+          0.365 * u,
+          0.14 * u,
+        );
+    }
+    if (cut === 4)
+      b.rod(shirt, 0, -0.128 * u, 0, 0.239 * u, 0.398 * u, 0.493 * u, 9);
+    if (cut === 5)
+      p.oval(
+        hair,
+        0,
+        0.078 * u,
+        -0.32 * u,
+        0.156 * u,
+        0.32 * u,
+        0.164 * u,
+        0.6,
+      );
+    if (kit === 1) {
+      b.box(color, 0, 0.27 * u, -0.292 * u, 0.53 * u, 0.59 * u, 0.285 * u);
+      b.box(0xb47339, 0, 0.39 * u, -0.436 * u, 0.509 * u, 0.083 * u, 0.032 * u);
+    }
+    if (kit === 2) {
+      b.rod(
+        0xd89844,
+        -0.418 * u,
+        0.021 * u,
+        0,
+        0.22 * u,
+        0.142 * u,
+        0.304 * u,
+        9,
+      );
+      b.rod(
+        0xffda85,
+        -0.418 * u,
+        0.166 * u,
+        0,
+        0.235 * u,
+        0.235 * u,
+        0.03 * u,
+        9,
+      );
+    }
+    if (kit === 3) {
+      b.box(
+        0x854331,
+        0.352 * u,
+        0.072 * u,
+        0.097 * u,
+        0.305 * u,
+        0.368 * u,
+        0.204 * u,
+      );
+      b.box(
+        0xfbc557,
+        0.352 * u,
+        0.11 * u,
+        0.21 * u,
+        0.088 * u,
+        0.069 * u,
+        0.02 * u,
+      );
+    }
+    if (kit === 4)
+      b.rod(
+        color,
+        0,
+        0.55 * u,
+        -0.308 * u,
+        0.114 * u,
+        0.114 * u,
+        0.89 * u,
+        9,
+        0,
+        0,
+        1.57,
+      );
+    if (kit === 5) {
+      b.rod(
+        0x694532,
+        -0.399 * u,
+        0.085 * u,
+        0.124 * u,
+        0.028 * u,
+        0.021 * u,
+        1.49 * u,
+        7,
+        0,
+        0,
+        0.23,
+      );
+      b.gem(
+        0xeb9840,
+        -0.57 * u,
+        0.79 * u,
+        0.124 * u,
+        0.096 * u,
+        0.147 * u,
+        0.096 * u,
+      );
+    }
+  }
   if (style % 3 === 1) p.oval(hair, 0, 0.279 * u, -0.184 * u, 0.128 * u);
   if (style % 3 === 2)
     p.oval(
@@ -154,7 +296,11 @@ function draw(id, opts, { joint, pen, anchors }) {
     p.rod(color, 0, 0.109 * u, 0, 0.264 * u, 0.265 * u, 0.064 * u, 12);
   if (id === "baby")
     b.oval(0xffdeb5, 0, 0.076 * u, 0, 0.315 * u, 0.328 * u, 0.287 * u);
-  anchors.hand = [0.279 * u, (y + 0.021) * u, 0];
+  anchors.hand = [
+    (child ? 0.279 : 0.307 * looks[id].frame) * u,
+    (y + 0.021) * u,
+    0,
+  ];
   anchors.hold = [0, (y + 1.32) * u, 0];
 }
 export const { names, list, make, options } = catalog(people, variants, draw);
@@ -168,7 +314,7 @@ export function animate(g, clip, t) {
     get = (n) => body.getObjectByName(n);
   for (const p of [body, ...body.children.filter((v) => v.isGroup)]) {
     p.position.fromArray(p.userData.rest);
-    p.rotation.set(0, 0, 0);
+    p.rotation.set(0, 0, p.userData.pose ?? 0);
   }
   const run = clip === "run",
     w = Math.sin(t * (run ? 13 : 8)),

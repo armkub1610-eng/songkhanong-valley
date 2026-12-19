@@ -9,7 +9,16 @@ function casesFor(options) {
 }
 async function check(category, count, limit) {
   const m = await import("./" + category + ".mjs");
-  const path=category.startsWith("..")?category.slice(3)+".mjs":"models/"+category+".mjs";assert.deepEqual(m.list().sort(),rows.filter(r=>r[4]===path&&r[5]==="เสร็จ").map(r=>r[1]).sort())
+  const path = category.startsWith("..")
+    ? category.slice(3) + ".mjs"
+    : "models/" + category + ".mjs";
+  assert.deepEqual(
+    m.list().sort(),
+    rows
+      .filter((r) => r[4] === path && r[5] === "เสร็จ")
+      .map((r) => r[1])
+      .sort(),
+  );
   assert.deepEqual(m.list(), Object.keys(m.names));
   assert.equal(m.list().length, count);
   let max = 0,
@@ -32,7 +41,8 @@ async function check(category, count, limit) {
         ) < 1e-5,
         id,
       );
-      const {width,depth,height}=g.userData.size;assert(Math.hypot(width-s.x,depth-s.z,height-s.y)<1e-6,id)
+      const { width, depth, height } = g.userData.size;
+      assert(Math.hypot(width - s.x, depth - s.z, height - s.y) < 1e-6, id);
       assert([s.x, s.y, s.z].every((v) => v > 0 && Number.isFinite(v)));
       assert(Object.values(g.userData.anchors).flat().every(Number.isFinite));
       g.traverse((p) => {
@@ -60,17 +70,17 @@ async function check(category, count, limit) {
 
 // flowers
 // Tests for flowers
-await check('flowers', 22, 300)
+await check("flowers", 22, 300);
 // End flowers
 
 // animals
 // Tests for animals
-await check('animals', 47, 1200)
+await check("animals", 47, 1200);
 // End animals
 
 // buildings
 // Tests for buildings
-await check('buildings', 33, 3000)
+await check("buildings", 39, 3000);
 // End buildings
 
 // props
@@ -87,5 +97,15 @@ await check('buildings', 33, 3000)
 // Tests for characters
 await check('characters', 56, 1200)
 // End characters
-import {audit,rows} from "./inventory.mjs"; audit()
-await check("../crops/harvest", 27, 300)
+import { audit, rows } from "./inventory.mjs";
+audit();
+await check("../crops/harvest", 27, 300);
+import { silhouettes } from "./silhouette.mjs";
+await silhouettes(
+  "flowers",
+  ["seedling", "young", "growing", "ripe"].map((stage) => ({ stage })),
+  240,
+);
+await silhouettes("animals", [{}], 220);
+await silhouettes("buildings", [{}], 32);
+await silhouettes('characters',[{}],110)
