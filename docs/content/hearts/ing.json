@@ -1,0 +1,409 @@
+{
+  "id": "ing",
+  "events": [
+    {
+      "level": "purple",
+      "place": "คลินิก",
+      "time": "กลางวัน",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "อิงชี้เก้าอี้ก่อนคุณจะทักทาย",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "วางตะกร้าก่อนค่ะ อีกข้างด้วย",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "อีกข้างมีแค่จอบนะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "ค่ะ แล้วจะให้อิงทำแผลข้างไหนล่ะคะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "คุณกางมือ รอยพองที่โคนนิ้วแตกแล้ว",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "เหลืออีกแค่ครึ่งร่องเอง",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "เมื่อวานคุณก็บอกว่าครึ่งร่อง",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "สวนคุณมีครึ่งร่องกี่ร่องคะเนี่ย",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "อิงล้างแผลแล้วปิดผ้าก๊อซให้",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "เจ็บตรงไหนบอกได้นะคะ อิงดุจบแล้ว",
+          "face": "sad"
+        },
+        {
+          "speaker": "player",
+          "text": "มือไม่เท่าไหร่ ท้องร้องนี่สิ",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "นั่นไงคะ มื้อเที่ยงคุณอยู่ไหน",
+          "face": "normal"
+        }
+      ],
+      "choices": [
+        {
+          "text": "อยู่ในตะกร้า แบ่งกันกินไหม",
+          "delta": 30,
+          "reply": [
+            {
+              "speaker": "ing",
+              "text": "ได้ค่ะ อิงมีไข่ต้มมาแลก",
+              "face": "smile"
+            },
+            {
+              "speaker": "ing",
+              "text": "ขยับมานั่งฝั่งนี้นะคะ จะได้วางแขนสบาย",
+              "face": "normal"
+            }
+          ]
+        },
+        {
+          "text": "ขอกลับไปขุดอีกนิดก่อน",
+          "delta": -10,
+          "reply": [
+            {
+              "speaker": "ing",
+              "text": "ผ้าที่เพิ่งพันจะเปื้อนเอานะคะ",
+              "face": "sad"
+            },
+            {
+              "speaker": "ing",
+              "text": "อย่างน้อยกินข้าวก่อนออกไปเถอะค่ะ",
+              "face": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "blue",
+      "place": "บ่อน้ำอุ่น",
+      "time": "เช้า",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "ไอขาวลอยข้ามกอตะไคร้ริมทาง",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "คุณ {player} คะ ระวังตะกร้าตรงเท้า",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "ทำไมมีเชือกผูกตะไคร้สองสีล่ะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "สีขาวเอาไปต้มให้คนที่มานั่งรอที่คลินิกค่ะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "สีฟ้าอิงจะเอากลับห้อง",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "ในกำสีฟ้ามีตะไคร้อยู่ต้นเดียว",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "ชอบดื่มจาง ๆ เหรอ",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "ทีแรกก็มีสิบต้นค่ะ",
+          "face": "shy"
+        },
+        {
+          "speaker": "ing",
+          "text": "พอนึกว่าใครจะมาบ้าง ก็ย้ายไปกำขาวทีละต้น",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "อิงชะงักมือที่กำลังแก้เชือกสีฟ้า",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "จับได้เสียแล้ว",
+          "face": "smile"
+        },
+        {
+          "speaker": "ing",
+          "text": "คุณว่าต้นนี้จะพอชงสักกาไหมคะ",
+          "face": "normal"
+        }
+      ],
+      "choices": [
+        {
+          "text": "เก็บเพิ่มให้กำฟ้ากัน เราอยากชิมด้วย",
+          "delta": 30,
+          "reply": [
+            {
+              "speaker": "ing",
+              "text": "สองแก้วนะคะ งั้นอิงขอเลือกต้นอวบ ๆ",
+              "face": "smile"
+            },
+            {
+              "speaker": "ing",
+              "text": "กลับถึงห้องแล้วอย่าลืมถอดถุงเท้าเปียกนะ",
+              "face": "normal"
+            }
+          ]
+        },
+        {
+          "text": "เอาไปรวมกันเถอะ จะได้ต้มทีเดียว",
+          "delta": -10,
+          "reply": [
+            {
+              "speaker": "ing",
+              "text": "อิงคงได้ดื่มตอนล้างกาพอดีค่ะ",
+              "face": "normal"
+            },
+            {
+              "speaker": "ing",
+              "text": "คราวก่อนเหลือแต่กลิ่นเอง",
+              "face": "sad"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "yellow",
+      "place": "บ้านยายเนียม",
+      "time": "บ่าย",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "เสียงเคาะดังจากในบ้านก่อนอิงจะยกมือ",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "ยายรู้เหรอว่าเรามา",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "ยายเคาะฝาขวดเมล็ดค่ะ แกบอกว่าฝามันดื้อ",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "อิงวางกระเป๋าแล้วถามยายเบา ๆ",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "ขอให้ {player} เข้ามาช่วยเปิดขวดได้ไหมคะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "ยายพยักหน้า พลางชี้ขวดเรียงเต็มโต๊ะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "ทั้งหมดนี่เลยเหรอ",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "อิงขอโทษค่ะ ตอนเช้ามีแค่ขวดเดียว",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "พอเยี่ยมเสร็จ ยายยื่นขวดเปล่าให้อิง",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "บนฝาเขียนว่า เวลาพักของแม่อิง",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "ยายบอกว่าเห็นอิงลุกทุกทีที่มีคนเปิดประตู",
+          "face": "sad"
+        },
+        {
+          "speaker": "ing",
+          "text": "อิงนั่งเฉย ๆ ไม่ค่อยเป็นค่ะ",
+          "face": "normal"
+        }
+      ],
+      "choices": [
+        {
+          "text": "ลองนั่งด้วยกันจนยายปิดฝาครบไหม",
+          "delta": 30,
+          "reply": [
+            {
+              "speaker": "ing",
+              "text": "ได้ยินไหมคะ ยายแอบเปิดเพิ่มอีกขวดแล้ว",
+              "face": "smile"
+            },
+            {
+              "speaker": "narration",
+              "text": "อิงเอนหลังพิงเก้าอี้เป็นครั้งแรก",
+              "face": "normal"
+            }
+          ]
+        },
+        {
+          "text": "งั้นรีบกลับกัน จะได้ไปเยี่ยมบ้านอื่น",
+          "delta": -10,
+          "reply": [
+            {
+              "speaker": "ing",
+              "text": "วันนี้ไม่มีนัดต่อแล้วค่ะ",
+              "face": "sad"
+            },
+            {
+              "speaker": "ing",
+              "text": "อิงขออยู่ส่งยายเข้าบ้านก่อนนะคะ",
+              "face": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "orange",
+      "place": "คลินิก",
+      "time": "ค่ำ",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "อิงนั่งอยู่หลังม่าน ขวดยายเนียมวางบนตัก",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "วันนี้เก็บเวลาพักได้เท่าไหร่",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "สามนาทีค่ะ นับตอนรอกาต้มน้ำด้วยนะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "กาต้มน้ำส่งเสียง อิงยังนั่งนิ่ง",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "วันนี้อิงจำได้หมดว่าใครต้องกินยาเวลาไหน",
+          "face": "sad"
+        },
+        {
+          "speaker": "ing",
+          "text": "แต่พอหมอรินถามว่าอิงกินข้าวตอนไหน",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "อิงนึกไม่ออกเลยค่ะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "กลัวอะไรอยู่เหรอ",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "กลัวว่าวันหนึ่งจะดูแลได้ทุกคน ยกเว้นตัวเอง",
+          "face": "sad"
+        },
+        {
+          "speaker": "ing",
+          "text": "แล้วก็กลัวว่าถ้าขอให้ใครอยู่ด้วย จะรบกวนเขา",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "อิงเปิดฝาขวดแล้วมองเก้าอี้ว่างข้างตัว",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "คืนนี้คุณมีเวลาสักสิบนาทีไหมคะ",
+          "face": "shy"
+        }
+      ],
+      "choices": [
+        {
+          "text": "มีสิ อยากให้ฟังหรือช่วยอะไรดี",
+          "delta": 30,
+          "reply": [
+            {
+              "speaker": "ing",
+              "text": "ฟังก็พอค่ะ วันนี้อิงอยากเล่าเรื่องตัวเองบ้าง",
+              "face": "normal"
+            },
+            {
+              "speaker": "ing",
+              "text": "แต่ขอปิดกาแล้วหยิบข้าวมากินด้วยนะคะ",
+              "face": "smile"
+            }
+          ]
+        },
+        {
+          "text": "เราจะจัดตารางใหม่ให้ ทำตามนั้นก็พอ",
+          "delta": -10,
+          "reply": [
+            {
+              "speaker": "ing",
+              "text": "ขออิงเลือกเองบ้างนะคะ",
+              "face": "sad"
+            },
+            {
+              "speaker": "ing",
+              "text": "เริ่มจากคืนนี้ อิงอยากนั่งเงียบ ๆ สักพัก",
+              "face": "normal"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

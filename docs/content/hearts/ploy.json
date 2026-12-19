@@ -1,0 +1,414 @@
+{
+  "id": "ploy",
+  "events": [
+    {
+      "level": "purple",
+      "place": "ห้องสมุด",
+      "time": "เช้า",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "ลังไม้ของปู่ส่งกลิ่นการบูรจาง ๆ",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "คุณ {player} ช่วยจับฝาหน่อยค่ะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "หนักเหมือนปู่เก็บอิฐไว้เลย",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "ทายถูกครึ่งหนึ่งค่ะ มีที่ทับกระดาษสองก้อน",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "พลอยยกห่อผ้าขาวม้าออกจากก้นลัง",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "สมุดใครน่ะ ปกแดงเสียด้วย",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "ขอฉันดูสันเล่มได้ไหมคะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "ด้ายสีเหลืองเย็บข้ามรูไปหนึ่งรู",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "ฉันเคยหัดเย็บสมุดแบบนี้ค่ะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "แล้วก็ข้ามรูเหมือนกันเหรอ",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "ค่ะ ครูบอกว่าฝีเข็มแบบนี้มีเล่มเดียวในโลก",
+          "face": "shy"
+        },
+        {
+          "speaker": "ploy",
+          "text": "แต่ทำไมถึงมาอยู่กับปู่คุณได้ล่ะคะ",
+          "face": "normal"
+        }
+      ],
+      "choices": [
+        {
+          "text": "ค่อย ๆ แกะห่อด้วยกันนะ",
+          "delta": 30,
+          "reply": [
+            {
+              "speaker": "ploy",
+              "text": "ขอวางบนผ้าก่อนค่ะ",
+              "face": "normal"
+            },
+            {
+              "speaker": "ploy",
+              "text": "คุณจับมุมนี้ไว้ ฉันจะคลี่อีกข้าง",
+              "face": "smile"
+            }
+          ]
+        },
+        {
+          "text": "เขย่าดูเผื่อมีชื่อหล่นออกมา",
+          "delta": -10,
+          "reply": [
+            {
+              "speaker": "ploy",
+              "text": "เดี๋ยวค่ะ กระดาษกรอบมาก",
+              "face": "sad"
+            },
+            {
+              "speaker": "ploy",
+              "text": "ขอฉันเก็บเศษตรงนี้ก่อนนะคะ",
+              "face": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "blue",
+      "place": "ใต้ต้นคูน",
+      "time": "บ่าย",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "ลมพัดแผ่นกระดาษไขบนสมุดแดง",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "ช่วยทับมุมไว้ทีค่ะ ลมอยากอ่านก่อนเราอีก",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "ตรงรอยน้ำนี่มีตัวอะไรอยู่",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "ลองเอียงให้แสงส่องข้าง ๆ ดูนะคะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "รอยดินสอกดลึกเป็นรูปเรือท้องแบน",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "เรือลำนี้มีขาเหรอ",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "สี่ขาเสียด้วยค่ะ",
+          "face": "smile"
+        },
+        {
+          "speaker": "ploy",
+          "text": "ตรงนี้เขียนว่า เรือเดินกลับบ้านเองได้",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "ถ้าอย่างนั้นฝีพายทำอะไร",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "พลอยใช้นิ้วไล่ไปตามรอยบุ๋ม",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "นั่งกินข้าวเหนียวค่ะ",
+          "face": "shy"
+        },
+        {
+          "speaker": "player",
+          "text": "แปลกจัง เรารู้คำตอบก่อนคุณอ่านอีก",
+          "face": "normal"
+        }
+      ],
+      "choices": [
+        {
+          "text": "ลองอ่านคนละบรรทัดไหม",
+          "delta": 30,
+          "reply": [
+            {
+              "speaker": "ploy",
+              "text": "ฉันอ่านตัวเล็ก คุณอ่านตัวโย้นะคะ",
+              "face": "normal"
+            },
+            {
+              "speaker": "ploy",
+              "text": "ลายมือสองคนนี้เถียงกันน่าดูเลย",
+              "face": "smile"
+            }
+          ]
+        },
+        {
+          "text": "ลอกใหม่แล้วทิ้งหน้าเปียกเถอะ",
+          "delta": -10,
+          "reply": [
+            {
+              "speaker": "ploy",
+              "text": "ถ้าทิ้ง เราจะเสียรอยกดไปค่ะ",
+              "face": "sad"
+            },
+            {
+              "speaker": "ploy",
+              "text": "ฉันอยากเก็บหน้าที่เราเพิ่งอ่านได้ไว้",
+              "face": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "yellow",
+      "place": "ยอดเนิน",
+      "time": "เย็น",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "จากยอดเนิน ต้นคูนดูเล็กเท่าปลายนิ้ว",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "ฉันเคยมองลงไปหาคนคนหนึ่งจากตรงนี้ค่ะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "หาเจอไหม",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "ไม่เจอค่ะ แต่เห็นหลังคารถทุกเที่ยวที่เข้าเมือง",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "รอไปสิบสองปี จนจำเสียงเครื่องได้หมดเลย",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "คนที่วาดเรือสี่ขาใช่ไหม",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "พลอยพับใบคูนเป็นห่อเล็ก ๆ วางบนฝ่ามือ",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "วันนั้นฉันร้องไห้เพราะสมุดตกน้ำ",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "มีคนแบ่งข้าวเหนียวให้ครึ่งห่อ",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "อีกครึ่งติดใบตอง แกะตั้งนาน",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "ใบคูนในมือพลอยคลี่ออก",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "ฉันยังไม่ได้เล่าเรื่องที่แกะไม่ออกเลยนะคะ",
+          "face": "shy"
+        },
+        {
+          "speaker": "player",
+          "text": "พลอย... วันนั้นเป็นคุณเองเหรอ",
+          "face": "normal"
+        }
+      ],
+      "choices": [
+        {
+          "text": "ขอโทษที่ให้รอนะ เล่าต่อให้ฟังได้ไหม",
+          "delta": 30,
+          "reply": [
+            {
+              "speaker": "ploy",
+              "text": "ฉันเคยกลัวว่าคุณจะลืมค่ะ",
+              "face": "sad"
+            },
+            {
+              "speaker": "ploy",
+              "text": "ตอนนี้ขอฟังครึ่งเรื่องของคุณบ้าง",
+              "face": "smile"
+            }
+          ]
+        },
+        {
+          "text": "สิบสองปีแล้ว ยังจะนับอีกเหรอ",
+          "delta": -10,
+          "reply": [
+            {
+              "speaker": "ploy",
+              "text": "บางปีฉันก็ลืมนับค่ะ",
+              "face": "sad"
+            },
+            {
+              "speaker": "ploy",
+              "text": "ต้นคูนบานทีไรก็นึกขึ้นมาเอง",
+              "face": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "orange",
+      "place": "ห้องสมุด",
+      "time": "ค่ำ",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "ไฟบนโต๊ะอ่านหนังสือยังเปิดอยู่ดวงเดียว",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "คืนนี้มีคนขอต่อเวลาอ่านค่ะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "ใครกัน บรรณารักษ์จะได้กลับบ้านไหม",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "บรรณารักษ์เองค่ะ บ้านอยู่ชั้นบน ไม่ไกล",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "พลอยเปิดสมุดแดงที่หน้าสุดท้าย",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "ตรงนี้ยังเว้นไว้ทั้งหน้าเลย",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "ฉันเคยลองเขียนตอนจบไว้ในกระดาษอีกแผ่น",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "แต่เขียนทีไร เรือก็ต้องออกจากท่าทุกที",
+          "face": "sad"
+        },
+        {
+          "speaker": "player",
+          "text": "ถ้าคืนนี้ให้มันจอดล่ะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "ก็ต้องมีคนช่วยผูกเชือกนะคะ",
+          "face": "shy"
+        },
+        {
+          "speaker": "narration",
+          "text": "พลอยเลื่อนดินสอมาตรงกลางโต๊ะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "ลงวันที่ด้วยกันไหมคะ {player}",
+          "face": "normal"
+        }
+      ],
+      "choices": [
+        {
+          "text": "คุณเขียนวัน เราเขียนเดือนกับปี",
+          "delta": 30,
+          "reply": [
+            {
+              "speaker": "ploy",
+              "text": "เหลือที่อีกตั้งเยอะค่ะ",
+              "face": "smile"
+            },
+            {
+              "speaker": "narration",
+              "text": "ใต้วันที่ พลอยวาดเรือถอดรองเท้าไว้หน้าบ้าน",
+              "face": "normal"
+            }
+          ]
+        },
+        {
+          "text": "ลงวันที่เก่าไปเลย จะได้เหมือนเขียนจบตั้งแต่ตอนนั้น",
+          "delta": -10,
+          "reply": [
+            {
+              "speaker": "ploy",
+              "text": "ฉันเสียดายวันนี้ค่ะ",
+              "face": "sad"
+            },
+            {
+              "speaker": "narration",
+              "text": "พลอยจดวันที่คืนนี้ไว้ที่ปกด้านใน",
+              "face": "normal"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
