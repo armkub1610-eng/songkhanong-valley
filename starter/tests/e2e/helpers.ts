@@ -37,3 +37,42 @@ export async function waitSim(page: Page, seconds: number) {
   const start = (await snap(page)).simTime
   await expect.poll(async () => (await snap(page)).simTime - start, { timeout: 60_000 }).toBeGreaterThan(seconds)
 }
+
+/** นิ้วจำลองหลายนิ้วผ่าน CDP (ใช้ได้เฉพาะโปรเจกต์แบบ touch) */
+export async function fingers(page: Page) {
+  const cdp = await page.context().newCDPSession(page)
+  const points = new Map<number, { x: number; y: number }>()
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd') =>
+    cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: [...points].map(([id, p]) => ({ id, x: Math.round(p.x), y: Math.round(p.y) })),
+    })
+  const api = {
+    async down(id: number, x: number, y: number) {
+      points.set(id, { x, y })
+      await send('touchStart')
+    },
+    async move(id: number, x: number, y: number) {
+      points.set(id, { x, y })
+      await send('touchMove')
+    },
+    async up(id: number) {
+      // CDP: touchEnd ระบุ "นิ้วที่ปล่อย" ใน touchPoints (นิ้วอื่นยังกดอยู่ต่อ)
+      const p = points.get(id)!
+      points.delete(id)
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [{ id, x: Math.round(p.x), y: Math.round(p.y) }] })
+    },
+    async tap(id: number, x: number, y: number, holdMs = 40) {
+      await api.down(id, x, y)
+      await page.waitForTimeout(holdMs)
+      await api.up(id)
+    },
+  }
+  return api
+}
+
+/** จุดกึ่งกลางของปุ่ม HUD */
+export async function center(page: Page, testid: string) {
+  const b = (await page.getByTestId(testid).boundingBox())!
+  return { x: b.x + b.width / 2, y: b.y + b.height / 2, left: b.x, top: b.y, w: b.width, h: b.height }
+}

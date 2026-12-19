@@ -1,0 +1,153 @@
+// ชั้น UI ที่ลอยเหนือฉากเป็นครั้งคราว: กล่องบทสนทนา, แผ่นเมนู/กระเป๋า, วงแหวนจอยลอย
+import { CONTROLS } from '../data/controls'
+import { el } from './icons'
+
+// ---------- กล่องบทสนทนา ----------
+export interface Dialogue {
+  open(name: string, role: string, lines: string[]): void
+  /** แตะ: ถ้าตัวหนังสือยังไหลอยู่ให้แสดงครบ ไม่งั้นไปบรรทัดถัดไป/ปิด — คืน true ถ้ากล่องยังเปิดอยู่ */
+  advance(): boolean
+  close(): void
+  isOpen(): boolean
+  update(dt: number): void
+}
+
+const CHARS_PER_SEC = 34
+
+export function createDialogue(root: HTMLElement, onClose: () => void): Dialogue {
+  const name = el('b', { testid: 'dialogue-name' })
+  const role = el('small', { testid: 'dialogue-role' })
+  const text = el('p', { testid: 'dialogue-text' })
+  const more = el('span', { className: 'hud-dialogue-more', textContent: '▾' })
+  const box = el('div', { className: 'hud-dialogue', testid: 'dialogue' }, [el('div', {}, [name, role]), text, more])
+  box.setAttribute('role', 'dialog')
+  box.setAttribute('aria-live', 'polite')
+  box.hidden = true
+  root.append(box)
+  let lines: string[] = []
+  let index = 0
+  let shown = 0
+  const d: Dialogue = {
+    open(n, r, l) {
+      name.textContent = n
+      role.textContent = r
+      lines = l
+      index = 0
+      shown = 0
+      text.textContent = ''
+      box.hidden = false
+    },
+    advance() {
+      if (box.hidden) return false
+      const full = lines[index] ?? ''
+      if (shown < full.length) {
+        shown = full.length
+        text.textContent = full
+        return true
+      }
+      index++
+      shown = 0
+      if (index >= lines.length) {
+        d.close()
+        return false
+      }
+      text.textContent = ''
+      return true
+    },
+    close() {
+      if (box.hidden) return
+      box.hidden = true
+      onClose()
+    },
+    isOpen: () => !box.hidden,
+    update(dt) {
+      if (box.hidden) return
+      const full = lines[index] ?? ''
+      if (shown >= full.length) return
+      shown = Math.min(full.length, shown + dt * CHARS_PER_SEC)
+      text.textContent = full.slice(0, Math.floor(shown))
+    },
+  }
+  box.addEventListener('click', () => d.advance())
+  return d
+}
+
+// ---------- แผ่นเมนู (กระเป๋า / เมนูหลัก) ----------
+export interface Panel {
+  open(title: string, build: (body: HTMLElement) => void): void
+  close(): void
+  isOpen(): boolean
+}
+
+export function createPanel(root: HTMLElement, onChange: (open: boolean) => void): Panel {
+  const title = el('h2', { testid: 'panel-title' })
+  const body = el('div', { className: 'hud-panel-body' })
+  const closeBtn = el('button', { type: 'button', textContent: 'ปิด', testid: 'panel-close' })
+  const card = el('div', { className: 'hud-panel', testid: 'panel' }, [title, body, closeBtn])
+  card.setAttribute('role', 'dialog')
+  const backdrop = el('div', { className: 'hud-backdrop', testid: 'panel-backdrop' }, [card])
+  backdrop.hidden = true
+  root.append(backdrop)
+  let pushed = false
+  const p: Panel = {
+    open(t, build) {
+      title.textContent = t
+      body.replaceChildren()
+      build(body)
+      if (backdrop.hidden) {
+        backdrop.hidden = false
+        // ปุ่มย้อนกลับของ Android ปิดเมนู ไม่ออกจากเกม
+        history.pushState({ panel: true }, '')
+        pushed = true
+        onChange(true)
+      }
+    },
+    close() {
+      if (backdrop.hidden) return
+      backdrop.hidden = true
+      if (pushed) {
+        pushed = false
+        history.back()
+      }
+      onChange(false)
+    },
+    isOpen: () => !backdrop.hidden,
+  }
+  closeBtn.addEventListener('click', () => p.close())
+  // แตะนอกกรอบเพื่อปิด (ฟัง pointerdown ไม่ใช่ click — click ที่ตามหลังการกดปุ่มเปิดจะไม่ปิดแผ่นเอง)
+  backdrop.addEventListener('pointerdown', (e) => e.target === backdrop && p.close())
+  window.addEventListener('popstate', () => {
+    if (!backdrop.hidden) {
+      pushed = false
+      backdrop.hidden = true
+      onChange(false)
+    }
+  })
+  return p
+}
+
+// ---------- วงแหวนจอยลอย (โผล่เฉพาะตอนลาก) ----------
+export interface StickRing {
+  set(active: boolean, x: number, y: number, ax: number, ay: number): void
+  enabled: boolean
+}
+
+export function createStickRing(root: HTMLElement): StickRing {
+  const knob = el('div', { className: 'hud-stick-knob' })
+  const ring = el('div', { className: 'hud-stick', testid: 'stick' }, [knob])
+  ring.style.setProperty('--stick-size', `${CONTROLS.stick.radius * 2}px`)
+  ring.style.setProperty('--stick-opacity', String(CONTROLS.stick.ringOpacity))
+  ring.style.setProperty('--stick-fade', `${CONTROLS.stick.ringFadeMs}ms`)
+  ring.dataset.active = '0'
+  root.append(ring)
+  const r: StickRing = {
+    enabled: true,
+    set(active, x, y, ax, ay) {
+      ring.dataset.active = active && r.enabled ? '1' : '0'
+      if (!active) return
+      ring.style.transform = `translate(${x - CONTROLS.stick.radius}px, ${y - CONTROLS.stick.radius}px)`
+      knob.style.transform = `translate(${ax * CONTROLS.stick.radius}px, ${-ay * CONTROLS.stick.radius}px)`
+    },
+  }
+  return r
+}
