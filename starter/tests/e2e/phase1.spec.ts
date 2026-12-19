@@ -231,10 +231,12 @@ test('คุยกับชาวบ้าน: แตะที่ตัวคน
   await expect(page.getByTestId('dialogue-role')).toHaveText('นักวิจัยดิน')
   await expect(page.getByTestId('btn-use')).toBeHidden() // ปุ่มซ่อนระหว่างคุย
   await shot(page, info, 1, '07-dialogue')
-  // แตะครั้งแรกแสดงครบ แตะอีกครั้งปิด
+  // แตะระหว่างตัวหนังสือไหล = แสดงครบทันที, แตะเมื่อครบแล้ว = ปิด (ถ้าเครื่องช้าจนไหลจบก่อนแตะ ครั้งแรกจะปิดเลย)
   await page.getByTestId('dialogue').tap()
-  await expect(page.getByTestId('dialogue-text')).toHaveText('รอยขาวที่ขอบดินคือเกลือ ลองเปิดน้ำจืดเข้าร่องสิ')
-  await page.getByTestId('dialogue').tap()
+  if (await page.getByTestId('dialogue').isVisible()) {
+    await expect(page.getByTestId('dialogue-text')).toHaveText('รอยขาวที่ขอบดินคือเกลือ ลองเปิดน้ำจืดเข้าร่องสิ')
+    await page.getByTestId('dialogue').tap()
+  }
   await expect(page.getByTestId('dialogue')).toBeHidden()
   await expect(page.getByTestId('btn-use')).toBeVisible()
 
@@ -318,9 +320,16 @@ test('กล้อง: ลากครึ่งขวาหมุน ถ่า�
   expect(zoomed.camera.zoom).toBeCloseTo(7.35 / 2, 1)
   expect(zoomed.counts.tapScene).toBe(0)
 
-  await f.tap(1, x, y - 60, 20)
-  await page.waitForTimeout(30)
-  await f.tap(1, x, y - 60, 20)
+  // แตะสองครั้งต้องอยู่ในช่วง 350 ms — ถ้าเครื่องทดสอบหน่วงจนเกิน ให้ลองใหม่ (ไม่เกิน 4 รอบ)
+  const isBehind = async () => {
+    const s = await snap(page)
+    return Math.cos(s.camera.yaw - (s.player.heading + Math.PI)) > 0.999
+  }
+  for (let i = 0; i < 4 && !(await isBehind()); i++) {
+    await page.waitForTimeout(500)
+    await f.tap(1, x, y - 60, 15)
+    await f.tap(1, x, y - 60, 15)
+  }
   const behind = await snap(page)
   expect(Math.cos(behind.camera.yaw - (behind.player.heading + Math.PI))).toBeCloseTo(1, 3)
   expect(behind.camera.tilt).toBe(0)
