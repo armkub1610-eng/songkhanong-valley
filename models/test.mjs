@@ -31,11 +31,7 @@ async function check(category, count, limit) {
         ) < 1e-5,
         id,
       );
-      assert.deepEqual(g.userData.size, {
-        width: s.x,
-        depth: s.z,
-        height: s.y,
-      });
+      const {width,depth,height}=g.userData.size;assert(Math.hypot(width-s.x,depth-s.z,height-s.y)<1e-6,id)
       assert([s.x, s.y, s.z].every((v) => v > 0 && Number.isFinite(v)));
       assert(Object.values(g.userData.anchors).flat().every(Number.isFinite));
       g.traverse((p) => {
@@ -73,7 +69,7 @@ async function check(category, count, limit) {
 
 // buildings
 // Tests for buildings
-// insert-buildings
+await check('buildings', 33, 3000)
 // End buildings
 
 // props

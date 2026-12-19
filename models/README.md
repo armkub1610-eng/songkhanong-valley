@@ -22,7 +22,50 @@
 
 ## buildings
 
-<!-- buildings -->
+![Preview](./buildings.png)
+level เริ่ม 1 บ้านปู่เพิ่มครัวแล้วเพิ่มห้องนอน จุดเข้า door, จุดส่ง slot, จุดขึ้นเรือ board
+```js
+import { building, dispose } from '../../models/buildings.mjs'
+const model = building('grandpa',{level:3})
+scene.add(model)
+// เมื่อเลิกใช้ เรียก dispose(model)
+```
+
+id | ชื่อ | ตัวเลือก
+---|---|---
+grandpa | บ้านปู่ | level = 1, 2, 3
+coop | เล้าไก่ | level = 1, 2
+barn | โรงนา | level = 1, 2
+stable | คอกม้า | —
+kennel | บ้านหมา | —
+greenhouse | เรือนกระจก | —
+silo | ไซโล | —
+shipping | กล่องส่งของ | —
+gate | ประตูน้ำ | —
+dock | ท่าเรือ | —
+lotus | ศาลาบัว | —
+radio | หอวิทยุ | —
+grocery | ร้านของชำ | —
+clinic | คลินิก | —
+library | ห้องสมุด | —
+smith | อู่ช่างเหล็ก | —
+carpenter | บ้านช่างไม้ | —
+ranch | ร้านปศุสัตว์ | —
+kitchen | ครัวเรือเร่ | —
+market | แผงตลาด | —
+stage | เวทีลานกิจกรรม | —
+house | บ้านชาวบ้าน | level = 1, 2, 3, 4
+temple | ศาลาวัด | —
+bell | หอระฆัง | —
+hall | เทศบาล | —
+mine | ปากเหมือง | —
+beach | ร้านริมหาด | —
+lab | เรือนทดลองดิน | —
+pierhouse | เรือนริมท่า | —
+chief | บ้านผู้ใหญ่ | —
+florist | เรือนดอกไม้ | —
+sound | บ้านช่างเสียง | —
+bridge | สะพานเต่าเฒ่า | —
 
 ---
 
