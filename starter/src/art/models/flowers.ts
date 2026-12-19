@@ -27,10 +27,11 @@ const PROFILES = {
   carrot: [[0.005, -0.2], [0.05, -0.08], [0.085, 0.03], [0.07, 0.09], [0.02, 0.11]],
   tuber: [[0.005, -0.2], [0.07, -0.12], [0.1, 0.0], [0.075, 0.13], [0.01, 0.2]],
 } as const satisfies Record<string, Profile>
-type FruitKind = keyof typeof PROFILES | 'ball'
+export type FruitKind = keyof typeof PROFILES | 'ball'
 
 const fruitShape = new Map<string, THREE.BufferGeometry>()
-function shapeOf(kind: FruitKind): THREE.BufferGeometry {
+/** รูปทรงผลหน่วยเดียว (ใช้ร่วมกับของในมือใน items.ts) */
+export function shapeOf(kind: FruitKind): THREE.BufferGeometry {
   let g = fruitShape.get(kind)
   if (!g) {
     g = kind === 'ball' ? new THREE.SphereGeometry(0.5, 10, 7) : latheGeometry(PROFILES[kind], 8)

@@ -12,7 +12,9 @@ import {
   type PlaceholderSpec,
 } from '../data/assets'
 import { artModules } from '../art/models'
-import { animateLegacy, carryLegacy, disposeLegacy, holdLegacy, legacyAvailable, makeLegacy } from './legacy'
+import { renderIcon } from './icons'
+import { portraitIds, portraitUrl, type Expression } from './portraits'
+import { animateLegacy, carryLegacy, disposeLegacy, holdLegacy, legacyAvailable, makeLegacy, poseUpperBodyLegacy } from './legacy'
 
 export type AssetOptions = Record<string, string | number | boolean>
 
@@ -230,9 +232,59 @@ export function hold(character: THREE.Object3D, item: THREE.Object3D): void {
   item.position.set(hand[0], hand[1], hand[2])
 }
 
+export type { Expression } from './portraits'
+export { EXPRESSIONS } from './portraits'
+
+/**
+ * รูปหน้า 2D สำหรับกล่องบทสนทนา: portrait('ing', 'shy') → URL ของ WebP 512×512 พื้นโปร่งใส
+ * หัวอยู่ตำแหน่งเดียวกันทุกสีหน้า; คืน undefined ถ้ายังไม่มีรูปของคนนั้น (ใช้ icon('characters', id) แทนได้)
+ */
+export function portrait(id: string, expression: Expression = 'normal'): string | undefined {
+  return portraitUrl(id, expression)
+}
+
+/** id ตัวละครที่มีรูปหน้า 2D แล้ว */
+export function portraits(): string[] {
+  return portraitIds()
+}
+
+const iconCache = new Map<string, string>()
+/** หมวดที่เป็นของมีด้าม: ไอคอนเอียงทแยงแบบเครื่องมือ */
+const HANDLED = new Set(['tools/hoe', 'tools/sickle', 'tools/axe', 'tools/hammer', 'gear/rod'])
+/** มุมที่เห็นรูปทรงของแต่ละเครื่องมือชัดที่สุด: ขวาน/เคียว/เบ็ด มองด้านข้าง จอบมองเฉียงให้เห็นใบจอบ ค้อนมองด้านหน้า */
+const ICON_YAW: Record<string, number> = { 'tools/hoe': 1.0, 'tools/axe': Math.PI / 2, 'tools/sickle': Math.PI / 2, 'gear/rod': Math.PI / 2, 'tools/hammer': 0, 'tools/can': Math.PI }
+
+/**
+ * ภาพไอคอนของชิ้นงาน เรนเดอร์จากโมเดลจริง (สีและสีโลหะตามตัวเลือก เช่น { level: 3 }) มีเงาขอบเข้ม
+ * คืน data URL (PNG พื้นโปร่งใส) ใช้เป็น src ของ <img> หรือ background ของปุ่มได้เลย ผลถูกเก็บ cache ตาม หมวด/id/ตัวเลือก/ขนาด
+ * คืน '' เมื่อไม่มี DOM (unit test) หรือชิ้นนั้นยังเป็นกล่องชั่วคราว
+ */
+export function icon(category: string, id: string, options: AssetOptions = {}, pixels = 128): string {
+  const key = `${category}/${id}?${JSON.stringify(options)}@${pixels}`
+  const cached = iconCache.get(key)
+  if (cached !== undefined) return cached
+  let url = ''
+  if (typeof document !== 'undefined') {
+    const obj = make(category, id, options)
+    const kind = `${category}/${id}`
+    if (!isPlaceholder(obj)) url = renderIcon(obj, pixels, { handled: HANDLED.has(kind), yaw: ICON_YAW[kind] })
+    dispose(obj)
+  }
+  iconCache.set(key, url)
+  return url
+}
 /** ให้ตัวละครชูของเหนือหัว (ใช้คู่กับท่า 'carry') — คืน false ถ้าตัวละครนั้นชูของไม่ได้ */
 export function carry(character: THREE.Object3D, item: THREE.Object3D): boolean {
   return carryLegacy(character, item)
+}
+
+/**
+ * ท่าชูโชว์ (pose: show) และท่าชูค้าง (carry) เฉพาะท่อนบน — เรียกหลัง animate(ตัวละคร, 'walk'|'idle', เวลา) ในเฟรมเดียวกัน
+ * ลำดับใช้งาน: const item = make('tools','sickle',{level:2}); carry(player, item); ทุกเฟรม poseUpperBody(player,'show', วินาทีนับจากเริ่ม);
+ * จบแล้ว dispose(item) (ตัวละครกลับมือเปล่าเองในเฟรมถัดไป)
+ */
+export function poseUpperBody(character: THREE.Object3D, clip: 'carry' | 'show', t: number): boolean {
+  return poseUpperBodyLegacy(character, clip, t)
 }
 
 /** จริงเมื่อชิ้นนี้มาจากโมดูลสไตล์ต้นฉบับใน src/art/models */

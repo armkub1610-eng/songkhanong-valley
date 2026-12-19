@@ -9,8 +9,8 @@ declare global {
 
 const boot = document.querySelector<HTMLElement>('#boot')!
 
-// ฉากตรวจชิ้นงานของฝั่งงานภาพ (?review=assets) — โค้ดอยู่ใน src/art/review โหลดเฉพาะเมื่อเรียก
-const reviewing = DEBUG_ENABLED && new URLSearchParams(location.search).get('review') === 'assets'
+// ฉากตรวจของฝั่งงานภาพ (?review=assets ชิ้นงาน, ?review=icons ไอคอน) — โค้ดอยู่ใน src/art/review โหลดเฉพาะเมื่อเรียก
+const reviewing = DEBUG_ENABLED && new URLSearchParams(location.search).has('review')
 if (reviewing) void import('./art/review').then((m) => m.startReview())
 
 if (!reviewing) createGame(parseDebugParams(location.search))
