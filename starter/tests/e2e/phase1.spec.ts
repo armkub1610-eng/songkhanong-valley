@@ -137,7 +137,10 @@ test('จอยลอยครึ่งซ้าย: เดินเป็นว
 
 test('ไถ หว่าน รด เก็บ ด้วยปุ่ม: เครื่องมือโผล่เฉพาะตอนใช้ ของที่เก็บชูเหนือหัว เก็บ/วาง/หยิบได้', async ({ page }, info) => {
   await openGame(page)
-  await page.evaluate(() => window.__valley!.teleport(-2, 6.6)) // หน้าแปลง 1 (ดินว่างยังไม่พรวน)
+  await page.evaluate(() => {
+    window.__valley!.setGate(true) // เปิดประตูน้ำแล้ว น้ำจืดพอรด (ระบบน้ำเค็มทดสอบในเฟส 4)
+    window.__valley!.teleport(-2, 6.6) // หน้าแปลง 1 (ดินว่างยังไม่พรวน)
+  })
   await expect.poll(async () => (await snap(page)).target?.id).toBe('p1')
   await expect(page.getByTestId('btn-use')).toHaveAttribute('data-icon', 'hoe') // ไอคอนปุ่มใช้บอกว่าแปลงนี้ต้องใช้จอบ
 
@@ -183,7 +186,7 @@ test('ไถ หว่าน รด เก็บ ด้วยปุ่ม: เ�
   const got = await snap(page)
   expect(got.carried).toBe('eggplant')
   expect(got.handItem).toEqual({ id: 'eggplant', count: 1 })
-  expect(got.plots.find((p) => p.id === 'p2')).toMatchObject({ crop: null, tilled: false })
+  expect(got.plots.find((p) => p.id === 'p2')).toMatchObject({ crop: 'eggplant', regrown: true }) // มะเขือเก็บซ้ำได้ ต้นยังอยู่
   await expect(page.getByTestId('btn-stow')).toHaveAttribute('data-carrying', '1')
   await waitSim(page, 0.6)
   await shot(page, info, 1, '05-carry-overhead')

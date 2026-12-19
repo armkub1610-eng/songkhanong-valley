@@ -82,8 +82,8 @@ test('นอนที่บ้านด้วยสมุดบันทึก�
   const next = await snap(page)
   expect(next.clock.minute).toBeLessThan(366) // ตื่น 06:00
   expect(next.vitals).toMatchObject({ energy: 100, fatigue: 0 })
-  expect(next.plots.find((p) => p.id === 'p1')!.stage).toBe(1)
-  if (before.weather === 'sun') expect(next.plots.find((p) => p.id === 'p2')!.stage).toBe(1) // แดด+ไม่รด = ไม่โต
+  expect(next.plots.find((p) => p.id === 'p1')!.growth).toBe(1) // โต 1 วัน
+  if (before.weather === 'sun') expect(next.plots.find((p) => p.id === 'p2')!.growth).toBe(3) // แดด+ไม่รด = ไม่โต (ระยะ 1 ≈ วันที่ 3 จาก 9)
   expect(next.lastReport).toMatchObject({ dayIndex: 1, fee: 0 })
   expect(next.lastReport!.grown).toContain('p1')
   await expect(page.getByTestId('toast')).toContainText('บันทึกช่อง 2 แล้ว')
@@ -106,7 +106,7 @@ test('นอนที่บ้านด้วยสมุดบันทึก�
   let s = await snap(page)
   expect(s.clock.day).toBe(2)
   expect(s.money).toBe(500)
-  expect(s.plots.find((p) => p.id === 'p1')).toMatchObject({ crop: 'chili', stage: 1 })
+  expect(s.plots.find((p) => p.id === 'p1')).toMatchObject({ crop: 'chili', growth: 1 })
 
   // เปิดเกมใหม่: เซฟยังอยู่ โหลดได้
   await openGame(page)
@@ -116,7 +116,7 @@ test('นอนที่บ้านด้วยสมุดบันทึก�
   await page.getByTestId('load-2').tap()
   s = await snap(page)
   expect(s.clock).toMatchObject({ season: 'spring', day: 2 })
-  expect(s.plots.find((p) => p.id === 'p1')).toMatchObject({ crop: 'chili', stage: 1 })
+  expect(s.plots.find((p) => p.id === 'p1')).toMatchObject({ crop: 'chili', growth: 1 })
   await expect(page.getByTestId('date')).toHaveText('ปี 1 · ใบไม้ผลิ 2 อ.')
 })
 

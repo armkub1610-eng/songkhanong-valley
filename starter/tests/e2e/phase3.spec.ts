@@ -52,7 +52,8 @@ test('ซื้อเมล็ดที่ร้านของชำ → ปล
   expect((await snap(page)).money).toBe(300)
   await page.getByTestId('panel-close').tap()
 
-  // ---- ปลูก ----
+  // ---- ปลูก ---- (เปิดประตูน้ำก่อน น้ำในร่องสวนตอนเริ่มเกมเค็มเกินจะรดพืช)
+  await page.evaluate(() => window.__valley!.setGate(true))
   await goTo(page, -2, 6.6, 'p1')
   await pickTool(page, 'hoe')
   await pressUse(page)
@@ -62,8 +63,8 @@ test('ซื้อเมล็ดที่ร้านของชำ → ปล
   await pickTool(page, 'can')
   await pressUse(page)
   await shot(page, info, 3, '02-planted')
-  // รดทุกวันจนสุก (ข้ามคืน 3 คืน)
-  for (let i = 0; i < 3; i++) {
+  // รดทุกวันจนสุก: หัวไชเท้าโต 4 วัน (ข้ามคืน 4 คืน)
+  for (let i = 0; i < 4; i++) {
     await page.evaluate(() => {
       window.__valley!.setPlot('p1', { wet: true })
       window.__valley!.sleepNow()

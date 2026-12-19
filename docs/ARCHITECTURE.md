@@ -89,14 +89,16 @@ assets.missingAssets()    // รายการที่ถูกขอแต่
 | `sim/weather.ts` | อากาศแบบ seed ต่อวัน ผลของฝน/พายุ | `data/weather.ts` |
 | `sim/energy.ts` | พลัง ความล้า ค่าใช้ต่อเครื่องมือ นอน/หมดสติ | `data/energy.ts` |
 | `sim/overnight.ts` | ข้ามคืน: พืชโต ดินแห้ง พายุ ค่ารักษา รอบเก็บกล่องส่งของ | — |
-| `sim/farm.ts`, `sim/plot.ts` | กติกาแปลง: พรวน หว่าน รด เก็บ | `data/farm.ts` |
+| `sim/farm.ts`, `sim/plot.ts` | กติกาช่องดิน: เก็บเศษซาก ไถ หว่าน รด เก็บ ตัดต้นเหี่ยว | `data/farm.ts` |
+| `sim/crops.ts` | การโตตามวัน เก็บซ้ำ เหี่ยวตามฤดู/น้ำเค็ม ปลดล็อกเมล็ด | `data/crops.ts` |
+| `sim/salinity.ts` | ระบบน้ำเค็ม: ประตูน้ำ น้ำขึ้นลง ฝน หน้าแล้ง | ค่าคงที่ `SALINITY` ในไฟล์ |
 | `sim/inventory.ts` | กระเป๋า ของในมือ ตะกร้า | `data/items.ts` |
 | `sim/shipping.ts` | กล่องส่งของ รอบเก็บ 17:00 สมุดของที่เคยส่ง | `data/shops.ts` |
 | `sim/shop.ts` | เวลาเปิดร้าน สต็อกตามฤดู การซื้อ | `data/shops.ts`, `data/items.ts` |
 | `sim/state.ts`, `sim/save.ts` | `GameState` (เนื้อของเซฟ), เซฟรุ่น 3, ตรวจโครง, ย้ายเซฟรุ่น 1–2 | — |
 | `storage/saveStore.ts` | IndexedDB (`songkhanong`/`slots` ฐานเดียวกับเกมต้นฉบับ): ช่อง 1–3 + อัตโนมัติ, สำรองเซฟเดิม | — |
 
-จุดที่กดใช้ได้ในโซนมาจาก `ZoneMarker.action` (`sleep` ที่นอน, `ship` กล่องส่งของ, `shop` ร้าน) — `game.ts` เปิดหน้าที่ตรงกัน
+จุดที่กดใช้ได้ในโซนมาจาก `ZoneMarker.action` (`sleep` ที่นอน, `ship` กล่องส่งของ, `shop` ร้าน, `gate` ประตูน้ำ, `chest` หีบเครื่องมือ) — `game.ts` เปิดหน้าที่ตรงกัน
 
 ## ค่าภาพอ้างอิง
 

@@ -317,11 +317,10 @@ export async function createGame(opts: GameOptions = {}) {
         best = t
       }
     }
-    // ลำดับความสำคัญ: ของบนพื้น → คน → แปลง (ของที่วางบนแปลงต้องหยิบได้ก่อน)
+    // ลำดับความสำคัญ: ของบนพื้น → คนหรือจุดใช้งาน (เอาอันที่ใกล้กว่า) → แปลง
     for (const g of state.ground) consider({ kind: 'item', id: g.id, x: g.x, z: g.z }, RANGE.item)
     if (best) return best
     for (const n of npcs) consider({ kind: 'npc', id: n.id, x: n.obj.position.x, z: n.obj.position.z }, RANGE.npc)
-    if (best) return best
     for (const m of spots) consider({ kind: 'spot', id: m.key, x: m.at[0], z: m.at[1] }, RANGE.spot)
     if (best) return best
     for (const pv of plotViews.values()) consider({ kind: 'plot', id: pv.id, x: pv.position.x, z: pv.position.z }, RANGE.plot)
@@ -508,8 +507,10 @@ export async function createGame(opts: GameOptions = {}) {
     raycaster.setFromCamera(ndc, camera)
     let hit: Target | null = null
     let hitD = Infinity
+    // แปลง: นับเฉพาะการแตะที่แผ่นดินของช่อง (ต้นพืช/เศษซากสูง ๆ จะได้ไม่บังคนที่ยืนอยู่ข้างหลัง)
     const test = (obj: THREE.Object3D, t: Target) => {
-      const h = raycaster.intersectObject(obj, true)[0]
+      const hits = raycaster.intersectObject(obj, true)
+      const h = t.kind === 'plot' ? hits.find((x) => x.object.userData.plotId) : hits[0]
       if (h && h.distance < hitD) {
         hitD = h.distance
         hit = t
