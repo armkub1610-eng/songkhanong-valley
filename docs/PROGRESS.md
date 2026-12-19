@@ -28,7 +28,7 @@
 - จุดเชื่อมรอฝั่งกราฟิก (เรียกถ้า registry มี ไม่มีก็ข้าม): `assets.setFace(obj, face)` หน้าโมเดล 3D (ตอนนี้จดที่ `obj.userData.face`), `assets.emote(obj, ชนิด, วินาที)` ฟองอารมณ์ 3D (ตอนนี้ใช้ฟองไอคอน SVG ของ UI 1.2 วินาที), `assets.mapImage()` ภาพแผนที่ (มีแล้วหน้าแผนที่จะใช้เป็นพื้นหลัง วางชื่อโซน + จุดผู้เล่นทับตาม `MAP_PIN` ใน `ui/map.ts`), ท่า `gift-loved|liked|disliked|hated`
 - ไอคอนปุ่มใช้ `assets.icon()` ของฝั่งกราฟิกแล้ว (ชิ้นที่ยังเป็นกล่องชั่วคราวใช้ `render/thumbs.ts`), ท่าชูโชว์ใช้ `assets.poseUpperBody(player,'show',t)`
 
-หลักฐาน: unit `tests/unit/content.test.ts` 16 ข้อ; e2e `tests/e2e/gifts.spec.ts` 3 ข้อ (จอแนวนอนผ่าน); ภาพ `docs/shots/gifts/`
+หลักฐาน: unit `tests/unit/content.test.ts`; e2e `tests/e2e/gifts.spec.ts` 4 ข้อ × 2 จอ; รอบถดถอยเต็มบนจอสัมผัสสองขนาดผ่าน 89/89 (19 ธ.ค. ก่อน push); ภาพ `docs/shots/gifts/`
 
 **สถานะไฟล์ใน docs/content (ตรวจโดย `sim/content.ts` — เทสต์ "สิ่งที่ยังขาด" จะตกเมื่อรายการนี้เปลี่ยน)**
 
