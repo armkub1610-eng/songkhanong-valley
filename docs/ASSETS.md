@@ -188,6 +188,7 @@
 | characters | tham | หมอธาม | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | เสร็จ |
 | characters | ing | อิง | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | เสร็จ |
 | characters | rin | หมอริน | outfit=work (ชุดอื่นยังไม่ทำ) | starter/src/art/models/characters.ts | เสร็จ (ชุดทำงาน) |
+| characters | taphan | ตาผัน | outfit=work | starter/src/art/models/characters.ts | เสร็จ |
 | characters | khun | ขุน | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
 | characters | pim | พิม | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
 | characters | chai | ชัย | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
