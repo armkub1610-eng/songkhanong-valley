@@ -3,6 +3,7 @@
 import type * as THREE from 'three'
 import * as characters from './characters'
 import * as flowers from './flowers'
+import * as tools from './tools'
 
 export interface ArtModule {
   names: Record<string, string>
@@ -15,4 +16,5 @@ export interface ArtModule {
 export const artModules: Record<string, ArtModule> = {
   characters,
   flowers,
+  tools,
 }

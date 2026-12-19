@@ -47,7 +47,14 @@ const LOOKS: Record<string, CropLook> = {
   },
 }
 
-export const names: Record<string, string> = Object.fromEntries(Object.entries(LOOKS).map(([id, l]) => [id, l.name]))
+/** พริก มะเขือม่วง ตะไคร้ มีตัวแทนต้นฉบับของเกมอยู่แล้ว (render/legacy/cropPlant.ts) จึงไม่ลงทะเบียนซ้ำ — โมดูลนี้ไว้สำหรับพืชที่เหลือ */
+const SERVED_BY_GAME = new Set(['chili', 'eggplant', 'lemongrass'])
+
+export const names: Record<string, string> = Object.fromEntries(
+  Object.entries(LOOKS)
+    .filter(([id]) => !SERVED_BY_GAME.has(id))
+    .map(([id, l]) => [id, l.name]),
+)
 
 export function options(_id: string) {
   return { stage: [...STAGES] }

@@ -162,10 +162,12 @@ export function startReview(): void {
   if (boot) boot.hidden = true
 
   const start = performance.now()
+  // ชิ้นที่จุดกำเนิดไม่ได้อยู่ที่ฐาน (เช่น เครื่องมือ จุดกำเนิดอยู่ที่จุดจับ) ให้ยกขึ้นมาตั้งบนพื้น
+  const lift = row.map((entry) => Math.max(0, -new THREE.Box3().setFromObject(entry.obj).min.y))
   const frame = () => {
     const t = fixedTime ?? (performance.now() - start) / 1000
-    for (const entry of row) {
-      entry.obj.position.y = 0
+    for (const [i, entry] of row.entries()) {
+      entry.obj.position.y = lift[i]
       assets.animate(entry.obj, clip, t)
     }
     placeCamera()
