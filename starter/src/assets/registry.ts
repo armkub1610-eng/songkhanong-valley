@@ -1,0 +1,248 @@
+// ชั้นกลางขอชิ้นงานภาพ: make(หมวด, id, options)
+// - ถ้ามีของจริงใน models/ หรือ crops/ → ใช้ของจริง
+// - ถ้ายังไม่มี → คืนกล่องสีชั่วคราวขนาดตามจริงพร้อมป้ายชื่อ และจดรายการที่ขาด
+// โค้ดระบบเกมห้าม import จาก models/ หรือ crops/ ตรง ๆ ให้ผ่านไฟล์นี้เท่านั้น
+import * as THREE from 'three'
+import {
+  ASSET_SOURCE,
+  PLACEHOLDER_BY_CATEGORY,
+  PLACEHOLDER_BY_ID,
+  LEGACY_STANDIN,
+  PLACEHOLDER_FALLBACK,
+  type PlaceholderSpec,
+} from '../data/assets'
+import { animateLegacy, disposeLegacy, holdLegacy, legacyAvailable, makeLegacy } from './legacy'
+
+export type AssetOptions = Record<string, string | number | boolean>
+
+interface AssetModule {
+  names: Record<string, string>
+  list?: () => string[]
+  options?: (id: string) => Record<string, unknown[]>
+  make?: (id: string, options?: AssetOptions) => THREE.Group
+  crop?: (id: string) => THREE.Group
+  dispose?: (root: THREE.Object3D) => void
+  animate?: (root: THREE.Object3D, clip: string, t: number) => void
+  clips?: string[]
+}
+
+export interface AssetSize {
+  width: number
+  depth: number
+  height: number
+}
+
+export interface MissingAsset {
+  category: string
+  id: string
+  options: string
+  reason: 'no-module' | 'no-id' | 'bad-option'
+  count: number
+}
+
+// glob แบบ eager: ไฟล์ที่ยังไม่มีจะไม่อยู่ในผลลัพธ์ เมื่อไฟล์เข้ามาใน repo ก็ถูกรวมเองตอน build/dev ครั้งถัดไป
+const globbed = import.meta.glob<AssetModule>(
+  [
+    '../../../models/{flowers,animals,buildings,characters,props,nature}.mjs',
+    '../../../crops/{crops,harvest}.mjs',
+  ],
+  { eager: true },
+)
+
+const modules = new Map<string, AssetModule>()
+for (const [path, mod] of Object.entries(globbed)) {
+  const m = /([a-z]+\/[a-z]+)\.mjs$/.exec(path)
+  if (m) modules.set(m[1], mod)
+}
+
+const missing = new Map<string, MissingAsset>()
+const labelCache = new Map<string, THREE.Texture>()
+
+function moduleFor(category: string): AssetModule | undefined {
+  const src = ASSET_SOURCE[category]
+  return src ? modules.get(src) : undefined
+}
+
+export function has(category: string, id: string): boolean {
+  const mod = moduleFor(category)
+  return !!mod && Object.hasOwn(mod.names, id)
+}
+
+export function nameOf(category: string, id: string): string | undefined {
+  return moduleFor(category)?.names[id]
+}
+
+export function list(category: string): string[] {
+  const mod = moduleFor(category)
+  return mod ? Object.keys(mod.names) : []
+}
+
+export function placeholderSpec(category: string, id: string): PlaceholderSpec {
+  return PLACEHOLDER_BY_ID[`${category}/${id}`] ?? PLACEHOLDER_BY_CATEGORY[category] ?? PLACEHOLDER_FALLBACK
+}
+
+function noteMissing(category: string, id: string, options: AssetOptions, reason: MissingAsset['reason']) {
+  const opt = Object.entries(options)
+    .map(([k, v]) => `${k}=${v}`)
+    .join(',')
+  const key = `${category}/${id}?${opt}`
+  const row = missing.get(key)
+  if (row) row.count++
+  else missing.set(key, { category, id, options: opt, reason, count: 1 })
+}
+
+function labelTexture(text: string): THREE.Texture | null {
+  if (typeof document === 'undefined') return null
+  let tex = labelCache.get(text)
+  if (tex) return tex
+  const canvas = document.createElement('canvas')
+  canvas.width = 256
+  canvas.height = 64
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return null
+  ctx.fillStyle = 'rgba(20,30,28,0.82)'
+  ctx.beginPath()
+  ctx.roundRect(2, 2, 252, 60, 14)
+  ctx.fill()
+  ctx.fillStyle = '#fff'
+  ctx.font = '600 26px "Noto Sans Thai", "Leelawadee UI", sans-serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(text, 128, 34, 240)
+  tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  labelCache.set(text, tex)
+  return tex
+}
+
+function makePlaceholder(category: string, id: string, label?: string): THREE.Group {
+  const spec = placeholderSpec(category, id)
+  const [w, h, d] = spec.size
+  const root = new THREE.Group()
+  root.name = `placeholder:${category}/${id}`
+  const box = new THREE.Mesh(
+    new THREE.BoxGeometry(w, h, d),
+    new THREE.MeshLambertMaterial({ color: spec.color }),
+  )
+  box.position.y = h / 2
+  box.castShadow = box.receiveShadow = true
+  root.add(box)
+  const tex = labelTexture(label ?? `${category}/${id}`)
+  if (tex) {
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }))
+    const sw = Math.max(0.9, Math.min(2.2, w * 1.1))
+    sprite.scale.set(sw, sw / 4, 1)
+    sprite.position.y = h + sw / 8 + 0.08
+    sprite.renderOrder = 10
+    root.add(sprite)
+  }
+  root.userData = {
+    id,
+    options: {},
+    size: { width: w, depth: d, height: h },
+    anchors: {},
+    placeholder: true,
+  }
+  return root
+}
+
+const legacySet = new Set(LEGACY_STANDIN)
+const wantsLegacy = (category: string, id: string) =>
+  legacyAvailable() && (legacySet.has(`${category}/${id}`) || legacySet.has(`${category}/*`))
+
+/** ขอชิ้นงาน — คืน Group ที่จุดกำเนิดอยู่กลางฐาน หัน +Z เสมอ ทั้งของจริงและกล่องชั่วคราว */
+export function make(category: string, id: string, options: AssetOptions = {}): THREE.Group {
+  const mod = moduleFor(category)
+  let out: THREE.Group | null = null
+  let reason: MissingAsset['reason'] = 'no-module'
+  if (wantsLegacy(category, id)) {
+    const order = mod ? Object.keys(mod.names).indexOf(id) : -1
+    out = makeLegacy(category, id, options, Math.max(0, order))
+  }
+  if (!out && mod) {
+    reason = 'no-id'
+    if (Object.hasOwn(mod.names, id)) {
+      try {
+        out = mod.make ? mod.make(id, options) : mod.crop ? mod.crop(id) : null
+        if (out && !out.userData.size) {
+          const s = new THREE.Box3().setFromObject(out).getSize(new THREE.Vector3())
+          out.userData.size = { width: s.x, depth: s.z, height: s.y }
+        }
+      } catch (err) {
+        if (!(err instanceof RangeError)) throw err
+        reason = 'bad-option'
+        out = null
+      }
+    }
+  }
+  if (!out) {
+    noteMissing(category, id, options, reason)
+    out = makePlaceholder(category, id, nameOf(category, id))
+  }
+  out.userData.asset = { category, id }
+  return out
+}
+
+export function sizeOf(obj: THREE.Object3D): AssetSize {
+  return obj.userData.size as AssetSize
+}
+
+export function isPlaceholder(obj: THREE.Object3D): boolean {
+  return obj.userData.placeholder === true
+}
+
+export function anchor(obj: THREE.Object3D, name: string): [number, number, number] | undefined {
+  return (obj.userData.anchors as Record<string, [number, number, number]> | undefined)?.[name]
+}
+
+/** เล่นท่า (เฉพาะของจริงที่โมดูลรองรับ) — กล่องชั่วคราวไม่ทำอะไร */
+export function animate(obj: THREE.Object3D, clip: string, t: number): void {
+  if (isPlaceholder(obj)) return
+  if (obj.userData.legacy) return animateLegacy(obj, clip, t)
+  const a = obj.userData.asset as { category: string } | undefined
+  if (a) moduleFor(a.category)?.animate?.(obj, clip, t)
+}
+
+/** ให้ตัวละครถือของในมือ (ของจริงใช้ anchors.hand, ตัวแทนแบบต้นฉบับใช้ตำแหน่งแขนเดิม) */
+export function hold(character: THREE.Object3D, item: THREE.Object3D): void {
+  if (holdLegacy(character, item)) return
+  const hand = anchor(character, 'hand') ?? [0.3, 0.9, 0.2]
+  character.add(item)
+  item.position.set(hand[0], hand[1], hand[2])
+}
+
+export function isLegacy(obj: THREE.Object3D): boolean {
+  return obj.userData.legacy === true
+}
+
+export function dispose(obj: THREE.Object3D): void {
+  if (obj.userData.legacy) return disposeLegacy(obj)
+  if (isPlaceholder(obj)) {
+    obj.traverse((o) => {
+      const mesh = o as THREE.Mesh
+      if (mesh.isMesh) {
+        mesh.geometry.dispose()
+        ;(mesh.material as THREE.Material).dispose()
+      } else if ((o as THREE.Sprite).isSprite) {
+        ;(o as THREE.Sprite).material.dispose() // texture ป้ายใช้ร่วมกัน ไม่ dispose
+      }
+    })
+    obj.removeFromParent()
+    return
+  }
+  const a = obj.userData.asset as { category: string } | undefined
+  const mod = a ? moduleFor(a.category) : undefined
+  if (mod?.dispose) mod.dispose(obj)
+  else obj.removeFromParent()
+}
+
+/** รายการชิ้นงานที่ถูกขอแต่ยังไม่มีของจริง (ใช้จดลง docs/PROGRESS.md) */
+export function missingAssets(): MissingAsset[] {
+  return [...missing.values()].sort((a, b) =>
+    `${a.category}/${a.id}`.localeCompare(`${b.category}/${b.id}`),
+  )
+}
+
+export function loadedModules(): string[] {
+  return [...modules.keys()].sort()
+}
