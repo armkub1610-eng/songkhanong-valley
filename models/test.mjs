@@ -9,6 +9,7 @@ function casesFor(options) {
 }
 async function check(category, count, limit) {
   const m = await import("./" + category + ".mjs");
+  const path=category.startsWith("..")?category.slice(3)+".mjs":"models/"+category+".mjs";assert.deepEqual(m.list().sort(),rows.filter(r=>r[4]===path&&r[5]==="เสร็จ").map(r=>r[1]).sort())
   assert.deepEqual(m.list(), Object.keys(m.names));
   assert.equal(m.list().length, count);
   let max = 0,
@@ -86,4 +87,5 @@ await check('buildings', 33, 3000)
 // Tests for characters
 // insert-characters
 // End characters
-import {audit} from "./inventory.mjs"; audit()
+import {audit,rows} from "./inventory.mjs"; audit()
+await check("../crops/harvest", 27, 300)

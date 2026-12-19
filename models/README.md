@@ -21,15 +21,15 @@ scene.add(model)
 
 id | ชื่อ | ตัวเลือก
 ---|---|---
-marigold | ดาวเรือง | stage = ripe, seedling, young, growing
-zinnia | บานชื่น | stage = ripe, seedling, young, growing
-sunflower | ทานตะวัน | stage = ripe, seedling, young, growing
-butterflypea | อัญชัน | stage = ripe, seedling, young, growing
-ixora | เข็มแดง | stage = ripe, seedling, young, growing
-radish | หัวไชเท้า | stage = ripe, seedling, young, growing
+marigold | ดาวเรือง | stage = ripe, seedling, young, growing, spent
+zinnia | บานชื่น | stage = ripe, seedling, young, growing, spent
+sunflower | ทานตะวัน | stage = ripe, seedling, young, growing, spent
+butterflypea | อัญชัน | stage = ripe, seedling, young, growing, spent
+ixora | เข็มแดง | stage = ripe, seedling, young, growing, spent
+radish | หัวไชเท้า | stage = ripe, seedling, young, growing, spent
 morningglory | ผักบุ้ง | stage = ripe, seedling, young, growing, regrowth
 cucumber | แตงกวา | stage = ripe, seedling, young, growing, regrowth
-cabbage | กะหล่ำปลี | stage = ripe, seedling, young, growing
+cabbage | กะหล่ำปลี | stage = ripe, seedling, young, growing, spent
 strawberry | สตรอว์เบอร์รี | stage = ripe, seedling, young, growing, regrowth
 chili | พริก | stage = ripe, seedling, young, growing, regrowth
 tomato | มะเขือเทศ | stage = ripe, seedling, young, growing, regrowth
@@ -38,9 +38,9 @@ watermelon | แตงโม | stage = ripe, seedling, young, growing, regrowth
 pumpkin | ฟักทอง | stage = ripe, seedling, young, growing, regrowth
 eggplant | มะเขือม่วง | stage = ripe, seedling, young, growing, regrowth
 lemongrass | ตะไคร้ | stage = ripe, seedling, young, growing, regrowth
-carrot | แครอท | stage = ripe, seedling, young, growing
+carrot | แครอท | stage = ripe, seedling, young, growing, spent
 yam | มันเทศ | stage = ripe, seedling, young, growing, regrowth
-spinach | ผักโขม | stage = ripe, seedling, young, growing
+spinach | ผักโขม | stage = ripe, seedling, young, growing, spent
 fodder | หญ้าเลี้ยงสัตว์ | stage = ripe, seedling, young, growing, regrowth
 kumquat | ส้มจี๊ด | stage = ripe, seedling, young, growing, regrowth
 
@@ -159,3 +159,37 @@ bridge | สะพานเต่าเฒ่า | —
 เปิด inventory.html หลัง npm run build เพื่อค้นหา id ชื่อไทยและสถานะจาก [ตารางกลาง](../docs/ASSETS.md) หรือใช้ `import {rows, audit} from "./inventory.mjs"; audit()` ใน Node
 
 ![บัญชี](inventory.png)
+
+## harvest
+ใช้ `import {harvest} from "../../crops/harvest.mjs"; const item = harvest("apple")` จุดจับ grip ดูรหัสครบใน [ตาราง harvest](../docs/ASSETS.md) หรือเมนูผลผลิตในมือ
+![ผลเก็บเกี่ยว](harvest.png)
+spent คือซากหลังเก็บพืชครั้งเดียว ส่วน regrowth คือหลังเก็บพืชที่งอกใหม่ได้
+id | ชื่อไทย
+---|---
+ turnip | หัวผักกาด 
+ potato | มันฝรั่ง 
+ cabbage | กะหล่ำปลี 
+ strawberry | สตรอว์เบอร์รี 
+ tomato | มะเขือเทศ 
+ corn | ข้าวโพด 
+ pineapple | สับปะรด 
+ pumpkin | ฟักทอง 
+ eggplant | มะเขือม่วง 
+ yam | มันเทศ 
+ grapes | องุ่น 
+ apple | แอปเปิล 
+ marigold | ดาวเรือง 
+ zinnia | บานชื่น 
+ sunflower | ทานตะวัน 
+ butterflypea | อัญชัน 
+ ixora | เข็มแดง 
+ radish | หัวไชเท้า 
+ morningglory | ผักบุ้ง 
+ cucumber | แตงกวา 
+ chili | พริก 
+ watermelon | แตงโม 
+ lemongrass | ตะไคร้ 
+ carrot | แครอท 
+ spinach | ผักโขม 
+ fodder | หญ้าเลี้ยงสัตว์ 
+ kumquat | ส้มจี๊ด 

@@ -10,6 +10,7 @@ export function show(modules) {
   const menu = document.querySelector("#category"),
     main = document.querySelector("main");
   const labels = {
+    harvest: "ผลผลิตในมือ",
     flowers: "แปลงดอกไม้และพืช",
     animals: "สัตว์และภูตบัว",
     buildings: "อาคารริมน้ำ",

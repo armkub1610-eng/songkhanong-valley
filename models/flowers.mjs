@@ -49,9 +49,16 @@ function variants(id) {
   const stage = ["ripe", "seedling", "young", "growing"];
   if (!blooms[id] && !["radish", "carrot", "spinach", "cabbage"].includes(id))
     stage.push("regrowth");
+  else stage.push("spent");
   return { stage };
 }
 function draw(id, { stage }, { rod, oval, gem, anchors }) {
+  if (stage === "spent") {
+    for (let i = -1; i <= 1; i++)
+      gem(0x997338, i * 0.07, 0.036, 0, 0.03, 0.046, 0.027, 0, 0, -i * 0.6);
+    anchors.harvest = [0, 0.05, 0];
+    return;
+  }
   const ripe = stage === "ripe",
     cut = stage === "regrowth",
     s = { ripe: 1, seedling: 0.18, young: 0.46, growing: 0.75, regrowth: 0.83 }[
