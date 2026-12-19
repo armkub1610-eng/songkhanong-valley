@@ -201,3 +201,12 @@ html, body {
 /* จอมืดสั้น ๆ ตอนเปลี่ยนฉาก */
 .zone-fade { position: fixed; inset: 0; background: #10201c; opacity: 0; pointer-events: none; transition: opacity 220ms ease-out; z-index: 40; }
 .zone-fade[data-on='1'] { opacity: 1; transition: none; }
+
+/* ---- ไอคอนรูปจริงบนปุ่ม + ชื่อสั้น (HARVEST_PLAN 3.0) ---- */
+.hud-btn .hud-thumb { width: 84%; height: 84%; object-fit: contain; grid-area: 1 / 1; pointer-events: none; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 1px 1.5px rgba(0, 0, 0, .55)); }
+.hud-btn[data-thumb='1'] > .hud-icon { display: none; }
+.hud-btn .hud-cap { position: absolute; left: 1px; right: 1px; bottom: 2px; font-size: 12px; line-height: 12px; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff; }
+.hud-btn[data-cap='1'] .hud-thumb, .hud-btn[data-cap='1'] > .hud-icon { transform: translateY(-6px); width: 72%; height: 72%; }
+[data-testid='btn-item'] .hud-badge { top: -2px; bottom: auto; }
+.hud-btn[data-cap='1'] > .hud-icon { width: 44%; height: 44%; }
+.world-label[data-label='show'] { font-weight: 700; font-size: 14px; }

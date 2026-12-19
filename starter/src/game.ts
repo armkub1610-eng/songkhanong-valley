@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import * as assets from './assets/registry'
 import { createFollowCamera } from './camera/followCamera'
 import { CALENDAR } from './data/calendar'
-import { CONTROLS, TOOL_USE, TRAVEL } from './data/controls'
+import { CONTROLS, SWITCH_SHOW, TOOL_USE, TRAVEL } from './data/controls'
 import { ENERGY, MONEY } from './data/energy'
 import { CROP } from './data/crops'
 import { TOOLS, type ToolId } from './data/hud'
@@ -21,6 +21,7 @@ import { createPhysics } from './physics/physics'
 import { createCrowd } from './render/crowd'
 import { createPlotView, type PlotView } from './render/plotView'
 import { createSky } from './render/sky'
+import { createThumbs } from './render/thumbs'
 import { buildZone } from './render/zoneView'
 import { advanceClock, dateOf, dayIndexOf, formatDate, formatTime, hourOf, type Clock } from './sim/clock'
 import { tide } from './sim/daylight'
@@ -103,7 +104,7 @@ interface GroundItem {
 const FARM_ZONE = ZONES.A.id
 const NPC_LABEL_RANGE = 9
 const RANGE = { plot: PLAYER.interactRange, npc: 1.85, item: 1.2, spot: 1.6 } as const
-const TOOL_CLIP: Record<ToolId | 'sow', string> = { hoe: 'hoe', sow: 'sow', can: 'can', sickle: 'sickle', axe: 'axe', hammer: 'hammer' }
+const TOOL_CLIP: Record<ToolId | 'sow', string> = { hoe: 'hoe', sow: 'sow', can: 'can', sickle: 'sickle', axe: 'axe', hammer: 'hammer', rod: 'rod' }
 /** หว่านทีเดียวรอบช่องเป้า 3×3 (ระยะระหว่างช่อง ≤ 1.6 หน่วย) */
 const SOW_REACH = 1.6
 
@@ -276,6 +277,67 @@ export async function createGame(opts: GameOptions = {}) {
   let lifted: { id: string; obj: THREE.Object3D } | null = null
   let itemWheel: number[] = []
   let toolWheel: number[] = []
+  // ---- สลับแล้วต้องรู้ทันทีว่าถืออะไร (HARVEST_PLAN 3.0): ชูชิ้นใหม่เหนือหัว + ป้ายชื่อ และภาพจริงบนปุ่ม ----
+  const thumbs = createThumbs()
+  /** หมวดและ id ใน registry ของของชิ้นหนึ่ง */
+  const assetOf = (itemId: string): [string, string] =>
+    ITEMS[itemId]?.kind === 'crop' ? ['harvest', itemId] : itemId === BASKET.id ? ['gear', itemId] : ITEMS[itemId]?.kind === 'seed' ? ['seeds', itemId.replace('seed:', '')] : ['props', itemId]
+  const shortName = (itemId: string) => (ITEMS[itemId]?.kind === 'seed' ? 'เมล็ด' : itemName(itemId))
+  let show: { kind: 'tool' | 'item'; id: string; label: string; obj: THREE.Object3D | null; t: number; at: THREE.Vector3 } | null = null
+  const endShow = () => {
+    if (!show) return
+    if (show.obj) {
+      show.obj.removeFromParent()
+      assets.dispose(show.obj.children[0])
+      const halo = show.obj.children[1] as THREE.Mesh | undefined
+      halo?.geometry.dispose()
+      ;(halo?.material as THREE.Material | undefined)?.dispose()
+    }
+    labels.remove('show')
+    show = null
+  }
+  /** เริ่มโชว์ชิ้นล่าสุด (สลับรัว = ตัดของเดิมทิ้งทันที) */
+  const startShow = (kind: 'tool' | 'item', id: string | null, label: string) => {
+    endShow()
+    let obj: THREE.Object3D | null = null
+    // ผลผลิตในมือชูเหนือหัวอยู่แล้ว (lifted) จึงโชว์เฉพาะป้ายชื่อ; มือเปล่าก็เช่นกัน
+    if (id && !(kind === 'item' && ITEMS[id]?.kind === 'crop')) {
+      // จัดให้ทุกชิ้นสูงเท่ากันและตั้งอยู่เหนือหัวพอดี (ชิ้นเล็กอย่างเคียวก็เห็นชัด)
+      const model = kind === 'tool' ? assets.make('tools', id) : assets.make(...assetOf(id))
+      const box = new THREE.Box3().setFromObject(model)
+      const size = box.getSize(new THREE.Vector3())
+      const c = box.getCenter(new THREE.Vector3())
+      const fit = SWITCH_SHOW.size / Math.max(size.x, size.y, size.z, 0.01)
+      model.position.sub(c).multiplyScalar(fit)
+      model.scale.multiplyScalar(fit)
+      obj = new THREE.Group()
+      obj.add(model)
+      // แผ่นสว่างด้านหลัง: ให้อ่านรูปทรงออกบนฉากหลังทุกสี
+      const halo = new THREE.Mesh(
+        new THREE.CircleGeometry(SWITCH_SHOW.size * 0.66, 28),
+        new THREE.MeshBasicMaterial({ color: SWITCH_SHOW.haloColor, transparent: true, opacity: SWITCH_SHOW.haloOpacity, depthWrite: false }),
+      )
+      halo.rotation.y = -SWITCH_SHOW.turn
+      halo.position.set(0.3 * Math.sin(SWITCH_SHOW.turn), 0, -0.3 * Math.cos(SWITCH_SHOW.turn))
+      obj.add(halo)
+      obj.userData.showScale = 1
+      obj.scale.setScalar(0.001)
+      obj.position.set(0, playerHeight + SWITCH_SHOW.lift + SWITCH_SHOW.size / 2, 0)
+      player.add(obj)
+    }
+    const at = new THREE.Vector3()
+    labels.add('show', label, at)
+    hud.wake() // ปุ่มกลับมาชัดให้เห็นภาพชิ้นใหม่บนปุ่มด้วย
+    show = { kind, id: id ?? '', label, obj, t: 0, at }
+  }
+  const showTool = () => {
+    const t = inv().handTool
+    startShow('tool', t, t ? (TOOLS.find((x) => x.id === t)?.label ?? t) : 'ไม่มีเครื่องมือ')
+  }
+  const showItem = () => {
+    const h = inv().handItem
+    startShow('item', h?.id ?? null, h ? `${itemName(h.id)}${h.count > 1 ? ` ×${h.count}` : ''}` : 'มือเปล่า')
+  }
   const iconOf = (id: string): IconName => (ITEMS[id]?.kind === 'seed' ? 'seed' : ITEMS[id]?.kind === 'basket' ? 'bag' : 'crop')
   const refreshInventoryHud = () => {
     const h = inv().handItem
@@ -292,6 +354,7 @@ export async function createGame(opts: GameOptions = {}) {
     }
     if (!h) hud.setItem('มือเปล่า', 'hand', '#9aa39c', 0)
     else hud.setItem(itemName(h.id), iconOf(h.id), ITEMS[h.id]?.color ?? '#e0b23c', h.id === BASKET.id ? basketCount(inv()) : h.count)
+    hud.setThumb('item', h ? thumbs.get(...assetOf(h.id)) : null, h ? shortName(h.id) : 'ว่าง')
     hud.setCarrying(!!h)
     itemWheel = inv().items.map((st, i) => (st ? i : -1)).filter((i) => i >= 0)
     hud.setItemOptions(
@@ -303,6 +366,7 @@ export async function createGame(opts: GameOptions = {}) {
     const tool = inv().handTool as ToolId | null
     for (const [id, obj] of toolObjs) if (id !== tool) obj.visible = false
     hud.setTool(tool)
+    hud.setThumb('tool', tool ? thumbs.get('tools', tool) : null, tool ? (TOOLS.find((x) => x.id === tool)?.short ?? '') : 'ไม่มี')
     toolWheel = inv().tools.map((t, i) => (t ? i : -1)).filter((i) => i >= 0)
     hud.setToolOptions(
       toolWheel.map<WheelOption>((i) => {
@@ -349,13 +413,21 @@ export async function createGame(opts: GameOptions = {}) {
   const nextItem = () => {
     setInventory(cycleItem(inv()))
     hud.toast(handName())
+    showItem()
   }
   const pickItemSlot = (slot: number) => {
     setInventory(holdItem(inv(), slot))
     hud.toast(handName())
+    showItem()
   }
-  const nextTool = () => setInventory(cycleTool(inv()))
-  const setTool = (tool: ToolId) => setInventory(selectTool(inv(), tool))
+  const nextTool = () => {
+    setInventory(cycleTool(inv()))
+    showTool()
+  }
+  const setTool = (tool: ToolId) => {
+    setInventory(selectTool(inv(), tool))
+    showTool()
+  }
   const toolInHand = () => {
     const id = inv().handTool!
     let obj = toolObjs.get(id)
@@ -406,7 +478,11 @@ export async function createGame(opts: GameOptions = {}) {
       ring.position.set(t.x, 0.15, t.z)
       arrow.position.set(t.x, t.kind === 'npc' ? playerHeight + 0.45 : t.kind === 'plot' ? 1.5 : 0.9, t.z)
     }
-    hud.setUseIcon(useIconFor(t))
+    const useIcon = useIconFor(t)
+    hud.setUseIcon(useIcon)
+    // ปุ่มใช้: ถ้าสิ่งที่จะทำคือใช้เครื่องมือหรือหว่านเมล็ด แสดงภาพจริงของชิ้นนั้น
+    const h = inv().handItem
+    hud.setThumb('use', TOOLS.some((x) => x.id === useIcon) ? thumbs.get('tools', useIcon) : useIcon === 'seed' && h ? thumbs.get(...assetOf(h.id)) : null)
   }
 
   // ---------- การกระทำ ----------
@@ -1098,7 +1174,10 @@ export async function createGame(opts: GameOptions = {}) {
         } else state.running = active
       },
       onToolNext: nextTool,
-      onToolPick: (i) => setInventory(holdTool(inv(), toolWheel[i])),
+      onToolPick: (i) => {
+        setInventory(holdTool(inv(), toolWheel[i]))
+        showTool()
+      },
       onItemNext: nextItem,
       onItemPick: (i) => pickItemSlot(itemWheel[i]),
       onBag: openBag,
@@ -1275,6 +1354,22 @@ export async function createGame(opts: GameOptions = {}) {
         obj.scale.setScalar((obj.userData.baseScale as number) * Math.max(0.001, hand.scale))
       }
 
+      // โชว์ชิ้นที่เพิ่งสลับ: ขึ้น → ค้าง → หาย (เดินต่อได้ระหว่างโชว์)
+      if (show) {
+        show.t += dt
+        const S = SWITCH_SHOW
+        const k = show.t < S.up ? show.t / S.up : show.t < S.up + S.hold ? 1 : 1 - (show.t - S.up - S.hold) / S.down
+        if (k <= 0) endShow()
+        else {
+          if (show.obj) {
+            show.obj.scale.setScalar(Math.max(0.001, (show.obj.userData.showScale as number) * k))
+            // หันด้านเฉียงเข้ากล้องตลอด (ไม่หมุน จะได้ไม่มีจังหวะที่เห็นแต่สันบาง ๆ)
+            show.obj.rotation.y = follow.yaw - player.rotation.y + S.turn
+          }
+          show.at.set(drawn.x, playerHeight + S.lift + (show.obj ? S.size + S.labelLift : lifted ? 0.75 : 0.1), drawn.z)
+        }
+      }
+
       for (const f of view.facers) f.rotation.y = Math.atan2(drawn.x - f.position.x, drawn.z - f.position.z)
       for (let i = 0; i < view.animated.length; i++) {
         const a = view.animated[i]
@@ -1374,6 +1469,8 @@ export async function createGame(opts: GameOptions = {}) {
         ground: state.ground.map((g) => ({ id: g.id, item: g.stack.id, count: g.stack.count, x: g.x, z: g.z })),
         target: state.target,
         using: useAnim?.tool ?? null,
+        /** ชิ้นที่กำลังชูโชว์หลังสลับ */
+        showing: show ? { kind: show.kind, id: show.id, label: show.label, t: show.t, hasObject: !!show.obj } : null,
         toolInHand: hand.scale,
         autoWalk: !!auto,
         dialogue: dialogue.isOpen(),

@@ -60,6 +60,6 @@ export const THUMB = {
   hemi: 1.5,
   sun: 1.6,
   /** ทิศกล้อง (มองเฉียงจากหน้า-บน-ขวา) */
-  view: [0.55, 0.45, 1] as [number, number, number],
+  view: [0.8, 0.4, 0.8] as [number, number, number],
   releaseMs: 4000,
 } as const
