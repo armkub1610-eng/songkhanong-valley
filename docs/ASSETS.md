@@ -121,30 +121,30 @@
 | harvest | spinach | ผักโขม | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
 | harvest | fodder | หญ้าเลี้ยงสัตว์ | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
 | harvest | kumquat | ส้มจี๊ด | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
-| fish | tilapia | ปลานิล | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
-| fish | carp | ปลาไน | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
-| fish | catla | ปลากระโห้ | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
-| fish | climbingperch | ปลาหมอ | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
-| fish | mullet | ปลากระบอก | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
-| fish | needlefish | ปลาเข็ม | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
-| fish | goby | ปลาบู่ | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
-| fish | eel | ปลาไหล | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
-| fish | pangasius | ปลาสวาย | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
-| fish | trevally | ปลากะมง | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
-| fish | pomfret | ปลาจาระเม็ด | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
-| fish | snapper | ปลากะพงแดง | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
-| fish | mackerel | ปลาทู | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
-| fish | archer | ปลาเสือพ่นน้ำ | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
-| fish | featherback | ปลากราย | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
-| fish | loach | ปลาหมู | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
-| fish | ray | ปลากระเบน | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
-| fish | betta | ปลากัด | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
-| fish | moonfin | ครีบจันทร์ | color / ตำนาน | models/animals.mjs | ยังไม่ทำ |
-| fish | sunscale | เกล็ดตะวัน | color / ตำนาน | models/animals.mjs | ยังไม่ทำ |
-| fish | reedking | ราชากอจาก | color / ตำนาน | models/animals.mjs | ยังไม่ทำ |
-| fish | fogcarp | ไนหมอก | color / ตำนาน | models/animals.mjs | ยังไม่ทำ |
-| fish | pearlray | กระเบนมุก | color / ตำนาน | models/animals.mjs | ยังไม่ทำ |
-| fish | thunderbarb | ตะเพียนสายฟ้า | color / ตำนาน | models/animals.mjs | ยังไม่ทำ |
+| fish | tilapia | ปลานิล | color / ทั่วไป | models/animals.mjs | เสร็จ |
+| fish | carp | ปลาไน | color / ทั่วไป | models/animals.mjs | เสร็จ |
+| fish | catla | ปลากระโห้ | color / ทั่วไป | models/animals.mjs | เสร็จ |
+| fish | climbingperch | ปลาหมอ | color / ทั่วไป | models/animals.mjs | เสร็จ |
+| fish | mullet | ปลากระบอก | color / ทั่วไป | models/animals.mjs | เสร็จ |
+| fish | needlefish | ปลาเข็ม | color / ทั่วไป | models/animals.mjs | เสร็จ |
+| fish | goby | ปลาบู่ | color / ทั่วไป | models/animals.mjs | เสร็จ |
+| fish | eel | ปลาไหล | color / ทั่วไป | models/animals.mjs | เสร็จ |
+| fish | pangasius | ปลาสวาย | color / ทั่วไป | models/animals.mjs | เสร็จ |
+| fish | trevally | ปลากะมง | color / ทั่วไป | models/animals.mjs | เสร็จ |
+| fish | pomfret | ปลาจาระเม็ด | color / ทั่วไป | models/animals.mjs | เสร็จ |
+| fish | snapper | ปลากะพงแดง | color / ทั่วไป | models/animals.mjs | เสร็จ |
+| fish | mackerel | ปลาทู | color / ทั่วไป | models/animals.mjs | เสร็จ |
+| fish | archer | ปลาเสือพ่นน้ำ | color / ทั่วไป | models/animals.mjs | เสร็จ |
+| fish | featherback | ปลากราย | color / ทั่วไป | models/animals.mjs | เสร็จ |
+| fish | loach | ปลาหมู | color / ทั่วไป | models/animals.mjs | เสร็จ |
+| fish | ray | ปลากระเบน | color / ทั่วไป | models/animals.mjs | เสร็จ |
+| fish | betta | ปลากัด | color / ทั่วไป | models/animals.mjs | เสร็จ |
+| fish | moonfin | ครีบจันทร์ | color / ตำนาน | models/animals.mjs | เสร็จ |
+| fish | sunscale | เกล็ดตะวัน | color / ตำนาน | models/animals.mjs | เสร็จ |
+| fish | reedking | ราชากอจาก | color / ตำนาน | models/animals.mjs | เสร็จ |
+| fish | fogcarp | ไนหมอก | color / ตำนาน | models/animals.mjs | เสร็จ |
+| fish | pearlray | กระเบนมุก | color / ตำนาน | models/animals.mjs | เสร็จ |
+| fish | thunderbarb | ตะเพียนสายฟ้า | color / ตำนาน | models/animals.mjs | เสร็จ |
 | characters | natee | นที | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | ยังไม่ทำ |
 | characters | maprang | มะปราง | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | ยังไม่ทำ |
 | characters | saeng | แสง | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
