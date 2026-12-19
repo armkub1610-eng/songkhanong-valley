@@ -1,4 +1,4 @@
-﻿// พารามิเตอร์ URL สำหรับดีบัก/เทสต์ (HARVEST_PLAN 13.5) — เปิดเฉพาะ dev หรือ build ที่ตั้ง VITE_DEBUG=1
+// พารามิเตอร์ URL สำหรับดีบัก/เทสต์ (HARVEST_PLAN 13.5) — เปิดเฉพาะ dev หรือ build ที่ตั้ง VITE_DEBUG=1
 import { QUALITY_ORDER, type Quality } from './data/visual'
 import type { GameOptions } from './game'
 
@@ -28,6 +28,5 @@ export function parseDebugParams(search: string, enabled = DEBUG_ENABLED): GameO
   if (quality && (QUALITY_ORDER as string[]).includes(quality)) out.quality = quality as Quality
   const zone = q.get('zone')
   if (zone) out.zone = zone
-  if (q.get('debug') === '1') out.debug = true
   return out
 }

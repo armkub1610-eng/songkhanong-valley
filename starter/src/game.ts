@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import * as assets from './assets/registry'
 import { createFollowCamera } from './camera/followCamera'
 import { FIXED_DT, PLAYER } from './data/player'
-import { VISUAL, type Quality } from './data/visual'
+import type { Quality } from './data/visual'
 import { createLoop } from './engine/loop'
 import { createEngine } from './engine/renderer'
 import { createInput } from './input/input'
@@ -14,9 +14,7 @@ import { createWater } from './art/water'
 import { buildZone } from './render/zoneView'
 import { tide } from './sim/tide'
 import { createPlot, toggleTilled, toggleWet, type PlotState } from './sim/plot'
-import { formatDate, START } from './data/start'
-import { isHighTide } from './sim/tide'
-import { createHud, TOOLS, type ToolId } from './ui/hud'
+import { createHud } from './ui/hud'
 import { createLabels } from './ui/labels'
 import { getZone } from './world/zones'
 
@@ -24,8 +22,6 @@ export interface GameOptions {
   zone?: string
   hour?: number
   quality?: Quality
-  /** แสดงแผงทดสอบในเมนู (เวลา ตัวเลขเฟรม) */
-  debug?: boolean
 }
 
 const STAGE_TH = ['ต้นกล้า', 'โต 1', 'โต 2', 'สุก']
@@ -45,10 +41,7 @@ export async function createGame(opts: GameOptions = {}) {
 
   // ---- สถานะเกม (เฟส 0) ----
   const state = {
-    hour: opts.hour ?? START.hour,
-    cash: START.cash,
-    energy: START.energy,
-    tool: 'can' as ToolId,
+    hour: opts.hour ?? 9.5,
     plots: new Map<string, PlotState>(),
     selected: null as string | null,
   }
@@ -111,37 +104,10 @@ export async function createGame(opts: GameOptions = {}) {
     }
     updatePlotHud()
   }
-  /** ข้อความปุ่มทำงานตามเครื่องมือที่ถือและแปลงที่เลือก ('' = ทำอะไรไม่ได้) */
-  const actionText = () => {
+  const updatePlotHud = () => {
     const p = state.selected ? state.plots.get(state.selected)! : null
-    if (!p) return ''
-    if (state.tool === 'hoe') return p.crop ? '' : p.tilled ? 'กลบดิน' : 'พรวนดิน'
-    if (state.tool === 'can') return p.wet ? 'ซับน้ำออก' : 'รดน้ำ'
-    return ''
+    hud.setPlot(p ? plotText(p) : '', !!p && !p.crop, !!p?.wet)
   }
-  const updatePlotHud = () => hud.setAction(actionText())
-  const act = () => {
-    if (!actionText()) return
-    if (state.tool === 'hoe') tillSelected()
-    else if (state.tool === 'can') waterSelected()
-  }
-  const setTool = (tool: ToolId) => {
-    state.tool = tool
-    hud.setTool(tool)
-    updatePlotHud()
-  }
-  const updateStatus = () =>
-    hud.setStatus({
-      zone: zone.name,
-      cash: state.cash,
-      date: formatDate(START.year, START.season, START.day),
-      hour: state.hour,
-      highTide: isHighTide(state.hour),
-      salinity: START.salinity,
-      energy: state.energy,
-      maxEnergy: START.maxEnergy,
-      hint: START.hint,
-    })
   const waterSelected = () => {
     if (!state.selected) return
     state.plots.set(state.selected, toggleWet(state.plots.get(state.selected)!))
@@ -157,37 +123,28 @@ export async function createGame(opts: GameOptions = {}) {
   const setHour = (h: number) => {
     state.hour = Math.min(24, Math.max(0, h))
     hud.setHour(state.hour)
-    updateStatus()
   }
   const setQuality = (q: Quality) => {
     engine.setQuality(q)
     hud.setQuality(q)
   }
 
-  const hud = createHud(
-    document.querySelector<HTMLElement>('#hud')!,
-    {
-      onHour: setHour,
-      onQuality: setQuality,
-      onResetCamera: () => follow.reset(),
-      onZoom: (f) => follow.zoomBy(f),
-      onAct: act,
-      onTool: setTool,
-    },
-    opts.debug ?? false,
-  )
-  setTool(state.tool)
-  window.addEventListener('keydown', (e) => {
-    const tool = TOOLS.find((t) => e.code === `Digit${t.key}`)
-    if (tool) setTool(tool.id)
+  const hud = createHud(document.querySelector<HTMLElement>('#hud')!, {
+    onHour: setHour,
+    onQuality: setQuality,
+    onResetCamera: () => follow.reset(),
+    onZoom: (f) => follow.zoomBy(f),
+    onWater: waterSelected,
+    onTill: tillSelected,
   })
+  hud.setZone(zone.name)
   setHour(state.hour)
   setQuality(opts.quality ?? 'mid')
   updatePlotHud()
 
   let manualPick = 0 // เวลาที่ผู้เล่นแตะเลือกแปลงเอง (กันการเลือกอัตโนมัติทับทันที)
   const input = createInput(canvas, {
-    onInteract: act,
+    onInteract: waterSelected,
     onTill: tillSelected,
     onResetCamera: () => follow.reset(),
     onOrbit: (dx, dy) => follow.rotate(-dx * 0.006, dy * 0.005),
@@ -259,8 +216,6 @@ export async function createGame(opts: GameOptions = {}) {
       }
 
       follow.update(dt, drawn, physics)
-      const zoomPercent = Math.round((VISUAL.camera.zoom / follow.zoom) * 100)
-      if (zoomPercent !== shownZoom) hud.setZoom((shownZoom = zoomPercent))
       sky.update(state.hour, drawn, camera.position)
       water.update(time, tide(state.hour))
       renderer.render(scene, camera)
@@ -274,7 +229,6 @@ export async function createGame(opts: GameOptions = {}) {
       }
     },
   })
-  let shownZoom = 0
   let frames = 0
   let statsAt = -1
   engine.onResize(() => labels.update(camera, engine.width, engine.height))
@@ -305,8 +259,6 @@ export async function createGame(opts: GameOptions = {}) {
         pixelRatio: renderer.getPixelRatio(),
         shadows: renderer.shadowMap.enabled,
         selected: state.selected,
-        tool: state.tool,
-        action: actionText(),
         plots: [...state.plots.values()].map((p) => ({ ...p, rebuilds: plotViews.get(p.id)!.rebuilds })),
         render: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, frames },
         fps: loop.fps(),
@@ -352,8 +304,6 @@ export async function createGame(opts: GameOptions = {}) {
       )
     },
     selectPlot,
-    setTool,
-    act,
     releaseInput: input.releaseAll,
   }
 }
