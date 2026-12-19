@@ -1,8 +1,9 @@
-﻿// ตัวละครสไตล์เกมต้นฉบับ สร้างด้วยชุดประกอบ kit — สัดส่วนและชิ้นฐานตามตัวสร้างตัวละครของต้นฉบับ
+// ตัวละครสไตล์เกมต้นฉบับ สร้างด้วยชุดประกอบ kit — สัดส่วนและชิ้นฐานตามตัวสร้างตัวละครของต้นฉบับ
 // (readable/game.mjs 24554–24666: หัวโต 0.91×0.84 ตัวป้อม 0.65×0.70 แขนขาสั้นอวบ ตารีตั้งมีประกาย แก้มชมพู)
 // แล้วสวม "ชุดตามอาชีพ" ทับด้วยวิธีเดียวกับที่ต้นฉบับแต่งชาวบ้าน (เพิ่มชิ้นส่วนบนร่างฐาน 24958–25001, 25043–25063)
 // คู่จีบ 6 คนและชุดอ้างตาม docs/CAST_AND_TOWN.md หัวข้อ 4: ชุดต้องบอกอาชีพได้จากระยะไกล
 import * as THREE from 'three'
+import { addFace, FACE_DECAL, setFace, type Expression } from '../face'
 import { BALL, BALL_LOW, BALL_MID, POST, bakeDeep, disposeBaked, lambert, part, partsFor, type PartFn } from '../kit'
 
 const SKIN = 0xffb67c
@@ -91,13 +92,16 @@ function buildBase(look: Look): CharacterRig {
   onHead(SKIN, 0, 1.43, 0, 0.91, 0.84, 0.82, BALL)
   onHead(look.hair, 0, 1.55, -0.09, 0.99, 0.86, 0.84, look.hatted ? BALL_MID : BALL) // ผมครอบหัว (ใต้หมวกใช้ทรงหยาบได้)
   for (const side of [-1, 1]) {
-    onHead(EYE, side * 0.16, 1.437, 0.386, 0.128, 0.177, 0.056, BALL_LOW)
-    onHead(0xfff7e8, side * 0.149, 1.473, 0.415, 0.043, 0.048, 0.024, BALL_LOW) // ประกายตา
-    onHead(CHEEK, side * 0.25, 1.32, 0.32, 0.1, 0.055, 0.05, BALL_LOW)
-    onHead(look.hair, side * 0.179, 1.569, 0.367, 0.139, 0.034, 0.063, BALL_LOW).rotation.z = -side * 0.12 // คิ้ว
+    // ตา คิ้ว แก้ม ปาก: ปกติเป็นลายบนแผ่นหน้า (art/face.ts เปลี่ยนสีหน้าได้ 6 แบบ) — ชิ้นส่วนด้านล่างใช้เมื่อไม่มี DOM เท่านั้น
+    if (!FACE_DECAL) {
+      onHead(EYE, side * 0.16, 1.437, 0.386, 0.128, 0.177, 0.056, BALL_LOW)
+      onHead(0xfff7e8, side * 0.149, 1.473, 0.415, 0.043, 0.048, 0.024, BALL_LOW) // ประกายตา
+      onHead(CHEEK, side * 0.25, 1.32, 0.32, 0.1, 0.055, 0.05, BALL_LOW)
+      onHead(look.hair, side * 0.179, 1.569, 0.367, 0.139, 0.034, 0.063, BALL_LOW).rotation.z = -side * 0.12 // คิ้ว
+    }
     onHead(look.hair, side * 0.29, 1.73, 0.25, 0.36, 0.32, 0.31, BALL_MID) // ปอยผมหน้า
   }
-  onHead(MOUTH, 0, 1.25, 0.364, 0.11, 0.035, 0.025, BALL_LOW)
+  if (!FACE_DECAL) onHead(MOUTH, 0, 1.25, 0.364, 0.11, 0.035, 0.025, BALL_LOW)
 
   // ทรงผม
   const h = look.hair
@@ -471,6 +475,7 @@ export function make(id: string, options: Record<string, string | number | boole
   const rig = buildBase(look)
   look.outfit(rig, look)
   bakeDeep(rig.root)
+  const face = FACE_DECAL ? addFace(rig.head, HEAD_PIVOT, look.hair) : undefined
   rig.root.name = `characters/${id}`
   rig.root.rotation.order = 'YXZ'
   rig.root.scale.set(look.scale, look.scale * BODY_STRETCH, look.scale)
@@ -479,6 +484,8 @@ export function make(id: string, options: Record<string, string | number | boole
     id,
     options: { outfit },
     rig,
+    face,
+    expression: 'normal',
     // สัญญาโครงร่างเดียวกับตัวแทนต้นฉบับของเกม (assets/legacy.ts): เกมจึงเล่นท่าและให้ถือของได้เหมือนเดิม
     legacy: true,
     kind: 'character',
@@ -509,6 +516,15 @@ export function animate(root: THREE.Object3D, clip: string, t: number): void {
     rig.arms[i].rotation.x = clip === 'wave' && i === 1 ? -2.4 + 0.35 * Math.sin(t * 9) : -0.73 * leg.rotation.x - 0.096
     rig.arms[i].rotation.z = side * (-0.16 - 0.034 * Math.sin(t * 3))
   })
+}
+
+/** เปลี่ยนสีหน้าบนหน้าโมเดล (normal smile shy sad angry surprised) — คืน false ถ้าตัวละครไม่มีแผ่นหน้า */
+export function setExpression(root: THREE.Object3D, expression: Expression): boolean {
+  const face = root.userData.face as THREE.Mesh | undefined
+  if (!face) return false
+  setFace(face, expression)
+  root.userData.expression = expression
+  return true
 }
 
 export function dispose(root: THREE.Object3D): void {
