@@ -1,6 +1,7 @@
 # บัญชีภาพและเสียง • ทรงคนอง Valley
 
 อิง HARVEST_PLAN สาขา docs/harvest-plan 5343d30 ขอบเขต id ต่อโมดูล ใช้หมวดร่วมกับ id เสมอ รายชื่อปลา อาหาร และสีที่แผนเว้นไว้เป็นข้อเสนอของชุดนี้ ชาวบ้านเดิม 48 รวมร่างคนของหยดฝน แยกภูตออกจากร่างคน และเพิ่มเจ้าของร้านกับหลวงตา รหัสโซนคงตามข้อกำหนดแผนที่
+ตรวจเงา flowers, animals, characters และ buildings ด้วย IoU จากกล้องเฉียง 8 เมตร เกณฑ์สูงสุด 85% ต่อคู่ ดู models/silhouette.mjs
 
 | หมวด | id | ชื่อไทย | ตัวเลือก | ไฟล์ | สถานะ |
 |---|---|---|---|---|---|
@@ -201,12 +202,12 @@
 | characters | baby | ทารก | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
 | characters | crawler | วัยคลาน | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
 | characters | toddler | วัยเดิน | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
-| extensions | pond | บ่อปลา | — | models/buildings.mjs | ยังไม่ทำ |
-| extensions | lumber | กองไม้ | — | models/buildings.mjs | ยังไม่ทำ |
-| extensions | merchant | เรือเร่ | — | models/buildings.mjs | ยังไม่ทำ |
-| extensions | arena | ลานประกวด | — | models/buildings.mjs | ยังไม่ทำ |
-| extensions | springpool | บ่อน้ำอุ่น | — | models/buildings.mjs | ยังไม่ทำ |
-| extensions | rooftop | ดาดฟ้า | — | models/buildings.mjs | ยังไม่ทำ |
+| extensions | pond | บ่อปลา | — | models/buildings.mjs | เสร็จ |
+| extensions | lumber | กองไม้ | — | models/buildings.mjs | เสร็จ |
+| extensions | merchant | เรือเร่ | — | models/buildings.mjs | เสร็จ |
+| extensions | arena | ลานประกวด | — | models/buildings.mjs | เสร็จ |
+| extensions | springpool | บ่อน้ำอุ่น | — | models/buildings.mjs | เสร็จ |
+| extensions | rooftop | ดาดฟ้า | — | models/buildings.mjs | เสร็จ |
 | tools | hoe | จอบ | level 1–5/cursed/6 | models/props.mjs | ยังไม่ทำ |
 | tools | can | บัวรดน้ำ | level 1–5/cursed/6 | models/props.mjs | ยังไม่ทำ |
 | tools | sickle | เคียว | level 1–5/cursed/6 | models/props.mjs | ยังไม่ทำ |
