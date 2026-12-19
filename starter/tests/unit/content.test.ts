@@ -6,7 +6,7 @@ import { FESTIVALS } from '../../src/data/festivals'
 import { FRIENDSHIP, GIFT_PREFS, GIFT_REACTION, GIFT_REPEAT } from '../../src/data/gifts'
 import { VILLAGERS } from '../../src/data/town'
 import { dayIndexOf } from '../../src/sim/clock'
-import { buildContent, CANDIDATES, checkHearts, checkRomance, expectedFiles, FACES, festivalLine, fill, romanceLines } from '../../src/sim/content'
+import { buildContent, CANDIDATES, checkHearts, checkRomance, expectedFiles, FACES, festivalLine, fill, giftLine, romanceLines } from '../../src/sim/content'
 import { pickFrom } from '../../src/sim/dialogue'
 import { giftLevel, giveGift, heartColor, isBirthday, maxPoints, talkBonus } from '../../src/sim/friendship'
 import { validateSave, toSave } from '../../src/sim/save'
@@ -22,8 +22,8 @@ describe('ตัวโหลดบทจาก docs/content', () => {
   })
   it('สิ่งที่ยังขาด/ไม่ตรงรูปแบบ ตรงกับที่จดใน docs/PROGRESS.md (เปลี่ยนเมื่อไรเทสต์นี้บอก)', () => {
     // ยังไม่มา: ฉากคู่แข่ง จดหมาย วิทยุ เหตุการณ์สุ่ม คำอธิบายของ
-    expect(CONTENT.missing).toEqual([...expectedFiles().filter((f) => f.startsWith('rivals/')), 'letters.json', 'radio.json', 'events.json', 'items.json'])
-    // ไม่ตรง CAST_AND_TOWN 5.1: บทจีบ 6 ไฟล์ยังไม่มีช่อง face ต่อบรรทัด (ระบบใช้ normal)
+    expect(CONTENT.missing).toEqual([...expectedFiles().filter((f) => f.startsWith('rivals/')), 'letters.json', 'radio.json', 'events.json', 'items.json', 'gifts.json'])
+    // ไม่ตรง CAST_AND_TOWN 5.1: บทจีบ 6 ไฟล์ยังไม่มีช่อง face ต่อบรรทัด (ระบบเดาจากระดับหัวใจ)
     const warns = CONTENT.problems.filter((p) => p.level === 'warn')
     expect(warns.map((p) => p.file).sort()).toEqual(CANDIDATES.map((id) => `romance/${id}.json`).sort())
     expect(warns.every((p) => p.message.includes('ไม่มีช่อง face'))).toBe(true)
@@ -77,6 +77,42 @@ describe('ตัวโหลดบทจาก docs/content', () => {
     expect(checkRomance('romance/x.json', 'chan', { id: 'chan' }).problems.some((p) => p.message.includes('ไม่ใช่คู่จีบ'))).toBe(true)
     expect(checkHearts('hearts/ploy.json', 'ploy', null).data).toBeNull()
   })
+  it('บทจีบที่ไม่มีช่อง face: เดาจากระดับหัวใจ; บรรทัดที่มี face ใช้ตามนั้น', () => {
+    const faces = (heart: 'purple' | 'blue' | 'yellow' | 'orange' | 'red') => {
+      const lines = [{ season: 'spring', heart, text: 'a' }, { season: 'spring', heart, text: 'b', face: 'sad' }]
+      return romanceLines({ ...CONTENT, romance: { ploy: { id: 'ploy', lines, gift: {}, birthday: '', married: [] } as never } }, 'ploy', 'spring', heart).map((l) => l.face)
+    }
+    expect(faces('purple')).toEqual(['normal', 'sad'])
+    expect(faces('blue')).toEqual(['normal', 'sad'])
+    expect(faces('yellow')).toEqual(['smile', 'sad'])
+    expect(faces('orange')).toEqual(['shy', 'sad'])
+    expect(faces('red')).toEqual(['shy', 'sad'])
+  })
+  it('ไฟล์ที่ทยอยตามมา: ไม่มีไฟล์ = ว่างและไม่พัง; มีแล้วโหลดได้; ผิดรูปแบบถูกรายงานและไม่ใช้', () => {
+    const none = buildContent({})
+    expect(none).toMatchObject({ rivals: {}, letters: [], radio: null, events: [], items: {}, villagerGifts: null, problems: [] })
+    expect(none.missing).toEqual(expectedFiles())
+    expect(giftLine(none, 'kheng', 'liked')).toBeNull()
+    const script = [{ speaker: 'it', text: 'x', face: 'smile' }]
+    const gift = { loved: 'a', liked: 'b', neutral: 'c', disliked: 'd', hated: 'e' }
+    const ok = buildContent({
+      'rivals/ploy-it.json': { id: 'ploy-it', events: [1, 2, 3, 4].map(() => ({ level: 'purple', place: 'p', time: 't', script })) },
+      'letters.json': [{ id: 'l1', from: 'chan', trigger: 'day:2', text: 'x' }],
+      'radio.json': { forecast: {}, news: ['n'], tips: [], drama: [] },
+      'events.json': [{ id: 'e1', condition: 'rain', script, reward: null }],
+      'items.json': { radish: 'หัวไชเท้า' },
+      'gifts.json': { kheng: gift },
+    })
+    expect(ok.problems.filter((p) => p.level === 'error')).toEqual([])
+    expect(Object.keys(ok.rivals)).toEqual(['ploy-it'])
+    expect([ok.letters.length, ok.events.length, ok.radio?.news.length, ok.items.radish]).toEqual([1, 1, 1, 'หัวไชเท้า'])
+    expect(giftLine(ok, 'kheng', 'liked')).toBe('b')
+    expect(giftLine(ok, 'chan', 'liked')).toBeNull()
+    const bad = buildContent({ 'rivals/x.json': {}, 'letters.json': {}, 'radio.json': [], 'events.json': [{}], 'items.json': { a: 1 }, 'gifts.json': { kheng: {} }, 'what.json': {} })
+    expect(bad).toMatchObject({ rivals: {}, letters: [], radio: null, events: [], items: {}, villagerGifts: null })
+    for (const f of ['rivals/x.json', 'letters.json', 'radio.json', 'events.json', 'items.json', 'gifts.json']) expect(bad.problems.some((p) => p.file === f && p.level === 'error'), f).toBe(true)
+    expect(bad.problems).toContainEqual({ file: 'what.json', level: 'warn', message: 'ไม่รู้จักไฟล์นี้ (ไม่ได้ใช้)' })
+  })
   it('เลือกบทจากชุดบท: คงที่ทั้งวัน ไม่ซ้ำกับเมื่อวาน', () => {
     const lines = romanceLines(CONTENT, 'ploy', 'spring', 'black')
     let last: string | undefined
@@ -94,7 +130,8 @@ describe('มิตรภาพและของขวัญ 5 ระดับ 
   const day = dayIndexOf(1, 0, 5)
   const empty = { points: {}, gifted: {} }
   it('สีหัวใจ 7 สีตามแต้ม และเพดานแต้ม (คู่จีบ 700 คนอื่น 100)', () => {
-    expect([0, 99, 100, 250, 300, 450, 500, 600, 700].map(heartColor)).toEqual(['black', 'black', 'purple', 'blue', 'green', 'yellow', 'orange', 'red', 'red'])
+    expect([0, 1, 139, 140, 280, 420, 560, 699, 700].map(heartColor)).toEqual(['black', 'purple', 'purple', 'blue', 'green', 'yellow', 'orange', 'orange', 'red'])
+    expect(FRIENDSHIP.gift).toEqual({ loved: 20, liked: 8, neutral: 2, disliked: -6, hated: -16 })
     expect(maxPoints('ploy')).toBe(700)
     expect(maxPoints('chan')).toBe(100)
   })
@@ -128,7 +165,7 @@ describe('มิตรภาพและของขวัญ 5 ระดับ 
       hated: ['angry', 'anger'],
     })
     expect(giveGift(empty, 'maprang', 'tomato', day)).toMatchObject({ level: 'loved', face: 'shy', bubble: 'heart', delta: FRIENDSHIP.gift.loved })
-    expect(giveGift(empty, 'maprang', 'carrot', day)).toMatchObject({ level: 'liked', face: 'smile', bubble: 'note', delta: 6 })
+    expect(giveGift(empty, 'maprang', 'carrot', day)).toMatchObject({ level: 'liked', face: 'smile', bubble: 'note', delta: 8 })
     expect(giveGift(empty, 'chan', 'carrot', day)).toMatchObject({ level: 'neutral', face: 'normal', bubble: 'dots', delta: 2 })
     expect(giveGift({ points: { ploy: 3 }, gifted: {} }, 'ploy', 'chili', day)).toMatchObject({ level: 'disliked', face: 'sad', bubble: 'sweat', delta: -3 }) // ไม่ต่ำกว่า 0
   })
@@ -146,13 +183,13 @@ describe('มิตรภาพและของขวัญ 5 ระดับ 
     expect(isBirthday('maprang', bday)).toBe(true)
     expect(isBirthday('maprang', bday + 1)).toBe(false)
     expect(isBirthday('chan', bday)).toBe(false)
-    expect(giveGift(empty, 'maprang', 'carrot', bday)).toMatchObject({ level: 'liked', delta: 12, face: 'shy', bubble: 'heart', birthday: true })
-    expect(giveGift(empty, 'maprang', 'tomato', bday).delta).toBe(32)
+    expect(giveGift(empty, 'maprang', 'carrot', bday)).toMatchObject({ level: 'liked', delta: 16, face: 'shy', bubble: 'heart', birthday: true })
+    expect(giveGift(empty, 'maprang', 'tomato', bday).delta).toBe(40)
     expect(giveGift({ points: { maprang: 100 }, gifted: {} }, 'maprang', 'weed', bday)).toMatchObject({ delta: -16, face: 'angry' })
   })
-  it('คุยครั้งแรกของวัน +1 (คู่จีบ +2) และไม่เกินเพดาน', () => {
+  it('คุยครั้งแรกของวัน +1 (คู่จีบ +4) และไม่เกินเพดาน', () => {
     expect(talkBonus(empty, 'chan', true).points.chan).toBe(1)
-    expect(talkBonus(empty, 'ploy', true).points.ploy).toBe(2)
+    expect(talkBonus(empty, 'ploy', true).points.ploy).toBe(4)
     expect(talkBonus(empty, 'ploy', false)).toBe(empty)
     expect(talkBonus({ points: { chan: 100 }, gifted: {} }, 'chan', true).points.chan).toBe(100)
     expect(giveGift({ points: { ploy: 695 }, gifted: {} }, 'ploy', 'jasmine', day).friendship.points.ploy).toBe(700)

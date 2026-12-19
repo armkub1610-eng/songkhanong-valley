@@ -9,18 +9,18 @@ export const FRIENDSHIP = {
   /** ชาวบ้านทั่วไป 0–100, คู่จีบ 0–700 (HARVEST_PLAN 10.1) */
   max: 100,
   maxCandidate: 700,
-  /** คุยครั้งแรกของวัน */
+  /** คุยครั้งแรกของวัน: คู่จีบ +4 บนสเกล 0–700 (CAST_AND_TOWN 5.1); คนทั่วไปใช้สเกล 0–100 จึงคงไว้ +1 (HARVEST_PLAN 10.1) */
   talk: 1,
-  talkCandidate: 2,
-  /**
-   * แต้มของขวัญ: ใช้มาตรา HARVEST_PLAN 10.1 (สเกลเดียวกับเกณฑ์สีหัวใจ 100 ต่อสี และตัวเลือกฉากหัวใจ +30/−10)
-   * CAST_AND_TOWN 5.1 เขียน +800/+300/+50/−300/−800 ซึ่งเกินเพดาน 700 ของสเกลนี้ — จดเป็นข้อขัดแย้งใน PROGRESS รอเจ้าของเกมตัดสิน
-   */
-  gift: { loved: 16, liked: 6, neutral: 2, disliked: -6, hated: -16 } as Record<GiftLevel, number>,
+  talkCandidate: 4,
+  /** แต้มของขวัญต่อครั้ง (CAST_AND_TOWN 5.1 — เจ้าของเกมตัดสิน 19 ธ.ค. 2026) */
+  gift: { loved: 20, liked: 8, neutral: 2, disliked: -6, hated: -16 } as Record<GiftLevel, number>,
   /** วันเกิด: ผลบวกคูณ 2 (CAST_AND_TOWN 5.1) */
   birthdayMultiplier: 2,
-  /** สีหัวใจ 7 สี (HARVEST_PLAN 10.3): แต้มขั้นต่ำของแต่ละสี */
-  heartAt: { black: 0, purple: 100, blue: 200, green: 300, yellow: 400, orange: 500, red: 600 },
+  /**
+   * แต้มขั้นต่ำของแต่ละสี: "ม่วง→แดง ทุก 140" บนสเกล 0–700 (CAST_AND_TOWN 5.1)
+   * ตีความ: ดำ = ยังไม่มีแต้มเลย, ม่วงเริ่มเมื่อมีแต้ม, แล้วขยับทุก 140 จนแดงที่ 700 พอดี
+   */
+  heartAt: { black: 0, purple: 1, blue: 140, green: 280, yellow: 420, orange: 560, red: 700 },
   bubbleSeconds: 1.2,
 } as const
 

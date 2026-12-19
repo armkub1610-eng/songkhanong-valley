@@ -2,7 +2,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
-import { openGame, shotsRoot, snap } from './helpers'
+import { openGame, shotsRoot, snap, waitSim } from './helpers'
 
 test.beforeEach(({}, info) => {
   test.skip(info.project.name === 'desktop', 'ทดสอบบนจอสัมผัส')
@@ -52,10 +52,10 @@ test('ให้ของโปรดกับมะปราง: ยืนยั
   const shySrc = (await face.getAttribute('src'))!
   expect(shySrc).toMatch(/maprang-shy/)
   expect(await face.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true) // รูปโหลดได้จริง
-  await expect(page.getByTestId('dialogue-heart')).toHaveAttribute('data-heart', 'black')
+  await expect(page.getByTestId('dialogue-heart')).toHaveAttribute('data-heart', 'purple')
   let s = await snap(page)
-  expect(s.lastGift).toMatchObject({ to: 'maprang', item: 'tomato', level: 'loved', delta: 16, face: 'shy', bubble: 'heart' })
-  expect(s.friendship.maprang).toBe(16)
+  expect(s.lastGift).toMatchObject({ to: 'maprang', item: 'tomato', level: 'loved', delta: 20, face: 'shy', bubble: 'heart' })
+  expect(s.friendship.maprang).toBe(20)
   expect(s.handItem).toEqual({ id: 'tomato', count: 1 })
   expect(s.faces.maprang).toBe('shy') // ตัวสั่งสีหน้าของโมเดล 3D (รอ hook ของฝั่งกราฟิก)
   expect(s.emote).toBe('heart')
@@ -76,7 +76,7 @@ test('ให้ของโปรดกับมะปราง: ยืนยั
   expect(await face.getAttribute('src')).toMatch(/maprang-surprised/)
   s = await snap(page)
   expect(s.lastGift).toMatchObject({ level: null, delta: 0, bubble: 'surprise' })
-  expect(s.friendship.maprang).toBe(16)
+  expect(s.friendship.maprang).toBe(20)
   expect(s.handItem).toEqual({ id: 'tomato', count: 1 }) // ของไม่ถูกรับ
   await shot(page, info.project.name, '03-repeat-surprised')
   await closeDialogue(page)
@@ -94,6 +94,19 @@ test('ให้ของโปรดกับมะปราง: ยืนยั
   await expect(page.getByTestId('dialogue')).toHaveAttribute('data-face', 'normal')
   expect((await snap(page)).lastGift).toMatchObject({ level: 'neutral', delta: 2, bubble: 'dots' })
   expect(errors, errors.join('\n')).toEqual([])
+})
+
+test('แผ่นยืนยันของขวัญไม่ปิดหรือเลือกเองเมื่อยกนิ้วจากปุ่มใช้ แม้แผ่นเปิดขึ้นมาใต้นิ้ว', async ({ page }) => {
+  await openGame(page, '?day=2&time=17:00&weather=sun')
+  await hold(page, 'tomato', 2)
+  await near(page, 'maprang')
+  await page.getByTestId('btn-use').tap()
+  await waitSim(page, 0.5)
+  await expect(page.getByTestId('gift-yes')).toBeVisible()
+  expect((await snap(page)).lastGift).toBeNull()
+  await expect(page.getByTestId('dialogue')).toBeHidden()
+  await page.getByTestId('panel-close').tap() // แตะใหม่บนแผ่นใช้ได้ตามปกติ
+  await expect(page.getByTestId('panel')).toBeHidden()
 })
 
 test('คนที่ยังไม่มีรูปหน้า: แสดงชื่ออย่างเดียว; เลือก "แค่คุย" ได้; ให้ของคนทั่วไปแจ้งผลสั้น ๆ ไม่แต่งบทแทน', async ({ page }, info) => {
@@ -151,7 +164,7 @@ test('บทจาก docs/content: บทจีบตามฤดู×สีห
   const springBlack = romance.lines.filter((l: { season: string; heart: string }) => l.season === 'spring' && ['black', 'purple'].includes(l.heart)).map((l: { text: string }) => l.text)
   const day2 = await talk('maprang')
   expect(springBlack).toContain(day2)
-  expect((await snap(page)).friendship.maprang).toBe(4) // คู่จีบ คุยวันละครั้ง +2
+  expect((await snap(page)).friendship.maprang).toBe(8) // คู่จีบ คุยวันละครั้ง +4
   // หัวใจฟ้า: ใช้บทช่วงฟ้า–เขียว และกรอบบทพูดแสดงหัวใจสีฟ้า
   await page.evaluate((x) => {
     window.__valley!.setFriendship('maprang', 250)

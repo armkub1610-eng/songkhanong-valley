@@ -13,6 +13,8 @@ export const HEART_BAND: Record<HeartColor, number> = { black: 0, purple: 0, blu
 export const GIFT_LEVELS = ['loved', 'liked', 'neutral', 'disliked', 'hated'] as const
 export type GiftLevel = (typeof GIFT_LEVELS)[number]
 export const EVENT_LEVELS = ['purple', 'blue', 'yellow', 'orange'] as const
+/** เดาสีหน้าจากระดับหัวใจเมื่อบรรทัดไม่มีช่อง face (เจ้าของเกมกำหนด: ม่วง/ฟ้า ปกติ, เหลือง ยิ้ม, ส้ม/แดง เขิน; ดำกับเขียวไม่ได้ระบุ ใช้ปกติ) */
+export const FACE_BY_HEART: Record<HeartColor, Face> = { black: 'normal', purple: 'normal', blue: 'normal', green: 'normal', yellow: 'smile', orange: 'shy', red: 'shy' }
 export const MAX_LINE = 60
 export const CANDIDATES = VILLAGERS.filter((v) => v.candidate).map((v) => v.id)
 const VILLAGER_IDS = VILLAGERS.map((v) => v.id)
@@ -45,6 +47,32 @@ export interface EndingsFile {
   spouse: Record<string, string>
   evaluation: Record<string, { pass: string; fail: string }>
 }
+
+/** ฉากคู่แข่ง: เหมือนฉากหัวใจแต่ไม่มีตัวเลือก */
+export interface RivalsFile {
+  id: string
+  events: Omit<HeartEvent, 'choices'>[]
+}
+export interface Letter {
+  id: string
+  from: string
+  trigger: unknown
+  text: string
+}
+export interface RadioFile {
+  forecast: Record<string, unknown>
+  news: unknown[]
+  tips: unknown[]
+  drama: unknown[]
+}
+export interface RandomEvent {
+  id: string
+  condition: unknown
+  script: ScriptLine[]
+  reward?: unknown
+}
+/** บทรับของขวัญของชาวบ้านที่ไม่ใช่คู่จีบ: { "<id>": { loved, liked, neutral, disliked, hated } } */
+export type VillagerGiftsFile = Record<string, Partial<Record<GiftLevel, string>>>
 
 export interface Problem {
   file: string
@@ -122,7 +150,7 @@ export function checkRomance(file: string, id: string, raw: unknown): { data: Ro
       for (const s of SEASONS) for (let b = 0; b < 4; b++) if ((count.get(`${s}/${b}`) ?? 0) < 1) c.error(`ไม่มีบทของฤดู ${s} ช่วงหัวใจที่ ${b + 1}`)
       const short = [...SEASONS].flatMap((s) => [0, 1, 2, 3].filter((b) => (count.get(`${s}/${b}`) ?? 0) !== 3).map((b) => `${s}/${b + 1}`))
       if (short.length) c.warn(`ฤดู×ช่วงหัวใจที่ไม่ได้มี 3 บรรทัด: ${short.join(', ')}`)
-      if (noFace) c.warn(`lines ${noFace} บรรทัดไม่มีช่อง face (CAST_AND_TOWN 5.1 กำหนดให้ทุกบรรทัดมี) — ระบบใช้ normal`)
+      if (noFace) c.warn(`lines ${noFace} บรรทัดไม่มีช่อง face (CAST_AND_TOWN 5.1 กำหนดให้ทุกบรรทัดมี) — ระบบเดาจากระดับหัวใจ`)
     }
     if (!isObj(raw.gift)) c.error('gift ต้องเป็นวัตถุ 5 ระดับ')
     else for (const g of GIFT_LEVELS) c.text(raw.gift[g], `gift.${g}`)
@@ -219,6 +247,85 @@ export function checkEndings(file: string, raw: unknown): { data: EndingsFile | 
   return { data: c.usable ? (raw as unknown as EndingsFile) : null, problems }
 }
 
+export function checkRivals(file: string, raw: unknown): { data: RivalsFile | null; problems: Problem[] } {
+  const c = new Checker(file)
+  const speakers = [...VILLAGER_IDS, 'player', 'narration']
+  if (!isObj(raw)) c.error('ไม่ใช่วัตถุ JSON')
+  else if (!Array.isArray(raw.events)) c.error('events ต้องเป็นรายการ')
+  else {
+    if (raw.events.length !== 4) c.warn(`มี ${raw.events.length} ฉาก (กำหนด 4)`)
+    raw.events.forEach((e, i) => {
+      if (!isObj(e)) return c.error(`events[${i}]: ไม่ใช่วัตถุ`)
+      scriptLines(c, e.script, `events[${i}].script`, speakers)
+    })
+  }
+  return { data: c.usable ? (raw as unknown as RivalsFile) : null, problems: c.problems }
+}
+
+export function checkLetters(file: string, raw: unknown): { data: Letter[] | null; problems: Problem[] } {
+  const c = new Checker(file)
+  if (!Array.isArray(raw)) c.error('ต้องเป็นรายการจดหมาย')
+  else {
+    const seen = new Set<string>()
+    raw.forEach((l, i) => {
+      if (!isObj(l)) return c.error(`[${i}]: ไม่ใช่วัตถุ`)
+      if (!isText(l.id)) c.error(`[${i}]: ไม่มี id`)
+      else if (seen.has(l.id)) c.error(`[${i}]: id "${l.id}" ซ้ำ`)
+      else seen.add(l.id)
+      if (!isText(l.from)) c.error(`[${i}]: ไม่มี from`)
+      if (!isText(l.text)) c.error(`[${i}]: ข้อความว่าง`)
+    })
+  }
+  return { data: c.usable ? (raw as Letter[]) : null, problems: c.problems }
+}
+
+export function checkRadio(file: string, raw: unknown): { data: RadioFile | null; problems: Problem[] } {
+  const c = new Checker(file)
+  if (!isObj(raw)) c.error('ไม่ใช่วัตถุ JSON')
+  else {
+    if (!isObj(raw.forecast)) c.error('forecast ต้องเป็นวัตถุ')
+    for (const k of ['news', 'tips', 'drama']) if (!Array.isArray(raw[k])) c.error(`${k} ต้องเป็นรายการ`)
+  }
+  return { data: c.usable ? (raw as unknown as RadioFile) : null, problems: c.problems }
+}
+
+export function checkEvents(file: string, raw: unknown): { data: RandomEvent[] | null; problems: Problem[] } {
+  const c = new Checker(file)
+  if (!Array.isArray(raw)) c.error('ต้องเป็นรายการเหตุการณ์')
+  else
+    raw.forEach((e, i) => {
+      if (!isObj(e)) return c.error(`[${i}]: ไม่ใช่วัตถุ`)
+      if (!isText(e.id)) c.error(`[${i}]: ไม่มี id`)
+      scriptLines(c, e.script, `[${i}].script`, [...VILLAGER_IDS, 'player', 'narration'])
+    })
+  return { data: c.usable ? (raw as RandomEvent[]) : null, problems: c.problems }
+}
+
+export function checkItems(file: string, raw: unknown): { data: Record<string, string> | null; problems: Problem[] } {
+  const c = new Checker(file)
+  if (!isObj(raw)) c.error('ไม่ใช่วัตถุ JSON')
+  else for (const [id, t] of Object.entries(raw)) if (!isText(t)) c.error(`"${id}": ข้อความว่างหรือไม่ใช่ข้อความ`)
+  return { data: c.usable ? (raw as Record<string, string>) : null, problems: c.problems }
+}
+
+export function checkVillagerGifts(file: string, raw: unknown): { data: VillagerGiftsFile | null; problems: Problem[] } {
+  const c = new Checker(file)
+  if (!isObj(raw)) c.error('ไม่ใช่วัตถุ JSON')
+  else {
+    for (const [id, g] of Object.entries(raw)) {
+      if (!VILLAGER_IDS.includes(id)) c.warn(`id "${id}" ไม่อยู่ในชาวบ้าน 35 คน`)
+      if (!isObj(g)) c.error(`${id}: ต้องเป็นวัตถุ 5 ระดับ`)
+      else for (const lv of GIFT_LEVELS) c.text(g[lv], `${id}.${lv}`)
+    }
+    const none = VILLAGER_IDS.filter((id) => !CANDIDATES.includes(id) && !(id in raw))
+    if (none.length) c.warn(`ยังไม่มีบทของ: ${none.join(', ')}`)
+  }
+  return { data: c.usable ? (raw as VillagerGiftsFile) : null, problems: c.problems }
+}
+
+/** บทตอบรับของขวัญ: คู่จีบจาก romance/, คนอื่นจาก gifts.json — ไม่มีบทคืน null (ไม่แต่งแทน) */
+export const giftLine = (c: Content, id: string, level: GiftLevel): string | null => c.romance[id]?.gift[level] ?? c.villagerGifts?.[id]?.[level] ?? null
+
 /** แทน {player} ด้วยชื่อผู้เล่น */
 export const fill = (text: string, player: string): string => text.split('{player}').join(player)
 
@@ -234,6 +341,7 @@ export function expectedFiles(): string[] {
     'radio.json',
     'events.json',
     'items.json',
+    'gifts.json',
     'endings.json',
   ]
 }
@@ -243,6 +351,13 @@ export interface Content {
   hearts: Record<string, HeartsFile>
   festivals: FestivalsFile | null
   endings: EndingsFile | null
+  /** ไฟล์ที่ทยอยตามมา: ยังไม่มี = ว่าง/null ผู้เรียกต้องข้ามได้ */
+  rivals: Record<string, RivalsFile>
+  letters: Letter[]
+  radio: RadioFile | null
+  events: RandomEvent[]
+  items: Record<string, string>
+  villagerGifts: VillagerGiftsFile | null
   problems: Problem[]
   /** ไฟล์ที่ README กำหนดแต่ยังไม่มี (ไฟล์คู่แข่งนับเป็นกลุ่ม: ชื่อไฟล์จริงอาจต่างจากที่คาด) */
   missing: string[]
@@ -250,7 +365,20 @@ export interface Content {
 
 /** สร้างชุดบทจากไฟล์ดิบ (key = เส้นทางใต้ docs/content เช่น "romance/ploy.json"; ค่า = JSON ที่ parse แล้ว หรือ Error ถ้า parse ไม่ได้) */
 export function buildContent(files: Record<string, unknown>): Content {
-  const out: Content = { romance: {}, hearts: {}, festivals: null, endings: null, problems: [], missing: [] }
+  const out: Content = {
+    romance: {},
+    hearts: {},
+    festivals: null,
+    endings: null,
+    rivals: {},
+    letters: [],
+    radio: null,
+    events: [],
+    items: {},
+    villagerGifts: null,
+    problems: [],
+    missing: [],
+  }
   for (const [file, raw] of Object.entries(files)) {
     if (raw instanceof Error) {
       out.problems.push({ file, level: 'error', message: `อ่าน JSON ไม่ได้: ${raw.message}` })
@@ -274,7 +402,31 @@ export function buildContent(files: Record<string, unknown>): Content {
       out.endings = r.data
       out.problems.push(...r.problems)
     }
-    // ไฟล์อื่น (rivals, letters, radio, events, items) ยังไม่มีระบบรองรับ: โหลดเมื่อถึงเฟสของมัน
+    else if (/^rivals\/[a-z-]+\.json$/.test(file)) {
+      const r = checkRivals(file, raw)
+      if (r.data) out.rivals[file.slice('rivals/'.length, -'.json'.length)] = r.data
+      out.problems.push(...r.problems)
+    } else if (file === 'letters.json') {
+      const r = checkLetters(file, raw)
+      out.letters = r.data ?? []
+      out.problems.push(...r.problems)
+    } else if (file === 'radio.json') {
+      const r = checkRadio(file, raw)
+      out.radio = r.data
+      out.problems.push(...r.problems)
+    } else if (file === 'events.json') {
+      const r = checkEvents(file, raw)
+      out.events = r.data ?? []
+      out.problems.push(...r.problems)
+    } else if (file === 'items.json') {
+      const r = checkItems(file, raw)
+      out.items = r.data ?? {}
+      out.problems.push(...r.problems)
+    } else if (file === 'gifts.json') {
+      const r = checkVillagerGifts(file, raw)
+      out.villagerGifts = r.data
+      out.problems.push(...r.problems)
+    } else out.problems.push({ file, level: 'warn', message: 'ไม่รู้จักไฟล์นี้ (ไม่ได้ใช้)' })
   }
   const have = Object.keys(files)
   const rivals = have.some((f) => f.startsWith('rivals/'))
@@ -286,7 +438,7 @@ export function buildContent(files: Record<string, unknown>): Content {
 export function romanceLines(c: Content, id: string, season: string, heart: HeartColor): { text: string; face: Face }[] {
   const f = c.romance[id]
   if (!f) return []
-  return f.lines.filter((l) => l.season === season && HEART_BAND[l.heart] === HEART_BAND[heart]).map((l) => ({ text: l.text, face: l.face ?? 'normal' }))
+  return f.lines.filter((l) => l.season === season && HEART_BAND[l.heart] === HEART_BAND[heart]).map((l) => ({ text: l.text, face: l.face ?? FACE_BY_HEART[l.heart] }))
 }
 
 /** บทของชาวบ้านในงานเทศกาล */

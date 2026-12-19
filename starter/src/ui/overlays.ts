@@ -118,6 +118,19 @@ export function createPanel(root: HTMLElement, onChange: (open: boolean) => void
   backdrop.hidden = true
   root.append(backdrop)
   let pushed = false
+  // แผ่นอาจเปิดขึ้นมาใต้นิ้วที่ยังกดปุ่ม HUD อยู่: click ที่ตามมาตอนยกนิ้วต้องไม่ไปโดนปุ่มในแผ่น
+  // → รับ click ได้หลังมีการแตะใหม่บนแผ่นเท่านั้น (detail 0 = กดจากคีย์บอร์ด/โปรแกรมอ่านจอ ผ่านได้)
+  let armed = false
+  backdrop.addEventListener('pointerdown', () => (armed = true), true)
+  backdrop.addEventListener(
+    'click',
+    (e) => {
+      if (armed || e.detail === 0) return
+      e.stopPropagation()
+      e.preventDefault()
+    },
+    true,
+  )
   const p: Panel = {
     open(t, build, sheet = false) {
       backdrop.dataset.sheet = sheet ? '1' : '0'
@@ -126,6 +139,7 @@ export function createPanel(root: HTMLElement, onChange: (open: boolean) => void
       build(body)
       if (backdrop.hidden) {
         backdrop.hidden = false
+        armed = false
         // ปุ่มย้อนกลับของ Android ปิดเมนู ไม่ออกจากเกม
         history.pushState({ panel: true }, '')
         pushed = true

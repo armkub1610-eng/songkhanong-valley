@@ -29,7 +29,7 @@ import { buildZone } from './render/zoneView'
 import { advanceClock, dateOf, dayIndexOf, formatDate, formatTime, hourOf, type Clock } from './sim/clock'
 import { tide } from './sim/daylight'
 import { addFatigue, collapse, condition, createVitals, sleep, spendForTool, type Wake } from './sim/energy'
-import { festivalLine, fill, romanceLines } from './sim/content'
+import { FACE_BY_HEART, festivalLine, fill, giftLine, romanceLines } from './sim/content'
 import { pickFrom, pickLine } from './sim/dialogue'
 import { giveGift, heartColor, isBirthday, talkBonus } from './sim/friendship'
 import { needHint, plotNeed, sowPlot, useToolOnPlot } from './sim/farm'
@@ -555,7 +555,10 @@ export async function createGame(opts: GameOptions = {}) {
       const fest = festivalToday()
       const romance = CONTENT.romance[def.id]
       if (seen) {
-        if (romance && isBirthday(def.id, today)) line = romance.birthday
+        if (romance && isBirthday(def.id, today)) {
+          line = romance.birthday
+          face = FACE_BY_HEART[heartColor(state.hearts[def.id] ?? 0)]
+        }
         else if (fest) line = festivalLine(CONTENT, fest.id, def.id) ?? ''
         if (!line && romance) {
           const pick = pickFrom(romanceLines(CONTENT, def.id, dateOf(today).season, heartColor(state.hearts[def.id] ?? 0)), def.id, today, state.weatherSeed, seen.line)
@@ -605,8 +608,8 @@ export async function createGame(opts: GameOptions = {}) {
     showEmote(obj, r.bubble)
     if (r.pose) assets.animate(obj, r.pose, 0)
     lastGift = { to: def.id, item: itemId, level: r.level, delta: r.delta, face: r.face, bubble: r.bubble, birthday: r.birthday }
-    // บทตอบรับ: ให้ซ้ำ = บทตามเอกสาร; คู่จีบ = บทจาก docs/content/romance; คนอื่นยังไม่มีบทตอบรับในชุดบท → แจ้งผลสั้น ๆ ไม่แต่งบทแทน
-    const text = !r.taken ? GIFT_REPEAT.line : (CONTENT.romance[def.id]?.gift[r.level!] ?? '')
+    // บทตอบรับ: ให้ซ้ำ = บทตามเอกสาร; คู่จีบ = docs/content/romance, คนอื่น = docs/content/gifts.json; ไม่มีบท → แจ้งผลสั้น ๆ ไม่แต่งบทแทน
+    const text = !r.taken ? GIFT_REPEAT.line : (giftLine(CONTENT, def.id, r.level!) ?? '')
     if (text) {
       dialogue.open(def.name, def.role, [fill(text, playerName())], lookOf(def, r.face))
       hud.setModal(true)
@@ -1177,7 +1180,7 @@ export async function createGame(opts: GameOptions = {}) {
   // ---------- จบวัน: นอน / หมดสติ ----------
   let pendingCollapse = false
   const endDay = (wake: Wake, reason: 'sleep' | 'collapse') => {
-    const { state: next, report } = nextMorning(toGameState(), wake)
+    const { state: next, report } = nextMorning(toGameState(), wake, state.forcedWeather)
     applyGameState(next, false)
     lastReport = report
     if (reason === 'collapse') enterBuilding('clinic', true) // ตื่นที่คลินิก
