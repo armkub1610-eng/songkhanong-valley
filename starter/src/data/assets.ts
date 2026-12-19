@@ -67,3 +67,25 @@ export const PLACEHOLDER_BY_ID: Record<string, PlaceholderSpec> = {
 }
 
 export const PLACEHOLDER_FALLBACK: PlaceholderSpec = { size: [0.5, 0.5, 0.5], color: 0xd65db1 }
+
+/**
+ * ชิ้นที่ให้ใช้ "ตัวแทนสไตล์เกมต้นฉบับ" (starter/src/assets/legacy.ts) แทนของใน models/ ไปก่อน
+ * เพราะของใน models/ ยังไม่เข้าสไตล์ต้นฉบับ (docs/ART_STYLE.md) — เมื่อชิ้นไหนผ่านแล้วให้ลบบรรทัดนั้นออก
+ * รูปแบบ: 'หมวด/id' หรือ 'หมวด/*'
+ */
+export const LEGACY_STANDIN: string[] = [
+  'characters/*',
+  'animals/dog',
+  'animals/horse',
+  'animals/foal',
+  'animals/hen',
+  'animals/chick',
+  'animals/cow',
+  'animals/calf',
+  'animals/sheep',
+  'animals/lamb',
+  'flowers/chili',
+  'flowers/eggplant',
+  'flowers/lemongrass',
+  'tools/can',
+]

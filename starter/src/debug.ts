@@ -28,5 +28,6 @@ export function parseDebugParams(search: string, enabled = DEBUG_ENABLED): GameO
   if (quality && (QUALITY_ORDER as string[]).includes(quality)) out.quality = quality as Quality
   const zone = q.get('zone')
   if (zone) out.zone = zone
+  if (q.get('debug') === '1') out.debug = true
   return out
 }

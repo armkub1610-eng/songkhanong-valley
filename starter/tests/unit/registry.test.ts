@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import * as assets from '../../src/assets/registry'
+import { LEGACY_STANDIN } from '../../src/data/assets'
+import ridge from '../../src/world/testZones/demo-ridge'
 import farm from '../../src/world/testZones/z01-farm'
 
 describe('asset registry', () => {
@@ -50,13 +52,21 @@ describe('asset registry', () => {
     expect(assets.missingAssets().some((r) => r.id === 'dragon' && r.reason === 'no-id')).toBe(true)
   })
 
+  it('ตารางตัวแทนสไตล์ต้นฉบับอ้างถึงหมวดที่รู้จัก และไม่ถูกใช้เมื่อไม่มี DOM', () => {
+    for (const key of LEGACY_STANDIN) expect(key).toMatch(/^(characters|animals|flowers|tools)\/([a-z]+|\*)$/)
+    const player = assets.make('characters', 'playera')
+    expect(assets.isLegacy(player)).toBe(false) // ใน node ไม่มี canvas จึงใช้ของ models/
+    expect(assets.isPlaceholder(player)).toBe(false)
+    assets.dispose(player)
+  })
+
   it('ทุกชิ้นในโซนทดสอบสร้างได้', () => {
-    for (const o of farm.objects) {
+    for (const o of [...farm.objects, ...ridge.objects]) {
       const obj = assets.make(o.category, o.id, o.options)
       expect(assets.sizeOf(obj).height).toBeGreaterThan(0)
       assets.dispose(obj)
     }
-    for (const p of farm.plots)
+    for (const p of [...farm.plots, ...ridge.plots])
       if (p.crop) expect(assets.has('flowers', p.crop)).toBe(true)
   })
 })

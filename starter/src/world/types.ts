@@ -1,5 +1,5 @@
 // รูปแบบข้อมูลโซน — ใช้ร่วมกันทั้งโซนทดสอบใน starter/ และโซนจริงใน world/zones/*.mjs
-// พิกัดเป็นเมตร พื้นอยู่บน XZ จุดกำเนิดกลางโซน +Z คือทิศใต้ (เข้าหากล้องตั้งต้น)
+// พิกัดเป็นหน่วยโลกบนระนาบ XZ; −Z คือทิศเหนือ (ไกลจากกล้องตั้งต้น)
 import type { AssetOptions } from '../assets/registry'
 
 export type Edge = 'north' | 'south' | 'east' | 'west'
@@ -17,6 +17,8 @@ export interface ZoneObject {
   solid?: boolean
   /** ป้ายชื่อไทยที่ลอยเหนือวัตถุ */
   label?: string
+  /** ให้หันหน้าตามผู้เล่น (ชาวบ้าน/สัตว์ที่ยืนอยู่กับที่) */
+  facePlayer?: boolean
 }
 
 export interface ZoneRect {
@@ -24,28 +26,54 @@ export interface ZoneRect {
   size: [w: number, d: number]
 }
 
+export interface ZoneBox {
+  at: [x: number, y: number, z: number] // จุดกึ่งกลาง
+  half: [x: number, y: number, z: number]
+  rot?: number
+}
+
+export interface ZoneMarker {
+  key: string
+  label: string
+  at: [x: number, z: number]
+  height?: number
+  /** ระยะที่ป้ายเริ่มแสดง (ค่าตั้งต้น 3.2 ตามเกมต้นฉบับ) */
+  range?: number
+}
+
 export interface ZonePlot {
   id: string
   at: [x: number, z: number]
   crop?: string
   stage?: number
+  tilled?: boolean
+  wet?: boolean
 }
 
 export interface ZoneExit {
   to: string
   edge: Edge
-  /** ช่วงตามแนวขอบ (เมตร) ที่เดินออกได้ */
+  /** ช่วงตามแนวขอบที่เดินออกได้ */
   span: [from: number, to: number]
 }
 
 export interface ZoneData {
   id: string
   name: string
+  /** ขอบเขตที่เดินได้ (สี่เหลี่ยมรอบจุด center) */
   size: [w: number, d: number]
+  center?: [x: number, z: number]
   spawn: { at: [x: number, z: number]; facing?: number }
-  /** ร่องน้ำ/คลองในโซน (เดินลงไม่ได้) */
+  /** ฉากประกอบสำเร็จรูป (id ของตัวสร้างใน render/scenery.ts) — ถ้ากำหนด ตัวสร้างจะวาดพื้นและน้ำเอง */
+  scenery?: string
+  /** ร่องน้ำ/คลองในโซน (เดินลงไม่ได้; ถ้าไม่มี scenery จะตัดพื้นหญ้าเป็นร่อง) */
   water: ZoneRect[]
+  /** พื้นที่ห้ามเดิน (มองไม่เห็น ไม่บังกล้อง) */
+  blocks?: ZoneRect[]
+  /** กล่องแข็งที่บังทั้งผู้เล่นและกล้อง (เช่น ตัวบ้านใน scenery) */
+  solids?: ZoneBox[]
   objects: ZoneObject[]
+  markers?: ZoneMarker[]
   plots: ZonePlot[]
   exits: ZoneExit[]
 }

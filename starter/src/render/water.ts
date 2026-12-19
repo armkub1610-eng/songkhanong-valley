@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { LIGHT } from '../data/light'
 import { VISUAL } from '../data/visual'
 
 export interface Water {
@@ -9,7 +10,7 @@ export interface Water {
 }
 
 /** ผิวน้ำ: Lambert + onBeforeCompile ส่งตำแหน่งโลก XZ ไปซ้อนคลื่น sin สองชุด (Handoff หน้า 3) */
-export function createWater(scene: THREE.Scene, size: number): Water {
+export function createWater(scene: THREE.Object3D, size: number): Water {
   const uTime = { value: 0 }
   const material = new THREE.MeshLambertMaterial({ color: VISUAL.colors.water })
   material.onBeforeCompile = (shader) => {
@@ -45,7 +46,7 @@ export function createWater(scene: THREE.Scene, size: number): Water {
     mesh,
     update(time, tide) {
       uTime.value = time
-      mesh.position.y = VISUAL.water.level + tide * VISUAL.water.tideAmplitude
+      mesh.position.y = LIGHT.water.base + tide * LIGHT.water.amplitude + LIGHT.water.ripple * Math.sin(time * 2)
     },
     time: () => uTime.value,
   }

@@ -4,14 +4,17 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import * as assets from '../assets/registry'
 import { VISUAL } from '../data/visual'
 import type { Physics } from '../physics/physics'
-import { groundCells } from '../world/geometry'
+import { groundCells, zoneBounds } from '../world/geometry'
 import type { ZoneData, ZoneObject } from '../world/types'
+import { buildScenery, type Scenery } from './scenery'
 import { contactShadowMaterial, grassTexture } from './textures'
+import { createWater } from './water'
 
 export interface ZoneLabel {
   key: string
   text: string
   position: THREE.Vector3
+  range?: number
 }
 
 export interface ZoneView {
@@ -20,6 +23,9 @@ export interface ZoneView {
   labels: ZoneLabel[]
   /** วัตถุที่มีท่าทาง (สัตว์/คน) ให้ลูปเรียก animate */
   animated: THREE.Object3D[]
+  /** วัตถุที่หันหน้าตามผู้เล่น */
+  facers: THREE.Object3D[]
+  scenery: Scenery
   dispose(): void
 }
 
@@ -27,50 +33,72 @@ const GROUND_THICKNESS = 1
 const WALL_HEIGHT = 3
 /** ป้ายของสิ่งสูง (บ้าน/ต้นไม้) ลอยไม่เกินระดับนี้ จะได้อยู่ในจอที่กล้องมุมเฉียง */
 const LABEL_MAX_HEIGHT = 2.4
+const MARKER_RANGE = 3.2
 
 export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics): ZoneView {
   const root = new THREE.Group()
   root.name = `zone:${zone.id}`
-  const [w, d] = zone.size
-  const rep = VISUAL.grassTexture.repeat
+  const b = zoneBounds(zone)
+  const w = b.x1 - b.x0
+  const d = b.z1 - b.z0
+  const cx = (b.x0 + b.x1) / 2
+  const cz = (b.z0 + b.z1) / 2
+  const disposers: (() => void)[] = []
+  let scenery: Scenery
 
-  // พื้นหญ้า: กล่องย่อยรอบร่องน้ำ รวมเป็น mesh เดียว
-  const parts: THREE.BufferGeometry[] = []
-  for (const c of groundCells(zone)) {
-    const cw = c.x1 - c.x0
-    const cd = c.z1 - c.z0
-    const g = new THREE.BoxGeometry(cw, GROUND_THICKNESS, cd)
-    g.translate((c.x0 + c.x1) / 2, -GROUND_THICKNESS / 2, (c.z0 + c.z1) / 2)
-    const pos = g.attributes.position
-    const uv = g.attributes.uv
-    for (let i = 0; i < pos.count; i++)
-      uv.setXY(i, (pos.getX(i) / w) * rep[0] + pos.getY(i) * 0.3, (pos.getZ(i) / d) * rep[1] + pos.getY(i) * 0.3)
-    parts.push(g)
-    physics.addBox(
-      { x: (c.x0 + c.x1) / 2, y: -GROUND_THICKNESS / 2, z: (c.z0 + c.z1) / 2 },
-      { x: cw / 2, y: GROUND_THICKNESS / 2, z: cd / 2 },
-      0,
-      'solid',
-    )
+  if (zone.scenery) {
+    scenery = buildScenery(zone.scenery, root)
+    disposers.push(() => scenery.dispose())
+  } else {
+    // พื้นหญ้า: กล่องย่อยรอบร่องน้ำ รวมเป็น mesh เดียว
+    const rep = VISUAL.grassTexture.repeat
+    const parts: THREE.BufferGeometry[] = []
+    for (const c of groundCells(zone)) {
+      const cw = c.x1 - c.x0
+      const cd = c.z1 - c.z0
+      const g = new THREE.BoxGeometry(cw, GROUND_THICKNESS, cd)
+      g.translate((c.x0 + c.x1) / 2, -GROUND_THICKNESS / 2, (c.z0 + c.z1) / 2)
+      const pos = g.attributes.position
+      const uv = g.attributes.uv
+      for (let i = 0; i < pos.count; i++)
+        uv.setXY(i, (pos.getX(i) / w) * rep[0] + pos.getY(i) * 0.3, (pos.getZ(i) / d) * rep[1] + pos.getY(i) * 0.3)
+      parts.push(g)
+      physics.addBox(
+        { x: (c.x0 + c.x1) / 2, y: -GROUND_THICKNESS / 2, z: (c.z0 + c.z1) / 2 },
+        { x: cw / 2, y: GROUND_THICKNESS / 2, z: cd / 2 },
+        0,
+        'solid',
+      )
+    }
+    const grass = grassTexture()
+    const ground = new THREE.Mesh(mergeGeometries(parts), new THREE.MeshLambertMaterial({ map: grass }))
+    ground.receiveShadow = true
+    ground.name = 'ground'
+    root.add(ground)
+    parts.forEach((g) => g.dispose())
+    // ก้นคลอง (กันมองทะลุใต้ผิวน้ำ)
+    const bed = new THREE.Mesh(new THREE.PlaneGeometry(w + 60, d + 60), new THREE.MeshLambertMaterial({ color: 0x2c6f78 }))
+    bed.rotation.x = -Math.PI / 2
+    bed.position.set(cx, -GROUND_THICKNESS + 0.02, cz)
+    root.add(bed)
+    const water = createWater(root, Math.max(w, d) + 200)
+    water.mesh.position.x = cx
+    water.mesh.position.z = cz
+    scenery = {
+      update: water.update,
+      waterTime: water.time,
+      waterLevel: () => water.mesh.position.y,
+      dispose() {},
+    }
+    disposers.push(() => {
+      ground.geometry.dispose()
+      ;(ground.material as THREE.Material).dispose()
+      grass.dispose()
+    })
   }
-  const grass = grassTexture()
-  const ground = new THREE.Mesh(mergeGeometries(parts), new THREE.MeshLambertMaterial({ map: grass }))
-  ground.receiveShadow = true
-  ground.name = 'ground'
-  root.add(ground)
-  parts.forEach((g) => g.dispose())
 
-  // ก้นคลอง (กันมองทะลุใต้ผิวน้ำ)
-  const bed = new THREE.Mesh(
-    new THREE.PlaneGeometry(w + 60, d + 60),
-    new THREE.MeshLambertMaterial({ color: 0x2c6f78 }),
-  )
-  bed.rotation.x = -Math.PI / 2
-  bed.position.y = -GROUND_THICKNESS + 0.02
-  root.add(bed)
-
-  // กันเดินลงน้ำและออกนอกโซน
-  for (const r of zone.water)
+  // กันเดินลงน้ำ เข้าพื้นที่ห้ามเดิน และออกนอกโซน
+  for (const r of [...zone.water, ...(zone.blocks ?? [])])
     physics.addBox(
       { x: r.at[0], y: WALL_HEIGHT / 2 - 0.5, z: r.at[1] },
       { x: r.size[0] / 2, y: WALL_HEIGHT / 2, z: r.size[1] / 2 },
@@ -79,40 +107,64 @@ export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics):
     )
   const t = 0.5
   const walls: [number, number, number, number][] = [
-    [0, -d / 2 - t, w / 2 + 1, t],
-    [0, d / 2 + t, w / 2 + 1, t],
-    [-w / 2 - t, 0, t, d / 2 + 1],
-    [w / 2 + t, 0, t, d / 2 + 1],
+    [cx, b.z0 - t, w / 2 + 1, t],
+    [cx, b.z1 + t, w / 2 + 1, t],
+    [b.x0 - t, cz, t, d / 2 + 1],
+    [b.x1 + t, cz, t, d / 2 + 1],
   ]
   for (const [x, z, hx, hz] of walls)
     physics.addBox({ x, y: WALL_HEIGHT / 2, z }, { x: hx, y: WALL_HEIGHT / 2, z: hz }, 0, 'block')
+  for (const s of zone.solids ?? [])
+    physics.addBox(
+      { x: s.at[0], y: s.at[1], z: s.at[2] },
+      { x: s.half[0], y: s.half[1], z: s.half[2] },
+      s.rot ?? 0,
+      'solid',
+    )
 
   const shadowMat = contactShadowMaterial()
   const shadowGeo = new THREE.PlaneGeometry(1, 1)
   const objects = new Map<string, THREE.Object3D>()
   const labels: ZoneLabel[] = []
   const animated: THREE.Object3D[] = []
+  const facers: THREE.Object3D[] = []
 
   for (const o of zone.objects) {
     const obj = assets.make(o.category, o.id, o.options)
     obj.position.set(o.at[0], 0, o.at[1])
     obj.rotation.y = ((o.rot ?? 0) * Math.PI) / 180
+    obj.userData.baseY = 0
     root.add(obj)
     objects.set(o.key, obj)
     const size = assets.sizeOf(obj)
     if (o.solid) addCollider(physics, o, obj)
-    // เงาสัมผัสใต้วัตถุ (ช่วยตอนปิดเงาระดับต่ำ)
-    const blob = new THREE.Mesh(shadowGeo, shadowMat)
-    blob.rotation.x = -Math.PI / 2
-    blob.rotation.z = -obj.rotation.y
-    blob.scale.set(size.width * 1.35, size.depth * 1.35, 1)
-    blob.position.set(o.at[0], 0.015, o.at[1])
-    blob.renderOrder = 1
-    root.add(blob)
+    // เงาสัมผัสใต้วัตถุ (ตัวแทนแบบต้นฉบับมีเงาสัมผัสในตัวแล้ว)
+    if (!assets.isLegacy(obj) || obj.userData.kind === 'livestock') {
+      const blob = new THREE.Mesh(shadowGeo, shadowMat)
+      blob.rotation.x = -Math.PI / 2
+      blob.rotation.z = -obj.rotation.y
+      blob.scale.set(size.width * 1.35, size.depth * 1.35, 1)
+      blob.position.set(o.at[0], 0.015, o.at[1])
+      blob.renderOrder = 1
+      root.add(blob)
+    }
     if (o.label)
-      labels.push({ key: o.key, text: o.label, position: new THREE.Vector3(o.at[0], Math.min(size.height, LABEL_MAX_HEIGHT) + 0.35, o.at[1]) })
+      labels.push({
+        key: o.key,
+        text: o.label,
+        position: new THREE.Vector3(o.at[0], Math.min(size.height, LABEL_MAX_HEIGHT) + 0.35, o.at[1]),
+        range: zone.scenery ? MARKER_RANGE : undefined,
+      })
     if (o.category === 'animals' || o.category === 'characters') animated.push(obj)
+    if (o.facePlayer) facers.push(obj)
   }
+  for (const m of zone.markers ?? [])
+    labels.push({
+      key: m.key,
+      text: m.label,
+      position: new THREE.Vector3(m.at[0], m.height ?? 1.32, m.at[1]),
+      range: m.range ?? MARKER_RANGE,
+    })
 
   scene.add(root)
   return {
@@ -120,11 +172,11 @@ export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics):
     objects,
     labels,
     animated,
+    facers,
+    scenery,
     dispose() {
       for (const obj of objects.values()) assets.dispose(obj)
-      ground.geometry.dispose()
-      ;(ground.material as THREE.Material).dispose()
-      grass.dispose()
+      for (const fn of disposers) fn()
       shadowGeo.dispose()
       shadowMat.map?.dispose()
       shadowMat.dispose()

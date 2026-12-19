@@ -7,13 +7,13 @@ export interface PlotState {
   stage: number
 }
 
-export const createPlot = (id: string, crop: string | null = null, stage = 0): PlotState => ({
-  id,
-  tilled: crop !== null,
-  wet: false,
-  crop,
-  stage,
-})
+export const createPlot = (
+  id: string,
+  crop: string | null = null,
+  stage = 0,
+  tilled = crop !== null,
+  wet = false,
+): PlotState => ({ id, tilled: tilled || crop !== null, wet, crop, stage })
 
 export function toggleWet(p: PlotState): PlotState {
   return { ...p, wet: !p.wet }

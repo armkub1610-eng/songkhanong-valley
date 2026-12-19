@@ -1,29 +1,24 @@
-// แสงตามเวลา — ฟังก์ชันล้วน ไม่แตะ three.js
-const smooth = (a: number, b: number, x: number) => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
-  return t * t * (3 - 2 * t)
-}
+// แสงและน้ำขึ้นลงตามเวลา — ฟังก์ชันล้วน ไม่แตะ three.js (สูตรตามเกมต้นฉบับ readable/game.mjs 34263, 36633)
+import { LIGHT } from '../data/light'
 
-/** 0 = มืดสนิท, 1 = กลางวันเต็ม; hour เป็นชั่วโมง 0–24 (ทศนิยมได้) */
+const wrap = (hour: number) => ((hour % 24) + 24) % 24
+
+/** ความสว่างกลางวัน `LIGHT.minDay`..1; hour เป็นชั่วโมง 0–24 (ทศนิยมได้) — เต็มช่วง ~07:30–16:30 */
 export function daylight(hour: number): number {
-  const h = ((hour % 24) + 24) % 24
-  return Math.min(smooth(5, 7.5, h), 1 - smooth(17.5, 19.5, h))
+  const h = wrap(hour)
+  return Math.max(LIGHT.minDay, Math.min(1, Math.sin(((h - LIGHT.sunrise) * Math.PI) / 12) * 2 + 0.25))
 }
 
-/** มุมดวงอาทิตย์ 0..1 ตลอดช่วงกลางวัน (06:00 → 0, 18:30 → 1) */
-export function sunArc(hour: number): number {
-  const h = ((hour % 24) + 24) % 24
-  return Math.min(1, Math.max(0, (h - 6) / 12.5))
+/** น้ำขึ้นลง −1..1 (สูงสุดราว 11:00 ต่ำสุดราว 23:00) */
+export function tide(hour: number): number {
+  return Math.sin(((wrap(hour) - LIGHT.tideZero) * Math.PI) / 6)
 }
 
-/** ความอุ่นของแสง 0..1 (เช้า/เย็นอุ่น กลางวันขาว) */
-export function warmth(hour: number): number {
-  const d = daylight(hour)
-  return d <= 0 ? 0 : 1 - smooth(0.35, 1, d)
-}
+export const sunIntensity = (day: number) => day * LIGHT.sunMax
+export const hemiIntensity = (day: number) => LIGHT.hemiBase + day * LIGHT.hemiRange
 
 export function formatClock(hour: number): string {
-  const h = ((hour % 24) + 24) % 24
+  const h = wrap(hour)
   const hh = Math.floor(h)
   const mm = Math.floor((h - hh) * 60)
   return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`

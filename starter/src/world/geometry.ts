@@ -11,19 +11,25 @@ export interface Cell {
 const inside = (r: ZoneRect, x: number, z: number) =>
   Math.abs(x - r.at[0]) < r.size[0] / 2 && Math.abs(z - r.at[1]) < r.size[1] / 2
 
+export function zoneBounds(zone: ZoneData): Cell {
+  const [cx, cz] = zone.center ?? [0, 0]
+  const [w, d] = zone.size
+  return { x0: cx - w / 2, x1: cx + w / 2, z0: cz - d / 2, z1: cz + d / 2 }
+}
+
 /** แบ่งพื้นโซนเป็นสี่เหลี่ยมย่อยที่ไม่ทับร่องน้ำ */
 export function groundCells(zone: ZoneData): Cell[] {
-  const [w, d] = zone.size
-  const xs = new Set([-w / 2, w / 2])
-  const zs = new Set([-d / 2, d / 2])
+  const b = zoneBounds(zone)
+  const xs = new Set([b.x0, b.x1])
+  const zs = new Set([b.z0, b.z1])
   for (const r of zone.water) {
-    xs.add(Math.max(-w / 2, r.at[0] - r.size[0] / 2))
-    xs.add(Math.min(w / 2, r.at[0] + r.size[0] / 2))
-    zs.add(Math.max(-d / 2, r.at[1] - r.size[1] / 2))
-    zs.add(Math.min(d / 2, r.at[1] + r.size[1] / 2))
+    xs.add(Math.max(b.x0, r.at[0] - r.size[0] / 2))
+    xs.add(Math.min(b.x1, r.at[0] + r.size[0] / 2))
+    zs.add(Math.max(b.z0, r.at[1] - r.size[1] / 2))
+    zs.add(Math.min(b.z1, r.at[1] + r.size[1] / 2))
   }
-  const sx = [...xs].sort((a, b) => a - b)
-  const sz = [...zs].sort((a, b) => a - b)
+  const sx = [...xs].sort((a, c) => a - c)
+  const sz = [...zs].sort((a, c) => a - c)
   const cells: Cell[] = []
   for (let i = 0; i < sx.length - 1; i++)
     for (let j = 0; j < sz.length - 1; j++) {
@@ -40,5 +46,11 @@ export function isWater(zone: ZoneData, x: number, z: number): boolean {
 }
 
 export function inBounds(zone: ZoneData, x: number, z: number): boolean {
-  return Math.abs(x) <= zone.size[0] / 2 && Math.abs(z) <= zone.size[1] / 2
+  const b = zoneBounds(zone)
+  return x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1
+}
+
+/** เดินได้ไหม: อยู่ในขอบเขต ไม่ใช่น้ำ และไม่อยู่ในพื้นที่ห้ามเดิน */
+export function isWalkable(zone: ZoneData, x: number, z: number): boolean {
+  return inBounds(zone, x, z) && !isWater(zone, x, z) && !(zone.blocks ?? []).some((r) => inside(r, x, z))
 }

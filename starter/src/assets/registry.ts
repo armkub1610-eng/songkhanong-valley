@@ -7,9 +7,11 @@ import {
   ASSET_SOURCE,
   PLACEHOLDER_BY_CATEGORY,
   PLACEHOLDER_BY_ID,
+  LEGACY_STANDIN,
   PLACEHOLDER_FALLBACK,
   type PlaceholderSpec,
 } from '../data/assets'
+import { animateLegacy, disposeLegacy, holdLegacy, legacyAvailable, makeLegacy } from './legacy'
 
 export type AssetOptions = Record<string, string | number | boolean>
 
@@ -144,12 +146,20 @@ function makePlaceholder(category: string, id: string, label?: string): THREE.Gr
   return root
 }
 
+const legacySet = new Set(LEGACY_STANDIN)
+const wantsLegacy = (category: string, id: string) =>
+  legacyAvailable() && (legacySet.has(`${category}/${id}`) || legacySet.has(`${category}/*`))
+
 /** ขอชิ้นงาน — คืน Group ที่จุดกำเนิดอยู่กลางฐาน หัน +Z เสมอ ทั้งของจริงและกล่องชั่วคราว */
 export function make(category: string, id: string, options: AssetOptions = {}): THREE.Group {
   const mod = moduleFor(category)
   let out: THREE.Group | null = null
   let reason: MissingAsset['reason'] = 'no-module'
-  if (mod) {
+  if (wantsLegacy(category, id)) {
+    const order = mod ? Object.keys(mod.names).indexOf(id) : -1
+    out = makeLegacy(category, id, options, Math.max(0, order))
+  }
+  if (!out && mod) {
     reason = 'no-id'
     if (Object.hasOwn(mod.names, id)) {
       try {
@@ -188,11 +198,25 @@ export function anchor(obj: THREE.Object3D, name: string): [number, number, numb
 /** เล่นท่า (เฉพาะของจริงที่โมดูลรองรับ) — กล่องชั่วคราวไม่ทำอะไร */
 export function animate(obj: THREE.Object3D, clip: string, t: number): void {
   if (isPlaceholder(obj)) return
+  if (obj.userData.legacy) return animateLegacy(obj, clip, t)
   const a = obj.userData.asset as { category: string } | undefined
   if (a) moduleFor(a.category)?.animate?.(obj, clip, t)
 }
 
+/** ให้ตัวละครถือของในมือ (ของจริงใช้ anchors.hand, ตัวแทนแบบต้นฉบับใช้ตำแหน่งแขนเดิม) */
+export function hold(character: THREE.Object3D, item: THREE.Object3D): void {
+  if (holdLegacy(character, item)) return
+  const hand = anchor(character, 'hand') ?? [0.3, 0.9, 0.2]
+  character.add(item)
+  item.position.set(hand[0], hand[1], hand[2])
+}
+
+export function isLegacy(obj: THREE.Object3D): boolean {
+  return obj.userData.legacy === true
+}
+
 export function dispose(obj: THREE.Object3D): void {
+  if (obj.userData.legacy) return disposeLegacy(obj)
   if (isPlaceholder(obj)) {
     obj.traverse((o) => {
       const mesh = o as THREE.Mesh
