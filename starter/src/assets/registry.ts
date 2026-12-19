@@ -13,6 +13,7 @@ import {
 } from '../data/assets'
 import { artModules } from '../art/models'
 import { renderIcon } from './icons'
+import { portraitIds, portraitUrl, type Expression } from './portraits'
 import { animateLegacy, carryLegacy, disposeLegacy, holdLegacy, legacyAvailable, makeLegacy, poseUpperBodyLegacy } from './legacy'
 
 export type AssetOptions = Record<string, string | number | boolean>
@@ -229,6 +230,22 @@ export function hold(character: THREE.Object3D, item: THREE.Object3D): void {
   const hand = anchor(character, 'hand') ?? [0.3, 0.9, 0.2]
   character.add(item)
   item.position.set(hand[0], hand[1], hand[2])
+}
+
+export type { Expression } from './portraits'
+export { EXPRESSIONS } from './portraits'
+
+/**
+ * รูปหน้า 2D สำหรับกล่องบทสนทนา: portrait('ing', 'shy') → URL ของ WebP 512×512 พื้นโปร่งใส
+ * หัวอยู่ตำแหน่งเดียวกันทุกสีหน้า; คืน undefined ถ้ายังไม่มีรูปของคนนั้น (ใช้ icon('characters', id) แทนได้)
+ */
+export function portrait(id: string, expression: Expression = 'normal'): string | undefined {
+  return portraitUrl(id, expression)
+}
+
+/** id ตัวละครที่มีรูปหน้า 2D แล้ว */
+export function portraits(): string[] {
+  return portraitIds()
 }
 
 const iconCache = new Map<string, string>()
