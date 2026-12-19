@@ -108,3 +108,4 @@ await silhouettes(
 );
 await silhouettes("animals", [{}], 220);
 await silhouettes("buildings", [{}], 32);
+await silhouettes('characters',[{}],110)
