@@ -712,7 +712,7 @@ export async function createGame(opts: GameOptions = {}) {
         message += ` (ไซโล ${state.hay})`
       }
       if (r.item) {
-        const got = pickUp(inv(), r.item)
+        const got = pickUp(inv(), r.item, r.itemCount ?? 1)
         setInventory(got.inv)
         if (got.where === 'bag') message += ' · เก็บเข้ากระเป๋า'
         else if (got.where === 'basket') message += ` · ใส่ตะกร้า (${basketCount(got.inv)}/${BASKET.capacity})`
