@@ -145,62 +145,62 @@
 | fish | fogcarp | ไนหมอก | color / ตำนาน | models/animals.mjs | เสร็จ |
 | fish | pearlray | กระเบนมุก | color / ตำนาน | models/animals.mjs | เสร็จ |
 | fish | thunderbarb | ตะเพียนสายฟ้า | color / ตำนาน | models/animals.mjs | เสร็จ |
-| characters | natee | นที | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | ยังไม่ทำ |
-| characters | maprang | มะปราง | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | ยังไม่ทำ |
-| characters | saeng | แสง | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | or | อ้อ | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | bua | บัวผัน | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | phanadet | เดช | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | pen | เพ็ญ | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | son | สน | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | kheng | ลุงเข่ง | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | waree | วารี | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | ploy | พลอย | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | ยังไม่ทำ |
-| characters | phop | ภพ | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | lamiet | ป้าละเมียด | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | phrae | แพร | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | chit | ชิด | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | chan | พี่จันทร์ | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | nueng | หนึ่ง | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | dao | ดาว | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | niam | ยายเนียม | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | kuea | เกื้อ | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | kaem | แก้ม | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | tong | ช่างโต้ง | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | som | ส้ม | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | ladda | ลัดดา | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | sombat | ผู้ใหญ่สมบัติ | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | jet | เจตน์ | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | ยังไม่ทำ |
-| characters | busaba | บุษบา | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | ยังไม่ทำ |
-| characters | nuan | นวล | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | waew | ครูแววดาว | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | piak | เปี๊ยก | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | mai | ไหม | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | tham | หมอธาม | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | ยังไม่ทำ |
-| characters | ing | อิง | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | ยังไม่ทำ |
-| characters | khun | ขุน | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | pim | พิม | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | chai | ชัย | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | phakin | ภาคิน | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | ยังไม่ทำ |
-| characters | june | จูน | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | ยังไม่ทำ |
-| characters | boon | บูรณ์ | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | it | อิฐ | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | ยังไม่ทำ |
-| characters | pan | ป่าน | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | arunee | อรุณี | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | rung | รุ้ง | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | hin | หิน | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | kan | กานต์ | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | yaibua | ยายบัว | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | king | กิ่ง | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | yodfon | หยดฝน | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | sampao | เฮียสำเภา | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | khram | คราม | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | monk | หลวงตา | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | playera | ผู้เล่นหนึ่ง | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | playerb | ผู้เล่นสอง | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | baby | ทารก | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | crawler | วัยคลาน | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
-| characters | toddler | วัยเดิน | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | natee | นที | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | เสร็จ |
+| characters | maprang | มะปราง | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | เสร็จ |
+| characters | saeng | แสง | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | or | อ้อ | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | bua | บัวผัน | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | phanadet | เดช | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | pen | เพ็ญ | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | son | สน | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | kheng | ลุงเข่ง | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | waree | วารี | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | ploy | พลอย | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | เสร็จ |
+| characters | phop | ภพ | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | lamiet | ป้าละเมียด | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | phrae | แพร | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | chit | ชิด | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | chan | พี่จันทร์ | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | nueng | หนึ่ง | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | dao | ดาว | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | niam | ยายเนียม | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | kuea | เกื้อ | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | kaem | แก้ม | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | tong | ช่างโต้ง | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | som | ส้ม | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | ladda | ลัดดา | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | sombat | ผู้ใหญ่สมบัติ | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | jet | เจตน์ | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | เสร็จ |
+| characters | busaba | บุษบา | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | เสร็จ |
+| characters | nuan | นวล | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | waew | ครูแววดาว | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | piak | เปี๊ยก | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | mai | ไหม | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | tham | หมอธาม | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | เสร็จ |
+| characters | ing | อิง | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | เสร็จ |
+| characters | khun | ขุน | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | pim | พิม | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | chai | ชัย | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | phakin | ภาคิน | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | เสร็จ |
+| characters | june | จูน | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | เสร็จ |
+| characters | boon | บูรณ์ | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | it | อิฐ | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | เสร็จ |
+| characters | pan | ป่าน | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | arunee | อรุณี | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | rung | รุ้ง | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | hin | หิน | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | kan | กานต์ | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | yaibua | ยายบัว | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | king | กิ่ง | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | yodfon | หยดฝน | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | sampao | เฮียสำเภา | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | khram | คราม | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | monk | หลวงตา | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | playera | ผู้เล่นหนึ่ง | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | playerb | ผู้เล่นสอง | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | baby | ทารก | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | crawler | วัยคลาน | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
+| characters | toddler | วัยเดิน | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
 | extensions | pond | บ่อปลา | — | models/buildings.mjs | ยังไม่ทำ |
 | extensions | lumber | กองไม้ | — | models/buildings.mjs | ยังไม่ทำ |
 | extensions | merchant | เรือเร่ | — | models/buildings.mjs | ยังไม่ทำ |
