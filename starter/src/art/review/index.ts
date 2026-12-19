@@ -56,12 +56,17 @@ const smoothstep = (x: number, a: number, b: number) => {
 
 export function startReview(): void {
   const q = new URLSearchParams(location.search)
+  if (q.get('review') === 'icons') {
+    void import('./icons').then((m) => m.startIconReview())
+    return
+  }
   const category = q.get('cat') ?? 'flowers'
   const options = parseOptions(q.get('opt'))
   const per = Math.max(1, Number(q.get('per') ?? 6))
   const page = Math.max(0, Number(q.get('page') ?? 0))
   const hour = Number(q.get('time') ?? 9.5)
   const clip = q.get('clip') ?? 'idle'
+  const upper = q.get('upper')
   let fixedTime: number | null = q.has('t') ? Number(q.get('t')) : null
   const yaw = Number(q.get('yaw') ?? 0)
   const withPlayer = q.get('player') !== '0'
@@ -93,9 +98,15 @@ export function startReview(): void {
   }
   // ของในมือ/ของชูเหนือหัวของตัวละครในแถว
   for (const [param, attach] of [['hold', assets.hold], ['carry', assets.carry]] as const) {
-    const spec = q.get(param)?.split('/')
-    if (!spec || spec.length !== 2) continue
-    for (const entry of row) if (entry.obj.userData.kind === 'character') attach(entry.obj, assets.make(spec[0], spec[1]))
+    // หลายชิ้นคั่นด้วยจุลภาค: แจกวนให้ตัวละครทีละตัว (เช่น carry=tools/hoe,tools/can) ตัวเลือก opt ใช้กับของในมือด้วยถ้าเป็นเครื่องมือ
+    const specs = (q.get(param) ?? '').split(',').map((s) => s.split('/')).filter((s) => s.length === 2)
+    if (!specs.length) continue
+    const people = row.filter((entry) => entry.obj.userData.kind === 'character')
+    people.forEach((entry, i) => {
+      const [cat, id] = specs[i % specs.length]
+      attach(entry.obj, assets.make(cat, id, cat === 'tools' || cat === 'gear' ? options : {}))
+      if (param === 'carry') entry.label = ` ↑ `
+    })
   }
   let cursor = 0
   for (const [i, entry] of row.entries()) {
@@ -113,7 +124,8 @@ export function startReview(): void {
   const right = cursor - GAP
   const rowWidth = right - left
   const centerX = (left + right) / 2
-  const tallest = Math.max(...row.map((e) => assets.sizeOf(e.obj).height))
+  // ความสูงรวมของที่ชูเหนือหัว (วัดจากกล่องล้อมจริงหลังติดของแล้ว)
+  const tallest = Math.max(...row.map((e) => Math.max(assets.sizeOf(e.obj).height, new THREE.Box3().setFromObject(e.obj).max.y)))
 
   // ---- กล้องแบบเกม: มุมเงย atan(0.315) เป้าสูงตามระยะซูม ----
   const C = VISUAL.camera
@@ -177,6 +189,8 @@ export function startReview(): void {
     for (const [i, entry] of row.entries()) {
       entry.obj.position.y = lift[i]
       assets.animate(entry.obj, clip, t)
+      // upper=show|carry: ทับท่อนบนหลังท่าเดิน (ตรวจว่าชูโชว์ระหว่างเดินได้)
+      if (upper === 'show' || upper === 'carry') assets.poseUpperBody(entry.obj, upper, t)
     }
     placeCamera()
     sky.update(hour, camera.position)
