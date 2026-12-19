@@ -17,7 +17,8 @@ GPT ทำเฉพาะรายการนี้ ตามลำดับ (�
 2. อาคารสำคัญ ด้านหน้าอย่างเดียว: playerhouse, clinic, library, radio, grocery, carpenter, smithy, florist, kitchen, temple-hall, lab, ranch
 3. ภายในเฉพาะ: playerhouse, clinic, library
 4. ของประกอบฉากแผ่นเดียว: E-props-street.png (ถนน ทางเท้า เสาไฟ ป้ายรถเมล์ ม้านั่ง รั้ว สะพาน ท่าน้ำ แผงตลาด ถังขยะ ป้ายสัญลักษณ์)
-ผ่านแล้ว: D-map-valley, E-zone-D, E-zone-B (มีเหมืองหน้าหนาว + ศาลริมสระบัว), E-zone-E, E-building-grocery-front
+ผ่านแล้วครบตามแผน (19 ธ.ค. 16:30): E-zone-A, อาคารด้านหน้า 10 หลัง (clinic library radio kitchen smithy florist carpenter ranch lab temple-hall), ภายใน 3 หลัง (playerhouse clinic library), E-props-street; บ้านผู้เล่นด้านนอกใช้จาก E-zone-A
+ผ่านแล้วก่อนหน้า: D-map-valley, E-zone-D, E-zone-B (มีเหมืองหน้าหนาว + ศาลริมสระบัว), E-zone-E, E-building-grocery-front
 หมายเหตุ: ร้านสะดวกซื้อในภาพ E-zone-D ยังเป็นแถบสีแบบเก่า ห้ามปั้นตามนั้น ให้ปั้นร้านของชำตาม E-building-grocery-front (แถบฟ้าน้ำทะเลกับครีม ป้ายตะกร้าผัก) ห้ามใช้หน้าตาแบรนด์จริงใด ๆ
 อาคารและภายในที่ไม่อยู่ในรายการ ตัวกราฟิกออกแบบเองจากภาพโซนและภาษาภาพเดียวกัน ไม่ต้องรอ GPT
 
