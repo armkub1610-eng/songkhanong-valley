@@ -1,10 +1,12 @@
 // ประมวลผลข้ามคืน (HARVEST_PLAN 4.4): พืชโต อากาศวันใหม่ ความเสียหายจากพายุ ค่ารักษา
 import { RIPE_STAGE } from '../data/farm'
 import { WEATHER_RULES, type Weather } from '../data/weather'
+import { CALENDAR } from '../data/calendar'
 import type { Wake } from './energy'
 import type { PlotState } from './plot'
 import { createRng, hashSeed } from './rng'
 import type { GameState } from './state'
+import { pickupIfDue } from './shipping'
 import { isStormy, isWet, weatherOn } from './weather'
 
 export interface MorningReport {
@@ -13,6 +15,8 @@ export interface MorningReport {
   grown: string[]
   damaged: string[]
   fee: number
+  /** เงินจากกล่องส่งของ ถ้าเข้านอนก่อน 17:00 (ชิดยังมาเก็บตามเวลา) */
+  shipped: number
 }
 
 /** จบวันนี้แล้วเริ่มเช้าวันใหม่ตามผลการนอน/หมดสติ (wake) */
@@ -41,14 +45,18 @@ export function nextMorning(state: GameState, wake: Wake): { state: GameState; r
     return { ...p, stage, wet: isWet(weather) } // เช้าวันฝนดินเปียกเอง
   })
 
+  // นอนก่อน 17:00: รอบเก็บของของวันนี้ยังเกิดขึ้นตามปกติ
+  const pickup = pickupIfDue(state.shipping, today, state.clock.minute, CALENDAR.midnight)
+
   return {
     state: {
       ...state,
       clock: { dayIndex: tomorrow, minute: wake.wakeMinute },
       vitals: wake.vitals,
-      money: state.money - wake.fee,
+      money: state.money - wake.fee + pickup.paid,
       plots,
+      shipping: pickup.shipping,
     },
-    report: { dayIndex: tomorrow, weather, grown, damaged, fee: wake.fee },
+    report: { dayIndex: tomorrow, weather, grown, damaged, fee: wake.fee, shipped: pickup.paid },
   }
 }

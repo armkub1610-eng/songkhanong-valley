@@ -1,9 +1,9 @@
 // สถานะเกมฝั่งกติกา (serializable ทั้งก้อน = เนื้อของไฟล์เซฟ) — ไม่มี three.js / DOM
 import { MONEY } from '../data/energy'
-import { SEED_CROPS } from '../data/farm'
-import type { ToolId } from '../data/hud'
 import { createClock, type Clock } from './clock'
 import { createVitals, type Vitals } from './energy'
+import { createInventory, type Inventory } from './inventory'
+import { createShipping, type Shipping } from './shipping'
 import type { PlotState } from './plot'
 
 export interface GameState {
@@ -12,10 +12,10 @@ export interface GameState {
   weatherSeed: number
   vitals: Vitals
   money: number
-  tool: ToolId
-  seed: string
-  /** ผลผลิตในกระเป๋า (นับจำนวน — ช่องกระเป๋าจริงมาในเฟส 3) */
-  bag: Record<string, number>
+  /** กระเป๋า เครื่องมือ ของในมือ ตะกร้า (5.1) */
+  inventory: Inventory
+  /** กล่องส่งของและสมุดของที่เคยส่ง (5.5) */
+  shipping: Shipping
   plots: PlotState[]
   player: { zone: string; x: number; z: number }
   /** หัวใจคู่จีบ 0–700 (ย้ายจากเซฟเดิม ×7 — ระบบจริงมาในเฟส 9) */
@@ -28,9 +28,8 @@ export function createNewGame(plots: PlotState[], zone: string, x: number, z: nu
     weatherSeed,
     vitals: createVitals(),
     money: MONEY.start,
-    tool: 'can',
-    seed: SEED_CROPS[0],
-    bag: {},
+    inventory: createInventory(),
+    shipping: createShipping(),
     plots: plots.map((p) => ({ ...p })),
     player: { zone, x, z },
     hearts: {},

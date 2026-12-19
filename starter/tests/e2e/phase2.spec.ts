@@ -134,8 +134,7 @@ test('ฝืนทำตอนพลังหมด → ล้าสะสมจ
   let s = await snap(page)
   expect(s.vitals).toMatchObject({ energy: 0, fatigue: 99, condition: 'spent' })
   expect((await plot(page, 'p1')).tilled).toBe(true)
-  await pickTool(page, 'seed')
-  await page.getByTestId('btn-use').tap() // ล้าถึง 100 → หมดสติหลังจบท่า
+  await page.getByTestId('btn-use').tap() // หว่านเมล็ดในมือทั้งที่หมดแรง: ล้าถึง 100 → หมดสติหลังจบท่า
   await expect.poll(async () => (await snap(page)).clock.day, { timeout: 30_000 }).toBe(2)
   s = await snap(page)
   expect(s.clock.time.startsWith('10:')).toBe(true)
@@ -171,11 +170,11 @@ test('เล่นข้ามหนึ่งฤดูด้วย ?fast=1 ไ�
     if (day % 6 === 1) {
       // บางวันเล่นจริงด้วยปุ่ม: เก็บผลถ้าสุก หรือรดน้ำ
       const p2 = s.plots.find((p) => p.id === 'p2')!
-      const need = !p2.tilled ? 'hoe' : !p2.crop ? 'seed' : !p2.wet ? 'can' : p2.stage >= 3 ? 'sickle' : null
-      if (need) {
-        await pickTool(page, need)
+      // เครื่องมือที่แปลงต้องการ ('sow' = กดใช้ขณะถือเมล็ดในมือ)
+      const need = !p2.tilled ? 'hoe' : !p2.crop ? 'sow' : !p2.wet ? 'can' : p2.stage >= 3 ? 'sickle' : null
+      if (need && (need !== 'sow' || s.handItem?.id.startsWith('seed:'))) {
+        if (need !== 'sow') await pickTool(page, need)
         await pressUse(page)
-        if ((await snap(page)).carried) await page.getByTestId('btn-stow').tap()
       }
     }
     await page.waitForTimeout(250) // ปล่อยเวลาเร็วเดิน (~6 ชั่วโมงในเกม)
@@ -187,7 +186,7 @@ test('เล่นข้ามหนึ่งฤดูด้วย ?fast=1 ไ�
   expect(seen.has('sun')).toBe(true)
   expect([...seen].every((w) => w === 'sun' || w === 'rain')).toBe(true) // ใบไม้ผลิมีแค่แดดกับฝน
   expect(end.vitals.energy).toBe(100)
-  info.annotations.push({ type: 'season', description: `อากาศที่เจอ: ${[...seen].join(', ')} · เงิน ${end.money} · กระเป๋า ${JSON.stringify(end.bag)}` })
+  info.annotations.push({ type: 'season', description: `อากาศที่เจอ: ${[...seen].join(', ')} · เงิน ${end.money} · ในมือ ${JSON.stringify(end.handItem)} · กระเป๋า ${JSON.stringify(end.inventory.items)}` })
   await shot(page, info, 2, '07-summer-day-1')
   expect(errors, errors.join('\n')).toEqual([])
 })
@@ -233,7 +232,7 @@ test('โหลดเซฟรุ่น 2 ของเกมเดิมได�
   expect(s.clock).toMatchObject({ year: 1, season: 'summer', day: 7, time: '10:15' })
   expect(s.money).toBe(785)
   expect(s.vitals.energy).toBe(64)
-  expect(s.bag).toEqual({ chili: 3, lemongrass: 7 })
+  expect(s.inventory.items).toEqual([{ id: 'chili', count: 3 }, { id: 'lemongrass', count: 7 }])
   expect(s.plots.find((p) => p.id === 'p2')).toMatchObject({ crop: 'eggplant', stage: 3, wet: true })
   expect(s.plots.find((p) => p.id === 'p3')).toMatchObject({ crop: 'chili', stage: 1, wet: false })
   expect(s.plots.find((p) => p.id === 'p1')).toMatchObject({ crop: null, tilled: false })

@@ -85,6 +85,12 @@ html, body {
 #hud[data-hand='left'] [data-testid='btn-tool'] { right: auto; left: calc(var(--safe-l) + (var(--use) - var(--sec)) / 2); }
 #hud[data-hand='left'] [data-testid='btn-item'] { right: auto; left: calc(var(--safe-l) + var(--use) + var(--gap)); }
 
+.hud-badge {
+  position: absolute; right: -2px; bottom: -2px; min-width: 18px; padding: 0 4px; border-radius: 9px;
+  background: var(--color-dark); color: #fff; font-size: 12px; line-height: 18px; font-weight: 700; text-align: center;
+}
+.hud-badge:empty { display: none; }
+
 /* ---- วงล้อเลือก ---- */
 .hud-wheel {
   position: absolute; right: var(--safe-r); pointer-events: auto; display: flex; flex-direction: column; gap: 6px;
@@ -121,7 +127,7 @@ html, body {
 .hud-dialogue-more { position: absolute; right: 14px; bottom: 6px; color: var(--color-accent); }
 .hud-backdrop { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: #143c4055; pointer-events: auto; }
 /* ระหว่างเปิดแผ่นเมนู/บทพูด ข้อความแจ้งย้ายลงล่างและอยู่เหนือแผ่น ไม่ทับหัวข้อ */
-#hud[data-modal='1'] .hud-toast { top: auto; bottom: var(--safe-b); z-index: 6; }
+#hud[data-modal='1'] .hud-toast { top: 2px; z-index: 6; font-size: 13px; }
 .hud-panel {
   width: min(440px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; padding: 14px 16px;
   border-radius: 20px; background: var(--color-card); border: 3px solid var(--color-card-border); box-shadow: var(--shadow-card);
@@ -140,6 +146,34 @@ html, body {
 .hud-panel input[type='checkbox'] { width: 24px; height: 24px; }
 .hud-panel input[type='range'] { flex: 1; min-height: 32px; }
 [data-testid='panel-close'] { margin-top: 10px; width: 100%; justify-content: center; }
+/* แผ่นกระเป๋า: เลื่อนขึ้นจากล่าง สูงไม่เกิน 60% ของจอ */
+.hud-backdrop[data-sheet='1'] { place-items: end center; background: #143c4022; }
+.hud-backdrop[data-sheet='1'] .hud-panel {
+  position: relative; width: min(640px, 100%); max-height: 60%; border-radius: 20px 20px 0 0;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+}
+.hud-backdrop[data-sheet='1'] h2 { font-size: 15px; margin: 0 0 2px; line-height: 36px; }
+.hud-backdrop[data-sheet='1'] h3 { font-size: 12px; margin: 2px 0; }
+.hud-backdrop[data-sheet='1'] .hud-panel-body { gap: 2px; }
+.hud-backdrop[data-sheet='1'] .hud-panel button:not(.hud-slot) { min-height: 40px; }
+.hud-backdrop[data-sheet='1'] .hud-panel-row { gap: 6px; }
+/* ปุ่มปิดของแผ่นกระเป๋าอยู่มุมขวาบน ไม่กินความสูง */
+.hud-backdrop[data-sheet='1'] [data-testid='panel-close'] { position: absolute; top: 6px; right: 10px; width: auto; margin: 0; min-height: 36px; }
+.hud-slot {
+  position: relative; height: 48px; min-height: 48px; min-width: 52px; width: auto; padding: 0 6px; justify-content: center; flex-direction: column; gap: 0;
+  border-radius: 12px; background: var(--color-button); font-size: 12px; line-height: 1.1; white-space: nowrap;
+}
+.hud-slot .hud-icon { width: 22px; height: 22px; }
+.hud-slot[data-selected='1'] { outline: 3px solid var(--color-accent); }
+.hud-slot[data-locked='1'] { opacity: 0.35; }
+.hud-slot[data-hand='1'] { background: #e6f1dc; }
+.hud-slot small { font-size: 12px; }
+.hud-card { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 8px 10px; border-radius: 14px; background: #fff; }
+.hud-card b { font-size: 15px; }
+.hud-card small { font-size: 13px; opacity: 0.8; }
+.hud-stepper { display: inline-flex; align-items: center; gap: 6px; }
+.hud-stepper output { min-width: 1.6em; text-align: center; font-weight: 700; }
+.hud-panel button[data-afford='0'] { opacity: 0.45; }
 
 .hud-debug {
   position: absolute; left: var(--safe-l); bottom: var(--safe-b); pointer-events: auto; display: grid; grid-template-columns: auto 1fr;

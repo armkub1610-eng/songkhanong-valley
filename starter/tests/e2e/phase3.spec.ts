@@ -1,0 +1,243 @@
+// เฟส 3 — กระเป๋า ของในมือ ตะกร้า กล่องส่งของ ร้านของชำ (HARVEST_PLAN 5, 8.3) บนจอมือถือแบบ touch
+// เกณฑ์ผ่าน: ซื้อเมล็ด → ปลูก → เก็บ → ใส่กล่อง → ได้เงิน 17:00
+import { expect, test, type Page } from '@playwright/test'
+import { openGame, shot, snap, waitSim } from './helpers'
+
+test.beforeEach(({}, info) => {
+  test.skip(!info.project.use.hasTouch, 'ตัดสินที่จอมือถือแบบ touch')
+})
+
+const plot = async (page: Page, id: string) => (await snap(page)).plots.find((p) => p.id === id)!
+async function pickTool(page: Page, tool: string) {
+  for (let i = 0; i < 4 && (await snap(page)).tool !== tool; i++) await page.getByTestId('btn-tool').tap()
+  expect((await snap(page)).tool).toBe(tool)
+}
+async function pressUse(page: Page) {
+  await page.getByTestId('btn-use').tap()
+  await expect.poll(async () => (await snap(page)).using, { timeout: 30_000 }).toBeNull()
+}
+/** ไปยืนที่จุดหนึ่งแล้วรอให้เป้าตรงหน้าเป็นจุดนั้น */
+async function goTo(page: Page, x: number, z: number, target: string) {
+  await page.evaluate(([px, pz]) => window.__valley!.teleport(px, pz), [x, z])
+  await expect.poll(async () => (await snap(page)).target?.id).toBe(target)
+}
+const STALL: [number, number, string] = [-4.6, -5.0, 'grocery']
+const BOX: [number, number, string] = [0.6, -4.4, 'sell']
+
+test('ซื้อเมล็ดที่ร้านของชำ → ปลูก → เก็บ → ใส่กล่องส่งของ → ได้เงินตอน 17:00', async ({ page }, info) => {
+  test.setTimeout(300_000)
+  const errors = await openGame(page, '?day=2&time=9:30') // อังคาร 09:30 ร้านเปิด
+  // ---- ซื้อ ----
+  await goTo(page, ...STALL)
+  await page.getByTestId('btn-use').tap()
+  await expect(page.getByTestId('panel-title')).toHaveText('ร้านของชำ · พี่จันทร์')
+  await expect(page.getByTestId('shop-money')).toContainText('เงินของคุณ 500 ฿')
+  await expect(page.getByTestId('offer-seed:radish')).toContainText('ซองเมล็ดหัวไชเท้า (9 เมล็ด)')
+  await expect(page.getByTestId('offer-seed:radish')).toContainText('100 ฿ · มีอยู่ 9')
+  await expect(page.getByTestId('buy-bag:medium')).toHaveText('เงินไม่พอ (2500 ฿)') // เงินไม่พอ ปุ่มจางพร้อมข้อความ
+  await expect(page.getByTestId('buy-bag:medium')).toHaveAttribute('data-afford', '0')
+  await shot(page, info, 3, '01-grocery')
+  await page.getByTestId('qty-plus-seed:radish').tap()
+  await expect(page.getByTestId('qty-seed:radish')).toHaveText('2')
+  await expect(page.getByTestId('buy-seed:radish')).toHaveText('ซื้อ 200 ฿')
+  const paused = (await snap(page)).clock.minute
+  await page.getByTestId('buy-seed:radish').tap()
+  let s = await snap(page)
+  expect(s.money).toBe(300)
+  expect(s.handItem).toEqual({ id: 'seed:radish', count: 27 }) // 9 เดิม + 2 ซอง
+  expect(s.clock.minute).toBe(paused) // เวลาหยุดระหว่างอยู่ในร้าน
+  await expect(page.getByTestId('shop-money')).toContainText('300 ฿')
+  await page.getByTestId('buy-bag:medium').tap()
+  await expect(page.getByTestId('toast')).toHaveText('เงินไม่พอ')
+  expect((await snap(page)).money).toBe(300)
+  await page.getByTestId('panel-close').tap()
+
+  // ---- ปลูก ----
+  await goTo(page, -2, 6.6, 'p1')
+  await pickTool(page, 'hoe')
+  await pressUse(page)
+  await pressUse(page) // หว่านเมล็ดในมือ
+  expect(await plot(page, 'p1')).toMatchObject({ crop: 'radish', stage: 0 })
+  expect((await snap(page)).handItem).toEqual({ id: 'seed:radish', count: 26 })
+  await pickTool(page, 'can')
+  await pressUse(page)
+  await shot(page, info, 3, '02-planted')
+  // รดทุกวันจนสุก (ข้ามคืน 3 คืน)
+  for (let i = 0; i < 3; i++) {
+    await page.evaluate(() => {
+      window.__valley!.setPlot('p1', { wet: true })
+      window.__valley!.sleepNow()
+    })
+  }
+  expect(await plot(page, 'p1')).toMatchObject({ crop: 'radish', stage: 3 })
+
+  // ---- เก็บ ----
+  await page.evaluate(() => window.__valley!.setPlot('p1', { wet: true }))
+  await goTo(page, -2, 6.6, 'p1')
+  await page.getByTestId('btn-stow').tap() // เก็บเมล็ดเข้ากระเป๋า มือว่างรับผล
+  await pickTool(page, 'sickle')
+  await pressUse(page)
+  s = await snap(page)
+  expect(s.handItem).toEqual({ id: 'radish', count: 1 })
+  expect(s.carried).toBe('radish')
+
+  // ---- ใส่กล่อง ----
+  await goTo(page, ...BOX)
+  await page.getByTestId('btn-use').tap()
+  await expect(page.getByTestId('toast')).toHaveText('ใส่หัวไชเท้า ×1 ลงกล่องส่งของ')
+  s = await snap(page)
+  expect(s.handItem).toBeNull()
+  expect(s.shipping.box).toEqual([{ id: 'radish', count: 1 }])
+  await page.getByTestId('btn-use').tap() // มือเปล่า = เปิดดูกล่อง
+  await expect(page.getByTestId('box-list')).toContainText('หัวไชเท้า ×1 · 55 ฿')
+  await expect(page.getByTestId('box-total')).toHaveText('รวม 55 ฿')
+  await expect(page.getByTestId('box-log')).toHaveText('ยังไม่เคยส่งของ')
+  await shot(page, info, 3, '03-shipping-box')
+  await page.getByTestId('panel-close').tap()
+
+  // ---- ได้เงิน 17:00 ----
+  const before = (await snap(page)).money
+  await page.evaluate(() => window.__valley!.setHour(16 + 58 / 60))
+  await expect.poll(async () => (await snap(page)).clock.minute, { timeout: 60_000 }).toBeGreaterThanOrEqual(17 * 60)
+  s = await snap(page)
+  expect(s.money).toBe(before + 55)
+  expect(s.shipping.box).toEqual([])
+  expect(s.shipping.shipped).toEqual({ radish: 1 })
+  await expect(page.getByTestId('toast')).toHaveText('ชิดมาเก็บของแล้ว ได้ 55 ฿')
+  await expect(page.getByTestId('money')).toHaveText(`${before + 55} ฿`)
+  await shot(page, info, 3, '04-paid-at-17')
+  await page.getByTestId('btn-use').tap()
+  await expect(page.getByTestId('box-log')).toHaveText('หัวไชเท้า 1') // สมุดของที่เคยส่ง
+  expect(errors, errors.join('\n')).toEqual([])
+})
+
+test('ร้านของชำ: ปิดนอกเวลาและวันหยุด ป้ายบอกเวลาเปิด สต็อกเมล็ดตามฤดู', async ({ page }) => {
+  await openGame(page, '?day=2&time=8:00')
+  await goTo(page, ...STALL)
+  await page.getByTestId('btn-use').tap()
+  await expect(page.getByTestId('toast')).toHaveText('ร้านของชำ เปิด 09:00–17:00 · หยุด พ, อา')
+  await expect(page.getByTestId('panel')).toBeHidden()
+  await openGame(page, '?day=3&time=12:00') // พุธ = วันหยุดร้าน
+  await goTo(page, ...STALL)
+  await page.getByTestId('btn-use').tap()
+  await expect(page.getByTestId('toast')).toContainText('หยุด พ, อา')
+  await expect(page.getByTestId('panel')).toBeHidden()
+  await openGame(page, '?season=autumn&day=2&time=12:00') // ฤดูใบไม้ร่วง: เมล็ดอีกชุด
+  await goTo(page, ...STALL)
+  await page.getByTestId('btn-use').tap()
+  await expect(page.getByTestId('offer-seed:eggplant')).toContainText('140 ฿')
+  await expect(page.getByTestId('offer-seed:carrot')).toContainText('280 ฿')
+  await expect(page.getByTestId('offer-seed:radish')).toHaveCount(0)
+})
+
+test('กระเป๋าเต็ม: ของขึ้นมือ แล้วซื้อกระเป๋ากลางปลดล็อกช่องเพิ่ม', async ({ page }, info) => {
+  await openGame(page, '?day=2&time=10:00&money=3000')
+  // ทำให้กระเป๋าเล็กเต็ม: มือถือเมล็ด, 2 ช่องเป็นของต่างชนิด
+  await page.evaluate(() => {
+    const g = window.__valley!
+    const inv = g.snapshot().inventory
+    inv.items = [{ id: 'chili', count: 2 }, { id: 'lemongrass', count: 1 }]
+    g.setInventory(inv)
+  })
+  await goTo(page, -3.55, 6.6, 'p2') // มะเขือสุก
+  await pickTool(page, 'sickle')
+  await page.getByTestId('btn-use').tap()
+  await expect(page.getByTestId('toast')).toHaveText('มือและกระเป๋าเต็ม เก็บของหรือใส่กล่องส่งของก่อน')
+  expect((await plot(page, 'p2')).crop).toBe('eggplant') // ยังไม่ถูกเก็บ
+  await page.getByTestId('btn-stow').tap()
+  await expect(page.getByTestId('toast')).toHaveText('กระเป๋าเต็ม ของยังอยู่ในมือ')
+
+  // ซื้อกระเป๋ากลาง 2,500 ฿
+  await goTo(page, ...STALL)
+  await page.getByTestId('btn-use').tap()
+  await page.getByTestId('buy-bag:medium').tap()
+  let s = await snap(page)
+  expect(s.money).toBe(500)
+  expect(s.inventory.size).toBe('medium')
+  expect([s.inventory.tools.length, s.inventory.items.length]).toEqual([4, 4])
+  await expect(page.getByTestId('offer-bag:large')).toContainText('6000 ฿') // ใบใหญ่ขายหลังซื้อใบกลาง
+  await page.getByTestId('panel-close').tap()
+  await page.getByTestId('btn-bag').tap()
+  await expect(page.getByTestId('panel-title')).toHaveText('กระเป๋า · กระเป๋ากลาง')
+  await expect(page.getByTestId('bag-item-3')).toBeVisible()
+  await expect(page.getByTestId('bag-lock-item-4')).toBeVisible()
+  await expect(page.getByTestId('bag-lock-item-3')).toHaveCount(0)
+  // แตะช่องของ → รายละเอียดบอกราคาขาย + ปุ่มถือ/วางลงพื้น
+  await page.getByTestId('bag-item-0').tap()
+  await expect(page.getByTestId('bag-detail')).toHaveText('พริก ×2 · ขายได้ชิ้นละ 50 ฿')
+  await shot(page, info, 3, '05-bag-medium')
+  await page.getByTestId('bag-act-hold').tap()
+  s = await snap(page)
+  expect(s.handItem).toEqual({ id: 'chili', count: 2 })
+  expect(s.carried).toBe('chili')
+  await page.getByTestId('panel-close').tap()
+  // ตอนนี้เก็บมะเขือได้แล้ว (มีช่องว่าง) — ผลลงกระเป๋าเพราะมือถือพริกอยู่
+  await goTo(page, -3.55, 6.6, 'p2')
+  await pressUse(page)
+  s = await snap(page)
+  expect(s.inventory.items.some((st) => st?.id === 'eggplant')).toBe(true)
+  await expect(page.getByTestId('toast')).toContainText('เก็บเข้ากระเป๋า')
+})
+
+test('ตะกร้า: ซื้อ ถือ เก็บผลลงตะกร้า แล้วเทลงกล่องส่งของทีเดียว', async ({ page }, info) => {
+  await openGame(page, '?day=2&time=10:00&money=4500')
+  await page.getByTestId('btn-stow').tap() // เก็บเมล็ดเข้ากระเป๋า
+  await goTo(page, ...STALL)
+  await page.getByTestId('btn-use').tap()
+  await expect(page.getByTestId('offer-basket')).toContainText('4000 ฿')
+  await page.getByTestId('buy-basket').tap()
+  let s = await snap(page)
+  expect(s.money).toBe(500)
+  await expect(page.getByTestId('offer-basket')).toHaveCount(0) // มีแล้วไม่ขายซ้ำ
+  await page.getByTestId('panel-close').tap()
+  // ถือตะกร้า
+  for (let i = 0; i < 4 && (await snap(page)).handItem?.id !== 'basket'; i++) await page.getByTestId('btn-item').tap()
+  expect((await snap(page)).handItem?.id).toBe('basket')
+  // เก็บผล 3 แปลง ลงตะกร้าทั้งหมด
+  await pickTool(page, 'sickle')
+  for (const [x, id] of [[-3.55, 'p2'], [-5.1, 'p3']] as const) {
+    await goTo(page, x, 6.6, id)
+    await pressUse(page)
+  }
+  await goTo(page, -2, 5.0, 'p4')
+  await pressUse(page)
+  s = await snap(page)
+  expect(s.inventory.basket).toEqual([{ id: 'eggplant', count: 2 }, { id: 'chili', count: 1 }])
+  await expect(page.getByTestId('item-count')).toHaveText('3')
+  await expect(page.getByTestId('toast')).toContainText('ใส่ตะกร้า (3/30)')
+  await shot(page, info, 3, '06-basket')
+  // เทลงกล่องส่งของ
+  await goTo(page, ...BOX)
+  await page.getByTestId('btn-use').tap()
+  await expect(page.getByTestId('toast')).toHaveText('เทตะกร้าลงกล่องส่งของ 3 ชิ้น')
+  s = await snap(page)
+  expect(s.inventory.basket).toEqual([])
+  expect(s.handItem?.id).toBe('basket')
+  expect(s.shipping.box).toEqual([{ id: 'eggplant', count: 2 }, { id: 'chili', count: 1 }])
+  // นอนก่อน 17:00: เช้าวันใหม่ได้เงินจากรอบเก็บของเมื่อวาน
+  await page.evaluate(() => window.__valley!.sleepNow())
+  s = await snap(page)
+  expect(s.money).toBe(500 + 2 * 85 + 50)
+  expect(s.lastReport?.shipped).toBe(220)
+  await expect(page.getByTestId('toast')).toContainText('ได้ 220 ฿')
+})
+
+test('เซฟ/โหลดเก็บกระเป๋า ของในมือ และกล่องส่งของครบ', async ({ page }) => {
+  await openGame(page, '?day=2&time=10:00')
+  await page.evaluate(async () => {
+    const g = window.__valley!
+    const inv = g.snapshot().inventory
+    inv.items = [{ id: 'chili', count: 4 }, null]
+    g.setInventory(inv)
+    await g.saveSlot(1)
+  })
+  const saved = await snap(page)
+  await openGame(page)
+  const info = await page.evaluate(() => window.__valley!.loadSlot(1))
+  expect(info.save).not.toBeNull()
+  const s = await snap(page)
+  expect(s.inventory).toEqual(saved.inventory)
+  expect(s.handItem).toEqual({ id: 'seed:radish', count: 9 })
+  await expect(page.getByTestId('btn-item')).toHaveAttribute('data-item', 'เมล็ดหัวไชเท้า')
+  await waitSim(page, 0.2)
+})

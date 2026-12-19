@@ -1,6 +1,8 @@
 // ไอคอน SVG ชั่วคราวของ HUD (วาดเป็นเส้นทางง่าย ๆ) — จะเปลี่ยนไปใช้ชุด ui/icons เมื่อทีมภาพส่งเข้ามา
 const SVG = 'http://www.w3.org/2000/svg'
 
+export const TOOL_ICONS = { hoe: 'hoe', can: 'can', sickle: 'sickle' } as const
+
 export const ICON_PATHS = {
   bolt: 'M9.5 0 3 9h4l-1 7 7-10H8.5z',
   sprout: 'M8 16V9C8 6 6 4 2 4c0 3 2 5 6 5m0 0c0-3 2-6 6-6 0 4-2 6-6 6',

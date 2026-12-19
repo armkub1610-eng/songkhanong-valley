@@ -96,6 +96,7 @@ describe('พลังและความล้า (4.3)', () => {
     expect(v).toEqual({ energy: 100, energyMax: 100, fatigue: 0 })
     expect(spendForTool(v, 'hoe').vitals.energy).toBe(98)
     expect(spendForTool(v, 'can', 1.5).vitals.energy).toBe(97)
+    expect(spendForTool(v, 'sow').vitals.energy).toBe(99)
     expect(createVitals(3).energyMax).toBe(130)
     expect(createVitals(99).energyMax).toBe(ENERGY.hardMax)
   })
@@ -182,6 +183,15 @@ describe('ข้ามคืน (4.4)', () => {
     expect(state.clock).toEqual({ dayIndex: 1, minute: 600 })
     expect(report.fee).toBe(150)
   })
+  it('นอนก่อน 17:00: ชิดยังมาเก็บกล่องส่งของของวันนั้น', () => {
+    const base = fresh(seedWith(2, 'sun'))
+    const s0 = { ...base, clock: { dayIndex: 2, minute: 14 * 60 }, shipping: { ...base.shipping, box: [{ id: 'chili', count: 4 }] } }
+    const { state, report } = nextMorning(s0, wakeFull(s0))
+    expect(report.shipped).toBe(200)
+    expect(state.money).toBe(MONEY.start + 200)
+    expect(state.shipping.box).toEqual([])
+    expect(state.shipping.shipped).toEqual({ chili: 4 })
+  })
   it('เล่นข้ามหนึ่งฤดู (30 คืน): ถึงฤดูร้อน ไม่มีสถานะผิด', () => {
     let s = fresh(7)
     for (let i = 0; i < 30; i++) {
@@ -245,7 +255,11 @@ describe('เซฟรุ่น 3 และการย้ายเซฟรุ�
     expect(formatTime(s.clock.minute)).toBe('10:15')
     expect(s.vitals).toEqual({ energy: 64, energyMax: 100, fatigue: 0 })
     expect(s.money).toBe(285 + MONEY.migrationBonus)
-    expect(s.bag).toEqual({ chili: 3, lemongrass: 7 })
+    // กระเป๋านับจำนวนของเดิม → ช่องกระเป๋า (เครื่องมือ 3 ชิ้นติดมา มือว่าง)
+    expect(s.inventory.items).toEqual([{ id: 'chili', count: 3 }, { id: 'lemongrass', count: 7 }])
+    expect(s.inventory.handItem).toBeNull()
+    expect([s.inventory.handTool, ...s.inventory.tools].sort()).toEqual(['can', 'hoe', 'sickle'])
+    expect(s.shipping.box).toEqual([])
     expect(s.plots).toHaveLength(12)
     expect(s.plots.map((p) => p.id)).toEqual(Array.from({ length: 12 }, (_, i) => `p${i + 1}`))
     expect(s.plots[0]).toEqual({ id: 'p1', tilled: false, wet: false, crop: null, stage: 0 })
@@ -284,6 +298,26 @@ describe('เซฟรุ่น 3 และการย้ายเซฟรุ�
     expect(again.save.state).toEqual(fromOld.save.state)
     expect(validateSave(toSave(fresh())).state.money).toBe(MONEY.start)
   })
+  it('ของเกินช่องกระเป๋าตอนย้ายเซฟ: ใส่กล่องส่งของให้ ไม่มีของหาย', () => {
+    const save = migrateV2({ ...v2Sample(), bag: [5, 6, 7] })
+    expect(save.state.inventory.items).toEqual([{ id: 'chili', count: 5 }, { id: 'eggplant', count: 6 }])
+    expect(save.state.inventory.handItem).toEqual({ id: 'lemongrass', count: 7 }) // ล้นช่อง → ขึ้นมือ
+    const big = migrateV2({ ...v2Sample(), bag: [150, 150, 150] })
+    const total = (id: string) =>
+      big.state.inventory.items.reduce((n, st) => n + (st?.id === id ? st.count : 0), 0) +
+      (big.state.inventory.handItem?.id === id ? big.state.inventory.handItem.count : 0) +
+      big.state.shipping.box.reduce((n, st) => n + (st.id === id ? st.count : 0), 0)
+    for (const id of ['chili', 'eggplant', 'lemongrass']) expect(total(id)).toBe(150)
+  })
+  it('เซฟรุ่น 3 ช่วงเฟส 2 (กระเป๋าแบบนับจำนวน) ยังโหลดได้', () => {
+    const early = JSON.parse(JSON.stringify(toSave(fresh())))
+    delete early.state.inventory
+    delete early.state.shipping
+    Object.assign(early.state, { tool: 'can', seed: 'chili', bag: { eggplant: 2 } })
+    const s = validateSave(early).state
+    expect(s.inventory.items[0]).toEqual({ id: 'eggplant', count: 2 })
+    expect(s.shipping.box).toEqual([])
+  })
   it('เซฟผิดโครงถูกปฏิเสธด้วยข้อความ ไม่ทำให้เกมพัง', () => {
     expect(() => migrateV2({ version: 2, plots: [] })).toThrow(SaveError)
     expect(() => loadAnySave('{"version":9}')).toThrow(SaveError)
@@ -295,5 +329,11 @@ describe('เซฟรุ่น 3 และการย้ายเซฟรุ�
     expect(() => validateSave(bad)).toThrow(SaveError)
     bad.state.plots = undefined
     expect(() => validateSave(bad)).toThrow(SaveError)
+    const bad2 = JSON.parse(JSON.stringify(toSave(fresh())))
+    bad2.state.inventory.items[0] = { id: 'chili', count: -1 }
+    expect(() => validateSave(bad2)).toThrow(SaveError)
+    bad2.state.inventory.items[0] = null
+    bad2.state.shipping.box = 'x'
+    expect(() => validateSave(bad2)).toThrow('กล่องส่งของ')
   })
 })

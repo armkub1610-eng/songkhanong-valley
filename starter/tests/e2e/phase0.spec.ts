@@ -176,7 +176,8 @@ test('สลับดินแห้ง/เปียก และสร้าง
   expect(before.wet).toBe(false)
   await shot(page, info, 0, '07-plot-dry')
 
-  await page.keyboard.press('Digit3') // บัวรดน้ำ
+  await page.keyboard.press('Digit2') // บัวรดน้ำ
+  expect((await snap(page)).tool).toBe('can')
   await page.keyboard.press('Space')
   await expect.poll(async () => (await plot(page, 'p1')).wet).toBe(true)
   const wet = await plot(page, 'p1')

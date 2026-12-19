@@ -1,9 +1,8 @@
 // ข้อความและรายการของ HUD (ผังปุ่ม 7 ปุ่มตาม HARVEST_PLAN 3.0)
 export const TOOLS = [
   { id: 'hoe', label: 'จอบ', key: '1' },
-  { id: 'seed', label: 'เมล็ด', key: '2' },
-  { id: 'can', label: 'บัวรดน้ำ', key: '3' },
-  { id: 'sickle', label: 'เคียว', key: '4' },
+  { id: 'can', label: 'บัวรดน้ำ', key: '2' },
+  { id: 'sickle', label: 'เคียว', key: '3' },
 ] as const
 export type ToolId = (typeof TOOLS)[number]['id']
 
