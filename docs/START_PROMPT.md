@@ -10,6 +10,8 @@
 | **กราฟิก** | feat/art | starter/src/art, starter/src/assets, starter/src/render/legacy (เฉพาะรูปทรงเพื่อลดภาระ), starter/src/audio (เสียงและเพลง), docs/shots, docs/ART_STYLE.md, docs/ART_REVIEW.md, docs/audio, CREDITS.md, เพิ่มแถวใน docs/ASSETS.md, starter/src/main.ts เฉพาะจุดเปิดฉากตรวจ | sim, input, ui, data, world, tests ของระบบเกม |
 | **ระบบเกม** | feat/harvest-systems | starter/src ส่วน sim, input, ui, data, world, camera, physics, engine, game.ts, starter/tests, starter/scripts, docs/PROGRESS.md, docs/ARCHITECTURE.md, starter/README.md | starter/src/art, starter/src/assets, starter/src/render/legacy, starter/src/audio |
 
+**GPT (ทีมเขียนบท):** เขียนเฉพาะ docs/content/ (บทพูด ฉากหัวใจ เทศกาล จดหมาย วิทยุ เหตุการณ์ คำอธิบายของ) เป็น JSON ตาม docs/content/README.md ตัวระบบเกมนำเข้าไปใช้ใน starter/src/data ตอนทำเฟสที่เกี่ยวข้อง (ถ้ามีบทใน docs/content ให้ใช้บทนั้นแทนบทที่เขียนเอง) ห้าม Claude Code ทั้งสองตัวแก้ docs/content/
+
 ทั้งสองตัวห้ามแตะ: dist/, readable/, .openai/, models/, crops/, world/ (โฟลเดอร์บนสุด), docs/HARVEST_PLAN.md, docs/START_PROMPT.md, docs/CAST_AND_TOWN.md
 ถ้าจำเป็นต้องแก้ไฟล์ร่วม (package.json, main.ts, registry) ให้แก้น้อยที่สุดและ commit แยก
 ระบบเกมเรียกชิ้นงานภาพผ่าน assets registry ด้วย id ตาม docs/ASSETS.md เท่านั้น ถ้าชิ้นไหนยังไม่วาด registry คืนตัวแทนชั่วคราว ให้ทำงานต่อได้เลย ไม่ต้องรออีกตัว
