@@ -155,7 +155,7 @@ const SPECS: Record<string, Spec> = {
     name: 'ผักโขม', clumps: 2, leaf: [0.14, 0.42, 0.6, 0.3, 0x2f8f3c], leafCount: 12, leafBase: 0.04, leafStep: 0.012, size: [1.2, 0.7, 1],
   },
   fodder: {
-    name: 'หญ้าเลี้ยงสัตว์', clumps: 2, leaf: [0.035, 0.34, 0.98, 0.5, 0x86c64a], leafCount: 24, leafBase: 0, leafStep: 0, size: [1.2, 0.95, 1],
+    name: 'หญ้าเลี้ยงสัตว์', clumps: 2, leaf: [0.05, 0.36, 0.98, 0.5, 0x79c23e], leafCount: 30, leafBase: 0, leafStep: 0, size: [1.2, 0.95, 1],
   },
   // ---------- เรือนกระจก ----------
   kumquat: {

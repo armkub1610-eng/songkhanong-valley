@@ -252,6 +252,197 @@ function farmer(rig: CharacterRig, look: Look) {
   }
 }
 
+// ---------- ชาวบ้านของเมือง (docs/CAST_AND_TOWN.md หัวข้อ 3) ----------
+// หน้าตาพื้นฐานคงตามเกมแรก: ต้นฉบับกำหนดร่าง สีเสื้อ เนกไท และหมวกจาก "ลำดับชาวบ้าน" (readable/game.mjs 25040–25063)
+//   ร่าง: ลำดับ%3=1 ชายผมสั้น · ลำดับ%5=0 ผู้สูงวัยผมเทามีหนวด · นอกนั้นหญิงผมยาว
+//   เสื้อ: สี VILLAGER_SHIRTS[ลำดับ%8] · เนกไทครีมเมื่อลำดับเป็นเลขคี่
+//   หัว: ลำดับ%4=0 หมวกสาน · =1 มวยผมข้าง · =2 หมวกเบเรต์สีเสื้อ · =3 ไม่มี
+// แล้วเพิ่ม "ของประจำอาชีพ" หนึ่งถึงสองชิ้นต่อคน ให้แยกกันได้จากด้านหลังที่ระยะกล้องเกม (ต้นฉบับหลายคนเหมือนกันจากด้านหลัง)
+
+const VILLAGER_SHIRTS = [0xe98e38, 0x188e90, 0xbe4c6e, 0x6256ab, 0x92c34f, 0xe55336, 0x4370ad, 0x9b6046]
+const GREY_HAIR = 0xdfdfef
+const DARK_HAIR = 0x45282a
+
+type Prop = (rig: CharacterRig, look: Look) => void
+
+/** ผ้ากันเปื้อนด้านหน้า + สายผูกด้านหลัง (เห็นจากหลังเป็นโบว์) */
+const apron = (color: number): Prop => (rig) => {
+  rig.body(color, 0, 0.66, 0.2, 0.52, 0.62, 0.2, BALL_MID)
+  rig.body(color, 0, 0.7, -0.27, 0.34, 0.1, 0.08, BALL_LOW)
+  rig.body(color, 0, 1.04, 0, 0.5, 0.05, 0.44, POST)
+}
+/** กระเป๋า/ตะกร้าสะพายหลัง (ชิ้นใหญ่ที่สุดเมื่อมองจากหลัง) */
+const backLoad = (color: number, lid: number, tall = 0.42): Prop => (rig) => {
+  rig.body(color, 0, 0.84, -0.36, 0.5, tall, 0.34, POST)
+  rig.body(lid, 0, 0.84 + tall / 2, -0.36, 0.44, 0.07, 0.3, BALL_LOW)
+  for (const side of [-1, 1]) rig.body(lid, side * 0.2, 0.98, -0.12, 0.06, 0.36, 0.3)
+}
+/** ผ้าคลุมไหล่ */
+const shawl = (color: number): Prop => (rig) => {
+  rig.body(color, 0, 1.02, -0.03, 0.82, 0.3, 0.62, BALL_MID)
+  rig.body(color, 0, 0.84, -0.26, 0.5, 0.36, 0.14, BALL_LOW)
+}
+/** เสื้อกั๊กทับเสื้อ */
+const vest = (color: number): Prop => (rig) => {
+  rig.body(color, 0, 0.88, -0.03, 0.7, 0.6, 0.5, BALL_MID)
+  rig.body(color, 0, 0.62, 0, 0.66, 0.08, 0.52, POST)
+}
+/** สายสะพายเฉียงมีพู่ (ผู้นำชุมชน) */
+const sash = (color: number): Prop => (rig) => {
+  const front = rig.body(color, 0, 0.9, 0.24, 0.13, 0.66, 0.06)
+  front.rotation.z = 0.7
+  const back = rig.body(color, 0, 0.9, -0.25, 0.13, 0.66, 0.06)
+  back.rotation.z = -0.7
+  rig.body(color, 0.27, 0.6, 0, 0.14, 0.2, 0.14, BALL_LOW)
+}
+/** เข็มขัดเครื่องมือ + ของห้อยด้านหลัง */
+const toolBelt = (item: number): Prop => (rig) => {
+  rig.body(0x6f4a2a, 0, 0.6, 0, 0.72, 0.09, 0.57, POST)
+  rig.body(0x8a5a34, -0.24, 0.5, -0.2, 0.2, 0.24, 0.14)
+  rig.body(item, 0.22, 0.46, -0.24, 0.08, 0.34, 0.08)
+  rig.body(item, 0.22, 0.64, -0.24, 0.2, 0.1, 0.12)
+}
+/** ผ้าโพกหัวผูกปมหลัง */
+const bandana = (color: number): Prop => (rig) => {
+  rig.onHead(color, 0, 1.76, -0.04, 1.05, 0.5, 1.0, BALL_MID) // คลุมผมด้านบนทั้งหมด
+  rig.onHead(color, 0, 1.58, -0.52, 0.26, 0.16, 0.18, BALL_LOW) // ปมด้านหลัง
+  rig.onHead(color, 0.12, 1.42, -0.54, 0.12, 0.26, 0.09, BALL_LOW)
+}
+const glasses: Prop = (rig) => {
+  for (const side of [-1, 1]) ring(rig.head, 0x312639, side * 0.159, 0.236, 0.425, 0.135, 0.016)
+}
+const headphones = (color: number): Prop => (rig) => {
+  ring(rig.head, 0x20232b, 0, 0.42, 0, 0.47, 0.045, 0, 0)
+  for (const side of [-1, 1]) rig.onHead(color, side * 0.48, 1.4, 0, 0.16, 0.3, 0.3, BALL_LOW)
+}
+/** ดอกไม้ทัดผม (เห็นจากหลังเพราะอยู่ข้างหัว) */
+const hairFlower = (color: number): Prop => (rig) => {
+  rig.onHead(color, 0.4, 1.66, -0.12, 0.26, 0.24, 0.22, BALL_LOW)
+  rig.onHead(0xffe27a, 0.46, 1.68, -0.12, 0.1, 0.1, 0.1, BALL_LOW)
+}
+/** หมวกนิรภัยมีไฟหน้า (คนงานเหมือง) */
+const helmet: Prop = (rig) => {
+  rig.onHead(0xf2c230, 0, 1.74, 0, 1.0, 0.5, 0.94, BALL_MID)
+  rig.onHead(0xf2c230, 0, 1.6, 0.06, 1.06, 0.07, 1.0, POST)
+  rig.onHead(0xfff6c4, 0, 1.78, 0.44, 0.16, 0.16, 0.1, BALL_LOW)
+}
+/** ไม้เท้าในมือ */
+const cane: Prop = (rig) => {
+  part(rig.arms[1], 0x7a5230, 0.02, -0.72, 0.1, 0.06, 0.9, 0.06)
+  part(rig.arms[1], 0x7a5230, 0.02, -0.3, 0.05, 0.07, 0.07, 0.18)
+}
+/** ของถือในมือ: กล่องสี (หนังสือ กระดานจด ถัง ระฆัง กล้อง) */
+const carryBox = (color: number, w: number, h: number, d: number, arm = 0): Prop => (rig) => {
+  part(rig.arms[arm], color, 0, -0.5, 0.12, w, h, d)
+}
+const carryBall = (color: number, s: number, arm = 0): Prop => (rig) => {
+  part(rig.arms[arm], color, 0, -0.52, 0.1, s, s, s, BALL_LOW)
+}
+/** จีวร: ผ้าคลุมยาวสีเดียวพาดบ่า (หลวงตา) */
+const robe = (color: number): Prop => (rig) => {
+  rig.body(color, 0, 0.5, 0, 0.92, 0.9, 0.78, POST)
+  rig.body(color, 0, 0.9, -0.01, 0.72, 0.7, 0.54, BALL_MID)
+  const fold = rig.body(0xf0a83c, 0.1, 0.95, 0.2, 0.2, 0.7, 0.1)
+  fold.rotation.z = 0.5
+}
+/** หมวกทรงสูงปีกกว้างของพ่อค้าเรือเร่ */
+const merchantHat: Prop = (rig) => {
+  rig.onHead(0x2f5d8a, 0, 1.84, 0, 1.3, 0.08, 1.26, POST)
+  rig.onHead(0x2f5d8a, 0, 2.02, 0, 0.7, 0.4, 0.68, POST)
+  rig.onHead(0xf2c230, 0, 1.9, 0, 0.74, 0.08, 0.72, POST)
+}
+/** พวงมาลัยดอกไม้คล้องคอ */
+const garland: Prop = (rig) => {
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2
+    rig.body([0xff7aa8, 0xffd23c, 0xffffff][i % 3], Math.sin(a) * 0.34, 1.06 - 0.06 * Math.cos(a), Math.cos(a) * 0.3, 0.13, 0.11, 0.13, BALL_LOW)
+  }
+}
+
+interface Villager {
+  name: string
+  /** ลำดับในเกมแรก (กำหนดร่าง สีเสื้อ เนกไท หมวก) */
+  index: number
+  props: Prop[]
+  /** ข้ามเครื่องหัวตามสูตรต้นฉบับ (เมื่อของประจำอาชีพอยู่บนหัวแทน) */
+  bareHead?: boolean
+  /** ทับร่างตามสูตร: เด็ก ผู้สูงวัยเพิ่ม หรือโกนหัว */
+  elder?: boolean
+  scale?: number
+  shirt?: number
+  hair?: number
+  /** ทรงผม (ไม่ใส่ = ตามสูตรเกมแรก: ชาย/ผู้สูงวัยผมสั้น หญิงผมยาว) — ใช้ให้แต่ละคนต่างกันเมื่อมองจากหลัง */
+  hairStyle?: HairStyle
+  /** หนวดของร่างผู้สูงวัยในเกมแรก (ปิดสำหรับคุณยาย/คุณครูผู้หญิง) */
+  moustache?: boolean
+}
+
+const BLACK_HAIR = 0x2b2330
+const AUBURN_HAIR = 0x8a4a32
+const LIGHT_HAIR = 0x9a6a42
+
+const VILLAGERS: Record<string, Villager> = {
+  // ร้านและที่ทำงานในเมือง
+  chan: { name: 'พี่จันทร์', index: 15, elder: false, hairStyle: 'tied', hair: AUBURN_HAIR, props: [glasses, apron(0xf6ead2), carryBox(0xc98f5b, 0.3, 0.24, 0.24)] },
+  nueng: { name: 'หนึ่ง', index: 16, props: [backLoad(0xe5473d, 0xffd447, 0.36)], scale: 0.64 },
+  dao: { name: 'ดาว', index: 17, hairStyle: 'bob', hair: BLACK_HAIR, props: [vest(0xf6f4ea), carryBox(0xd9c79a, 0.26, 0.34, 0.05)] },
+  niam: { name: 'ยายเนียม', index: 18, props: [shawl(0x8a5fa8), backLoad(0xc79a5b, 0x8fbf4a, 0.34)], elder: true, moustache: false, hairStyle: 'tied' },
+  boon: { name: 'บูรณ์', index: 38, hairStyle: 'short', hair: BLACK_HAIR, props: [apron(0x4a3a36), toolBelt(0x8d949c)] },
+  it: { name: 'อิฐ', index: 39, hairStyle: 'short', props: [bandana(0xe5473d), toolBelt(0xc8763a)], bareHead: true },
+  pen: { name: 'เพ็ญ', index: 6, hairStyle: 'tied', props: [apron(0xffffff), bandana(0xffffff)], bareHead: true },
+  busaba: { name: 'บุษบา', index: 26, hairStyle: 'pigtails', hair: AUBURN_HAIR, props: [apron(0x7fbf6a), hairFlower(0xff7aa8)], bareHead: true },
+  nuan: { name: 'นวล', index: 27, hairStyle: 'bob', hair: LIGHT_HAIR, props: [apron(0x3b4fa8), sash(0x8ac4e8)] },
+  phakin: { name: 'ภาคิน', index: 36, hairStyle: 'short', hair: BLACK_HAIR, props: [headphones(0xe5533c)], bareHead: true },
+  sombat: { name: 'ผู้ใหญ่สมบัติ', index: 24, props: [sash(0xf2c230), cane], elder: true },
+  jet: { name: 'เจตน์', index: 25, elder: false, hairStyle: 'short', hair: BLACK_HAIR, props: [vest(0xff8a1e), carryBall(0xf2c230, 0.16)] },
+  arunee: { name: 'อรุณี', index: 41, hairStyle: 'tied', hair: BLACK_HAIR, props: [vest(0x2f3f6a), sash(0xe5473d)] },
+  pan: { name: 'ป่าน', index: 40, props: [carryBox(0x2b2b33, 0.26, 0.2, 0.2), backLoad(0x8a6a4a, 0x6f4a2a, 0.5)] },
+  waew: { name: 'ครูแววดาว', index: 28, props: [glasses, shawl(0xd9c79a), carryBox(0x8a3b5f, 0.07, 0.3, 0.24, 1)], elder: true, moustache: false, hairStyle: 'bob' },
+  piak: { name: 'เปี๊ยก', index: 29, hairStyle: 'short', hair: LIGHT_HAIR, props: [vest(0x7a5230), carryBall(0xf2c230, 0.3)] },
+  lamiet: { name: 'ป้าละเมียด', index: 12, hairStyle: 'tied', hair: AUBURN_HAIR, props: [apron(0xf7a8c0), carryBox(0xc79a5b, 0.4, 0.14, 0.3)] },
+  saeng: { name: 'แสง', index: 2, hairStyle: 'short', props: [vest(0x6a8f5a), backLoad(0xb5935a, 0x8a6a34, 0.5)] },
+  // ทุ่งลมใต้
+  phanadet: { name: 'เดช', index: 5, elder: false, hairStyle: 'short', hair: LIGHT_HAIR, props: [vest(0x4f8f3a), carryBox(0x9aa7b0, 0.28, 0.26, 0.28)] },
+  taphan: { name: 'ตาผัน', index: 20, props: [vest(0x8a6a4a), cane], elder: true, shirt: 0xf4e9d4 },
+  // เนินไผ่
+  tong: { name: 'ช่างโต้ง', index: 21, hairStyle: 'short', hair: BLACK_HAIR, props: [apron(0x9a6a3c), toolBelt(0xcfd6dd)] },
+  ladda: { name: 'ลัดดา', index: 23, hairStyle: 'pigtails', props: [backLoad(0xb5935a, 0x6fbf4a, 0.46), hairFlower(0xffffff)] },
+  yaibua: { name: 'ยายบัว', index: 45, props: [shawl(0xffffff), carryBall(0xf7a8c0, 0.24)], elder: true, moustache: false, hairStyle: 'tied' },
+  hin: { name: 'หิน', index: 43, hairStyle: 'short', props: [helmet, toolBelt(0x8d949c)], bareHead: true },
+  // หาดเลนและวัด
+  sampao: { name: 'เฮียสำเภา', index: 13, props: [merchantHat, vest(0x2f5d8a), carryBall(0xf2c230, 0.2)], bareHead: true, shirt: 0xf4e9d4 },
+  khram: { name: 'คราม', index: 9, hairStyle: 'bob', hair: LIGHT_HAIR, props: [garland], bareHead: true, shirt: 0x36b6c9 },
+  monk: { name: 'หลวงตา', index: 30, props: [robe(0xe8862a)], bareHead: true, elder: true, hair: 0xffb67c, shirt: 0xe8862a },
+}
+
+/** ร่างและเครื่องหัวตามสูตรของเกมแรก แล้วสวมของประจำอาชีพ */
+function villagerLook(v: Villager): Look {
+  const g = v.index
+  const male = g % 3 === 1
+  const elder = v.elder ?? g % 5 === 0
+  const shirt = v.shirt ?? VILLAGER_SHIRTS[g % 8]
+  const hair = v.hair ?? (elder ? GREY_HAIR : DARK_HAIR)
+  return {
+    name: v.name,
+    hair,
+    hairStyle: v.hairStyle ?? (elder || male ? 'short' : 'long'),
+    shirt,
+    hatted: !v.bareHead && (g % 4 === 0 || g === 2),
+    scale: v.scale ?? 0.89 + (g % 4) * 0.036,
+    outfit(rig) {
+      if ((v.moustache ?? elder) && hair !== SKIN) for (const side of [-1, 1]) rig.onHead(hair, side * 0.09, 1.31, 0.39, 0.23, 0.09, 0.09, BALL_LOW) // หนวด
+      if (g % 2) rig.body(0xffe685, 0, 0.91, 0.272, 0.083, 0.45, 0.059) // เนกไทครีม
+      if (!v.bareHead) {
+        if (g % 4 === 0 || g === 2) {
+          rig.onHead(0xdca142, 0, 1.86, 0, 1.18, 0.079, 1.17, POST) // หมวกสานของชาวบ้าน
+          rig.onHead(0xeac65d, 0, 1.972, 0, 0.791, 0.255, 0.73, POST)
+        } else if (g % 4 === 1) rig.onHead(shirt, 0.33, 1.73, 0.15, 0.21, 0.24, 0.23, BALL_LOW) // มวยผมข้าง
+        else if (g % 4 === 2) rig.onHead(shirt, 0, 1.88, 0, 0.89, 0.264, 0.89, BALL_MID) // เบเรต์สีเสื้อ
+      }
+      for (const prop of v.props) prop(rig, this)
+    },
+  }
+}
 const LOOKS: Record<string, Look> = {
   playera: { name: 'ผู้เล่นหนึ่ง', hatted: true, hair: 0x45282a, hairStyle: 'tied', shirt: 0x168e90, scale: 1, outfit: farmer },
   playerb: { name: 'ผู้เล่นสอง', hatted: true, hair: 0x45282a, hairStyle: 'short', shirt: 0x168e90, scale: 1, outfit: farmer },
@@ -262,6 +453,8 @@ const LOOKS: Record<string, Look> = {
   bua: { name: 'บัวผัน', hatted: true, hair: 0x8a5632, hairStyle: 'pigtails', shirt: 0xd9433f, trousers: 0x3f6fb5, scale: 0.97, outfit: rancher },
   maprang: { name: 'มะปราง', longSleeves: true, hair: 0x45282a, hairStyle: 'long', shirt: 0xf4a078, trousers: 0x8a8a5c, scale: 0.95, outfit: soilScientist },
 }
+
+for (const [id, v] of Object.entries(VILLAGERS)) LOOKS[id] = villagerLook(v)
 
 export const names: Record<string, string> = Object.fromEntries(Object.entries(LOOKS).map(([id, l]) => [id, l.name]))
 
