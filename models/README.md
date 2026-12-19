@@ -153,3 +153,9 @@ bridge | สะพานเต่าเฒ่า | —
 <!-- characters -->
 
 ---
+
+## บัญชีชิ้นงาน
+
+เปิด inventory.html หลัง npm run build เพื่อค้นหา id ชื่อไทยและสถานะจาก [ตารางกลาง](../docs/ASSETS.md) หรือใช้ `import {rows, audit} from "./inventory.mjs"; audit()` ใน Node
+
+![บัญชี](inventory.png)
