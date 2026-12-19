@@ -1,0 +1,91 @@
+// ตารางประจำวันของชาวบ้าน (CAST_AND_TOWN หัวข้อ 3): 3–4 จุดต่อวัน = บ้าน / ที่ทำงาน / ที่พักผ่อน
+// ตามวันในสัปดาห์และอากาศ: วันฝนอยู่ในอาคาร, วันหยุดร้านออกไปที่ประจำของตัวเอง, ค่ำกลับบ้าน
+import { BUILDING, ROUTINE, VILLAGER, type BuildingDef, type VillagerDef, type ZoneKey } from '../data/town'
+import type { Weather } from '../data/weather'
+import { dateOf, isFestival } from './clock'
+import { isStormy, isWet } from './weather'
+
+export type Activity = 'home' | 'work' | 'leisure' | 'away'
+
+export interface Whereabouts {
+  activity: Activity
+  zone: ZoneKey
+  /** อาคารที่อยู่ข้างใน (null = อยู่กลางแจ้ง) */
+  inside: string | null
+  /** คำอธิบายสถานที่ (สำหรับแผนที่/สมุดชาวบ้าน) */
+  place: string
+}
+
+/** อาคารเปิดให้เข้าไหม ณ เวลานี้ (ร้าน/ที่สาธารณะตามเวลาเปิด; วันเทศกาลร้านปิด) */
+export function buildingOpen(b: BuildingDef, dayIndex: number, minute: number): boolean {
+  const d = dateOf(dayIndex)
+  if (b.onlySeason && d.season !== b.onlySeason) return false
+  if (b.open === undefined || b.close === undefined) return true
+  if (b.closedDays.includes(d.weekday)) return false
+  if (b.kind === 'shop' && isFestival(dayIndex)) return false
+  return minute >= b.open * 60 && minute < b.close * 60
+}
+
+/** วันนี้เป็นวันทำงานของอาคารนี้ไหม (ไม่ดูเวลา) */
+function workDay(b: BuildingDef, dayIndex: number): boolean {
+  const d = dateOf(dayIndex)
+  if (b.onlySeason && d.season !== b.onlySeason) return false
+  return !b.closedDays.includes(d.weekday) && !(b.kind === 'shop' && isFestival(dayIndex))
+}
+
+export function whereIs(v: VillagerDef, dayIndex: number, minute: number, weather: Weather): Whereabouts {
+  const home = BUILDING[v.home]
+  const hour = (minute % 1440) / 60
+  const atHome: Whereabouts = { activity: 'home', zone: home.zone, inside: home.id, place: home.name }
+  // ร้านที่เปิดเฉพาะฤดู: นอกฤดูเจ้าของไม่อยู่เมือง
+  if (home.onlySeason && dateOf(dayIndex).season !== home.onlySeason) return { activity: 'away', zone: home.zone, inside: null, place: 'ไม่อยู่ในเมืองฤดูนี้' }
+  // กลางคืนและพายุ: อยู่บ้าน
+  if (minute >= 1440 || hour < ROUTINE.wake || hour >= ROUTINE.homeBy || isStormy(weather)) return atHome
+  const from = home.open ?? ROUTINE.workFrom
+  const to = home.close ?? ROUTINE.workTo
+  if (workDay(home, dayIndex) && hour >= from && hour < to) return { activity: 'work', zone: home.zone, inside: home.id, place: home.name }
+  // นอกเวลางาน/วันหยุด: วันฝนอยู่ในอาคาร ไม่งั้นไปที่ประจำ
+  if (isWet(weather)) return atHome
+  // ก่อนเวลางานของวันทำงาน: เตรียมตัวอยู่บ้าน
+  if (workDay(home, dayIndex) && hour < from) return atHome
+  return { activity: 'leisure', zone: v.leisure.zone, inside: null, place: v.leisure.place }
+}
+
+/** ชาวบ้านที่อยู่กลางแจ้งในโซนนี้ตอนนี้ */
+export function villagersOutside(zone: ZoneKey, dayIndex: number, minute: number, weather: Weather): VillagerDef[] {
+  return Object.values(VILLAGER).filter((v) => {
+    const w = whereIs(v, dayIndex, minute, weather)
+    return w.activity !== 'away' && w.inside === null && w.zone === zone
+  })
+}
+
+/** ชาวบ้านที่อยู่ในอาคารนี้ตอนนี้ */
+export function villagersInside(buildingId: string, dayIndex: number, minute: number, weather: Weather): VillagerDef[] {
+  return Object.values(VILLAGER).filter((v) => whereIs(v, dayIndex, minute, weather).inside === buildingId)
+}
+
+export type EntryCheck = { ok: true } | { ok: false; reason: string }
+
+/** กติกาเข้าอาคาร: ร้าน/ที่สาธารณะตามเวลาเปิด (ป้ายบอกเวลา), บ้านคน 08–20 ถ้าเจ้าของอยู่ */
+export function canEnter(b: BuildingDef, dayIndex: number, minute: number, weather: Weather): EntryCheck {
+  const hour = (minute % 1440) / 60
+  if (b.kind === 'home') {
+    const owner = VILLAGER[b.residents[0]]
+    const ownerHome = owner && whereIs(owner, dayIndex, minute, weather).inside === b.id
+    if (hour < ROUTINE.visitFrom || hour >= ROUTINE.visitTo) return { ok: false, reason: `${b.name} · มาเยี่ยมได้ 08:00–20:00` }
+    if (!ownerHome) return { ok: false, reason: `${owner?.name ?? 'เจ้าของบ้าน'}ไม่อยู่บ้าน` }
+    return { ok: true }
+  }
+  if (!buildingOpen(b, dayIndex, minute)) return { ok: false, reason: buildingSign(b) }
+  return { ok: true }
+}
+
+const DAY = ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา']
+/** ข้อความป้ายหน้าประตู: เวลาเปิดและวันหยุด */
+export function buildingSign(b: BuildingDef): string {
+  if (b.open === undefined || b.close === undefined) return `${b.name} · เปิดตลอด`
+  const pad = (h: number) => `${String(h).padStart(2, '0')}:00`
+  const closed = b.closedDays.length ? ` · หยุด ${b.closedDays.map((d) => DAY[d]).join(', ')}` : ''
+  const season = b.onlySeason ? ' · เฉพาะฤดูร้อน' : ''
+  return `${b.name} เปิด ${pad(b.open)}–${pad(b.close)}${closed}${season}`
+}
