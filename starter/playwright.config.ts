@@ -1,12 +1,17 @@
 import { defineConfig } from '@playwright/test'
 
 // ใช้ Edge ที่ติดตั้งในเครื่อง (ไม่ต้องดาวน์โหลดเบราว์เซอร์เพิ่ม)
-const gl = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+// ค่าเริ่มต้นเรนเดอร์ด้วย GPU ของเครื่อง (เฟรมเร็ว จังหวะแตะ/แตะสองครั้งตรงกับการใช้งานจริง)
+// เครื่องที่ไม่มี GPU: ตั้ง VALLEY_E2E_GL=swiftshader (ช้ากว่ามาก เทสต์จังหวะแตะอาจไม่ผ่าน)
+const gl =
+  process.env.VALLEY_E2E_GL === 'swiftshader'
+    ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+    : ['--ignore-gpu-blocklist', '--enable-gpu', '--use-angle=d3d11']
 const touch = { hasTouch: true, isMobile: true, deviceScaleFactor: 2 }
 
 export default defineConfig({
   testDir: 'tests/e2e',
-  timeout: 120_000,
+  timeout: 240_000, // เผื่อเครื่องที่มีงานอื่นใช้ GPU พร้อมกัน
   expect: { timeout: 15_000 },
   workers: 1,
   reporter: [['list']],

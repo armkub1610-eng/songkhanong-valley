@@ -1,21 +1,29 @@
-// ตัวเชื่อมทุกระบบ: sim (กติกา) ↔ render ↔ ui
+// ตัวเชื่อมทุกระบบ: sim (กติกา) ↔ render ↔ ui ↔ input (action map เดียว)
 import * as THREE from 'three'
 import * as assets from './assets/registry'
 import { createFollowCamera } from './camera/followCamera'
+import { CONTROLS, TOOL_USE } from './data/controls'
+import { CROP_NAME, SEED_CROPS, TOOL_NAME } from './data/farm'
 import { HUD_DEFAULTS, TOOLS, type ToolId } from './data/hud'
 import { FIXED_DT, PLAYER } from './data/player'
 import { VISUAL, type Quality } from './data/visual'
+import { villagerByName } from './data/villagers'
 import { createLoop } from './engine/loop'
 import { createEngine } from './engine/renderer'
-import { createInput } from './input/input'
+import { createActions } from './input/actions'
 import { createPhysics } from './physics/physics'
-import { createPlotView, CROP_STAGES, type PlotView } from './render/plotView'
+import { createPlotView, type PlotView } from './render/plotView'
 import { createSky } from './render/sky'
 import { buildZone } from './render/zoneView'
 import { tide } from './sim/daylight'
-import { createPlot, toggleTilled, toggleWet, type PlotState } from './sim/plot'
-import { createHud } from './ui/hud'
+import { neededTool, useToolOnPlot } from './sim/farm'
+import { speedForStrength } from './sim/movement'
+import { createPlot, type PlotState } from './sim/plot'
+import { createHud, type WheelOption } from './ui/hud'
+import { el, type IconName } from './ui/icons'
 import { createLabels } from './ui/labels'
+import { createDialogue, createPanel, createStickRing } from './ui/overlays'
+import { loadSettings, saveSettings } from './ui/settings'
 import { getZone, zoneSource } from './world/zones'
 
 export interface GameOptions {
@@ -26,10 +34,26 @@ export interface GameOptions {
   debug?: boolean
 }
 
-const STAGE_TH = ['ต้นกล้า', 'โต 1', 'โต 2', 'สุก']
+type Target =
+  | { kind: 'plot'; id: string; x: number; z: number }
+  | { kind: 'npc'; id: string; x: number; z: number }
+  | { kind: 'item'; id: string; x: number; z: number }
+
+interface GroundItem {
+  id: string
+  crop: string
+  obj: THREE.Object3D
+  x: number
+  z: number
+}
+
+const RANGE = { plot: PLAYER.interactRange, npc: 1.85, item: 1.2 } as const
+const CROP_COLOR: Record<string, string> = { chili: '#e2452f', eggplant: '#7a3fb0', lemongrass: '#7fb24a' }
+const TOOL_CLIP: Record<ToolId, string> = { hoe: 'hoe', seed: 'hold', can: 'can', sickle: 'sickle' }
 
 export async function createGame(opts: GameOptions = {}) {
   const canvas = document.querySelector<HTMLCanvasElement>('#scene')!
+  const hudRoot = document.querySelector<HTMLElement>('#hud')!
   const engine = createEngine(canvas)
   const { scene, camera, renderer } = engine
   const physics = await createPhysics() // รอ Rapier ก่อนเริ่มลูป
@@ -40,36 +64,41 @@ export async function createGame(opts: GameOptions = {}) {
   const labels = createLabels(document.querySelector<HTMLElement>('#labels')!)
   for (const l of view.labels) labels.add(l.key, l.text, l.position, l.range)
 
-  // ---- สถานะเกม (เฟส 0) ----
+  // ---- สถานะเกม ----
   const state = {
     hour: opts.hour ?? 7,
     plots: new Map<string, PlotState>(),
-    selected: null as string | null,
     tool: 'can' as ToolId,
+    seed: SEED_CROPS[0] as string,
+    /** ผลผลิตในกระเป๋า (นับจำนวน — ช่องกระเป๋าจริงมาในเฟส 3) */
+    bag: {} as Record<string, number>,
+    /** ของที่ยกอยู่เหนือหัว */
+    carried: null as { crop: string; obj: THREE.Object3D } | null,
+    ground: [] as GroundItem[],
+    target: null as Target | null,
+    running: false,
   }
+  let settings = loadSettings()
+  let groundSeq = 0
+  /** ตัวนับการกระทำ (ใช้ตรวจว่าไม่มีการกดพลาดระหว่างเดินกับกดปุ่ม) */
+  const counts = { use: 0, tapScene: 0, orbit: 0, zoom: 0 }
+
   const plotViews = new Map<string, PlotView>()
   const plotNumber = new Map<string, number>()
   zone.plots.forEach((p, i) => {
     state.plots.set(p.id, createPlot(p.id, p.crop ?? null, p.stage ?? 0, p.tilled, p.wet))
     plotNumber.set(p.id, i + 1)
     const pv = createPlotView(p.id, p.at[0], p.at[1], i, view.root)
+    pv.sync(state.plots.get(p.id)!)
     plotViews.set(p.id, pv)
-    labels.add(`plot:${p.id}`, '', new THREE.Vector3(p.at[0], 1.32, p.at[1]))
   })
 
-  const plotText = (p: PlotState) => {
-    const name = p.crop ? (assets.nameOf('flowers', p.crop) ?? p.crop) : p.tilled ? 'ดินพรวนแล้ว' : 'ดินว่าง'
-    const stage = p.crop ? ` · ${STAGE_TH[Math.min(p.stage, CROP_STAGES.length - 1)]}` : ''
-    return `แปลง ${plotNumber.get(p.id)} · ${name}${stage} · ${p.wet ? 'ดินเปียก' : 'ดินแห้ง'}`
-  }
-  const refreshPlot = (id: string) => {
-    const p = state.plots.get(id)!
-    plotViews.get(id)!.sync(p)
-    labels.setText(`plot:${id}`, plotText(p))
-  }
-  for (const id of state.plots.keys()) refreshPlot(id)
+  // ชาวบ้านที่คุยได้: วัตถุหมวด characters ในโซน
+  const npcs = zone.objects
+    .filter((o) => o.category === 'characters')
+    .map((o) => ({ id: o.key, name: o.label ?? assets.nameOf('characters', o.id) ?? o.id, obj: view.objects.get(o.key)! }))
 
-  // วงเลือกแปลง
+  // ---- คำใบ้สิ่งที่ทำได้ตรงหน้า: วงเรือง + ลูกศรเล็กเหนือหัว (แทนป้ายปุ่ม) ----
   const R = VISUAL.selectRing
   const ring = new THREE.Mesh(
     new THREE.RingGeometry(R.inner, R.outer, 40),
@@ -78,13 +107,15 @@ export async function createGame(opts: GameOptions = {}) {
   ring.rotation.x = -Math.PI / 2
   ring.visible = false
   ring.renderOrder = 2
-  scene.add(ring)
+  const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.26, 4), new THREE.MeshBasicMaterial({ color: R.color }))
+  arrow.rotation.x = Math.PI
+  arrow.visible = false
+  scene.add(ring, arrow)
 
-  // ---- ผู้เล่น ----
+  // ---- ผู้เล่น (มือเปล่าเป็นท่าปกติ เครื่องมือโผล่เฉพาะตอนใช้) ----
   const player = assets.make('characters', 'playera')
   scene.add(player)
-  const can = assets.make('tools', 'can')
-  assets.hold(player, can)
+  const playerHeight = assets.sizeOf(player).height
   physics.teleportPlayer(zone.spawn.at[0], zone.spawn.at[1])
   const prev = new THREE.Vector3(zone.spawn.at[0], 0, zone.spawn.at[1])
   const curr = prev.clone()
@@ -93,50 +124,313 @@ export async function createGame(opts: GameOptions = {}) {
   let heading = ((zone.spawn.facing ?? 0) * Math.PI) / 180
   let speed = 0
 
+  const toolObjs = new Map<ToolId, THREE.Object3D>()
+  const hand = { scale: 0, lastUse: -1e9 }
+  /** ท่าใช้เครื่องมือที่กำลังเล่น: rem นับถอยหลังจาก TOOL_USE.duration, apply ถูกเรียกครั้งเดียวที่ applyAt */
+  let useAnim: { tool: ToolId; rem: number; start: number; apply: (() => void) | null } | null = null
+  let auto: { x: number; z: number; stop: number; then: () => void; t: number } | null = null
+  let simTime = 0
+
   const follow = createFollowCamera(camera)
   const raycaster = new THREE.Raycaster()
   const ndc = new THREE.Vector2()
 
-  /** สิ่งที่เครื่องมือปัจจุบันทำได้กับแปลงที่เลือก ('' = ทำไม่ได้) */
-  const actionText = (): string => {
-    const p = state.selected ? state.plots.get(state.selected) : null
-    if (!p) return ''
-    if (state.tool === 'can') return p.wet ? 'E · ทำให้ดินแห้ง' : 'E · รดน้ำ'
-    if (state.tool === 'hoe') return p.crop ? '' : p.tilled ? 'E · กลบดิน' : 'E · พรวนดิน'
-    return ''
+  // ---------- ของในมือ / กระเป๋า ----------
+  const itemSlots = () => [
+    ...SEED_CROPS.map((c) => ({ kind: 'seed' as const, crop: c as string })),
+    ...Object.keys(state.bag)
+      .filter((c) => state.bag[c] > 0)
+      .map((c) => ({ kind: 'crop' as const, crop: c })),
+  ]
+  const refreshItemHud = () => {
+    const c = state.carried
+    if (c) hud.setItem(CROP_NAME[c.crop] ?? c.crop, 'crop', CROP_COLOR[c.crop] ?? '#e0b23c')
+    else hud.setItem(`เมล็ด${CROP_NAME[state.seed] ?? state.seed}`, 'seed', CROP_COLOR[state.seed] ?? '#3f9b4b')
+    hud.setCarrying(!!c)
+    hud.setItemOptions(
+      itemSlots().map<WheelOption>((s) => ({
+        label: s.kind === 'seed' ? `เมล็ด${CROP_NAME[s.crop]}` : `${CROP_NAME[s.crop] ?? s.crop} ×${state.bag[s.crop]}`,
+        icon: s.kind === 'seed' ? 'seed' : 'crop',
+        color: CROP_COLOR[s.crop],
+      })),
+    )
   }
-  const updateActionHud = () => hud.setAction(actionText())
-
-  const selectPlot = (id: string | null) => {
-    if (state.selected === id) return
-    if (state.selected)
-      document.querySelector<HTMLElement>(`[data-label="plot:${state.selected}"]`)?.removeAttribute('data-selected')
-    state.selected = id
-    ring.visible = id !== null
-    if (id) {
-      const pv = plotViews.get(id)!
-      ring.position.set(pv.position.x, 0.15, pv.position.z)
-      document.querySelector<HTMLElement>(`[data-label="plot:${id}"]`)?.setAttribute('data-selected', '1')
+  const lift = (crop: string) => {
+    const obj = assets.make('harvest', crop)
+    obj.position.set(0, playerHeight + 0.2, 0)
+    player.add(obj)
+    state.carried = { crop, obj }
+    refreshItemHud()
+  }
+  const dropCarried = () => {
+    const c = state.carried
+    if (!c) return null
+    assets.dispose(c.obj)
+    state.carried = null
+    return c.crop
+  }
+  const stow = () => {
+    const crop = dropCarried()
+    if (!crop) return false
+    state.bag[crop] = (state.bag[crop] ?? 0) + 1
+    hud.toast(`เก็บ${CROP_NAME[crop] ?? crop}เข้ากระเป๋า`)
+    refreshItemHud()
+    return true
+  }
+  /** วางของที่ยกอยู่ลงพื้นตรงหน้า (กดปุ่มเก็บค้างแล้วปล่อย) */
+  const place = () => {
+    const crop = dropCarried()
+    if (!crop) return
+    const x = curr.x + Math.sin(heading) * 0.9
+    const z = curr.z + Math.cos(heading) * 0.9
+    const obj = assets.make('harvest', crop)
+    obj.position.set(x, 0.05, z)
+    view.root.add(obj)
+    state.ground.push({ id: `g${++groundSeq}`, crop, obj, x, z })
+    hud.toast(`วาง${CROP_NAME[crop] ?? crop}ลงพื้น`)
+    refreshItemHud()
+  }
+  const pickItem = (index: number) => {
+    const slot = itemSlots()[index]
+    if (!slot) return
+    if (state.carried) stow()
+    if (slot.kind === 'seed') {
+      state.seed = slot.crop
+      hud.toast(`เมล็ด${CROP_NAME[slot.crop] ?? slot.crop}`)
+    } else if (state.bag[slot.crop] > 0) {
+      state.bag[slot.crop]--
+      lift(slot.crop)
+      hud.toast(`ถือ${CROP_NAME[slot.crop] ?? slot.crop}`)
     }
-    updateActionHud()
+    refreshItemHud()
   }
-  const useTool = () => {
-    const id = state.selected
-    if (!id || actionText() === '') {
-      if (id && (state.tool === 'seed' || state.tool === 'sickle')) hud.toast(HUD_DEFAULTS.notReady)
+  const nextItem = () => {
+    const slots = itemSlots()
+    const cur = state.carried
+      ? slots.findIndex((s) => s.kind === 'crop' && s.crop === state.carried!.crop)
+      : slots.findIndex((s) => s.kind === 'seed' && s.crop === state.seed)
+    // ของที่ยกอยู่และหมดจากกระเป๋าแล้วจะไม่อยู่ในรายการ → เริ่มจากเมล็ดแรก
+    pickItem(cur < 0 ? 0 : (cur + 1) % slots.length)
+  }
+
+  // ---------- เครื่องมือ ----------
+  const setTool = (tool: ToolId) => {
+    if (state.tool !== tool) {
+      const old = toolObjs.get(state.tool)
+      if (old) old.visible = false
+      hand.scale = 0
+    }
+    state.tool = tool
+    hud.setTool(tool)
+    refreshTarget()
+  }
+  const nextTool = () => setTool(TOOLS[(TOOLS.findIndex((t) => t.id === state.tool) + 1) % TOOLS.length].id)
+  const toolInHand = () => {
+    let obj = toolObjs.get(state.tool)
+    if (!obj) {
+      obj = assets.make('tools', state.tool)
+      assets.hold(player, obj)
+      obj.userData.baseScale = obj.scale.x
+      toolObjs.set(state.tool, obj)
+    }
+    return obj
+  }
+
+  // ---------- เป้าตรงหน้า ----------
+  const findTarget = (): Target | null => {
+    let best: Target | null = null
+    let bestD = Infinity
+    const consider = (t: Target, range: number) => {
+      const d = Math.hypot(t.x - curr.x, t.z - curr.z)
+      if (d <= range && d < bestD) {
+        bestD = d
+        best = t
+      }
+    }
+    // ลำดับความสำคัญ: ของบนพื้น → คน → แปลง (ของที่วางบนแปลงต้องหยิบได้ก่อน)
+    for (const g of state.ground) consider({ kind: 'item', id: g.id, x: g.x, z: g.z }, RANGE.item)
+    if (best) return best
+    for (const n of npcs) consider({ kind: 'npc', id: n.id, x: n.obj.position.x, z: n.obj.position.z }, RANGE.npc)
+    if (best) return best
+    for (const pv of plotViews.values()) consider({ kind: 'plot', id: pv.id, x: pv.position.x, z: pv.position.z }, RANGE.plot)
+    return best
+  }
+  const useIconFor = (t: Target | null): IconName => {
+    if (!t) return 'hand'
+    if (t.kind === 'npc') return 'talk'
+    if (t.kind === 'item') return 'hand'
+    // แปลง: แสดงเครื่องมือที่แปลงต้องการ (ถ้าไม่ตรงกับที่ถือ ผู้เล่นจะเห็นว่าต้องสลับเป็นอะไร)
+    return neededTool(state.plots.get(t.id)!) ?? state.tool
+  }
+  const refreshTarget = () => {
+    const t = modal() ? null : findTarget()
+    state.target = t
+    ring.visible = arrow.visible = !!t
+    if (t) {
+      const s = t.kind === 'plot' ? 1 : t.kind === 'npc' ? 0.75 : 0.5
+      ring.scale.setScalar(s)
+      ring.position.set(t.x, 0.15, t.z)
+      arrow.position.set(t.x, t.kind === 'npc' ? playerHeight + 0.45 : t.kind === 'plot' ? 1.5 : 0.9, t.z)
+    }
+    hud.setUseIcon(useIconFor(t))
+  }
+
+  // ---------- การกระทำ ----------
+  const modal = () => dialogue.isOpen() || panel.isOpen()
+  const startUse = (tool: ToolId, apply: () => void) => {
+    useAnim = { tool, rem: TOOL_USE.duration, start: simTime, apply }
+    hand.lastUse = simTime
+    vel.set(0, 0)
+  }
+  const faceTo = (x: number, z: number) => {
+    heading = Math.atan2(x - curr.x, z - curr.z)
+  }
+  const actOn = (t: Target) => {
+    if (t.kind === 'npc') {
+      const npc = npcs.find((n) => n.id === t.id)!
+      const v = villagerByName(npc.name)
+      faceTo(t.x, t.z)
+      dialogue.open(npc.name, v?.role ?? '', [v?.line ?? '…'])
+      hud.setModal(true)
+      refreshTarget()
       return
     }
-    const p = state.plots.get(id)!
-    state.plots.set(id, state.tool === 'can' ? toggleWet(p) : toggleTilled(p))
-    refreshPlot(id)
-    updateActionHud()
+    if (t.kind === 'item') {
+      if (state.carried) return hud.toast('มือไม่ว่าง เก็บของในมือก่อน')
+      const i = state.ground.findIndex((g) => g.id === t.id)
+      const [g] = state.ground.splice(i, 1)
+      assets.dispose(g.obj)
+      lift(g.crop)
+      refreshTarget()
+      return
+    }
+    if (state.carried) return hud.toast('มือไม่ว่าง กดปุ่มเก็บเพื่อใส่กระเป๋าก่อน')
+    const p = state.plots.get(t.id)!
+    const need = neededTool(p)
+    if (!need) return hud.toast('กำลังโต รอให้สุกก่อน')
+    if (need !== state.tool) return hud.toast(`ลองใช้${TOOL_NAME[need]}`)
+    faceTo(t.x, t.z)
+    const tool = state.tool
+    startUse(tool, () => {
+      const r = useToolOnPlot(state.plots.get(t.id)!, tool, state.seed)
+      state.plots.set(t.id, r.plot)
+      plotViews.get(t.id)!.sync(r.plot)
+      hud.toast(r.message)
+      if (r.harvested) lift(r.harvested)
+      refreshTarget()
+    })
   }
-  const setTool = (tool: ToolId) => {
-    state.tool = tool
-    can.visible = tool === 'can'
-    hud.setTool(tool)
-    updateActionHud()
+  const use = () => {
+    counts.use++
+    if (dialogue.isOpen()) {
+      dialogue.advance()
+      return
+    }
+    if (panel.isOpen() || useAnim) return
+    auto = null
+    const t = findTarget()
+    if (t) actOn(t)
   }
+  /** แตะสิ่งในฉากโดยตรง: ถ้าอยู่ไกลให้เดินไปหาก่อนแล้วใช้ */
+  const tapScene = (x: number, y: number) => {
+    counts.tapScene++
+    if (dialogue.isOpen()) {
+      dialogue.advance()
+      return
+    }
+    if (panel.isOpen() || useAnim) return
+    ndc.set((x / engine.width) * 2 - 1, -(y / engine.height) * 2 + 1)
+    raycaster.setFromCamera(ndc, camera)
+    let hit: Target | null = null
+    let hitD = Infinity
+    const test = (obj: THREE.Object3D, t: Target) => {
+      const h = raycaster.intersectObject(obj, true)[0]
+      if (h && h.distance < hitD) {
+        hitD = h.distance
+        hit = t
+      }
+    }
+    for (const n of npcs) test(n.obj, { kind: 'npc', id: n.id, x: n.obj.position.x, z: n.obj.position.z })
+    for (const g of state.ground) test(g.obj, { kind: 'item', id: g.id, x: g.x, z: g.z })
+    for (const pv of plotViews.values()) test(pv.group, { kind: 'plot', id: pv.id, x: pv.position.x, z: pv.position.z })
+    const t = hit as Target | null
+    if (!t) return
+    const range = RANGE[t.kind]
+    if (Math.hypot(t.x - curr.x, t.z - curr.z) <= range) return actOn(t)
+    auto = { x: t.x, z: t.z, stop: range * 0.8, then: () => actOn(t), t: 0 }
+  }
+  const cancel = () => {
+    if (dialogue.isOpen()) dialogue.close()
+    else if (panel.isOpen()) panel.close()
+    else auto = null
+  }
+
+  // ---------- เมนู ----------
+  const openBag = () => {
+    panel.open('กระเป๋า', (body) => {
+      const tools = el('div', { className: 'hud-panel-row' })
+      for (const t of TOOLS) {
+        const b = el('button', { type: 'button', textContent: t.label, testid: `bag-tool-${t.id}` })
+        b.setAttribute('aria-pressed', String(t.id === state.tool))
+        b.addEventListener('click', () => {
+          setTool(t.id)
+          openBag()
+        })
+        tools.append(b)
+      }
+      const items = el('div', { className: 'hud-panel-row' })
+      itemSlots().forEach((s, i) => {
+        const selected = s.kind === 'seed' ? !state.carried && s.crop === state.seed : state.carried?.crop === s.crop
+        const b = el('button', {
+          type: 'button',
+          testid: `bag-item-${s.kind}-${s.crop}`,
+          textContent: s.kind === 'seed' ? `เมล็ด${CROP_NAME[s.crop]}` : `${CROP_NAME[s.crop] ?? s.crop} ×${state.bag[s.crop]}`,
+        })
+        b.setAttribute('aria-pressed', String(selected))
+        b.addEventListener('click', () => {
+          pickItem(i)
+          openBag()
+        })
+        items.append(b)
+      })
+      body.append(el('h3', { textContent: 'เครื่องมือ' }), tools, el('h3', { textContent: 'ของ (แตะเพื่อถือ)' }), items)
+    })
+  }
+  const applySettings = () => {
+    hud.applySettings(settings)
+    actions.setMirrored(settings.leftHanded)
+    saveSettings(settings)
+  }
+  const openMenu = () => {
+    panel.open('เมนู · ตั้งค่า', (body) => {
+      const check = (label: string, testid: string, key: 'leftHanded' | 'vibrate') => {
+        const input = el('input', { type: 'checkbox', checked: settings[key], testid })
+        input.addEventListener('change', () => {
+          settings = { ...settings, [key]: input.checked }
+          applySettings()
+        })
+        return el('label', {}, [input, label])
+      }
+      const range = (label: string, testid: string, key: 'buttonScale' | 'buttonOpacity', min: number, max: number) => {
+        const input = el('input', { type: 'range', min: String(min), max: String(max), step: '5', testid })
+        input.value = String(Math.round(settings[key] * 100))
+        input.addEventListener('input', () => {
+          settings = { ...settings, [key]: Number(input.value) / 100 }
+          applySettings()
+        })
+        return el('label', {}, [label, input])
+      }
+      const B = CONTROLS.buttons
+      body.append(
+        check('สลับมือ (ปุ่มอยู่ซ้าย จอยอยู่ขวา)', 'set-hand', 'leftHanded'),
+        range('ขนาดปุ่ม', 'set-scale', 'buttonScale', B.scaleMin * 100, B.scaleMax * 100),
+        range('ความชัดของปุ่ม', 'set-opacity', 'buttonOpacity', 40, 100),
+        check('สั่นเบา ๆ เมื่อกดปุ่ม', 'set-vibrate', 'vibrate'),
+      )
+    })
+  }
+
+  // ---------- UI ----------
   const setHour = (h: number) => {
     state.hour = Math.min(24, Math.max(0, h))
     hud.setHour(state.hour, tide(state.hour) > 0)
@@ -145,60 +439,115 @@ export async function createGame(opts: GameOptions = {}) {
     engine.setQuality(q)
     hud.setQuality(q)
   }
-
+  const onModalChange = () => {
+    hud.setModal(modal())
+    refreshTarget()
+  }
+  const dialogue = createDialogue(hudRoot, onModalChange)
+  const panel = createPanel(hudRoot, onModalChange)
+  const stickRing = createStickRing(hudRoot)
   const hud = createHud(
-    document.querySelector<HTMLElement>('#hud')!,
+    hudRoot,
     {
+      onUse: use,
+      onStow: () => {
+        if (modal()) cancel()
+        else if (!stow()) auto = null
+      },
+      onStowHold(active) {
+        if (state.carried) {
+          if (!active) place() // กดค้างแล้วปล่อย = วางลงพื้น
+        } else state.running = active
+      },
+      onToolNext: nextTool,
+      onToolPick: setTool,
+      onItemNext: nextItem,
+      onItemPick: pickItem,
+      onBag: openBag,
+      onMap: () => hud.toast(HUD_DEFAULTS.mapNotReady),
+      onMenu: openMenu,
       onHour: setHour,
       onQuality: setQuality,
-      onResetCamera: () => follow.reset(),
-      onZoom: (f) => follow.zoomBy(f),
-      onTool: setTool,
-      onAction: useTool,
-      onMenu: () => hud.toast(HUD_DEFAULTS.notReady),
     },
     opts.debug ?? false,
   )
+
+  const actions = createActions(canvas, {
+    use,
+    tapScene,
+    stow: () => {
+      if (modal()) cancel()
+      else stow()
+    },
+    run: (on) => (state.running = on),
+    toolNext: nextTool,
+    toolSelect: (i) => setTool(TOOLS[i].id),
+    itemNext: nextItem,
+    openBag: () => (panel.isOpen() ? panel.close() : openBag()),
+    openMap: () => hud.toast(HUD_DEFAULTS.mapNotReady),
+    openMenu: () => (modal() ? cancel() : openMenu()),
+    orbit: (dx, dy) => {
+      counts.orbit++
+      follow.rotate(-dx * CONTROLS.orbitPerPx, dy * CONTROLS.orbitPerPx)
+    },
+    zoom: (f) => {
+      counts.zoom++
+      follow.zoomBy(f)
+    },
+    cameraReset: () => follow.reset(),
+    cameraBehind: () => {
+      follow.yaw = heading + Math.PI // กล้องกลับไปอยู่หลังตัวละคร
+      follow.tilt = 0
+    },
+    stickRing: (active, x, y, ax, ay) => stickRing.set(active, x, y, ax, ay),
+    inputKind: () => hud.wake(),
+  })
+
   hud.setZone(zone.name)
   setHour(state.hour)
   setQuality(opts.quality ?? 'mid')
+  applySettings()
   setTool(state.tool)
-
-  let manualPick = 0 // เวลาที่ผู้เล่นแตะเลือกแปลงเอง (กันการเลือกอัตโนมัติทับทันที)
-  const input = createInput(canvas, {
-    onInteract: useTool,
-    onToolKey: (i) => setTool(TOOLS[i].id),
-    onResetCamera: () => follow.reset(),
-    onOrbit: (dx, dy) => follow.rotate(-dx * 0.005, dy * 0.005),
-    onZoom: (f) => follow.zoomBy(f),
-    onTap(x, y) {
-      const r = canvas.getBoundingClientRect()
-      ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1)
-      raycaster.setFromCamera(ndc, camera)
-      for (const pv of plotViews.values()) {
-        if (raycaster.intersectObject(pv.group, true).length) {
-          selectPlot(pv.id)
-          manualPick = performance.now()
-          return
-        }
-      }
-    },
-  })
+  refreshItemHud()
 
   // ---- ลูป ----
-  let simTime = 0
   let frames = 0
   let statsAt = -1
+  let strength = 0
   const loop = createLoop({
     fixed(dt) {
-      // เดินตามมุมกล้อง + เร่ง/ผ่อนแบบ exponential
-      const fx = -Math.sin(follow.yaw)
-      const fz = -Math.cos(follow.yaw)
-      const mx = input.state.moveX
-      const my = input.state.moveY
-      const top = input.state.run ? PLAYER.runSpeed : PLAYER.walkSpeed
-      const tx = (fx * my - fz * mx) * top
-      const tz = (fz * my + fx * mx) * top
+      // ทิศเดินตามมุมกล้อง; ระหว่างคุย/เปิดเมนู/เล่นท่าใช้เครื่องมือ ห้ามเดิน
+      let mx = actions.state.moveX
+      let my = actions.state.moveY
+      const blocked = modal() || !!useAnim
+      strength = blocked ? 0 : Math.min(1, Math.hypot(mx, my))
+      let tx = 0
+      let tz = 0
+      if (strength >= CONTROLS.walkFrom) {
+        auto = null
+        const fx = -Math.sin(follow.yaw)
+        const fz = -Math.cos(follow.yaw)
+        const top = speedForStrength(state.running ? 1 : strength)
+        mx /= strength
+        my /= strength
+        tx = (fx * my - fz * mx) * top
+        tz = (fz * my + fx * mx) * top
+      } else if (auto && !blocked) {
+        // เดินไปหาเป้าที่แตะ
+        const dx = auto.x - curr.x
+        const dz = auto.z - curr.z
+        const dist = Math.hypot(dx, dz)
+        auto.t += dt
+        if (dist <= auto.stop) {
+          const then = auto.then
+          auto = null
+          then()
+        } else if (auto.t > CONTROLS.autoWalkTimeout) auto = null
+        else {
+          tx = (dx / dist) * PLAYER.walkSpeed
+          tz = (dz / dist) * PLAYER.walkSpeed
+        }
+      }
       const k = 1 - Math.exp(-dt / PLAYER.accelTime)
       vel.x += (tx - vel.x) * k
       vel.y += (tz - vel.y) * k
@@ -213,13 +562,48 @@ export async function createGame(opts: GameOptions = {}) {
         diff = Math.atan2(Math.sin(diff), Math.cos(diff))
         heading += diff * (1 - Math.exp(-dt / PLAYER.turnTime))
       }
+      // ท่าใช้เครื่องมือ: ผลเกิดเมื่อเหลือเวลา applyAt แล้วจบท่า
+      if (useAnim) {
+        useAnim.rem -= dt
+        if (useAnim.apply && useAnim.rem <= TOOL_USE.applyAt) {
+          const apply = useAnim.apply
+          useAnim.apply = null
+          apply()
+        }
+        if (useAnim.rem <= 0) {
+          hand.lastUse = simTime
+          useAnim = null
+        }
+      }
       simTime += dt
     },
     frame(alpha, dt, time) {
+      actions.update(dt)
+      dialogue.update(dt)
       drawn.lerpVectors(prev, curr, alpha)
       player.position.copy(drawn)
       player.rotation.y = heading
-      assets.animate(player, speed > 4.6 ? 'run' : speed > 0.25 ? 'walk' : 'idle', time)
+      const running = speed > (PLAYER.walkSpeed + PLAYER.runSpeed) / 2
+      const clip = useAnim
+        ? TOOL_CLIP[useAnim.tool]
+        : state.carried
+          ? 'hold'
+          : running
+            ? 'run'
+            : speed > 0.25
+              ? 'walk'
+              : 'idle'
+      assets.animate(player, clip, useAnim ? simTime - useAnim.start : time)
+
+      // เครื่องมือในมือ: ขยายเข้าตอนใช้ ค้างไว้ถ้าใช้ต่อเนื่อง หดออกเมื่อหยุดใช้เกิน linger หรือเริ่มวิ่ง
+      const wantTool = !!useAnim || (simTime - hand.lastUse < TOOL_USE.linger && !running && !state.carried)
+      hand.scale = Math.min(1, Math.max(0, hand.scale + (wantTool ? dt / TOOL_USE.showTime : -dt / TOOL_USE.hideTime)))
+      if (hand.scale > 0 || toolObjs.has(state.tool)) {
+        const obj = hand.scale > 0 ? toolInHand() : toolObjs.get(state.tool)!
+        obj.visible = hand.scale > 0
+        obj.scale.setScalar((obj.userData.baseScale as number) * Math.max(0.001, hand.scale))
+      }
+
       for (const f of view.facers) f.rotation.y = Math.atan2(drawn.x - f.position.x, drawn.z - f.position.z)
       for (let i = 0; i < view.animated.length; i++) {
         const a = view.animated[i]
@@ -227,23 +611,12 @@ export async function createGame(opts: GameOptions = {}) {
         assets.animate(a, 'idle', time + i * 1.3)
       }
       for (const pv of plotViews.values()) pv.sway(time)
-
-      // เลือกแปลงที่ใกล้ที่สุดในระยะ
-      if (performance.now() - manualPick > 1500 || speed > 0.25) {
-        let best: string | null = null
-        let bestD: number = PLAYER.interactRange
-        for (const pv of plotViews.values()) {
-          const dd = Math.hypot(pv.position.x - drawn.x, pv.position.z - drawn.z)
-          if (dd < bestD) {
-            bestD = dd
-            best = pv.id
-          }
-        }
-        if (speed > 0.25 || best) selectPlot(best)
-      }
+      for (const g of state.ground) g.obj.rotation.y = time * 0.8
+      if (speed > 0.05 || (frames & 7) === 0) refreshTarget()
+      arrow.position.y += Math.sin(time * 5) * 0.004
+      arrow.rotation.y = time * 2
 
       follow.update(dt, drawn, physics)
-      hud.setZoom(follow.zoomPercent())
       sky.update(state.hour, camera.position)
       sky.sun.target.position.copy(drawn)
       sky.sun.position.add(drawn)
@@ -261,6 +634,19 @@ export async function createGame(opts: GameOptions = {}) {
   })
   engine.onResize(() => labels.update(camera, engine.width, engine.height, drawn))
 
+  // หยุดเกมและปล่อยปุ่มที่ค้างเมื่อสลับแท็บ/หมุนจอ/มีสายเข้า
+  const releaseAll = () => {
+    actions.releaseAll()
+    state.running = false
+  }
+  document.addEventListener('visibilitychange', () => {
+    releaseAll()
+    if (document.hidden) loop.stop()
+    else loop.start()
+  })
+  window.addEventListener('orientationchange', releaseAll)
+  screen.orientation?.addEventListener('change', releaseAll)
+
   return {
     start: () => loop.start(),
     loop,
@@ -271,7 +657,7 @@ export async function createGame(opts: GameOptions = {}) {
         zone: zone.id,
         zoneSource: zoneSource(zone.id),
         hour: state.hour,
-        player: { x: curr.x, y: curr.y, z: curr.z, speed, heading },
+        player: { x: curr.x, y: curr.y, z: curr.z, speed, heading, strength, running: state.running },
         camera: {
           x: camera.position.x,
           y: camera.position.y,
@@ -289,8 +675,18 @@ export async function createGame(opts: GameOptions = {}) {
         pixelRatio: renderer.getPixelRatio(),
         shadows: renderer.shadowMap.enabled,
         tool: state.tool,
-        action: actionText(),
-        selected: state.selected,
+        seed: state.seed,
+        bag: { ...state.bag },
+        carried: state.carried?.crop ?? null,
+        ground: state.ground.map((g) => ({ id: g.id, crop: g.crop, x: g.x, z: g.z })),
+        target: state.target,
+        using: useAnim?.tool ?? null,
+        toolInHand: hand.scale,
+        autoWalk: !!auto,
+        dialogue: dialogue.isOpen(),
+        panel: panel.isOpen(),
+        settings,
+        counts: { ...counts },
         plots: [...state.plots.values()].map((p) => ({ ...p, rebuilds: plotViews.get(p.id)!.rebuilds })),
         render: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, frames },
         fps: loop.fps(),
@@ -305,18 +701,23 @@ export async function createGame(opts: GameOptions = {}) {
     labelCheck() {
       const v = new THREE.Vector3()
       return view.labels.map((l) => {
-        const el = document.querySelector<HTMLElement>(`[data-label="${l.key}"]`)!
+        const node = document.querySelector<HTMLElement>(`[data-label="${l.key}"]`)!
         v.copy(l.position).project(camera)
         return {
           key: l.key,
-          text: el.textContent,
-          visible: el.style.display !== 'none',
-          domX: Number(el.dataset.x),
-          domY: Number(el.dataset.y),
+          text: node.textContent,
+          visible: node.style.display !== 'none',
+          domX: Number(node.dataset.x),
+          domY: Number(node.dataset.y),
           wantX: (v.x * 0.5 + 0.5) * engine.width,
           wantY: (-v.y * 0.5 + 0.5) * engine.height,
         }
       })
+    },
+    /** พิกัดจอของจุดในโลก (ใช้ให้เทสต์แตะวัตถุในฉาก) */
+    project(x: number, y: number, z: number) {
+      const v = new THREE.Vector3(x, y, z).project(camera)
+      return { x: (v.x * 0.5 + 0.5) * engine.width, y: (-v.y * 0.5 + 0.5) * engine.height }
     },
     objects() {
       return Object.fromEntries(
@@ -330,19 +731,28 @@ export async function createGame(opts: GameOptions = {}) {
     setHour,
     setQuality,
     setTool,
+    /** ตั้งสถานะแปลงตรง ๆ (เฉพาะเทสต์/ดีบัก) */
+    setPlot(id: string, patch: Partial<PlotState>) {
+      const p = { ...state.plots.get(id)!, ...patch }
+      state.plots.set(id, p)
+      plotViews.get(id)!.sync(p)
+      refreshTarget()
+    },
     teleport(x: number, z: number) {
       physics.teleportPlayer(x, z)
       curr.set(x, 0, z)
       prev.copy(curr)
       vel.set(0, 0)
+      auto = null
+      refreshTarget()
     },
+    zoomBy: (factor: number) => follow.zoomBy(factor),
     setCamera(yaw: number, tilt: number, zoom: number) {
       follow.yaw = yaw
       follow.tilt = tilt
       follow.zoom = zoom
     },
-    selectPlot,
-    releaseInput: input.releaseAll,
+    releaseInput: releaseAll,
   }
 }
 

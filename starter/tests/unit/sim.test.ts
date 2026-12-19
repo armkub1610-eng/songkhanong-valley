@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseDebugParams, parseTime } from '../../src/debug'
 import { daylight, formatClock, hemiIntensity, sunIntensity, tide } from '../../src/sim/daylight'
-import { createPlot, plotVisualKey, soilKind, toggleTilled, toggleWet } from '../../src/sim/plot'
+import { createPlot, plotVisualKey, soilKind } from '../../src/sim/plot'
 import { createRng, hashSeed } from '../../src/sim/rng'
 import { groundCells, inBounds, isWalkable, isWater, zoneBounds } from '../../src/world/geometry'
 import ridge from '../../src/world/testZones/demo-ridge'
@@ -40,22 +40,13 @@ describe('daylight (สูตรเกมต้นฉบับ)', () => {
 })
 
 describe('plot', () => {
-  it('สลับดินแห้ง/เปียก และเปลี่ยนกุญแจภาพ', () => {
+  it('กุญแจภาพเปลี่ยนเมื่อสถานะเปลี่ยน', () => {
     const p = createPlot('a', 'chili', 2)
-    const w = toggleWet(p)
-    expect(w.wet).toBe(true)
-    expect(soilKind(w)).toBe('wet')
-    expect(plotVisualKey(w)).not.toBe(plotVisualKey(p))
-    expect(toggleWet(w)).toEqual(p)
-  })
-  it('พรวนได้เฉพาะแปลงว่าง และกลบดินแล้วแห้ง', () => {
-    const empty = createPlot('b')
-    expect(empty.tilled).toBe(false)
-    const tilled = toggleTilled(empty)
-    expect(soilKind(tilled)).toBe('tilled')
-    expect(toggleTilled(toggleWet(tilled)).wet).toBe(false)
-    const planted = createPlot('c', 'chili', 0)
-    expect(toggleTilled(planted)).toBe(planted)
+    expect(p.tilled).toBe(true)
+    expect(soilKind(p)).toBe('tilled')
+    expect(soilKind({ ...p, wet: true })).toBe('wet')
+    expect(plotVisualKey({ ...p, wet: true })).not.toBe(plotVisualKey(p))
+    expect(soilKind(createPlot('b'))).toBe('dry')
   })
 })
 

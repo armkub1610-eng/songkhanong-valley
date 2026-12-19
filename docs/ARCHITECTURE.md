@@ -71,6 +71,14 @@ assets.missingAssets()    // รายการที่ถูกขอแต่
 - `physics/physics.ts`: รอ `RAPIER.init()` ก่อนเริ่มลูป, capsule + `KinematicCharacterController` (autostep 0.25 ม., snap-to-ground, slide), กลุ่มชน `SOLID` (บังผู้เล่นและกล้อง) กับ `BLOCK` (กันเดินอย่างเดียว: ผิวน้ำ ขอบโซน)
 - `camera/followCamera.ts`: สูตรกล้องต้นฉบับ — ระยะซูม 7.35 (3.4–16), มุมก้มฐาน atan(0.315) ปรับได้ −0.19..+0.91, จุดมองสูง 1.06–1.97, ยิง ray จากจุดมองไปหากล้อง ชนแล้วร่นเข้า 0.25 (ไม่ต่ำกว่า 1)
 
+## อินพุตและ HUD (เฟส 1)
+
+- `input/actions.ts` = action map เดียว: ทุกอุปกรณ์ (touch บนฉาก, ปุ่ม HUD, คีย์บอร์ด, เมาส์, จอยเกม) แปลงเป็น handlers ชุดเดียว (`use`, `tapScene`, `stow`, `run`, `toolNext`, `itemNext`, `openBag/Map/Menu`, `orbit`, `zoom`, `cameraBehind` …) และสถานะ `moveX/moveY` (ขนาดเวกเตอร์ = แรงโยก) — ระบบเกมห้ามฟัง event ของอุปกรณ์เอง
+- `input/gestures.ts` = ตัวรู้จำท่าทาง touch (ไม่แตะ DOM): ฝั่งจอย 45% ของจอ = จอยลอย, อีกฝั่ง = หมุนกล้อง/ซูม/แตะสองครั้ง/แตะของในฉาก
+- `ui/hud.ts` = ปุ่ม 7 ปุ่ม + แถบสถานะ (HARVEST_PLAN 3.0) · `ui/overlays.ts` = กล่องบทพูด แผ่นเมนู/กระเป๋า วงแหวนจอย · `ui/settings.ts` = ค่าตั้งผู้เล่นใน localStorage · `ui/icons.ts` = ไอคอน SVG ชั่วคราว
+- ตัวเลขทั้งหมดของการบังคับอยู่ใน `data/controls.ts`; กติกาแปลงอยู่ใน `sim/farm.ts`; ความเร็วตามแรงโยกใน `sim/movement.ts`
+- ข้อมูลที่ย้ายจากเกมต้นฉบับ: `data/generated/places.json` (สร้างด้วย `scripts/extract-data.mjs`) อ่านผ่าน `data/villagers.ts`
+
 ## ค่าภาพอ้างอิง
 
 ค่าภาพอยู่ใน `src/data/visual.ts` และค่าแสง/น้ำขึ้นลงตามเวลาอยู่ใน `src/data/light.ts` (สูตรใน `sim/daylight.ts`) ตาม Handoff.pdf หน้า 2–3 และ frame loop ของต้นฉบับ (FOV 48, near 0.08, far 150, แสงอาทิตย์ (−12,14,9) เข้ม 2, hemisphere 1.75, เงา PCF 1024 ขอบ ±17 bias −0.0005, หมอก 14–84, ท้องฟ้าทรงกลมรัศมี 100, หญ้า canvas 512 วงรี 6,400 seed 2805, pixel ratio 0.65/1/1.35)

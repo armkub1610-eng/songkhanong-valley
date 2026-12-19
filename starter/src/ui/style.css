@@ -1,144 +1,156 @@
-/* โทน HUD ตามเกมต้นฉบับ (readable/game.css): การ์ดครีมขอบขาวโค้งมน ตัวอักษรเขียวเข้ม */
+/* HUD มือถือ (HARVEST_PLAN 3.0): ปุ่ม 7 ปุ่มชิดขอบ โปร่ง เล็ก พื้นที่รวม ≤ 12% — โทนสีตามเกมต้นฉบับ */
 :root {
   --color-ink: #284737;
   --color-heading: #166758;
-  --color-card: #fff9e7f5;
+  --color-card: #fff9e7;
   --color-card-border: #fffdf3;
   --color-button: #f2e7c9;
   --color-accent: #247963;
   --color-accent-ink: #ffffff;
-  --color-tip: #184e44eb;
+  --color-dark: #184e44;
   --color-label: #fff9e8ec;
-  --shadow-card: 0 5px 0 #61341030, 0 9px 24px #182b4026;
-  --space-1: 3px;
-  --space-2: 7px;
+  --shadow-card: 0 3px 0 #61341030, 0 6px 16px #182b4026;
+  --space-1: 4px;
+  --space-2: 8px;
   --space-3: 12px;
-  --space-4: 19px;
-  --radius-card: 22px;
-  --radius-button: 14px;
-  --edge: 20px;
+  --edge: 12px;
   --font: 'IBM Plex Sans Thai', 'Noto Sans Thai', 'Leelawadee UI', Tahoma, 'Thonburi', sans-serif;
-  --font-size: 16px;
 }
 * { box-sizing: border-box; }
 html, body {
-  margin: 0;
-  height: 100%;
-  overflow: hidden;
-  background: #85dcff;
-  color: var(--color-ink);
-  font: var(--font-size) / 1.55 var(--font);
-  -webkit-text-size-adjust: 100%;
-  overscroll-behavior: none;
-  user-select: none;
-  -webkit-user-select: none;
+  margin: 0; height: 100%; overflow: hidden; background: #85dcff; color: var(--color-ink);
+  font: 16px / 1.5 var(--font); -webkit-text-size-adjust: 100%; overscroll-behavior: none;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none;
 }
 #app { position: fixed; inset: 0; height: 100dvh; }
 #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
 #labels, #hud { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-#boot {
-  position: absolute; inset: 0; display: grid; place-items: center;
-  background: #1c5a45; color: #fff; font-size: 20px; z-index: 20;
+#hud {
+  --btn-scale: 1; --btn-opacity: 0.7; --btn-idle-opacity: 0.35;
+  --use: calc(64px * var(--btn-scale)); --sec: calc(48px * var(--btn-scale)); --top: calc(44px * var(--btn-scale));
+  --gap: 8px;
+  --safe-l: calc(var(--edge) + env(safe-area-inset-left)); --safe-r: calc(var(--edge) + env(safe-area-inset-right));
+  --safe-t: calc(var(--edge) + env(safe-area-inset-top)); --safe-b: calc(var(--edge) + env(safe-area-inset-bottom));
 }
-#boot[hidden], [hidden] { display: none !important; }
+#boot { position: absolute; inset: 0; display: grid; place-items: center; background: #1c5a45; color: #fff; font-size: 20px; z-index: 20; }
+[hidden] { display: none !important; }
 
 .world-label {
-  position: absolute; left: 0; top: 0; white-space: nowrap;
-  padding: 3px 11px; border-radius: 18px;
-  background: var(--color-label); color: var(--color-ink);
-  font-size: 14px; font-weight: 700; line-height: 1.5;
-  box-shadow: 0 2px 0 #61341024;
-  will-change: transform;
+  position: absolute; left: 0; top: 0; white-space: nowrap; padding: 2px 9px; border-radius: 18px;
+  background: var(--color-label); color: var(--color-ink); font-size: 13px; font-weight: 700; line-height: 1.5;
+  box-shadow: 0 2px 0 #61341024; will-change: transform;
 }
-.world-label[data-label^='plot:']:not([data-selected]) { opacity: 0; }
-.world-label[data-selected='1'] { background: var(--color-accent); color: var(--color-accent-ink); }
 
-.hud-status, .hud-menu, .hud-tools, .hud-toast, .hud-debug {
-  position: absolute; pointer-events: auto;
-  background: var(--color-card);
-  border: 3px solid var(--color-card-border);
-  border-radius: var(--radius-card);
-  padding: var(--space-3) var(--space-4);
-  box-shadow: var(--shadow-card);
-}
+/* ---- แถบสถานะ: สูง ≤ 56px กว้าง ≤ 40% ของจอ ---- */
 .hud-status {
-  left: calc(var(--edge) + env(safe-area-inset-left)); top: calc(var(--edge) + env(safe-area-inset-top));
-  white-space: nowrap;
+  position: absolute; left: var(--safe-l); top: var(--safe-t); max-width: 40%; max-height: 56px; overflow: hidden;
+  padding: 5px 10px; border-radius: 14px; background: color-mix(in srgb, var(--color-card) 86%, transparent);
+  border: 2px solid var(--color-card-border); box-shadow: var(--shadow-card);
+  font-size: 12px; line-height: 20px; white-space: nowrap; font-variant-numeric: tabular-nums;
+  transition: opacity 0.3s;
 }
+.hud-status > div { display: flex; align-items: center; gap: 8px; height: 20px; }
 .hud-status b { color: var(--color-heading); }
-.hud-gap { margin-left: 1em; }
-.hud-clock { margin-left: 1em; font-variant-numeric: tabular-nums; }
-.hud-energy { display: flex; align-items: center; gap: 8px; }
-.hud-status small { font-size: 14px; }
-progress { accent-color: #52ab50; height: 14px; width: 115px; }
-.hud-icon { width: 1em; height: 1em; flex: none; vertical-align: -0.12em; }
+.hud-status progress { accent-color: #52ab50; height: 9px; width: 64px; }
+.hud-icon { width: 1em; height: 1em; flex: none; }
 
-.hud-menu {
-  right: calc(var(--edge) + env(safe-area-inset-right)); top: calc(var(--edge) + env(safe-area-inset-top));
-  padding: 6px; display: flex; flex-wrap: nowrap;
+/* ---- ปุ่มกลม ---- */
+.hud-btn {
+  position: absolute; pointer-events: auto; display: grid; place-items: center; padding: 0; margin: 0;
+  border-radius: 50%; border: 2px solid var(--color-card-border); background: var(--color-card); color: var(--color-dark);
+  box-shadow: var(--shadow-card); opacity: var(--btn-opacity); transition: opacity 0.3s, transform 0.08s;
+  cursor: pointer; touch-action: none; font: inherit; -webkit-tap-highlight-color: transparent;
 }
-.hud-tools {
-  left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%);
-  padding: var(--space-2); display: flex; white-space: nowrap;
+.hud-btn .hud-icon { width: 52%; height: 52%; }
+.hud-btn.pressed { transform: scale(0.96); opacity: 1; background: var(--color-accent); color: #fff; }
+.hud-btn:focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; opacity: 1; }
+#hud[data-idle='1'] .hud-btn:not(.pressed) { opacity: var(--btn-idle-opacity); }
+#hud[data-idle='1'] .hud-status { opacity: 0.6; }
+#hud[data-modal='1'] .hud-pad, #hud[data-modal='1'] .hud-top { display: none; }
+
+.hud-top .hud-btn { width: var(--top); height: var(--top); top: var(--safe-t); }
+[data-testid='btn-menu'] { right: var(--safe-r); }
+[data-testid='btn-map'] { right: calc(var(--safe-r) + var(--top) + var(--gap)); }
+[data-testid='btn-bag'] { right: calc(var(--safe-r) + (var(--top) + var(--gap)) * 2); }
+
+/* มุมขวาล่าง: ใช้ (หลัก) · เก็บอยู่ซ้าย · สลับเครื่องมือ/ของโค้งอยู่เหนือ */
+[data-testid='btn-use'] { width: var(--use); height: var(--use); right: var(--safe-r); bottom: var(--safe-b); background: var(--color-accent); color: #fff; }
+[data-testid='btn-stow'] { width: var(--sec); height: var(--sec); right: calc(var(--safe-r) + var(--use) + var(--gap)); bottom: var(--safe-b); }
+[data-testid='btn-tool'] { width: var(--sec); height: var(--sec); right: calc(var(--safe-r) + (var(--use) - var(--sec)) / 2); bottom: calc(var(--safe-b) + var(--use) + var(--gap)); }
+[data-testid='btn-item'] { width: var(--sec); height: var(--sec); right: calc(var(--safe-r) + var(--use) + var(--gap)); bottom: calc(var(--safe-b) + var(--sec) + var(--gap)); }
+
+/* สลับมือ: ปุ่มล่างย้ายไปซ้าย (จอยไปขวา) */
+#hud[data-hand='left'] [data-testid='btn-use'] { right: auto; left: var(--safe-l); }
+#hud[data-hand='left'] [data-testid='btn-stow'] { right: auto; left: calc(var(--safe-l) + var(--use) + var(--gap)); }
+#hud[data-hand='left'] [data-testid='btn-tool'] { right: auto; left: calc(var(--safe-l) + (var(--use) - var(--sec)) / 2); }
+#hud[data-hand='left'] [data-testid='btn-item'] { right: auto; left: calc(var(--safe-l) + var(--use) + var(--gap)); }
+
+/* ---- วงล้อเลือก ---- */
+.hud-wheel {
+  position: absolute; right: var(--safe-r); pointer-events: auto; display: flex; flex-direction: column; gap: 6px;
+  padding: 8px; border-radius: 16px; background: var(--color-card); border: 2px solid var(--color-card-border); box-shadow: var(--shadow-card);
 }
-.hud-tip {
-  position: absolute; left: 50%; bottom: calc(94px + env(safe-area-inset-bottom)); transform: translateX(-50%);
-  pointer-events: auto; white-space: nowrap;
+.hud-wheel[data-side='left'] { right: auto; left: var(--safe-l); }
+.hud-wheel-item {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; min-width: 120px; padding: 0 12px;
+  border: none; border-radius: 12px; background: var(--color-button); color: var(--color-ink); font: inherit; font-weight: 700; cursor: pointer;
 }
-.hud-tip button { background: var(--color-tip); color: #fff; border: 2px solid #fff; }
-.hud-toast { left: 50%; top: 22%; transform: translateX(-50%); pointer-events: none; white-space: nowrap; }
-.hud-lens {
-  position: absolute; pointer-events: auto;
-  right: calc(var(--edge) + env(safe-area-inset-right)); bottom: calc(22px + env(safe-area-inset-bottom));
-  display: flex; align-items: center; padding: 4px;
-  background: var(--color-tip); border-radius: 999px; color: #fff;
+.hud-wheel-item .hud-icon { width: 20px; height: 20px; }
+
+/* ---- จอยลอย ---- */
+.hud-stick {
+  position: absolute; left: 0; top: 0; width: var(--stick-size); height: var(--stick-size); border-radius: 50%;
+  border: 2px solid #fff; background: #ffffff55; opacity: 0; transition: opacity var(--stick-fade); will-change: transform, opacity;
 }
-.hud-lens button { color: var(--color-ink); justify-content: center; border-radius: 999px; min-width: 40px; padding: 4px 0; font-size: 20px; line-height: 1.3; }
-.hud-lens output { min-width: 3.2em; text-align: center; font-variant-numeric: tabular-nums; }
+.hud-stick[data-active='1'] { opacity: var(--stick-opacity); transition: none; }
+.hud-stick-knob { position: absolute; left: 50%; top: 50%; width: 40%; height: 40%; margin: -20% 0 0 -20%; border-radius: 50%; background: #fff; }
+
+/* ---- ข้อความแจ้ง บทสนทนา แผ่นเมนู ---- */
+.hud-toast {
+  position: absolute; left: 50%; top: calc(var(--safe-t) + 64px); transform: translateX(-50%); max-width: 80%;
+  padding: 4px 14px; border-radius: 999px; background: var(--color-dark); color: #fff; font-size: 14px; white-space: nowrap; pointer-events: none;
+}
+.hud-dialogue {
+  position: absolute; left: 50%; bottom: var(--safe-b); transform: translateX(-50%); width: min(560px, calc(100% - 24px));
+  min-height: 92px; padding: 10px 16px 14px; border-radius: 18px; pointer-events: auto; cursor: pointer;
+  background: var(--color-card); border: 3px solid var(--color-card-border); box-shadow: var(--shadow-card);
+}
+.hud-dialogue b { color: var(--color-heading); margin-right: 8px; }
+.hud-dialogue small { font-size: 12px; opacity: 0.8; }
+.hud-dialogue p { margin: 4px 0 0; font-size: 16px; line-height: 1.5; min-height: 48px; }
+.hud-dialogue-more { position: absolute; right: 14px; bottom: 6px; color: var(--color-accent); }
+.hud-backdrop { position: absolute; inset: 0; display: grid; place-items: center; background: #143c4055; pointer-events: auto; }
+.hud-panel {
+  width: min(440px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; padding: 14px 16px;
+  border-radius: 20px; background: var(--color-card); border: 3px solid var(--color-card-border); box-shadow: var(--shadow-card);
+}
+.hud-panel h2 { margin: 0 0 8px; font-size: 18px; color: var(--color-heading); }
+.hud-panel h3 { margin: 10px 0 4px; font-size: 14px; }
+.hud-panel-body { display: grid; gap: 6px; }
+.hud-panel-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.hud-panel button, .hud-chip {
+  min-height: 48px; min-width: 48px; padding: 0 14px; border: none; border-radius: 14px; background: var(--color-button);
+  color: var(--color-ink); font: inherit; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.hud-panel button[aria-pressed='true'] { background: var(--color-accent); color: #fff; }
+.hud-panel button:focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; }
+.hud-panel label { display: flex; align-items: center; gap: 10px; min-height: 48px; font-size: 16px; }
+.hud-panel input[type='checkbox'] { width: 24px; height: 24px; }
+.hud-panel input[type='range'] { flex: 1; min-height: 32px; }
+[data-testid='panel-close'] { margin-top: 10px; width: 100%; justify-content: center; }
+
 .hud-debug {
-  left: calc(var(--edge) + env(safe-area-inset-left)); bottom: calc(18px + env(safe-area-inset-bottom));
-  display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: center;
-  width: 250px; padding: 8px 12px; font-size: 13px; border-radius: 16px;
+  position: absolute; left: var(--safe-l); bottom: var(--safe-b); pointer-events: auto; display: grid; grid-template-columns: auto 1fr;
+  gap: 2px 8px; align-items: center; width: 210px; padding: 6px 10px; font-size: 12px; border-radius: 12px;
+  background: var(--color-card); border: 2px solid var(--color-card-border);
 }
-.hud-debug input[type='range'] { width: 100%; }
-.hud-debug select { padding: 3px 8px; }
-.hud-stats { grid-column: 1 / -1; font-size: 12px; opacity: 0.8; font-variant-numeric: tabular-nums; }
+.hud-debug input, .hud-debug select { font: inherit; width: 100%; }
+.hud-stats { grid-column: 1 / -1; font-size: 11px; opacity: 0.8; font-variant-numeric: tabular-nums; }
 
-button, select, input {
-  font: inherit; color: inherit;
-  border: none; border-radius: var(--radius-button);
-  background: var(--color-button);
-  padding: 8px 13px; margin: var(--space-1);
-  touch-action: manipulation;
+/* แนวตั้ง: ผังเดิม ปุ่มรองย่อเป็น 44px แถบสถานะสองบรรทัดแคบ */
+@media (orientation: portrait) {
+  #hud { --sec: calc(44px * var(--btn-scale)); }
+  .hud-status [data-testid='zone'], .hud-status [data-testid='tide'] { display: none; }
+  .hud-status progress { width: 44px; }
 }
-button { cursor: pointer; font-weight: 700; display: inline-flex; align-items: center; gap: 0.35em; white-space: nowrap; }
-button:hover, button:focus-visible, button.on { background: var(--color-accent); color: var(--color-accent-ink); }
-button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; }
-button:active { transform: scale(0.96); }
-button:disabled { opacity: 0.48; cursor: default; }
-kbd { font: inherit; }
-
-/* จอเล็ก (มือถือ): ย่อระยะและตัวอักษร ซ่อนปุ่มลัดคีย์บอร์ด — เฟส 1 จะจัด HUD มือถือเต็มรูปแบบ */
-@media (max-width: 900px), (max-height: 480px) {
-  :root { --edge: 8px; --font-size: 13px; --radius-card: 16px; --space-4: 11px; --space-3: 6px; }
-  .hud-status small { font-size: 12px; }
-  .hud-menu { padding: 3px; }
-  .hud-menu kbd, .hud-tools kbd { display: none; }
-  button { padding: 6px 9px; margin: 2px; min-height: 34px; }
-  .hud-tools { bottom: calc(6px + env(safe-area-inset-bottom)); padding: 3px; }
-  .hud-tip { bottom: calc(58px + env(safe-area-inset-bottom)); }
-  .hud-lens { bottom: calc(8px + env(safe-area-inset-bottom)); }
-  .hud-lens button { min-width: 34px; }
-  .hud-debug { bottom: calc(58px + env(safe-area-inset-bottom)); width: 210px; }
-  progress { width: 84px; height: 11px; }
-}
-/* จอแนวตั้งแคบ: เมนูเหลือเฉพาะแผนที่กับเมนู, แว่นซูมขึ้นไปเหนือแถบเครื่องมือ */
-@media (max-width: 520px) {
-  .hud-menu { top: auto; bottom: calc(112px + env(safe-area-inset-bottom)); right: calc(var(--edge) + env(safe-area-inset-right)); flex-direction: column; }
-  .hud-menu button:not([data-menu='map']):not([data-menu='menu']) { display: none; }
-  .hud-tools { max-width: calc(100vw - 12px); flex-wrap: wrap; justify-content: center; white-space: normal; }
-  .hud-lens { bottom: calc(112px + env(safe-area-inset-bottom)); right: auto; left: calc(var(--edge) + env(safe-area-inset-left)); }
-  .hud-tip { bottom: calc(112px + env(safe-area-inset-bottom)); }
-  .hud-debug { bottom: auto; top: 118px; }
-}
-@media (prefers-reduced-motion: reduce) { button:active { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hud-btn { transition: none; } .hud-btn.pressed { transform: none; } }
