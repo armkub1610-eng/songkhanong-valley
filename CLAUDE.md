@@ -1,6 +1,6 @@
 # Songkhanong Valley | Claude Code handoff
 
-Build a maintainable 3D garden starter in a new starter/ directory. Preserve dist/, readable/ and .openai/hosting.json. Do not publish. Use the supplied game as a reference for the rendering techniques. Make an original demo scene. Work locally, install dependencies, build, run and report checks. Keep Thai UI.
+Build a maintainable 3D garden starter in a new starter/ directory. Preserve dist/, readable/ and .openai/hosting.json. Do not publish (exception, approved by the owner on 19 Dec 2026: the test build of starter/ is published automatically to GitHub Pages by .github/workflows/pages.yml when work is merged into main; Claude Code sessions must not deploy anywhere themselves). Use the supplied game as a reference for the rendering techniques. Make an original demo scene. Work locally, install dependencies, build, run and report checks. Keep Thai UI.
 
 ## Provenance and local run
 https://songkhanong-valley.mascot3.chatgpt.site
