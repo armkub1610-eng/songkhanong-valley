@@ -1,12 +1,22 @@
-// @ts-nocheck
+﻿// @ts-nocheck
 /* eslint-disable */
 // ฉากสวนกลางของเกมต้นฉบับ: พื้นหญ้า คลอง บ้านปู่ ต้นไม้ ดอกไม้ รั้ว ท่าน้ำ กอบัว เป็ด ฉากหลัง
 // ย้ายแบบกลไกจาก readable/game.mjs บรรทัด 24108–24553 ด้วย scripts/port-legacy.mjs — ตัวเลขทุกตัวคงตามต้นฉบับ
 // ชื่อตัวแปรภายในยังสั้นตามต้นฉบับ แก้เฉพาะเมื่อจำเป็น ชิ้นนี้เป็นตัวแทนชั่วคราวจนกว่า models/ จะเข้าสไตล์เดียวกัน
 import * as THREE from 'three'
-import { part, leafGeometry, leafMaterial, contactShadow, grassTexture, mergeGeometries, bakeGroup } from './kit'
+import { part, leafGeometry, leafMaterial, contactShadow, grassTexture, mergeGeometries, bakeGroup, setSceneClearing, isCleared } from './kit'
+import { FARM_BOUNDS } from '../../art/farm/layout'
+import { buildFieldLand } from '../../art/farm/field'
+
+// ลานไร่ 36×28 ช่อง (HARVEST_PLAN 6.1): ของประดับของฉากต้นฉบับที่ตกในลานถูกเคลียร์ออก (กอหญ้า ดอกหญ้า ใบกล้วยห้อย มะม่วงข้างคอก กอใบเตี้ย)
+// คอกริมสวนย้ายขึ้นไปทางเหนือ บ่อปลาและท่าตกปลาอยู่ที่เดิม
+const FIELD_CLEARING = { ...FARM_BOUNDS, treeFromY: 1.2, treeMargin: 3, keepLargerThan: 18 }
+/** ระยะย้ายคอกริมสวนออกจากลานไร่ */
+const RANCH_SHIFT = { x: -1.5, z: -13.5 }
 
 export function buildGardenScene(scene) {
+setSceneClearing(FIELD_CLEARING)
+scene.add(buildFieldLand())
 const staticGroup = new THREE.Group(),
   addStatic = part.bind(null, staticGroup),
   WOOD_LIGHT = 10047533,
@@ -439,7 +449,7 @@ for (let g = 0; g < 140; g++) {
   let A = rand() * 13 - 7,
     I = -6 - rand() * 2,
     C = new THREE.Mesh(leafGeometry(0.12, 0.38, 0.74, 0.45, g % 2 ? 6667323 : 8567840), leafMaterial);
-  (C.position.set(I, 0, A), (C.rotation.y = rand() * 6), scene.add(C));
+  (C.position.set(I, 0, A), (C.rotation.y = rand() * 6), isCleared(I, 0, A) || scene.add(C));
 }
 const staticGeometries = staticGroup.children.map((g) => {
     let A = g;
@@ -453,6 +463,7 @@ const staticGeometries = staticGroup.children.map((g) => {
   staticMesh = new THREE.Mesh(mergeGeometries(staticGeometries), new THREE.MeshLambertMaterial({ vertexColors: !0 }));
 staticMesh.castShadow = staticMesh.receiveShadow = !0;
 scene.add(staticMesh);
+setSceneClearing(null)
 return { lawn, lawnStrip, river, riverTime, staticMesh, plankMaterial, gateBoard, houseShadow }
 }
 
@@ -461,19 +472,25 @@ export function buildRanchScenery(scene) {
   const g = new THREE.Group(),
     A = part.bind(null, g);
   scene.add(g);
+  // รั้ว โรงเรือน กองฟาง อยู่ในกลุ่มย่อยที่ย้ายออกจากลานไร่ (บ่อปลาด้านล่างอยู่ที่เดิม)
+  const ranch = new THREE.Group(),
+    R = part.bind(null, ranch);
+  ranch.position.set(RANCH_SHIFT.x, 0, RANCH_SHIFT.z);
+  g.add(ranch);
   for (let Q of [-9.6, -7, -4, -1])
-    if ((A(8732706, Q, 0.49, 11.7, 0.21, 1.15, 0.21), Q !== -1))
+    if ((R(8732706, Q, 0.49, 11.7, 0.21, 1.15, 0.21), Q !== -1))
       for (let E of [0.36, 0.83])
-        A(13599300, Q + 1.43, E, 11.7, 2.96, 0.13, 0.11);
-  A(11751215, -11.44, 1.16, 8, 3.28, 2.35, 5);
+        R(13599300, Q + 1.43, E, 11.7, 2.96, 0.13, 0.11);
+  R(11751215, -11.44, 1.16, 8, 3.28, 2.35, 5);
   for (let Q of [-1, 1])
-    ((A(2516062, -11.44 + Q * 0.98, 2.68, 8, 2.33, 0.17, 5.68).rotation.z =
+    ((R(2516062, -11.44 + Q * 0.98, 2.68, 8, 2.33, 0.17, 5.68).rotation.z =
       -Q * 0.39),
-      A(16765846, -9.76, 1.15, 8 + Q * 1.04, 0.17, 2.28, 0.14));
-  (A(4793643, -9.78, 0.98, 8, 0.16, 1.96, 1.96),
-    A(16765846, -9.72, 2.08, 8, 0.14, 0.18, 4.99));
+      R(16765846, -9.76, 1.15, 8 + Q * 1.04, 0.17, 2.28, 0.14));
+  (R(4793643, -9.78, 0.98, 8, 0.16, 1.96, 1.96),
+    R(16765846, -9.72, 2.08, 8, 0.14, 0.18, 4.99));
   for (let Q = 0; Q < 4; Q++)
-    A(15314744, -9.34, 0.32, 9.8 + 0.44 * Q, 0.74, 0.66, 0.41, 2);
+    R(15314744, -9.34, 0.32, 9.8 + 0.44 * Q, 0.74, 0.66, 0.41, 2);
+  bakeGroup(ranch);
   A(4499904, 0.6, 0.016, 9.65, 2.95, 0.084, 2.56, 1);
   for (let Q = 0; Q < 24; Q++)
     A(

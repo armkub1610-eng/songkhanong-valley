@@ -210,6 +210,32 @@ export function withCharacterLod<T>(build: () => T): T {
 export function withFarLod<T>(build: () => T): T {
   return withLod(LOD_FAR, build)
 }
+/** พื้นที่ที่ต้องโล่ง (ลานไร่): ชิ้นประดับของฉากที่ตกในกรอบนี้จะไม่ถูกใส่ลงฉาก */
+export interface SceneClearing {
+  minX: number
+  maxX: number
+  minZ: number
+  maxZ: number
+  /** ชิ้นที่อยู่สูงกว่านี้ (ต้นไม้ พุ่มใบ) ใช้กรอบที่ขยายออก treeMargin เพื่อไม่ให้เหลือพุ่มลอยครึ่งต้น */
+  treeFromY: number
+  treeMargin: number
+  /** ชิ้นใหญ่กว่านี้ (พื้นดิน ผืนน้ำ) ไม่ถูกเคลียร์ */
+  keepLargerThan: number
+}
+let clearing: SceneClearing | null = null
+
+/** ตั้ง/ยกเลิกพื้นที่เคลียร์ระหว่างสร้างฉาก (ใช้ใน gardenScene.generated.ts) */
+export function setSceneClearing(area: SceneClearing | null): void {
+  clearing = area
+}
+
+/** จุด (x, y, z) อยู่ในพื้นที่ที่ต้องโล่งไหม */
+export function isCleared(x: number, y: number, z: number): boolean {
+  if (!clearing) return false
+  const m = y >= clearing.treeFromY ? clearing.treeMargin : 0
+  return x > clearing.minX - m && x < clearing.maxX + m && z > clearing.minZ - m && z < clearing.maxZ + m
+}
+
 /** โรงงาน mesh ของต้นฉบับ: กล่อง/ทรงกลม/ทรงกระบอกหน่วยเดียว ปรับตำแหน่งและสเกลทีละชิ้น วัสดุ Lambert เก็บตามสี */
 export function part(
   parent: THREE.Object3D,
@@ -229,7 +255,15 @@ export function part(
   mesh.scale.set(sx, sy, sz)
   mesh.castShadow = mesh.receiveShadow = true
   // ฉากไกล: ชิ้นจิ๋วสร้างไว้ให้โค้ดเรียกต่อได้ แต่ไม่ใส่ในฉาก
-  if (lodMode !== LOD_FAR || Math.max(sx, sy, sz) > LOD_SIZE.farSkip) parent.add(mesh)
+  // ชิ้นยาว (ร่องน้ำ รั้ว) ดูทั้งแนวของชิ้น ไม่ใช่แค่จุดกลาง: ถ้าพาดเข้าพื้นที่เคลียร์ก็ไม่ใส่
+  const long = Math.max(sx, sz) > 4
+  const cleared =
+    clearing !== null &&
+    Math.max(sx, sz) <= clearing.keepLargerThan &&
+    (long
+      ? x + sx / 2 > clearing.minX && x - sx / 2 < clearing.maxX && z + sz / 2 > clearing.minZ && z - sz / 2 < clearing.maxZ
+      : isCleared(x, y, z))
+  if (!cleared && (lodMode !== LOD_FAR || Math.max(sx, sy, sz) > LOD_SIZE.farSkip)) parent.add(mesh)
   return mesh
 }
 

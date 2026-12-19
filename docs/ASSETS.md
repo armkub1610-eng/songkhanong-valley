@@ -399,7 +399,11 @@
 | nature | bush | พุ่มไม้ | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
 | nature | grass | หญ้าเลี้ยงสัตว์ | stage 1–3 | models/nature.mjs | ยังไม่ทำ |
 | nature | lotus | กอบัว | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
-| nature | rock | หิน | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
+| nature | rock | หิน | spring/summer/autumn/winter | starter/src/art/models/nature.ts | เสร็จ |
+| nature | weed | วัชพืช | variant | starter/src/art/models/nature.ts | เสร็จ |
+| nature | twig | กิ่งไม้ | variant | starter/src/art/models/nature.ts | เสร็จ |
+| nature | stump | ตอไม้ | variant | starter/src/art/models/nature.ts | เสร็จ |
+| nature | boulder | ก้อนหินใหญ่ | variant | starter/src/art/models/nature.ts | เสร็จ |
 | forage | shoot | หน่อไม้ | — | models/nature.mjs | ยังไม่ทำ |
 | forage | mushroom | เห็ด | — | models/nature.mjs | ยังไม่ทำ |
 | forage | berries | ผลไม้ป่า | — | models/nature.mjs | ยังไม่ทำ |

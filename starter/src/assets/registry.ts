@@ -12,8 +12,10 @@ import {
   type PlaceholderSpec,
 } from '../data/assets'
 import { artModules } from '../art/models'
+import { buildFieldLand, createFieldView } from '../art/farm/field'
+import * as farmLayout from '../art/farm/layout'
 import { renderIcon } from './icons'
-import { portraitIds, portraitUrl, type Expression } from './portraits'
+import { portraitIds, portraitUrl, VALLEY_MAP, type Expression } from './portraits'
 import { animateLegacy, carryLegacy, disposeLegacy, holdLegacy, legacyAvailable, makeLegacy, poseUpperBodyLegacy } from './legacy'
 
 export type AssetOptions = Record<string, string | number | boolean>
@@ -99,6 +101,13 @@ function noteMissing(category: string, id: string, options: AssetOptions, reason
   else missing.set(key, { category, id, options: opt, reason, count: 1 })
 }
 
+let placeholderLabels = false
+
+/** เปิด/ปิดป้ายชื่อ id บนกล่องชั่วคราว (ค่าตั้งต้นปิด; ฉากตรวจชิ้นงานเปิดเพื่อดูว่าชิ้นไหนยังไม่มีของจริง) */
+export function showPlaceholderLabels(on: boolean): void {
+  placeholderLabels = on
+}
+
 function labelTexture(text: string): THREE.Texture | null {
   if (typeof document === 'undefined') return null
   let tex = labelCache.get(text)
@@ -135,7 +144,8 @@ function makePlaceholder(category: string, id: string, label?: string): THREE.Gr
   box.position.y = h / 2
   box.castShadow = box.receiveShadow = true
   root.add(box)
-  const tex = labelTexture(label ?? `${category}/${id}`)
+  // ป้ายชื่อ id บนกล่องชั่วคราวแสดงเฉพาะเมื่อเปิดไว้ (ฉากตรวจ/ดีบัก) — ฉากเล่นจริงไม่มีป้าย
+  const tex = placeholderLabels ? labelTexture(label ?? `${category}/${id}`) : null
   if (tex) {
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }))
     const sw = Math.max(0.9, Math.min(2.2, w * 1.1))
@@ -243,10 +253,27 @@ export function portrait(id: string, expression: Expression = 'normal'): string 
   return portraitUrl(id, expression)
 }
 
+/** ภาพแผนที่ทั้งเมืองสำหรับหน้าแผนที่ (ปุ่มแผนที่): { url, aspect } — ภาพ 2D ของ GPT ที่ผ่านการตรวจแล้ว */
+export function mapImage(): { url: string; aspect: number } {
+  return VALLEY_MAP
+}
+
 /** id ตัวละครที่มีรูปหน้า 2D แล้ว */
 export function portraits(): string[] {
   return portraitIds()
 }
+
+export type { CropStage, Debris, FieldCell, FieldStats, FieldView, Ground } from '../art/farm/field'
+
+/**
+ * ลานไร่ของโซน A (HARVEST_PLAN 6.1): ผังและตัววาดแบบ InstancedMesh
+ *   farm.layout            ข้อมูลผัง: FARM (จุดเริ่ม 36×28 ช่อง คูน้ำ ผืน 6×6 วันแรก), FARM_PLOTS, FARM_BRIDGES, FARM_BOUNDS,
+ *                          isTillable(col,row), isWalkable(col,row), cellAt(x,z), cellCenter(col,row), cellIndex(col,row), plotOf, isStarterCell
+ *   farm.createFieldView() ตัววาดช่องดิน เศษซาก และพืชทั้งไร่: view.set(index, { ground, debris, crop }) แล้ว view.update({ x, z ของผู้เล่น })
+ *                          ใส่ view.root ลงฉากครั้งเดียว; view.stats() คืน draw calls / สามเหลี่ยมของไร่
+ *   farm.buildLand()       ผืนดิน สะพาน กก (ฉาก legacy-garden ใส่ให้แล้ว ไม่ต้องเรียกซ้ำ)
+ */
+export const farm = { layout: farmLayout, createFieldView, buildLand: buildFieldLand }
 
 const iconCache = new Map<string, string>()
 /** หมวดที่เป็นของมีด้าม: ไอคอนเอียงทแยงแบบเครื่องมือ */
