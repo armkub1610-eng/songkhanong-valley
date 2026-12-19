@@ -1,4 +1,4 @@
-# บัญชีภาพและเสียง • ทรงคนอง Valley
+﻿# บัญชีภาพและเสียง • ทรงคนอง Valley
 
 อิง HARVEST_PLAN สาขา docs/harvest-plan 5343d30 ขอบเขต id ต่อโมดูล ใช้หมวดร่วมกับ id เสมอ รายชื่อปลา อาหาร และสีที่แผนเว้นไว้เป็นข้อเสนอของชุดนี้ ชาวบ้านเดิม 48 รวมร่างคนของหยดฝน แยกภูตออกจากร่างคน และเพิ่มเจ้าของร้านกับหลวงตา รหัสโซนคงตามข้อกำหนดแผนที่
 
@@ -29,6 +29,9 @@
 | flowers | spinach | ผักโขม | stage=ripe/seedling/young/growing/spent | models/flowers.mjs | เสร็จ |
 | flowers | fodder | หญ้าเลี้ยงสัตว์ | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
 | flowers | kumquat | ส้มจี๊ด | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
+| flowers | jasmine | มะลิ | stage=ripe/seedling/young/growing/regrowth/spent | starter/src/art/models/flowers.ts | เสร็จ |
+| flowers | cassiaflower | ดอกคูน | stage=ripe/seedling/young/growing/regrowth/spent | starter/src/art/models/flowers.ts | เสร็จ |
+| flowers | bouquet | ช่อดอกไม้ | — | starter/src/art/models/flowers.ts | เสร็จ |
 | flowers | jasmine | มะลิ | stage 1–4 · เก็บซ้ำ | starter/src/art/models/flowers.ts | ยังไม่ทำ |
 | flowers | cassia-bloom | ดอกคูน (ช่อร่วงใต้ต้นคูนใหญ่) | — | starter/src/art/models/flowers.ts | ยังไม่ทำ |
 | flowers | bouquet | ช่อดอกไม้ | ผสม 3 ดอก | starter/src/art/models/flowers.ts | ยังไม่ทำ |
@@ -184,6 +187,7 @@
 | characters | mai | ไหม | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
 | characters | tham | หมอธาม | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | เสร็จ |
 | characters | ing | อิง | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | เสร็จ |
+| characters | rin | หมอริน | outfit=work (ชุดอื่นยังไม่ทำ) | starter/src/art/models/characters.ts | เสร็จ (ชุดทำงาน) |
 | characters | khun | ขุน | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
 | characters | pim | พิม | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
 | characters | chai | ชัย | hair/skin/color/accessory | models/characters.mjs | เสร็จ |

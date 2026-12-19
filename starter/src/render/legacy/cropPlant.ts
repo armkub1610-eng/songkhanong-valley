@@ -1,6 +1,6 @@
-// ต้นพืชในแปลงแบบต้นฉบับ (readable/game.mjs 34447–34515): พริก มะเขือ ตะไคร้
+﻿// ต้นพืชในแปลงแบบต้นฉบับ (readable/game.mjs 34447–34515): พริก มะเขือ ตะไคร้
 import * as THREE from 'three'
-import { bakeGroup, cropFruitMaterials, cropFruits, cropLeaves, leafMaterial, mergeByMaterial, part } from './kit'
+import { bakeGroup, cropFruitMaterials, cropFruits, cropLeaves, leafMaterial, mergeByMaterial, part, withSmallPartLod } from './kit'
 
 export const LEGACY_CROPS = ['chili', 'eggplant', 'lemongrass'] as const
 const STAGE_SCALE = [0.22, 0.5, 0.76, 1]
@@ -26,7 +26,8 @@ export function buildCropPlant(crop: number, stage: number, variant = 0): THREE.
         fruit.rotation.z = i * 0.35 + 0.14
         fruit.castShadow = true
         plant.add(fruit)
-        part(plant, 3834915, fruit.position.x - i * 0.04, fruit.position.y + 0.173, fruit.position.z, 0.19, 0.116, 0.18, 1)
+        // ขั้วผลเป็นชิ้นจิ๋ว ใช้รูปทรงสามเหลี่ยมน้อยแบบชิ้นเล็กของฉาก
+        withSmallPartLod(() => part(plant, 3834915, fruit.position.x - i * 0.04, fruit.position.y + 0.173, fruit.position.z, 0.19, 0.116, 0.18, 1))
       }
   }
   // รวมใบ ผล และก้าน ให้เหลือไม่เกิน 3 mesh ต่อแปลง

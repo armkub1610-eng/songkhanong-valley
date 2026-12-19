@@ -49,7 +49,7 @@ const ringGeometry = new Map<string, THREE.TorusGeometry>()
 function ring(parent: THREE.Object3D, color: number, x: number, y: number, z: number, radius: number, tube: number, tiltX = 0, tiltY = 0): THREE.Mesh {
   const key = radius + "/" + tube
   let geometry = ringGeometry.get(key)
-  if (!geometry) ringGeometry.set(key, (geometry = new THREE.TorusGeometry(radius, tube, 5, 14)))
+  if (!geometry) ringGeometry.set(key, (geometry = new THREE.TorusGeometry(radius, tube, 4, 10)))
   const mesh = new THREE.Mesh(geometry, lambert(color))
   mesh.position.set(x, y, z)
   mesh.rotation.set(tiltX, tiltY, 0)
@@ -76,7 +76,7 @@ function buildBase(look: Look): CharacterRig {
     legs.push(leg)
     part(leg, look.trousers ?? SKIN, 0, -0.34, 0, look.trousers ? 0.26 : 0.18, 0.44, look.trousers ? 0.27 : 0.18, BALL_MID)
     part(leg, look.trousers ?? SHORTS, 0, -0.16, 0, 0.314, 0.52, 0.335, BALL_MID)
-    part(leg, SHOE, 0, -0.52, 0.05, 0.23, 0.15, 0.36, BALL_MID)
+    part(leg, SHOE, 0, -0.52, 0.05, 0.23, 0.15, 0.36, BALL_LOW)
 
     const arm = new THREE.Group()
     arm.position.set(side * 0.33, 1, 0)
@@ -86,7 +86,7 @@ function buildBase(look: Look): CharacterRig {
     part(arm, SKIN, 0, -0.33, 0.02, 0.17, 0.32, 0.19, BALL_MID)
   }
 
-  body(look.shirt, 0, 0.85, 0, 0.65, 0.7, 0.49, BALL)
+  body(look.shirt, 0, 0.85, 0, 0.65, 0.7, 0.49, look.longSleeves ? BALL_MID : BALL) // ใต้เสื้อคลุม/แจ็กเก็ตใช้ทรงหยาบได้
 
   onHead(SKIN, 0, 1.43, 0, 0.91, 0.84, 0.82, BALL)
   onHead(look.hair, 0, 1.55, -0.09, 0.99, 0.86, 0.84, look.hatted ? BALL_MID : BALL) // ผมครอบหัว (ใต้หมวกใช้ทรงหยาบได้)
@@ -113,7 +113,7 @@ function buildBase(look: Look): CharacterRig {
   if (look.hairStyle === 'pigtails')
     for (const side of [-1, 1]) {
       onHead(h, side * 0.5, 1.22, -0.1, 0.26, 0.5, 0.26, BALL_MID).rotation.z = side * 0.3
-      onHead(0xe5533c, side * 0.47, 1.42, -0.08, 0.16, 0.1, 0.16, BALL_MID)
+      onHead(0xe5533c, side * 0.47, 1.42, -0.08, 0.16, 0.1, 0.16, BALL_LOW)
     }
   if (look.hairStyle === 'short') onHead(h, 0, 1.42, -0.34, 0.8, 0.5, 0.4, BALL_MID)
 
@@ -125,7 +125,7 @@ function buildBase(look: Look): CharacterRig {
 const boots = (rig: CharacterRig, color: number) =>
   rig.legs.forEach((leg) => {
     part(leg, color, 0, -0.42, 0, 0.27, 0.26, 0.29, POST)
-    part(leg, color, 0, -0.52, 0.06, 0.27, 0.17, 0.4, BALL_MID)
+    part(leg, color, 0, -0.52, 0.06, 0.27, 0.17, 0.4, BALL_LOW)
   })
 const sleeves = (rig: CharacterRig, color: number, length = 0.5) =>
   rig.arms.forEach((arm) => part(arm, color, 0, -0.05 - length / 2, 0.01, 0.25, length, 0.27, BALL_MID))
@@ -188,8 +188,8 @@ function radioHost(rig: CharacterRig) {
   rig.arms.forEach((arm) => part(arm, 0xffd447, 0, -0.3, 0.01, 0.26, 0.06, 0.28, POST))
   ring(rig.root, 0x20232b, 0, 1.13, 0, 0.3, 0.045, Math.PI / 2) // หูฟังคล้องคอ
   for (const side of [-1, 1]) {
-    rig.body(0x20232b, side * 0.3, 1.1, 0.1, 0.22, 0.26, 0.16, BALL_MID)
-    rig.body(0x36d6c3, side * 0.3, 1.1, 0.17, 0.13, 0.15, 0.05, BALL_MID)
+    rig.body(0x20232b, side * 0.3, 1.1, 0.1, 0.22, 0.26, 0.16, BALL_LOW)
+    rig.body(0x36d6c3, side * 0.3, 1.1, 0.17, 0.13, 0.15, 0.05, BALL_LOW)
     ring(rig.head, 0xffd447, side * 0.47, 0.06, 0.02, 0.07, 0.015, 0, Math.PI / 2) // ต่างหูห่วง
   }
   boots(rig, 0x1f1a24)
@@ -198,7 +198,7 @@ function radioHost(rig: CharacterRig) {
 /** บัวผัน คนเลี้ยงม้า: หมวกฟาง เสื้อลายสก๊อตพับแขน เอี๊ยมยีนส์ รองเท้าบูตยาง ผ้าพันคอ */
 function rancher(rig: CharacterRig) {
   rig.onHead(0xffc245, 0, 1.83, 0, 1.48, 0.11, 1.42, POST) // ปีกหมวกฟาง (ขนาดเดียวกับหมวกผู้เล่นต้นฉบับ)
-  rig.onHead(0xffbe44, 0, 1.98, 0, 0.94, 0.43, 0.93, BALL)
+  rig.onHead(0xffbe44, 0, 1.98, 0, 0.94, 0.43, 0.93, BALL_MID)
   rig.onHead(0x8a5a2b, 0, 1.93, 0, 0.92, 0.114, 0.91, POST)
   for (const y of [0.98, 0.84]) rig.body(0x7c1f24, 0, y, 0, 0.67, 0.035, 0.51, POST) // ลายสก๊อตแนวนอน
   for (const x of [-0.2, 0.2]) rig.body(0x7c1f24, x, 0.9, 0.2, 0.035, 0.4, 0.06)
@@ -232,9 +232,9 @@ function soilScientist(rig: CharacterRig) {
 /** ผู้เล่นของต้นฉบับ: หมวกสานปีกกว้างผูกโบว์ส้ม เสื้อเขียวน้ำทะเล เข็มขัดกระเป๋าเครื่องมือ (มือเปล่า) */
 function farmer(rig: CharacterRig, look: Look) {
   rig.onHead(0xffc245, 0, 1.83, 0, 1.48, 0.11, 1.42, POST)
-  rig.onHead(0xffbe44, 0, 1.98, 0, 0.94, 0.43, 0.93, BALL)
+  rig.onHead(0xffbe44, 0, 1.98, 0, 0.94, 0.43, 0.93, BALL_MID)
   rig.onHead(0xf76722, 0, 1.93, 0, 0.92, 0.114, 0.91, POST)
-  for (let i = 1; i < 4; i += 2) rig.onHead(0xffd575, 0, 1.828 + i * 0.017, 0, 1.42 - i * 0.095, 0.021, 1.4 - i * 0.095, POST) // ลายสานปีกหมวก
+  for (let i = 1; i < 2; i++) rig.onHead(0xffd575, 0, 1.828 + i * 0.017, 0, 1.42 - i * 0.095, 0.021, 1.4 - i * 0.095, POST) // ลายสานปีกหมวก
   for (const side of [-1, 1]) {
     rig.onHead(0xfb6323, 0.127 * side, 1.92, -0.49, 0.32, 0.216, 0.14, BALL_MID).rotation.z = side * 1.21 // โบว์
     rig.onHead(0xf7621b, side * 0.091, 1.77, -0.716, 0.083, 0.29, 0.045).rotation.z = side * 0.4
@@ -247,8 +247,8 @@ function farmer(rig: CharacterRig, look: Look) {
   rig.body(0xe08a3c, 0.28, 0.65, -0.281, 0.28, 0.1, 0.044)
   rig.body(0xf3c792, 0, 0.623, -0.26, 0.11, 0.077, 0.03)
   if (look.hairStyle === 'tied') {
-    rig.onHead(0xf76a17, 0, 1.39, -0.51, 0.4, 0.08, 0.34, BALL_MID) // ที่รัดผม
-    for (let i = 0; i < 4; i++) rig.onHead(look.hair, (i - 1.5) * 0.079, 1.15, -0.55, 0.15, 0.48, 0.24, BALL_MID).rotation.z = (i - 1.5) * 0.14 // หางม้า
+    rig.onHead(0xf76a17, 0, 1.39, -0.51, 0.4, 0.08, 0.34, BALL_LOW) // ที่รัดผม
+    for (let i = 0; i < 3; i++) rig.onHead(look.hair, (i - 1) * 0.105, 1.15, -0.55, 0.19, 0.48, 0.24, BALL_MID).rotation.z = (i - 1) * 0.18 // หางม้า
   }
 }
 

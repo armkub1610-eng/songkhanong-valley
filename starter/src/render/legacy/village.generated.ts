@@ -1,12 +1,17 @@
-// @ts-nocheck
+﻿// @ts-nocheck
 /* eslint-disable */
 // หมู่บ้านริมทาง (ถนนริมน้ำ) ของเกมต้นฉบับ: ทางเดิน บ้าน 4 หลัง ร้าน คลินิก เทศบาล ลานกิจกรรม — ใช้เป็นฉากหลังของสวนกลาง
 // ย้ายแบบกลไกจาก readable/game.mjs บรรทัด 24700–24713, 24795–25039 ด้วย scripts/port-legacy.mjs — ตัวเลขทุกตัวคงตามต้นฉบับ
 // ชื่อตัวแปรภายในยังสั้นตามต้นฉบับ แก้เฉพาะเมื่อจำเป็น ชิ้นนี้เป็นตัวแทนชั่วคราวจนกว่า models/ จะเข้าสไตล์เดียวกัน
 import * as THREE from 'three'
-import { part, contactShadow, bakeGroup, leafGeometry, leafMaterial, WOOD_LIGHT, WOOD_DARK, LEAF_GREEN } from './kit'
+import { part, contactShadow, bakeGroup, leafGeometry, leafMaterial, withFarLod, WOOD_LIGHT, WOOD_DARK, LEAF_GREEN } from './kit'
 
+/** หมู่บ้านริมทางเห็นจากสวนเป็นฉากหลังไกล จึงสร้างด้วยรูปทรงระดับ "ฉากไกล" (kit.withFarLod) */
 export function buildVillageBackdrop(scene, buildBase, buildVillager) {
+  return withFarLod(() => buildVillageBackdropDetailed(scene, buildBase, buildVillager))
+}
+
+function buildVillageBackdropDetailed(scene, buildBase, buildVillager) {
 const areaZ = (g) => (g ? -6 - g * 16 : 0),
   areaOf = (g) => (g > -14 ? 0 : Math.min(4, Math.floor((-g - 14) / 16) + 1)),
   PLACES = [
