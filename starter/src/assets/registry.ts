@@ -1,4 +1,4 @@
-﻿// ชั้นกลางขอชิ้นงานภาพ: make(หมวด, id, options)
+// ชั้นกลางขอชิ้นงานภาพ: make(หมวด, id, options)
 // - ถ้ามีของจริงใน models/ หรือ crops/ → ใช้ของจริง
 // - ถ้ายังไม่มี → คืนกล่องสีชั่วคราวขนาดตามจริงพร้อมป้ายชื่อ และจดรายการที่ขาด
 // โค้ดระบบเกมห้าม import จาก models/ หรือ crops/ ตรง ๆ ให้ผ่านไฟล์นี้เท่านั้น
@@ -14,6 +14,8 @@ import {
 import { artModules } from '../art/models'
 import { buildFieldLand, createFieldView } from '../art/farm/field'
 import * as farmLayout from '../art/farm/layout'
+import { setExpression as setArtExpression } from '../art/models/characters'
+import { createEmote, disposeEmote, updateEmote, type Emote } from '../art/emotes'
 import { renderIcon } from './icons'
 import { portraitIds, portraitUrl, VALLEY_MAP, type Expression } from './portraits'
 import { animateLegacy, carryLegacy, disposeLegacy, holdLegacy, legacyAvailable, makeLegacy, poseUpperBodyLegacy } from './legacy'
@@ -252,6 +254,31 @@ export { EXPRESSIONS } from './portraits'
 export function portrait(id: string, expression: Expression = 'normal'): string | undefined {
   return portraitUrl(id, expression)
 }
+
+/**
+ * เปลี่ยนสีหน้าบนหน้าโมเดล 3D ของตัวละคร ให้ตรงกับรูปหน้าในกล่องบทพูด (CAST_AND_TOWN 5.1)
+ * คืน false ถ้าตัวละครตัวนั้นยังเป็นตัวแทนต้นฉบับที่ไม่มีแผ่นหน้า (ลุงเข่ง นที) — เกมเล่นต่อได้ตามปกติ
+ */
+export function setExpression(root: THREE.Object3D, expression: Expression): boolean {
+  return setArtExpression(root, expression)
+}
+
+export { EMOTES, EMOTE_FOR_GIFT, EMOTE_SECONDS, emoteSvg, emoteUrl, type Emote } from '../art/emotes'
+export { GIFT_CLIPS, GIFT_POSE_SECONDS } from './legacy'
+
+/**
+ * ฟองอารมณ์เหนือหัวตัวละคร (ไอคอน SVG: heart note dots sweat anger exclaim) — burst = หัวใจลอยเพิ่ม 3 ดวง (ระดับชอบมาก)
+ * ลำดับใช้งาน: const bubble = emote(ตัวละคร, 'heart', true); ทุกเฟรม if (!updateEmote(bubble, วินาทีนับจากเริ่ม)) disposeEmote(bubble)
+ * ท่ารับของขวัญ: animate(ตัวละคร, GIFT_CLIPS.love | like | dislike | hate, วินาทีนับจากเริ่ม) เล่น GIFT_POSE_SECONDS แล้วกลับ 'idle'
+ */
+export function emote(character: THREE.Object3D, kind: Emote, burst = false): THREE.Group {
+  const bubble = createEmote(kind, burst)
+  const top = (anchor(character, 'hold') ?? [0, 2.45, 0])[1]
+  bubble.position.set(0, top - 0.22, 0) // เหนือหัว/หมวกพอดี (จุด hold อยู่สูงกว่าเพราะเผื่อของที่ชู)
+  character.add(bubble)
+  return bubble
+}
+export { updateEmote, disposeEmote }
 
 /** ภาพแผนที่ทั้งเมืองสำหรับหน้าแผนที่ (ปุ่มแผนที่): { url, aspect } — ภาพ 2D ของ GPT ที่ผ่านการตรวจแล้ว */
 export function mapImage(): { url: string; aspect: number } {

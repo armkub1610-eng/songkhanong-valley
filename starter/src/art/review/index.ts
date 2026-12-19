@@ -1,4 +1,4 @@
-﻿// ฉากตรวจชิ้นงาน — เปิดด้วย ?review=assets (START_PROMPT ข้อ E)
+// ฉากตรวจชิ้นงาน — เปิดด้วย ?review=assets (START_PROMPT ข้อ E)
 // วางชิ้นงานเรียงแถวข้างตัวละครผู้เล่น ใช้ renderer แสง หมอก ท้องฟ้า และมุมกล้องชุดเดียวกับเกม
 // แล้วถ่ายภาพด้วย Playwright ที่จอ 844×390 เก็บใน docs/shots/review/
 //
@@ -96,6 +96,15 @@ export function startReview(): void {
   if (withPlayer) row.push({ obj: assets.make('characters', 'playera'), label: 'ผู้เล่น' })
   for (const id of ids) {
     const obj = assets.make(category, id, options)
+    // face=<สีหน้า> ใช้กับทุกตัว; face=all เรียงสีหน้า 6 แบบตามลำดับชิ้นในแถว
+    // emote=<ฟอง>|all ใส่ฟองอารมณ์เหนือหัว (ค้างที่วินาที 0.6); burst=1 เพิ่มหัวใจลอย
+    const emoteParam = q.get('emote')
+    if (emoteParam && category === 'characters') {
+      const kind = emoteParam === 'all' ? assets.EMOTES[row.length % assets.EMOTES.length] : (emoteParam as assets.Emote)
+      assets.updateEmote(assets.emote(obj, kind, q.get('burst') === '1'), Number(q.get('et') ?? 0.6))
+    }
+    const faceParam = q.get('face')
+    if (faceParam) assets.setExpression(obj, faceParam === 'all' ? assets.EXPRESSIONS[row.length % assets.EXPRESSIONS.length] : (faceParam as assets.Expression))
     const source = assets.isPlaceholder(obj) ? 'placeholder' : assets.isArt(obj) ? 'art' : assets.isLegacy(obj) ? 'legacy' : 'models'
     const name = assets.nameOf(category, id) ?? id
     const item: ReviewItem = { category, id, name, source, size: { ...assets.sizeOf(obj) }, triangles: triangleCount(obj) }

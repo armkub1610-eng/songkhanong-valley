@@ -1,4 +1,4 @@
-﻿// ตัวแทนชิ้นงานสไตล์เกมต้นฉบับ (ย้ายจาก readable/game.mjs) — ใช้ผ่าน registry เท่านั้น
+// ตัวแทนชิ้นงานสไตล์เกมต้นฉบับ (ย้ายจาก readable/game.mjs) — ใช้ผ่าน registry เท่านั้น
 // ชิ้นไหนใช้ตัวแทนนี้กำหนดใน data/assets.ts (LEGACY_STANDIN) เมื่อ models/ เข้าสไตล์แล้วให้ลบออกจากตารางนั้น
 import * as THREE from 'three'
 import {
@@ -122,6 +122,12 @@ export function animateLegacy(root: THREE.Object3D, clip: string, t: number): vo
 /** เวลาที่ของเด้งขึ้นเหนือหัวในท่าชูโชว์ (วินาที) — จังหวะค้างและหายเป็นของฝั่งระบบเกม */
 export const SHOW_RISE_SECONDS = 0.15
 
+/** ความยาวท่ารับของขวัญและฟองอารมณ์ (วินาที) ตาม CAST_AND_TOWN 5.1 */
+export const GIFT_POSE_SECONDS = 1.2
+
+/** ท่ารับของขวัญ 5 ระดับ → ชื่อท่า (ระดับเฉย ๆ ไม่มีท่า) */
+export const GIFT_CLIPS = { love: 'giftLove', like: 'giftLike', neutral: 'idle', dislike: 'giftDislike', hate: 'giftHate' } as const
+
 /** ระยะเวลาหนึ่งจังหวะใช้เครื่องมือของเกมต้นฉบับ (วินาที) */
 export const TOOL_SWING_SECONDS = 0.58
 
@@ -134,6 +140,7 @@ export const TOOL_SWING_SECONDS = 0.58
  *   carry/show ไม่แตะขา: เรียก animate ด้วย 'walk' ก่อนแล้วเรียกซ้ำด้วย 'show' ไม่ได้ (ท่อนบนจะถูกรีเซ็ต) — ใช้ poseUpperBody() แทน
  */
 function poseTool(root: THREE.Object3D, rig: CharacterRig, clip: string, t: number): void {
+  rig.head.rotation.z = 0 // ท่ารับของขวัญเอียงหัว: คืนค่าทุกเฟรมเพื่อไม่ให้ค้างหลังจบท่า
   const u = Math.min(1, Math.max(0, t / TOOL_SWING_SECONDS)) // 0 → 1 ตลอดจังหวะ
   const beat = Math.sin(Math.PI * u) // ขึ้นแล้วลง
   const windUp = (power: number) => Math.sin(Math.PI * Math.pow(1 - u, power)) // เงื้อค้างแล้วฟาดเร็วตอนท้าย
@@ -189,6 +196,55 @@ function poseTool(root: THREE.Object3D, rig: CharacterRig, clip: string, t: numb
       // จบที่ −0.45: คันเบ็ดเอนไปข้างหน้าราว 40° สายห้อยลงหน้าตัว
       both(-2.7 + eased * 2.25 + (cast >= 1 ? 0.05 * Math.sin(t * 2.2) : 0))
       root.rotation.x += cast >= 1 ? -0.06 : (1 - eased) * -0.18
+      break
+    }
+    // ---- ท่ารับของขวัญ (CAST_AND_TOWN 5.1) — วนต่อเนื่องได้ ฝั่งระบบเล่นราว GIFT_POSE_SECONDS แล้วกลับ idle ----
+    case 'giftLove': {
+      // ชอบมาก: ประสานมือหน้าอก โยกตัว เอียงหัวตามจังหวะ
+      const ease = Math.min(1, t / 0.18)
+      const sway = Math.sin(t * 5.2)
+      rig.arms.forEach((arm, i) => {
+        arm.rotation.x = -1.18 * ease
+        arm.rotation.z = (i === 0 ? 1 : -1) * (0.7 * ease + 0.04 * sway)
+      })
+      root.rotation.z += 0.085 * sway * ease
+      root.position.y += 0.03 * Math.abs(Math.sin(t * 5.2)) * ease
+      rig.head.rotation.z = -0.13 * sway * ease
+      break
+    }
+    case 'giftLike': {
+      // ชอบ: พยักหน้าสองที
+      const nod = t < 0.9 ? Math.max(0, Math.sin((t / 0.45) * Math.PI * 2 - Math.PI / 2) * 0.5 + 0.5) : 0
+      rig.head.rotation.x = 0.34 * nod
+      root.rotation.x += 0.05 * nod
+      break
+    }
+    case 'giftDislike': {
+      // ไม่ชอบ: ก้มหน้า ไหล่ตก
+      const ease = Math.min(1, t / 0.3)
+      const down = ease * ease * (3 - 2 * ease)
+      rig.head.rotation.x = 0.46 * down
+      rig.head.rotation.y = 0
+      root.rotation.x += 0.07 * down
+      rig.arms.forEach((arm, i) => {
+        arm.rotation.x = 0.06 * down
+        arm.rotation.z = (i === 0 ? 1 : -1) * -0.06
+      })
+      break
+    }
+    case 'giftHate': {
+      // เกลียด: กอดอก หันหน้าหนี กระทืบเท้าเบา ๆ
+      const ease = Math.min(1, t / 0.16)
+      const stomp = Math.max(0, Math.sin(t * 9.5))
+      rig.arms.forEach((arm, i) => {
+        // แขนเกือบขนานพื้นพาดหน้าอก ไขว้กันเลยกึ่งกลางตัว (แขนสั้น: ต้องยกสูงพอให้พ้นลำตัว)
+        arm.rotation.x = (i === 0 ? -1.28 : -1.1) * ease
+        arm.rotation.z = (i === 0 ? 1 : -1) * 0.92 * ease
+      })
+      rig.head.rotation.y = 0.42 * ease
+      rig.head.rotation.x = -0.08 * ease
+      rig.legs[0].rotation.x = -0.5 * stomp * ease
+      root.position.y += 0.018 * (1 - stomp) * ease
       break
     }
     case 'show':
