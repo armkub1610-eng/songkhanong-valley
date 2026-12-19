@@ -37,7 +37,7 @@ export async function createGame(opts: GameOptions = {}) {
   const water = createWater(scene)
   const view = buildZone(zone, scene, physics)
   const labels = createLabels(document.querySelector<HTMLElement>('#labels')!)
-  for (const l of view.labels) labels.add(l.key, l.text, l.position)
+  for (const l of view.labels) labels.add(l.key, l.text, l.position, l.range)
 
   // ---- สถานะเกม (เฟส 0) ----
   const state = {
@@ -51,7 +51,7 @@ export async function createGame(opts: GameOptions = {}) {
     const pv = createPlotView(p.id, p.at[0], p.at[1], i, view.root)
     pv.sync(state.plots.get(p.id)!)
     plotViews.set(p.id, pv)
-    labels.add(`plot:${p.id}`, '', new THREE.Vector3(p.at[0], 1.05, p.at[1]))
+    labels.add(`plot:${p.id}`, '', new THREE.Vector3(p.at[0], 1.32, p.at[1]), PLAYER.interactRange)
   })
 
   const plotText = (p: PlotState) => {
@@ -77,7 +77,7 @@ export async function createGame(opts: GameOptions = {}) {
   scene.add(ring)
 
   // ---- ผู้เล่น ----
-  const player = assets.make('characters', 'playera')
+  const player = assets.make('characters', 'playera', { accessory: 'hat' })
   scene.add(player)
   physics.teleportPlayer(zone.spawn.at[0], zone.spawn.at[1])
   const prev = new THREE.Vector3(zone.spawn.at[0], 0, zone.spawn.at[1])
@@ -197,6 +197,8 @@ export async function createGame(opts: GameOptions = {}) {
       player.rotation.y = heading
       assets.animate(player, speed > 3.2 ? 'run' : speed > 0.25 ? 'walk' : 'idle', time)
       for (const a of view.animated) assets.animate(a, 'idle', time)
+      // ชาวบ้านหันหน้าตามผู้เล่น (แบบต้นฉบับ)
+      for (const c of view.characters) c.rotation.y = Math.atan2(drawn.x - c.position.x, drawn.z - c.position.z)
       for (const pv of plotViews.values()) pv.sway(time)
 
       // เลือกแปลงที่ใกล้ที่สุดในระยะ
@@ -217,7 +219,7 @@ export async function createGame(opts: GameOptions = {}) {
       sky.update(state.hour, drawn, camera.position)
       water.update(time, tide(state.hour))
       renderer.render(scene, camera)
-      labels.update(camera, engine.width, engine.height)
+      labels.update(camera, engine.width, engine.height, drawn)
       frames++
       if (time - statsAt > 0.5) {
         statsAt = time

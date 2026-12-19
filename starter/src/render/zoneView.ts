@@ -1,4 +1,4 @@
-// สร้างฉาก 3D + collider จาก ZoneData (ไม่มีกติกาเกมในไฟล์นี้)
+﻿// สร้างฉาก 3D + collider จาก ZoneData (ไม่มีกติกาเกมในไฟล์นี้)
 import * as THREE from 'three'
 import * as assets from '../assets/registry'
 import { contactShadow } from '../art/contactShadow'
@@ -12,6 +12,7 @@ export interface ZoneLabel {
   key: string
   text: string
   position: THREE.Vector3
+  range: number
 }
 
 export interface ZoneView {
@@ -30,6 +31,8 @@ const FLOOR_THICKNESS = 1
 const WALL_HEIGHT = 3
 /** ความสูงป้ายของเกมต้นฉบับ: เหนือหัวคน 2.23 ม. ป้ายจุดสนใจ 1.32 ม. */
 const LABEL_HEIGHT = { character: 2.23, sign: 1.32, tallMax: 2.4 }
+/** ระยะที่ป้ายปรากฏของเกมต้นฉบับ: คนและจุดสนใจ 3.2 ม. ป้ายสถานที่ (สูง ≥ 1.9) 12 ม. */
+const LABEL_RANGE = { near: 3.2, place: 12, placeFromHeight: 1.9 }
 /** เงาสัมผัสใต้ตัวคนของเกมต้นฉบับ */
 const CHARACTER_SHADOW = { width: 1.72, depth: 1.09, y: 0.032 }
 
@@ -68,21 +71,26 @@ export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics):
     const size = assets.sizeOf(obj)
     if (o.solid) addCollider(physics, o, obj)
     const isCharacter = o.category === 'characters'
-    const blob = isCharacter
-      ? contactShadow(CHARACTER_SHADOW.width, CHARACTER_SHADOW.depth)
-      : contactShadow(size.width * 1.35, size.depth * 1.35)
-    blob.position.set(o.at[0], CHARACTER_SHADOW.y, o.at[1])
-    blob.rotation.z = -obj.rotation.y
-    root.add(blob)
+    if (o.id !== 'dog') {
+      // หมามีเงาในตัวโมเดลแล้ว
+      const blob = isCharacter
+        ? contactShadow(CHARACTER_SHADOW.width, CHARACTER_SHADOW.depth)
+        : contactShadow(size.width * 1.35, size.depth * 1.35)
+      blob.position.set(o.at[0], CHARACTER_SHADOW.y, o.at[1])
+      blob.rotation.z = -obj.rotation.y
+      root.add(blob)
+    }
     if (o.label) {
       const y = isCharacter ? LABEL_HEIGHT.character : Math.min(size.height, LABEL_HEIGHT.tallMax) + 0.35
-      labels.push({ key: o.key, text: o.label, position: new THREE.Vector3(o.at[0], y, o.at[1]) })
+      labels.push({ key: o.key, text: o.label, position: new THREE.Vector3(o.at[0], y, o.at[1]), range: LABEL_RANGE.near })
     }
     if (o.category === 'animals' || isCharacter) animated.push(obj)
     if (isCharacter) characters.push(obj)
   }
-  for (const s of zone.signs ?? [])
-    labels.push({ key: `sign:${s.key}`, text: s.text, position: new THREE.Vector3(s.at[0], s.height ?? LABEL_HEIGHT.sign, s.at[1]) })
+  for (const s of zone.signs ?? []) {
+    const y = s.height ?? LABEL_HEIGHT.sign
+    labels.push({ key: `sign:${s.key}`, text: s.text, position: new THREE.Vector3(s.at[0], y, s.at[1]), range: y >= LABEL_RANGE.placeFromHeight ? LABEL_RANGE.place : LABEL_RANGE.near })
+  }
 
   scene.add(root)
   return {

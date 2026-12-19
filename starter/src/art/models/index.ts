@@ -1,6 +1,7 @@
-// ทะเบียนโมดูลชิ้นงานที่สร้างใน starter/src/art/ — กุญแจคือ "หมวด" ตาม docs/ASSETS.md
+﻿// ทะเบียนโมดูลชิ้นงานที่สร้างใน starter/src/art/ — กุญแจคือ "หมวด" ตาม docs/ASSETS.md
 // หมวดที่ยังไม่มีในนี้ registry จะคืนกล่องชั่วคราวและจดไว้ในรายการที่ขาด
 import type * as THREE from 'three'
+import * as animals from './animals'
 import * as flowers from './flowers'
 
 export interface ArtModule {
@@ -12,5 +13,6 @@ export interface ArtModule {
 }
 
 export const artModules: Record<string, ArtModule> = {
+  animals,
   flowers,
 }

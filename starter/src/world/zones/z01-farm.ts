@@ -1,4 +1,4 @@
-// Z1 สวนกลาง — ผังเดียวกับเกมต้นฉบับ (readable/game.mjs 34225, 34439–34452, 24714)
+﻿// Z1 สวนกลาง — ผังเดียวกับเกมต้นฉบับ (readable/game.mjs 34225, 34439–34452, 24714)
 // ผู้เล่นเริ่มที่ (0, 6) หันไปทางบ้านปู่ (−Z) แปลงผัก 12 แปลงอยู่ซ้ายมือ คลองและท่าน้ำอยู่ขวามือ
 import type { ZoneData, ZonePlot } from '../types'
 
@@ -42,11 +42,21 @@ const zone: ZoneData = {
     { key: 'maprang', category: 'characters', id: 'maprang', at: [-6, 0], label: 'มะปราง' },
     { key: 'natee', category: 'characters', id: 'natee', at: [1.85, 0.4], label: 'นที' },
     { key: 'kheng', category: 'characters', id: 'kheng', at: [4.3, -4], label: 'ลุงเข่ง' },
+    { key: 'ploy', category: 'characters', id: 'ploy', at: [-8, -9.4], label: 'พลอย' },
+    // สัตว์เลี้ยงตั้งต้นยืนหน้าคอก (ตำแหน่งแถวสัตว์ของต้นฉบับ) หมาข้าวตังอยู่ข้างผู้เล่น
+    { key: 'dog', category: 'animals', id: 'dog', at: [0.85, 5.7], rot: 200 },
+    { key: 'horse', category: 'animals', id: 'horse', at: [-7, 7.25], rot: 60 },
+    { key: 'hen', category: 'animals', id: 'hen', at: [-5.74, 7.25], rot: 40 },
   ],
   signs: [
     { key: 'sell', text: 'ขายผลผลิต', at: [1.4, -4.5] },
     { key: 'home', text: 'บ้าน · นอน', at: [3.5, -5.5] },
     { key: 'gate', text: 'ประตูน้ำ', at: [4.7, -3.35] },
+    { key: 'library', text: 'ห้องสมุด · พลอย', at: [-8, -9.4], height: 2.54 },
+    { key: 'ranch', text: 'คอกสัตว์ · ร้านปศุสัตว์', at: [-8, 8], height: 2.54 },
+    { key: 'pond', text: 'บ่อปลา', at: [0.6, 9.65], height: 2.54 },
+    { key: 'bridge', text: '← สะพานสวน', at: [-9, 1], height: 2.54 },
+    { key: 'pier', text: 'ท่าตกปลา', at: [1.85, 6.6], height: 1.9 },
   ],
   plots,
   exits: [
