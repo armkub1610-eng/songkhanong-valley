@@ -11,6 +11,16 @@ const plots: ZonePlot[] = Array.from({ length: 12 }, (_, i) => {
   return { id: `p${i + 1}`, at, crop, stage: 3, tilled: true, wet: true }
 })
 
+// ช่องดินที่ยังรก (เฟส 4): คอลัมน์ที่ 4 ทางตะวันตก 4 ช่อง + แถวที่ 5 ทางเหนือ 2 ช่อง — ต้องเก็บเศษซากก่อนไถ
+const wild: ZonePlot[] = [
+  { id: 'p13', at: [-6.65, 5.8], debris: 'weed' },
+  { id: 'p14', at: [-6.65, 4.28], debris: 'stone' },
+  { id: 'p15', at: [-6.65, 2.76], debris: 'twig' },
+  { id: 'p16', at: [-6.65, 1.24], debris: 'weed' },
+  { id: 'p17', at: [-2, -0.28], debris: 'twig' },
+  { id: 'p18', at: [-3.55, -0.28], debris: 'stone' },
+]
+
 const zone: ZoneData = {
   id: 'z01-farm',
   name: 'สวนกลาง',
@@ -38,7 +48,8 @@ const zone: ZoneData = {
     // ร้านของชำตัวจริงอยู่ในเมือง (โซน D เฟส 5) — ระหว่างนี้พี่จันทร์ตั้งแผงชั่วคราวข้างทางขึ้นเมือง ใช้ร้าน/เวลาเปิดเดียวกัน
     { key: 'grocery', label: 'แผงของชำ · พี่จันทร์', at: [-4.6, -5.8], action: 'shop' },
     { key: 'home', label: 'บ้าน · นอน', at: [3.5, -5.5], action: 'sleep' },
-    { key: 'sluice', label: 'ประตูน้ำ', at: [4.7, -3.35] },
+    { key: 'sluice', label: 'ประตูน้ำ', at: [4.7, -3.35], action: 'gate' },
+    { key: 'chest', label: 'หีบเครื่องมือ', at: [1.9, -6.6], action: 'chest' },
     { key: 'pond', label: 'บ่อปลา', at: [0.6, 9.65] },
     { key: 'pier', label: 'ท่าตกปลา', at: [2.1, 1.2] },
     { key: 'coop', label: 'คอกริมสวน', at: [-8, 8] },
@@ -46,7 +57,7 @@ const zone: ZoneData = {
     { key: 'exit-north', label: 'ไปเมืองทรงคนอง', at: [-5.5, -11.4], range: 4 },
     { key: 'exit-east', label: 'ไปทุ่งลมใต้', at: [4.6, -5.4], range: 4 },
   ],
-  plots,
+  plots: [...plots, ...wild],
   // ทางออกตาม docs/CAST_AND_TOWN.md หัวข้อ 2 (มีผลเหนือ HARVEST_PLAN 8.1): โซน A ซ้าย→B เนินไผ่ · บน→D เมือง · ขวา→C ทุ่งลมใต้
   // รหัสโซน: z05 (+z09 z10) = B, z02 (+z03 z04 z06) = D, z07 = C — ทางขวาข้ามสันประตูน้ำที่มุมตะวันออกเฉียงเหนือ
   exits: [

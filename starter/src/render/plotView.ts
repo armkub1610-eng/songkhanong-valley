@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import * as assets from '../assets/registry'
 import { VISUAL } from '../data/visual'
-import { plotVisualKey, soilKind, type PlotState } from '../sim/plot'
+import { plotVisualKey, soilKind, visualStage, type PlotState } from '../sim/plot'
 import { contactShadow } from './legacy/kit'
 
 export const CROP_STAGES = ['seedling', 'young', 'growing', 'ripe'] as const
@@ -62,8 +62,12 @@ export function createPlotView(id: string, x: number, z: number, index: number, 
       }
       shadow.visible = !!state.crop
       if (state.crop) {
-        const stage = CROP_STAGES[Math.min(CROP_STAGES.length - 1, Math.max(0, state.stage))]
-        plant = assets.make('flowers', state.crop, { stage, variant: index })
+        plant = assets.make('flowers', state.crop, { stage: visualStage(state), variant: index })
+        plant.position.y = P.plantY
+        group.add(plant)
+      } else if (state.debris) {
+        // เศษซากบนช่องที่ยังรก (ชิ้นงานหมวด nature: weed / rock / twig)
+        plant = assets.make('nature', state.debris === 'stone' ? 'rock' : state.debris)
         plant.position.y = P.plantY
         group.add(plant)
       }

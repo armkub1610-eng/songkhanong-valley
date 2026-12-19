@@ -3,7 +3,7 @@ import { CONTROLS } from '../../src/data/controls'
 import { PLAYER } from '../../src/data/player'
 import { VILLAGERS, villagerByName } from '../../src/data/villagers'
 import { GestureRecognizer, type GestureEvents } from '../../src/input/gestures'
-import { NEED_HINT, plotNeed, sowPlot, useToolOnPlot } from '../../src/sim/farm'
+import { needHint, plotNeed, sowPlot, useToolOnPlot } from '../../src/sim/farm'
 import { speedForStrength } from '../../src/sim/movement'
 import { createPlot } from '../../src/sim/plot'
 
@@ -116,29 +116,39 @@ describe('ความเร็วตามแรงโยก (3.2)', () => {
   })
 })
 
-describe('เครื่องมือกับแปลงดิน', () => {
+describe('เครื่องมือกับช่องดิน', () => {
   it('วงจร พรวน → หว่าน (เมล็ดเป็นของในมือ) → รด → (สุก) → เก็บ', () => {
     let p = createPlot('a')
     expect(plotNeed(p)).toBe('hoe')
     expect(useToolOnPlot(p, 'can')).toMatchObject({ ok: false, message: 'ลองใช้จอบ' })
-    expect(sowPlot(p, 'radish').ok).toBe(false) // ยังไม่พรวน หว่านไม่ได้
+    expect(sowPlot(p, 'radish', 'spring').ok).toBe(false) // ยังไม่พรวน หว่านไม่ได้
     p = useToolOnPlot(p, 'hoe').plot
     expect(p.tilled).toBe(true)
     expect(plotNeed(p)).toBe('sow')
-    expect(useToolOnPlot(p, 'can').message).toBe(NEED_HINT.sow)
-    const sown = sowPlot(p, 'eggplant')
-    expect(sown.message).toBe('ปลูกมะเขือม่วงแล้ว')
+    expect(useToolOnPlot(p, 'can').message).toBe(needHint('sow'))
+    const sown = sowPlot(p, 'radish', 'spring')
+    expect(sown.message).toBe('ปลูกหัวไชเท้าแล้ว')
     p = sown.plot
-    expect(p).toMatchObject({ crop: 'eggplant', stage: 0, wet: false })
-    expect(sowPlot(p, 'chili').ok).toBe(false) // มีพืชอยู่แล้ว
-    p = useToolOnPlot(p, 'can').plot
-    expect(p.wet).toBe(true)
+    expect(p).toMatchObject({ crop: 'radish', stage: 0, growth: 0, wet: false })
+    expect(sowPlot(p, 'chili', 'spring').ok).toBe(false) // มีพืชอยู่แล้ว
+    p = useToolOnPlot(p, 'can', 12).plot
+    expect(p).toMatchObject({ wet: true, wetSalt: 12 })
     expect(plotNeed(p)).toBeNull() // รดแล้วยังไม่สุก = รอโต
     expect(useToolOnPlot(p, 'sickle').ok).toBe(false)
-    const r = useToolOnPlot({ ...p, stage: 3 }, 'sickle')
-    expect(r.harvested).toBe('eggplant')
-    expect(r.message).toBe('เก็บมะเขือม่วงแล้ว')
-    expect(r.plot).toEqual({ id: 'a', tilled: false, wet: false, crop: null, stage: 0 }) // แปลงกลับเป็นดินว่าง
+    const r = useToolOnPlot({ ...p, stage: 3, growth: 4 }, 'sickle')
+    expect(r.item).toBe('radish')
+    expect(r.message).toBe('เก็บหัวไชเท้าแล้ว')
+    expect(r.plot).toEqual({ id: 'a', tilled: false, wet: false, crop: null, stage: 0 }) // พืชเก็บครั้งเดียว → ดินโล่ง
+  })
+  it('เศษซากต้องเก็บก่อนไถ ด้วยเครื่องมือที่ถูกชนิด', () => {
+    const weed = { ...createPlot('w'), debris: 'weed' as const }
+    expect(plotNeed(weed)).toBe('sickle')
+    expect(useToolOnPlot(weed, 'hoe')).toMatchObject({ ok: false, message: 'ลองใช้เคียว' })
+    expect(useToolOnPlot(weed, 'sickle')).toMatchObject({ ok: true, message: 'เก็บวัชพืชแล้ว', plot: { debris: null } })
+    expect(plotNeed({ ...createPlot('s'), debris: 'stone' })).toBe('hammer')
+    const twig = useToolOnPlot({ ...createPlot('t'), debris: 'twig' }, 'axe')
+    expect(twig).toMatchObject({ ok: true, item: 'wood' }) // กิ่งไม้ → ได้ไม้
+    expect(plotNeed(twig.plot)).toBe('hoe')
   })
 })
 

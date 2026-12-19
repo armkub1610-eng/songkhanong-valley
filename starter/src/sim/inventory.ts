@@ -185,6 +185,30 @@ export function selectTool(inv: Inventory, tool: string): Inventory {
   return i < 0 ? inv : holdTool(inv, i)
 }
 
+/** รับเครื่องมือเข้าตัว (จากหีบ/ร้าน): ขึ้นมือถ้ามือว่าง ไม่งั้นลงช่องว่าง — ok=false ถ้าช่องเครื่องมือเต็ม */
+export function addTool(inv: Inventory, tool: string): { inv: Inventory; ok: boolean } {
+  const next = clone(inv)
+  if (!next.handTool) next.handTool = tool
+  else {
+    const i = next.tools.indexOf(null)
+    if (i < 0) return { inv, ok: false }
+    next.tools[i] = tool
+  }
+  return { inv: next, ok: true }
+}
+
+/** เอาเครื่องมือออกจากตัว (เก็บใส่หีบ) */
+export function removeTool(inv: Inventory, tool: string): { inv: Inventory; ok: boolean } {
+  const next = clone(inv)
+  if (next.handTool === tool) next.handTool = null
+  else {
+    const i = next.tools.indexOf(tool)
+    if (i < 0) return { inv, ok: false }
+    next.tools[i] = null
+  }
+  return { inv: next, ok: true }
+}
+
 /** ใช้ของในมือ 1 ชิ้น (หว่านเมล็ด/ยื่นของ) */
 export function consumeHand(inv: Inventory, count = 1): Inventory {
   if (!inv.handItem || inv.handItem.count < count) return inv

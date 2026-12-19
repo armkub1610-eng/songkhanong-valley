@@ -1,55 +1,69 @@
-// กติกาเครื่องมือกับแปลงดิน (ตามเกมต้นฉบับ MK() บรรทัด 34277): พรวน → หว่าน → รด → เก็บ
-// เฟส 3: เมล็ดเป็น "ของ" ในมือ ไม่ใช่เครื่องมือ — หว่านด้วยการกดใช้ขณะถือเมล็ด
-import { CROP_NAME, RIPE_STAGE, TOOL_NAME } from '../data/farm'
+// กติกาเครื่องมือกับช่องดิน (HARVEST_PLAN 6.2): เก็บเศษซาก → ไถ → หว่าน → รด → เก็บ/ตัดทิ้ง
+// เมล็ดเป็น "ของ" ในมือ ไม่ใช่เครื่องมือ — หว่านด้วยการกดใช้ขณะถือเมล็ด
+import type { Season } from '../data/calendar'
+import { CROP } from '../data/crops'
+import { TOOL_NAME } from '../data/farm'
 import type { ToolId } from '../data/hud'
-import type { PlotState } from './plot'
+import { canSow, clearPlot, harvestPlot, isRipe } from './crops'
+import type { Debris, PlotState } from './plot'
 
 export type PlotNeed = ToolId | 'sow'
 
-/** สิ่งที่แปลงนี้ต้องการตอนนี้ (null = รอโต ทำอะไรไม่ได้) */
+/** เครื่องมือที่ใช้เก็บเศษซากแต่ละชนิด */
+export const DEBRIS_TOOL: Record<Debris, ToolId> = { weed: 'sickle', stone: 'hammer', twig: 'axe' }
+export const DEBRIS_NAME: Record<Debris, string> = { weed: 'วัชพืช', stone: 'หินเล็ก', twig: 'กิ่งไม้' }
+
+/** สิ่งที่ช่องนี้ต้องการตอนนี้ (null = รอโต ทำอะไรไม่ได้) */
 export function plotNeed(p: PlotState): PlotNeed | null {
+  if (p.debris) return DEBRIS_TOOL[p.debris]
   if (!p.tilled) return 'hoe'
   if (!p.crop) return 'sow'
-  if (!p.wet) return 'can'
-  return p.stage >= RIPE_STAGE ? 'sickle' : null
+  if (p.withered || isRipe(p)) return 'sickle'
+  return p.wet ? null : 'can'
 }
 
-export const NEED_HINT: Record<PlotNeed, string> = {
-  hoe: `ลองใช้${TOOL_NAME.hoe}`,
-  sow: 'ถือเมล็ดไว้ในมือแล้วกดใช้ (ปุ่มสลับของ)',
-  can: `ลองใช้${TOOL_NAME.can}`,
-  sickle: `ลองใช้${TOOL_NAME.sickle}`,
-}
+export const needHint = (need: PlotNeed): string =>
+  need === 'sow' ? 'ถือเมล็ดไว้ในมือแล้วกดใช้ (ปุ่มสลับของ)' : `ลองใช้${TOOL_NAME[need]}`
 
 export interface ToolResult {
   plot: PlotState
   ok: boolean
   message: string
-  /** พืชที่เก็บได้ 1 หน่วย */
-  harvested?: string
+  /** ของที่เก็บได้ 1 หน่วย (ผลผลิต ดอกไม้ หรือไม้จากกิ่งไม้) */
+  item?: string
+  /** หญ้าแห้งที่ได้ (ตัดหญ้าเลี้ยงสัตว์) */
+  hay?: number
 }
 
-export function useToolOnPlot(p: PlotState, tool: ToolId): ToolResult {
+/** ใช้เครื่องมือกับช่อง — saltNow = ความเค็มของน้ำในร่องสวนตอนนี้ (บันทึกลงช่องเมื่อรดน้ำ) */
+export function useToolOnPlot(p: PlotState, tool: ToolId, saltNow = 0): ToolResult {
   const need = plotNeed(p)
   if (!need) return { plot: p, ok: false, message: 'กำลังโต รอให้สุกก่อน' }
-  if (need !== tool) return { plot: p, ok: false, message: NEED_HINT[need] }
+  if (need !== tool) return { plot: p, ok: false, message: needHint(need) }
+  if (p.debris) {
+    const debris = p.debris
+    return { plot: { ...p, debris: null }, ok: true, message: `เก็บ${DEBRIS_NAME[debris]}แล้ว`, item: debris === 'twig' ? 'wood' : undefined }
+  }
   switch (tool) {
     case 'hoe':
       return { plot: { ...p, tilled: true }, ok: true, message: 'พรวนดินแล้ว' }
     case 'can':
-      return { plot: { ...p, wet: true }, ok: true, message: 'รดน้ำแล้ว' }
-    case 'sickle':
-      return {
-        plot: { id: p.id, tilled: false, wet: false, crop: null, stage: 0 },
-        ok: true,
-        message: `เก็บ${CROP_NAME[p.crop!] ?? p.crop}แล้ว`,
-        harvested: p.crop!,
-      }
+      return { plot: { ...p, wet: true, wetSalt: saltNow }, ok: true, message: 'รดน้ำแล้ว' }
+    case 'sickle': {
+      const def = CROP[p.crop!]
+      if (p.withered) return { plot: clearPlot(p), ok: true, message: `ตัด${def?.name ?? 'ต้น'}ที่เหี่ยวทิ้งแล้ว` }
+      const h = harvestPlot(p)
+      return { plot: h.plot, ok: true, message: h.hay ? 'ตัดหญ้าได้หญ้าแห้ง' : `เก็บ${def.name}แล้ว`, item: h.item ?? undefined, hay: h.hay || undefined }
+    }
+    default:
+      return { plot: p, ok: false, message: needHint(need) }
   }
 }
 
-/** หว่านเมล็ดลงแปลงที่พรวนแล้วและยังว่าง */
-export function sowPlot(p: PlotState, crop: string): ToolResult {
-  if (plotNeed(p) !== 'sow') return { plot: p, ok: false, message: p.tilled ? 'แปลงนี้มีพืชอยู่แล้ว' : NEED_HINT.hoe }
-  return { plot: { ...p, crop, stage: 0 }, ok: true, message: `ปลูก${CROP_NAME[crop] ?? crop}แล้ว` }
+/** หว่านเมล็ดลงช่องที่พรวนแล้วและยังว่าง (ต้องตรงฤดู ฤดูหนาวปลูกกลางแจ้งไม่ได้) */
+export function sowPlot(p: PlotState, crop: string, season: Season): ToolResult {
+  if (plotNeed(p) !== 'sow') return { plot: p, ok: false, message: p.crop ? 'ช่องนี้มีพืชอยู่แล้ว' : needHint(plotNeed(p) ?? 'hoe') }
+  const allowed = canSow(crop, season)
+  if (!allowed.ok) return { plot: p, ok: false, message: allowed.reason! }
+  return { plot: { ...p, crop, stage: 0, growth: 0, regrown: undefined, withered: undefined, saltDays: 0 }, ok: true, message: `ปลูก${CROP[crop].name}แล้ว` }
 }
