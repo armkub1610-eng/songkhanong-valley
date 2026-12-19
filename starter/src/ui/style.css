@@ -210,3 +210,23 @@ html, body {
 [data-testid='btn-item'] .hud-badge { top: -2px; bottom: auto; }
 .hud-btn[data-cap='1'] > .hud-icon { width: 44%; height: 44%; }
 .world-label[data-label='show'] { font-weight: 700; font-size: 14px; }
+
+/* ---- สีหน้าในกล่องบทพูด + ฟองอารมณ์ (CAST_AND_TOWN 5.1) ---- */
+.hud-dialogue[data-portrait='1'] { padding-left: 104px; min-height: 96px; }
+.hud-dialogue-face { position: absolute; left: 8px; bottom: 8px; width: 88px; height: 88px; object-fit: contain; pointer-events: none; }
+.hud-dialogue-heart { margin-left: 8px; font-size: 16px; }
+.hud-dialogue-heart[data-heart='black'] { color: #3a3a3a; }
+.hud-dialogue-heart[data-heart='purple'] { color: #8e5bd0; }
+.hud-dialogue-heart[data-heart='blue'] { color: #3f8ee0; }
+.hud-dialogue-heart[data-heart='green'] { color: #3aa655; }
+.hud-dialogue-heart[data-heart='yellow'] { color: #e0b100; }
+.hud-dialogue-heart[data-heart='orange'] { color: #ee7b22; }
+.hud-dialogue-heart[data-heart='red'] { color: #e03a4a; }
+.world-label.emote { padding: 4px 6px; border-radius: 50%; background: #fffdf4; }
+.world-label.emote .hud-icon { width: 22px; height: 22px; display: block; }
+.world-label.emote[data-bubble='heart'] { color: #e03a4a; }
+.world-label.emote[data-bubble='note'] { color: #2f8f6b; }
+.world-label.emote[data-bubble='anger'] { color: #c62f2f; }
+.world-label.emote[data-bubble='sweat'] { color: #3f8ee0; }
+.gift-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.gift-actions button { min-height: 44px; flex: 1; }

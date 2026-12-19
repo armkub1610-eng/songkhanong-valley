@@ -9,6 +9,9 @@ import { CROP } from './data/crops'
 import { TOOLS, type ToolId } from './data/hud'
 import { BAG_SIZES, BASKET, ITEMS, START_KIT, itemName } from './data/items'
 import { FIXED_DT, PLAYER } from './data/player'
+import { CONTENT } from './data/content'
+import { FESTIVALS } from './data/festivals'
+import { GIFT_REACTION, GIFT_REPEAT, FRIENDSHIP, PLAYER_NAME_DEFAULT, type Bubble, type Face } from './data/gifts'
 import { SHIPPING, SHOPS, SHOP_STOCK } from './data/shops'
 import { BUILDING, VILLAGER, ZONES } from './data/town'
 import { VISUAL, type Quality } from './data/visual'
@@ -26,7 +29,9 @@ import { buildZone } from './render/zoneView'
 import { advanceClock, dateOf, dayIndexOf, formatDate, formatTime, hourOf, type Clock } from './sim/clock'
 import { tide } from './sim/daylight'
 import { addFatigue, collapse, condition, createVitals, sleep, spendForTool, type Wake } from './sim/energy'
-import { pickLine } from './sim/dialogue'
+import { festivalLine, fill, romanceLines } from './sim/content'
+import { pickFrom, pickLine } from './sim/dialogue'
+import { giveGift, heartColor, isBirthday, talkBonus } from './sim/friendship'
 import { needHint, plotNeed, sowPlot, useToolOnPlot } from './sim/farm'
 import {
   addTool,
@@ -148,7 +153,9 @@ export async function createGame(opts: GameOptions = {}) {
     /** ของที่วางทิ้งไว้ในโซนอื่น (กลับไปโซนนั้นแล้วยังอยู่จนถึงเช้า) */
     groundElsewhere: [] as { zone: string; stack: Stack; x: number; z: number }[],
     /** บทที่แต่ละคนพูดล่าสุด */
-    talk: {} as Record<string, { day: number; line: string }>,
+    talk: {} as Record<string, { day: number; line: string; face?: Face }>,
+    /** วันล่าสุดที่ให้ของขวัญแต่ละคน */
+    gifted: {} as Record<string, number>,
     /** จุดที่จะกลับไปยืนเมื่อออกจากอาคาร */
     returnTo: null as { zone: string; x: number; z: number; facing?: number } | null,
     target: null as Target | null,
@@ -498,22 +505,120 @@ export async function createGame(opts: GameOptions = {}) {
   const faceTo = (x: number, z: number) => {
     heading = Math.atan2(x - curr.x, z - curr.z)
   }
+  // ---------- คุย / ให้ของขวัญ / สีหน้า / ฟองอารมณ์ (CAST_AND_TOWN 5, 5.1) ----------
+  const playerName = () => PLAYER_NAME_DEFAULT
+  /** ตัวสั่งเปลี่ยนสีหน้าของโมเดล 3D: เรียก hook ของ registry ถ้าฝั่งกราฟิกมีให้ และจดไว้ที่ userData.face */
+  const modelFace = (assets as unknown as { setFace?: (obj: THREE.Object3D, face: string) => void }).setFace
+  let faced: THREE.Object3D | null = null
+  const setFace = (obj: THREE.Object3D, face: Face) => {
+    obj.userData.face = face
+    modelFace?.(obj, face)
+    faced = face === 'normal' ? null : obj
+  }
+  const lookOf = (def: (typeof VILLAGER)[string], face: Face) => ({
+    face,
+    portrait: assets.portrait(def.id, face),
+    heart: def.candidate ? heartColor(state.hearts[def.id] ?? 0) : undefined,
+  })
+  let emote: { bubble: Bubble; left: number } | null = null
+  const showEmote = (obj: THREE.Object3D, bubble: Bubble) => {
+    labels.remove('emote')
+    const l = labels.add('emote', '', new THREE.Vector3(obj.position.x, assets.sizeOf(obj).height + 0.85, obj.position.z))
+    l.el.classList.add('emote')
+    l.el.dataset.bubble = bubble
+    l.el.replaceChildren(icon(bubble))
+    emote = { bubble, left: FRIENDSHIP.bubbleSeconds }
+  }
+  const festivalToday = () => {
+    const d = dateOf(state.clock.dayIndex)
+    return FESTIVALS.find((f) => f.season === d.season && f.day === d.day) ?? null
+  }
+  const talkTo = (def: (typeof VILLAGER)[string], obj: THREE.Object3D) => {
+    const today = state.clock.dayIndex
+    const seen = state.talk[def.id]
+    const first = seen?.day !== today
+    let line = first ? '' : seen!.line
+    let face: Face = first ? 'normal' : (seen!.face ?? 'normal')
+    if (first) {
+      const f = talkBonus({ points: state.hearts, gifted: state.gifted }, def.id, true) // คุยครั้งแรกของวัน
+      state.hearts = f.points
+      // ลำดับเลือกบท: (ฉากเนื้อเรื่อง/หัวใจ — เฟส 9) → วันเกิด → เทศกาลวันนี้ → ฤดู × ระดับหัวใจ (คู่จีบ) → อากาศ/ที่ทำงาน/ทั่วไป
+      // คุยครั้งแรกในชีวิตได้บทเดิมของเกมต้นฉบับเสมอ; บทจาก docs/content เท่านั้น ไม่มีบทก็ข้ามไปชุดถัดไป
+      const fest = festivalToday()
+      const romance = CONTENT.romance[def.id]
+      if (seen) {
+        if (romance && isBirthday(def.id, today)) line = romance.birthday
+        else if (fest) line = festivalLine(CONTENT, fest.id, def.id) ?? ''
+        if (!line && romance) {
+          const pick = pickFrom(romanceLines(CONTENT, def.id, dateOf(today).season, heartColor(state.hearts[def.id] ?? 0)), def.id, today, state.weatherSeed, seen.line)
+          if (pick) {
+            line = pick.text
+            face = pick.face
+          }
+        }
+      }
+      if (!line) {
+        const activity = whereIs(def, today, state.clock.minute, weatherToday()).activity
+        line = pickLine(def.id, { dayIndex: today, weather: weatherToday(), activity, met: !!seen, lastLine: seen?.line, seed: state.weatherSeed })
+      }
+      state.talk[def.id] = { day: today, line, face }
+    }
+    setFace(obj, face)
+    dialogue.open(def.name, def.role, [fill(line, playerName())], lookOf(def, face))
+    hud.setModal(true)
+  }
+  /** กล่องยืนยันก่อนให้ของ */
+  const askGift = (def: (typeof VILLAGER)[string], obj: THREE.Object3D, itemId: string) => {
+    panel.open(
+      `ให้${itemName(itemId)}กับ${def.name}?`,
+      (body) => {
+        const yes = el('button', { type: 'button', textContent: 'ให้', testid: 'gift-yes' })
+        yes.addEventListener('click', () => {
+          panel.close()
+          doGift(def, obj, itemId)
+        })
+        const talk = el('button', { type: 'button', textContent: 'แค่คุย', testid: 'gift-talk' })
+        talk.addEventListener('click', () => {
+          panel.close()
+          talkTo(def, obj)
+        })
+        body.append(el('div', { className: 'gift-actions' }, [yes, talk]))
+      },
+      true,
+    )
+    hud.setModal(true)
+  }
+  const doGift = (def: (typeof VILLAGER)[string], obj: THREE.Object3D, itemId: string) => {
+    const r = giveGift({ points: state.hearts, gifted: state.gifted }, def.id, itemId, state.clock.dayIndex)
+    state.hearts = r.friendship.points
+    state.gifted = r.friendship.gifted
+    if (r.taken) setInventory(consumeHand(inv()))
+    setFace(obj, r.face)
+    showEmote(obj, r.bubble)
+    if (r.pose) assets.animate(obj, r.pose, 0)
+    lastGift = { to: def.id, item: itemId, level: r.level, delta: r.delta, face: r.face, bubble: r.bubble, birthday: r.birthday }
+    // บทตอบรับ: ให้ซ้ำ = บทตามเอกสาร; คู่จีบ = บทจาก docs/content/romance; คนอื่นยังไม่มีบทตอบรับในชุดบท → แจ้งผลสั้น ๆ ไม่แต่งบทแทน
+    const text = !r.taken ? GIFT_REPEAT.line : (CONTENT.romance[def.id]?.gift[r.level!] ?? '')
+    if (text) {
+      dialogue.open(def.name, def.role, [fill(text, playerName())], lookOf(def, r.face))
+      hud.setModal(true)
+    } else hud.toast(`ให้${itemName(itemId)}กับ${def.name}แล้ว · ${GIFT_REACTION[r.level!].label}`)
+    refreshTarget()
+  }
+  let lastGift: { to: string; item: string; level: string | null; delta: number; face: Face; bubble: Bubble; birthday: boolean } | null = null
   const actOn = (t: Target) => {
     if (t.kind === 'npc') {
       const npc = npcs.find((n) => n.id === t.id)!
       faceTo(t.x, t.z)
       const def = VILLAGER[npc.id]
       if (def) {
-        // บทของวันนี้: คุยครั้งแรกได้บทเดิมของเกมต้นฉบับ วันถัดไปเลือกตามอากาศ/ที่ทำงาน ไม่ซ้ำกับเมื่อวาน
-        const today = state.clock.dayIndex
-        const seen = state.talk[def.id]
-        let line = seen?.day === today ? seen.line : ''
-        if (!line) {
-          const activity = whereIs(def, today, state.clock.minute, weatherToday()).activity
-          line = pickLine(def.id, { dayIndex: today, weather: weatherToday(), activity, met: !!seen, lastLine: seen?.line, seed: state.weatherSeed })
-          state.talk[def.id] = { day: today, line }
-        }
-        dialogue.open(def.name, def.role, [line])
+        // มือถือของที่ให้เป็นของขวัญได้ (ผลผลิต ดอกไม้) → ถามก่อนว่าจะให้ไหม กันกดพลาด
+        const h = inv().handItem
+        const kind = h ? ITEMS[h.id]?.kind : undefined
+        if (h && (kind === 'crop' || kind === 'flower')) askGift(def, npc.obj, h.id)
+        else talkTo(def, npc.obj)
+        refreshTarget()
+        return
       } else {
         const v = villagerByName(npc.name)
         dialogue.open(npc.name, v?.role ?? '', [v?.line ?? '…'])
@@ -1008,7 +1113,8 @@ export async function createGame(opts: GameOptions = {}) {
     // เซฟระหว่างอยู่ในอาคาร: จำตำแหน่งหน้าประตู
     player: zone.indoor && state.returnTo ? { zone: state.returnTo.zone, x: state.returnTo.x, z: state.returnTo.z } : { zone: zone.id, x: curr.x, z: curr.z },
     hearts: { ...state.hearts },
-    talk: structuredClone(state.talk),
+    talk: Object.fromEntries(Object.entries(state.talk).map(([id, t]) => [id, { day: t.day, line: t.line }])),
+    gifted: { ...state.gifted },
   })
   const applyGameState = (g: GameState, movePlayer: boolean) => {
     for (const item of state.ground.splice(0)) {
@@ -1017,6 +1123,7 @@ export async function createGame(opts: GameOptions = {}) {
     }
     state.groundElsewhere = []
     state.talk = structuredClone(g.talk ?? {})
+    state.gifted = { ...(g.gifted ?? {}) }
     state.clock = { ...g.clock }
     state.weatherSeed = g.weatherSeed
     state.forcedWeather = null
@@ -1357,6 +1464,13 @@ export async function createGame(opts: GameOptions = {}) {
         obj.scale.setScalar((obj.userData.baseScale as number) * Math.max(0.001, hand.scale))
       }
 
+      if (emote && (emote.left -= dt) <= 0) {
+        labels.remove('emote')
+        emote = null
+      }
+      // ปิดกล่องบทพูดแล้ว และฟองอารมณ์หมดเวลา → สีหน้ากลับเป็นปกติ
+      if (faced && !dialogue.isOpen() && !emote) setFace(faced, 'normal')
+
       // โชว์ชิ้นที่เพิ่งสลับ: ขึ้น → ค้าง → หาย (เดินต่อได้ระหว่างโชว์)
       if (show) {
         const S = SWITCH_SHOW
@@ -1436,6 +1550,12 @@ export async function createGame(opts: GameOptions = {}) {
         npcs: npcs.map((m) => ({ id: m.id, name: m.name, x: m.obj.position.x, z: m.obj.position.z })),
         spots: spots.map((m) => ({ key: m.key, action: m.action, x: m.at[0], z: m.at[1], building: m.building ?? null })),
         talk: structuredClone(state.talk),
+        friendship: { ...state.hearts },
+        gifted: { ...state.gifted },
+        lastGift,
+        emote: emote?.bubble ?? null,
+        faces: Object.fromEntries(npcs.map((m) => [m.id, (m.obj.userData.face as string | undefined) ?? 'normal'])),
+        content: { problems: CONTENT.problems.length, missing: CONTENT.missing },
         hour: hour(),
         clock: { ...state.clock, time: formatTime(state.clock.minute), ...dateOf(state.clock.dayIndex) },
         weather: weatherToday(),
@@ -1535,6 +1655,10 @@ export async function createGame(opts: GameOptions = {}) {
     leaveBuilding,
     /** หมดสติทันที (ทางเดียวกับล้าถึง 100) */
     collapseNow: () => passOut(),
+    /** ตั้งแต้มมิตรภาพตรง ๆ (เฉพาะเทสต์/ดีบัก) */
+    setFriendship(id: string, points: number) {
+      state.hearts = { ...state.hearts, [id]: points }
+    },
     /** ค้างท่าโชว์หลังสลับไว้กลางช่วง (สำหรับถ่ายภาพ) */
     holdShow(on: boolean) {
       showHeld = on

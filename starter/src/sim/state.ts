@@ -30,6 +30,8 @@ export interface GameState {
   hearts: Record<string, number>
   /** บทที่แต่ละคนพูดล่าสุด (วัน + บรรทัด) — ใช้กันพูดซ้ำสองวันติดกัน และรู้ว่าเคยคุยแล้ว */
   talk?: Record<string, { day: number; line: string }>
+  /** วันล่าสุดที่ให้ของขวัญแต่ละคน */
+  gifted?: Record<string, number>
 }
 
 export function createNewGame(plots: PlotState[], zone: string, x: number, z: number, weatherSeed: number): GameState {

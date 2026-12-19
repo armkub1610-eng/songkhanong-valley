@@ -3,8 +3,15 @@ import { CONTROLS } from '../data/controls'
 import { el } from './icons'
 
 // ---------- กล่องบทสนทนา ----------
+export interface DialogueLook {
+  face?: string
+  portrait?: string
+  heart?: string
+}
 export interface Dialogue {
-  open(name: string, role: string, lines: string[]): void
+  /** look: รูปหน้า (URL จาก registry) สีหน้า และสีหัวใจของคู่จีบ — เปลี่ยนตามบรรทัดได้ด้วย setFace */
+  open(name: string, role: string, lines: string[], look?: DialogueLook): void
+  setFace(look: DialogueLook): void
   /** แตะ: ถ้าตัวหนังสือยังไหลอยู่ให้แสดงครบ ไม่งั้นไปบรรทัดถัดไป/ปิด — คืน true ถ้ากล่องยังเปิดอยู่ */
   advance(): boolean
   close(): void
@@ -19,7 +26,20 @@ export function createDialogue(root: HTMLElement, onClose: () => void): Dialogue
   const role = el('small', { testid: 'dialogue-role' })
   const text = el('p', { testid: 'dialogue-text' })
   const more = el('span', { className: 'hud-dialogue-more', textContent: '▾' })
-  const box = el('div', { className: 'hud-dialogue', testid: 'dialogue' }, [el('div', {}, [name, role]), text, more])
+  const face = el('img', { className: 'hud-dialogue-face', alt: '', testid: 'dialogue-face' })
+  face.hidden = true
+  const heart = el('span', { className: 'hud-dialogue-heart', testid: 'dialogue-heart' })
+  const box = el('div', { className: 'hud-dialogue', testid: 'dialogue' }, [face, el('div', {}, [name, role, heart]), text, more])
+  const setLook = (look: DialogueLook = {}) => {
+    box.dataset.face = look.face ?? 'normal'
+    if (look.portrait) {
+      if (face.getAttribute('src') !== look.portrait) face.src = look.portrait
+      face.hidden = false
+    } else face.hidden = true
+    box.dataset.portrait = look.portrait ? '1' : '0'
+    heart.dataset.heart = look.heart ?? ''
+    heart.textContent = look.heart ? '♥' : ''
+  }
   box.setAttribute('role', 'dialog')
   box.setAttribute('aria-live', 'polite')
   box.hidden = true
@@ -28,7 +48,9 @@ export function createDialogue(root: HTMLElement, onClose: () => void): Dialogue
   let index = 0
   let shown = 0
   const d: Dialogue = {
-    open(n, r, l) {
+    setFace: setLook,
+    open(n, r, l, look) {
+      setLook(look)
       name.textContent = n
       role.textContent = r
       lines = l
