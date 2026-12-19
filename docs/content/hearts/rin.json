@@ -1,0 +1,409 @@
+{
+  "id": "rin",
+  "events": [
+    {
+      "level": "purple",
+      "place": "คลินิก",
+      "time": "เช้า",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "หมอรินพลิกบัตรคนไข้ที่ยังว่าง",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "ครั้งแรกที่มาตรวจสินะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "ฝากตัวด้วยนะหมอ",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "ฝากรองเท้าไว้หน้าตาชั่งด้วย",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "รินจดตัวเลขแล้วมองหน้าคุณ",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "เมื่อคืนหลับกี่ชั่วโมง",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "ขึ้นเตียงตั้งแต่สองทุ่ม",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "ฉันถามว่าหลับกี่ชั่วโมง",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "...สี่",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "ดี ยังลบเลขได้",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "รินวางปากกา น้ำเสียงอ่อนลง",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "อะไรทำให้ตื่นกลางดึก",
+          "face": "normal"
+        }
+      ],
+      "choices": [
+        {
+          "text": "ได้ยินเสียงน้ำทีไร กลัวมันเข้าสวน",
+          "delta": 30,
+          "reply": [
+            {
+              "speaker": "rin",
+              "text": "กลัวแล้วลุกไปดูทุกคืนสินะ",
+              "face": "normal"
+            },
+            {
+              "speaker": "rin",
+              "text": "คืนนี้ลองนัดลุงเข่งผลัดเวรกันดู",
+              "face": "normal"
+            }
+          ]
+        },
+        {
+          "text": "บอกว่าหลับแปดชั่วโมงก็จบแล้วมั้ง",
+          "delta": -10,
+          "reply": [
+            {
+              "speaker": "rin",
+              "text": "ตัวเลขในบัตรเปลี่ยนได้",
+              "face": "normal"
+            },
+            {
+              "speaker": "rin",
+              "text": "ใต้ตาคุณเปลี่ยนตามไหม",
+              "face": "sad"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "blue",
+      "place": "ป่าไผ่",
+      "time": "เช้า",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "ผ้าขาวผูกข้อไผ่ไหวเบา ๆ",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "หมอ หาอะไรอยู่",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "สมุนไพรสีฟ้า เจอแล้วสามกอ",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "แล้วทำไมยังเดินวน",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "ตอนนี้หาทางออก",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "รินยกสมุดขึ้น มีรูปข้อไผ่เกือบเต็มหน้า",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "ฉันผูกผ้าไว้กันหลง",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "ตรงนี้มีผ้าผืนเดียวเอง",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "ใช่ เจอเป็นครั้งที่สี่แล้ว",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "รินพับแผนที่เก็บอย่างเรียบร้อย",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "วินิจฉัยได้แล้วว่าหลง",
+          "face": "smile"
+        },
+        {
+          "speaker": "rin",
+          "text": "คุณมาทางไหน",
+          "face": "normal"
+        }
+      ],
+      "choices": [
+        {
+          "text": "มาตามเสียงน้ำ ลองหยุดฟังด้วยกันไหม",
+          "delta": 30,
+          "reply": [
+            {
+              "speaker": "rin",
+              "text": "ได้ยินแล้ว ทางซ้าย",
+              "face": "normal"
+            },
+            {
+              "speaker": "rin",
+              "text": "ดีที่คุณมา ฉันเริ่มจะตั้งชื่อให้ไผ่ต้นนี้แล้ว",
+              "face": "shy"
+            }
+          ]
+        },
+        {
+          "text": "เดินตามฉันมา ไม่ต้องจำทางหรอก",
+          "delta": -10,
+          "reply": [
+            {
+              "speaker": "rin",
+              "text": "พรุ่งนี้ฉันต้องมาอีก",
+              "face": "sad"
+            },
+            {
+              "speaker": "rin",
+              "text": "ขอจดทางกลับก่อน",
+              "face": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "yellow",
+      "place": "ท่าเรือเมือง",
+      "time": "ค่ำ",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "รินนั่งรอจนเรือเที่ยวสุดท้ายพ้นโค้ง",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "รอคนอยู่เหรอ",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "เปล่า มาฟังตอนที่เครื่องเรือดับ",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "เสียงช้อนกระทบจานดังมาจากอีกฝั่ง",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "ที่โรงพยาบาลเก่า ฉันมีคนไข้ประจำคนหนึ่ง",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "รู้ผลตรวจเขาย้อนหลังห้าปี",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "แต่ไม่รู้ว่าเขาอยู่คนเดียว",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "ให้เขากลับบ้านไปพัก ทั้งที่ไม่มีใครไปรับ",
+          "face": "sad"
+        },
+        {
+          "speaker": "player",
+          "text": "แล้ววันนั้นเขากลับยังไง",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "หมอธามขับไปส่ง แล้วชวนฉันมาดูคลินิกที่นี่",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "ที่นี่ฉันเดินไปดูถึงครัวได้ว่าเขามีข้าวกินไหม",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "บางบ้านให้ล้างจานด้วย",
+          "face": "smile"
+        }
+      ],
+      "choices": [
+        {
+          "text": "แล้วใครคอยดูว่าหมอมีข้าวกินไหม",
+          "delta": 30,
+          "reply": [
+            {
+              "speaker": "rin",
+              "text": "วันนี้คุณเป็นคนแรกที่ถาม",
+              "face": "shy"
+            },
+            {
+              "speaker": "rin",
+              "text": "ไปเรือนครัวเพ็ญกันไหม ฉันเลี้ยงข้าว คุณล้างจาน",
+              "face": "normal"
+            }
+          ]
+        },
+        {
+          "text": "อยู่ที่นี่คงสบายกว่าเยอะเลย",
+          "delta": -10,
+          "reply": [
+            {
+              "speaker": "rin",
+              "text": "บางคืนก็ไม่ได้นอน",
+              "face": "normal"
+            },
+            {
+              "speaker": "rin",
+              "text": "ฉันแค่อยากรู้ว่าหลังออกจากคลินิกเขาเป็นยังไง",
+              "face": "sad"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "orange",
+      "place": "ยอดเนินไผ่",
+      "time": "เช้ามืด",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "รินใช้เสื้อกาวน์พับรองศีรษะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "เมื่อคืนได้พักบ้างไหม",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "คนไข้เพิ่งหลับตอนตีห้า อิงมารับเวรแล้ว",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "งั้นทำไมยังขึ้นมาบนนี้",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "นัดคุณไว้",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "แสงสีส้มแตะปลายใบไผ่",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "ฉันดูพระอาทิตย์ขึ้นจากหน้าต่างคลินิกบ่อย",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "แต่กระจกบานนั้นมีป้ายเวลาทำการ",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "พระอาทิตย์ขึ้นตรงคำว่าปิดทุกที",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "วันนี้มองชัดไหม",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "ชัด แต่ตาจะปิดแล้ว",
+          "face": "shy"
+        },
+        {
+          "speaker": "rin",
+          "text": "ขอยืมไหล่หน่อยได้ไหม",
+          "face": "normal"
+        }
+      ],
+      "choices": [
+        {
+          "text": "ได้สิ อยากให้ปลุกตอนไหน",
+          "delta": 30,
+          "reply": [
+            {
+              "speaker": "rin",
+              "text": "ตอนคุณเมื่อย",
+              "face": "smile"
+            },
+            {
+              "speaker": "narration",
+              "text": "ผ่านไปครู่เดียว หมอรินก็หลับสนิท",
+              "face": "normal"
+            }
+          ]
+        },
+        {
+          "text": "ฝืนอีกนิด แสงกำลังสวยเลย",
+          "delta": -10,
+          "reply": [
+            {
+              "speaker": "rin",
+              "text": "ฉันฝืนมาทั้งคืนแล้ว",
+              "face": "sad"
+            },
+            {
+              "speaker": "rin",
+              "text": "ขอนอนก่อน ฝากจำสีไว้ด้วย",
+              "face": "normal"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

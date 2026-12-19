@@ -1,0 +1,409 @@
+{
+  "id": "june",
+  "events": [
+    {
+      "level": "purple",
+      "place": "สถานีวิทยุ",
+      "time": "บ่าย",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "จูนถอดหูฟังแล้วยื่นกล่องขนมให้",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "ลองชิมหน่อย ตั้งชื่อให้ด้วย เร็ว ๆ",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "กรอบนอก ข้างใน... หาที่กัดต่อไม่ได้",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "แรงมาก นี่ฉันอบเองนะ",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "ไฟสีแดงบนไมค์ยังติดอยู่",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "จูน ไฟนั่นต้องติดไหม",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "ต้องติดตอนคนทั้งเมืองได้ยินเราไง",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "จูนค่อย ๆ หันกลับไปมองไมค์",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "อ้าว สวัสดีค่ะคุณผู้ฟัง ยังอยู่กันครบเลยสิ",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "โทรศัพท์ดังขึ้นสามครั้งติดกัน",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "พี่เพ็ญโทรมาถามว่าอบขนมหรือเผาถ่าน",
+          "face": "smile"
+        },
+        {
+          "speaker": "june",
+          "text": "เอาไงดี {player} รับสายออกอากาศไหม",
+          "face": "normal"
+        }
+      ],
+      "choices": [
+        {
+          "text": "รับเลย ขอแก้ข่าวว่าชิ้นที่สองอร่อย",
+          "delta": 30,
+          "reply": [
+            {
+              "speaker": "june",
+              "text": "ได้ยินนะคะ พยานขอกินเพิ่มเองค่ะ",
+              "face": "smile"
+            },
+            {
+              "speaker": "june",
+              "text": "ขอบใจนะ แอบมือสั่นนิดนึงเมื่อกี้",
+              "face": "shy"
+            }
+          ]
+        },
+        {
+          "text": "บอกว่าเป็นเสียงจากละครไปสิ",
+          "delta": -10,
+          "reply": [
+            {
+              "speaker": "june",
+              "text": "คนฟังจำเสียงฉันได้ตั้งแต่ไอแล้ว",
+              "face": "normal"
+            },
+            {
+              "speaker": "june",
+              "text": "เดี๋ยวฉันขอโทษเขาเอง",
+              "face": "sad"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "blue",
+      "place": "หาดเลน",
+      "time": "บ่าย",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "เสียงร้องขาดห้วงเมื่อเท้าคุณย่ำเปลือกหอย",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "เดี๋ยว ห้ามปรบมือ เดี๋ยวปูตกใจ",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "ปูหนีไปตั้งแต่ท่อนสูงแล้ว",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "แหม มาเงียบ ๆ ยังมีแรงแซว",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "จูนพับกระดาษเนื้อเพลงใส่กระเป๋า",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "ฉันพูดสดได้เป็นชั่วโมงนะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "แต่พอร้องเพลงตัวเองต่อหน้าใคร เสียงมันหาย",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "ตอนอยู่คนเดียวร้องถึงไหน",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "ถึงคำว่า กลับ",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "พอถึงคำว่า บ้าน เสียงดันเบาทุกที",
+          "face": "sad"
+        },
+        {
+          "speaker": "narration",
+          "text": "จูนขีดเส้นแบ่งบนทรายด้วยปลายรองเท้า",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "เธออยู่ฝั่งคนฟังนะ หันหลังแป๊บได้ไหม",
+          "face": "normal"
+        }
+      ],
+      "choices": [
+        {
+          "text": "ได้ เดี๋ยวเคาะจังหวะให้บนเข่า",
+          "delta": 30,
+          "reply": [
+            {
+              "speaker": "june",
+              "text": "เอาเบา ๆ นะ ฉันจะลองอีกรอบ",
+              "face": "shy"
+            },
+            {
+              "speaker": "narration",
+              "text": "คราวนี้คำว่าบ้านยาวไปจนคลื่นซัดถึงฝั่ง",
+              "face": "normal"
+            }
+          ]
+        },
+        {
+          "text": "ร้องดัง ๆ ไปเลย จะได้ชิน",
+          "delta": -10,
+          "reply": [
+            {
+              "speaker": "june",
+              "text": "โห ขอเริ่มจากคนฟังคนเดียวก่อนสิ",
+              "face": "normal"
+            },
+            {
+              "speaker": "june",
+              "text": "วันนี้เอาแค่นี้แล้วกัน",
+              "face": "sad"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "yellow",
+      "place": "ลานกลางเมือง",
+      "time": "ค่ำ",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "จูนยื่นซองจดหมายให้คุณคั่นลม",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "อ่านสิ ตัวใหญ่ขนาดนี้ฉันยังอ่านตั้งห้ารอบ",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "สถานีในเมืองใหญ่ชวนไปจัดช่วงเย็นนี่",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "ใช่ ช่วงคนเลิกงานเลย ฝันมาตั้งนาน",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "แล้วทำไมทำหน้าจะร้องไห้",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "ฉันลองเขียนบทลาคุณผู้ฟังเล่น ๆ",
+          "face": "sad"
+        },
+        {
+          "speaker": "june",
+          "text": "พอถึงชื่อคนแรกก็ไปต่อไม่ได้",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "บรรทัดแรกเขียนว่า ถึงลุงที่เปิดวิทยุให้ไก่ฟัง",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "ลุงแกชอบโทรมาบอกว่าไก่ขันผิดคีย์",
+          "face": "smile"
+        },
+        {
+          "speaker": "june",
+          "text": "ถ้าไป ฉันคงคิดถึงเสียงสายแรกทุกเช้า",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "ถ้าอยู่ ก็กลัวว่าวันหนึ่งจะเสียดาย",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "เธอว่าฉันควรตอบเขาว่าไง",
+          "face": "normal"
+        }
+      ],
+      "choices": [
+        {
+          "text": "ลองถามเขาก่อนไหมว่าอยากให้จูนทำรายการแบบไหน",
+          "delta": 30,
+          "reply": [
+            {
+              "speaker": "june",
+              "text": "จริงด้วย ฉันยังไม่ได้ถามเขาสักคำ",
+              "face": "normal"
+            },
+            {
+              "speaker": "june",
+              "text": "พรุ่งนี้ซ้อมโทรกับฉันที รับบทคนใจดีนะ",
+              "face": "smile"
+            }
+          ]
+        },
+        {
+          "text": "ปฏิเสธไปสิ ทุกคนที่นี่ต้องการจูน",
+          "delta": -10,
+          "reply": [
+            {
+              "speaker": "june",
+              "text": "แล้วฉันต้องการอะไรล่ะ",
+              "face": "sad"
+            },
+            {
+              "speaker": "june",
+              "text": "ขอคิดเรื่องนี้เองสักคืนได้ไหม",
+              "face": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "orange",
+      "place": "ชั้นบนสถานีวิทยุ",
+      "time": "ดึก",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "จูนแขวนป้ายปิดไมค์ไว้สองชั้น",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "เช็กแล้วนะ คืนนี้คนฟังมีคนเดียว",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "รวมปูที่หาดด้วยหรือยัง",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "รายนั้นได้ฟังรอบซ้อมไปแล้ว",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "เสียงช้อนกระทบแก้วดังสลับเสียงไม้พาย",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "นี่เสียงพี่เพ็ญชงกาแฟ นี่เสียงเรือเที่ยวแรก",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "ฉันเอามาทำจังหวะเพลงให้ทรงคนอง",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "จูนร้องเบา ๆ ตามเสียงเคาะสองที",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "พายจุ่มน้ำหนึ่งที ไฟครัวติดหนึ่งดวง",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "ฉันเก็บดวงสุดท้าย ไว้ตรงทางกลับบ้าน",
+          "face": "shy"
+        },
+        {
+          "speaker": "narration",
+          "text": "เทปหยุดหมุน จูนยังจับปุ่มเล่นไว้",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "อยากรู้ไหม ฉันนึกถึงไฟบ้านไหน",
+          "face": "normal"
+        }
+      ],
+      "choices": [
+        {
+          "text": "ขอเดาว่าดวงที่สวนเรา แล้วเปิดอีกทีได้ไหม",
+          "delta": 30,
+          "reply": [
+            {
+              "speaker": "june",
+              "text": "ถูกทั้งสองข้อเลย",
+              "face": "shy"
+            },
+            {
+              "speaker": "june",
+              "text": "รอบนี้ร้องคำว่าบ้านด้วยกันนะ ห้ามหลบ",
+              "face": "smile"
+            }
+          ]
+        },
+        {
+          "text": "เพลงสั้นไปหน่อย ส่งประกวดคงยาก",
+          "delta": -10,
+          "reply": [
+            {
+              "speaker": "june",
+              "text": "อ๋อ ฉันไม่ได้แต่งส่งประกวดน่ะ",
+              "face": "sad"
+            },
+            {
+              "speaker": "june",
+              "text": "ตั้งใจเปิดให้เธอฟังเฉย ๆ",
+              "face": "normal"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
