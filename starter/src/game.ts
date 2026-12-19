@@ -282,8 +282,11 @@ export async function createGame(opts: GameOptions = {}) {
   /** หมวดและ id ใน registry ของของชิ้นหนึ่ง */
   const assetOf = (itemId: string): [string, string] =>
     ITEMS[itemId]?.kind === 'crop' ? ['harvest', itemId] : itemId === BASKET.id ? ['gear', itemId] : ITEMS[itemId]?.kind === 'seed' ? ['seeds', itemId.replace('seed:', '')] : ['props', itemId]
+  /** เบ็ดอยู่หมวด gear ใน registry เครื่องมืออื่นอยู่หมวด tools */
+  const toolAsset = (id: string): [string, string] => (id === 'rod' ? ['gear', 'rod'] : ['tools', id])
   const shortName = (itemId: string) => (ITEMS[itemId]?.kind === 'seed' ? 'เมล็ด' : itemName(itemId))
   let show: { kind: 'tool' | 'item'; id: string; label: string; obj: THREE.Object3D | null; t: number; at: THREE.Vector3 } | null = null
+  let showHeld = false
   const endShow = () => {
     if (!show) return
     if (show.obj) {
@@ -303,7 +306,7 @@ export async function createGame(opts: GameOptions = {}) {
     // ผลผลิตในมือชูเหนือหัวอยู่แล้ว (lifted) จึงโชว์เฉพาะป้ายชื่อ; มือเปล่าก็เช่นกัน
     if (id && !(kind === 'item' && ITEMS[id]?.kind === 'crop')) {
       // จัดให้ทุกชิ้นสูงเท่ากันและตั้งอยู่เหนือหัวพอดี (ชิ้นเล็กอย่างเคียวก็เห็นชัด)
-      const model = kind === 'tool' ? assets.make('tools', id) : assets.make(...assetOf(id))
+      const model = kind === 'tool' ? assets.make(...toolAsset(id)) : assets.make(...assetOf(id))
       const box = new THREE.Box3().setFromObject(model)
       const size = box.getSize(new THREE.Vector3())
       const c = box.getCenter(new THREE.Vector3())
@@ -366,7 +369,7 @@ export async function createGame(opts: GameOptions = {}) {
     const tool = inv().handTool as ToolId | null
     for (const [id, obj] of toolObjs) if (id !== tool) obj.visible = false
     hud.setTool(tool)
-    hud.setThumb('tool', tool ? thumbs.get('tools', tool) : null, tool ? (TOOLS.find((x) => x.id === tool)?.short ?? '') : 'ไม่มี')
+    hud.setThumb('tool', tool ? thumbs.get(...toolAsset(tool)) : null, tool ? (TOOLS.find((x) => x.id === tool)?.short ?? '') : 'ไม่มี')
     toolWheel = inv().tools.map((t, i) => (t ? i : -1)).filter((i) => i >= 0)
     hud.setToolOptions(
       toolWheel.map<WheelOption>((i) => {
@@ -432,7 +435,7 @@ export async function createGame(opts: GameOptions = {}) {
     const id = inv().handTool!
     let obj = toolObjs.get(id)
     if (!obj) {
-      obj = assets.make('tools', id)
+      obj = assets.make(...toolAsset(id))
       assets.hold(player, obj)
       obj.userData.baseScale = obj.scale.x
       toolObjs.set(id, obj)
@@ -482,7 +485,7 @@ export async function createGame(opts: GameOptions = {}) {
     hud.setUseIcon(useIcon)
     // ปุ่มใช้: ถ้าสิ่งที่จะทำคือใช้เครื่องมือหรือหว่านเมล็ด แสดงภาพจริงของชิ้นนั้น
     const h = inv().handItem
-    hud.setThumb('use', TOOLS.some((x) => x.id === useIcon) ? thumbs.get('tools', useIcon) : useIcon === 'seed' && h ? thumbs.get(...assetOf(h.id)) : null)
+    hud.setThumb('use', TOOLS.some((x) => x.id === useIcon) ? thumbs.get(...toolAsset(useIcon)) : useIcon === 'seed' && h ? thumbs.get(...assetOf(h.id)) : null)
   }
 
   // ---------- การกระทำ ----------
@@ -1356,8 +1359,9 @@ export async function createGame(opts: GameOptions = {}) {
 
       // โชว์ชิ้นที่เพิ่งสลับ: ขึ้น → ค้าง → หาย (เดินต่อได้ระหว่างโชว์)
       if (show) {
-        show.t += dt
         const S = SWITCH_SHOW
+        // ดีบัก: ค้างไว้กลางช่วงโชว์เพื่อถ่ายภาพ (เกมจริงเดินเวลาตามปกติ)
+        show.t = showHeld ? Math.min(show.t + dt, S.up + S.hold / 2) : show.t + dt
         const k = show.t < S.up ? show.t / S.up : show.t < S.up + S.hold ? 1 : 1 - (show.t - S.up - S.hold) / S.down
         if (k <= 0) endShow()
         else {
@@ -1531,6 +1535,10 @@ export async function createGame(opts: GameOptions = {}) {
     leaveBuilding,
     /** หมดสติทันที (ทางเดียวกับล้าถึง 100) */
     collapseNow: () => passOut(),
+    /** ค้างท่าโชว์หลังสลับไว้กลางช่วง (สำหรับถ่ายภาพ) */
+    holdShow(on: boolean) {
+      showHeld = on
+    },
     setDay(dayIndex: number) {
       state.clock = { ...state.clock, dayIndex }
       refreshStatus()

@@ -41,22 +41,17 @@ for (const [w, h] of [
     await page.evaluate(() => window.__valley!.teleport(-0.5, 3)) // ที่โล่งกลางสวน ไม่มีอะไรบังหัว
     await expect.poll(async () => (await snap(page)).showing).toBeNull()
     for (const [id, label, short] of TOOLS) {
-      // ถ่ายให้ทันช่วงค้าง 600 ms: ถ้าไม่ทัน (เครื่องช้า) สลับใหม่แล้วถ่ายซ้ำ
-      let ok = false
-      let seen: Awaited<ReturnType<typeof snap>> | null = null
-      for (let attempt = 0; attempt < 6 && !ok; attempt++) {
-        await page.evaluate((t) => {
-          const game = window.__valley!
-          if (game.snapshot().tool === t) game.setTool(t === 'hoe' ? 'can' : 'hoe')
-          game.setTool(t)
-        }, id)
-        await expect.poll(async () => (await snap(page)).showing?.t ?? 0).toBeGreaterThan(0.15)
-        await page.screenshot({ path: path.join(shotsRoot, 'switch-show', `${w}x${h}-${id}.png`) })
-        seen = await snap(page)
-        const sh = seen.showing
-        ok = !!sh && sh.id === id && sh.t < 0.75
-      }
-      expect(ok, `ถ่ายภาพขณะโชว์ ${id} ไม่ทัน`).toBe(true)
+      // ค้างท่าโชว์ไว้กลางช่วงเพื่อถ่ายภาพ (จังหวะเวลาจริงตรวจด้านล่างและในเทสต์สลับรัว)
+      await page.evaluate((t) => {
+        const game = window.__valley!
+        game.holdShow(true)
+        if (game.snapshot().tool === t) game.setTool(t === 'hoe' ? 'can' : 'hoe')
+        game.setTool(t)
+      }, id)
+      await expect.poll(async () => (await snap(page)).showing?.t ?? 0).toBeGreaterThan(0.4)
+      await page.screenshot({ path: path.join(shotsRoot, 'switch-show', `${w}x${h}-${id}.png`) })
+      const seen = await snap(page)
+      await page.evaluate(() => window.__valley!.holdShow(false))
       let s = seen! // สถานะ ณ ตอนถ่ายภาพ (ยังอยู่ในช่วงโชว์)
       expect(s.showing).toMatchObject({ kind: 'tool', id, label, hasObject: true })
       expect(s.tool).toBe(id)
