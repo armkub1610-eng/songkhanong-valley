@@ -398,75 +398,75 @@
 | forage | greenherb | สมุนไพรเขียว | — | models/nature.mjs | เสร็จ |
 | forage | honey | น้ำผึ้ง | — | models/nature.mjs | เสร็จ |
 | forage | nipafruit | ลูกจาก | — | models/nature.mjs | เสร็จ |
-| zones | z01-farm | สวนกลาง | 4 ฤดู | world/zones/z01-farm.mjs | ยังไม่ทำ |
-| zones | z02-riverside | ถนนริมน้ำ | 4 ฤดู | world/zones/z02-riverside.mjs | ยังไม่ทำ |
-| zones | z03-market | ตลาดท่าน้ำ | 4 ฤดู | world/zones/z03-market.mjs | ยังไม่ทำ |
-| zones | z04-temple | ลานวัด | 4 ฤดู | world/zones/z04-temple.mjs | ยังไม่ทำ |
-| zones | z05-nipa-forest | ป่าจาก | 4 ฤดู | world/zones/z05-nipa-forest.mjs | ยังไม่ทำ |
-| zones | z06-boatyard | อู่เรือเก่า | 4 ฤดู | world/zones/z06-boatyard.mjs | ยังไม่ทำ |
-| zones | z07-ranch | ทุ่งลมใต้ | 4 ฤดู | world/zones/z07-ranch.mjs | ยังไม่ทำ |
-| zones | z08-mudflat | หาดเลน | 4 ฤดู | world/zones/z08-mudflat.mjs | ยังไม่ทำ |
-| zones | z09-radio-roof | ดาดฟ้าวิทยุ | 4 ฤดู | world/zones/z09-radio-roof.mjs | ยังไม่ทำ |
-| zones | z10-low-tide-mine | เหมืองน้ำลด | 4 ฤดู | world/zones/z10-low-tide-mine.mjs | ยังไม่ทำ |
-| rooms | grandpa | บ้านปู่ | level 1–3 | world/interiors/grandpa.mjs | ยังไม่ทำ |
-| rooms | coop | เล้าไก่ | level 1–2 | world/interiors/coop.mjs | ยังไม่ทำ |
-| rooms | barn | โรงนา | level 1–2 | world/interiors/barn.mjs | ยังไม่ทำ |
-| rooms | stable | คอกม้า | — | world/interiors/stable.mjs | ยังไม่ทำ |
-| rooms | greenhouse | เรือนกระจก | — | world/interiors/greenhouse.mjs | ยังไม่ทำ |
-| rooms | grocery | ร้านของชำ | — | world/interiors/grocery.mjs | ยังไม่ทำ |
-| rooms | clinic | คลินิก | — | world/interiors/clinic.mjs | ยังไม่ทำ |
-| rooms | library | ห้องสมุด | — | world/interiors/library.mjs | ยังไม่ทำ |
-| rooms | smith | อู่ช่างเหล็ก | — | world/interiors/smith.mjs | ยังไม่ทำ |
-| rooms | carpenter | บ้านช่างไม้ | — | world/interiors/carpenter.mjs | ยังไม่ทำ |
-| rooms | ranch | ร้านปศุสัตว์ | — | world/interiors/ranch.mjs | ยังไม่ทำ |
-| rooms | kitchen | ครัวเรือเร่ | — | world/interiors/kitchen.mjs | ยังไม่ทำ |
-| rooms | temple | ศาลาวัด | — | world/interiors/temple.mjs | ยังไม่ทำ |
-| rooms | hall | เทศบาล | — | world/interiors/hall.mjs | ยังไม่ทำ |
-| rooms | beach | ร้านริมหาด | — | world/interiors/beach.mjs | ยังไม่ทำ |
-| rooms | lab | เรือนทดลองดิน | — | world/interiors/lab.mjs | ยังไม่ทำ |
-| rooms | pierhouse | เรือนริมท่า | — | world/interiors/pierhouse.mjs | ยังไม่ทำ |
-| rooms | chief | บ้านผู้ใหญ่ | — | world/interiors/chief.mjs | ยังไม่ทำ |
-| rooms | florist | เรือนดอกไม้ | — | world/interiors/florist.mjs | ยังไม่ทำ |
-| rooms | sound | บ้านช่างเสียง | — | world/interiors/sound.mjs | ยังไม่ทำ |
-| rooms | radio | หอวิทยุ | — | world/interiors/radio.mjs | ยังไม่ทำ |
-| rooms | homemaprang | บ้านมะปราง | — | world/interiors/homemaprang.mjs | ยังไม่ทำ |
-| rooms | homenatee | บ้านนที | — | world/interiors/homenatee.mjs | ยังไม่ทำ |
-| rooms | homebusaba | บ้านบุษบา | — | world/interiors/homebusaba.mjs | ยังไม่ทำ |
-| rooms | homephakin | บ้านภาคิน | — | world/interiors/homephakin.mjs | ยังไม่ทำ |
-| rooms | homeploy | บ้านพลอย | — | world/interiors/homeploy.mjs | ยังไม่ทำ |
-| rooms | hometham | บ้านหมอธาม | — | world/interiors/hometham.mjs | ยังไม่ทำ |
-| rooms | homeing | บ้านอิง | — | world/interiors/homeing.mjs | ยังไม่ทำ |
-| rooms | homeit | บ้านอิฐ | — | world/interiors/homeit.mjs | ยังไม่ทำ |
-| rooms | homejune | บ้านจูน | — | world/interiors/homejune.mjs | ยังไม่ทำ |
-| rooms | homejet | บ้านเจตน์ | — | world/interiors/homejet.mjs | ยังไม่ทำ |
-| rooms | housea | บ้านแบบa | — | world/interiors/housea.mjs | ยังไม่ทำ |
-| rooms | houseb | บ้านแบบb | — | world/interiors/houseb.mjs | ยังไม่ทำ |
-| rooms | housec | บ้านแบบc | — | world/interiors/housec.mjs | ยังไม่ทำ |
-| rooms | housed | บ้านแบบd | — | world/interiors/housed.mjs | ยังไม่ทำ |
-| rooms | merchant | เรือเร่ | — | world/interiors/merchant.mjs | ยังไม่ทำ |
-| mines | yard | เหมืองท้ายอู่ | seed / 1–30 | world/mines.mjs | ยังไม่ทำ |
-| mines | tide | เหมืองน้ำลด | seed / 1–30 | world/mines.mjs | ยังไม่ทำ |
-| festivals | newyear | เช้าปีใหม่ริมคลอง | ผลิ 1 | world/festivals/newyear.mjs | ยังไม่ทำ |
-| festivals | tea | งานน้ำชาใต้ใบบัว | ผลิ 7 | world/festivals/tea.mjs | ยังไม่ทำ |
-| festivals | flowers | เทศกาลดอกไม้ (เดิม) | ผลิ 9 | world/festivals/flowers.mjs | ยังไม่ทำ |
-| festivals | sweets | วันขนมแทนใจ | ผลิ 15 | world/festivals/sweets.mjs | ยังไม่ทำ |
-| festivals | rowing | แข่งเรือพายชิงธง (รอบต้นปี) | ผลิ 19 | world/festivals/rowing.mjs | ยังไม่ทำ |
-| festivals | feast | ประชันสำรับ | ผลิ 23 | world/festivals/feast.mjs | ยังไม่ทำ |
-| festivals | opening | วันเปิดคลอง | ร้อน 1 | world/festivals/opening.mjs | ยังไม่ทำ |
-| festivals | hen | ประกวดไก่งาม | ร้อน 8 | world/festivals/hen.mjs | ยังไม่ทำ |
-| festivals | mud | ศึกปาโคลน | ร้อน 13 | world/festivals/mud.mjs | ยังไม่ทำ |
-| festivals | cow | ประกวดโคนม | ร้อน 20 | world/festivals/cow.mjs | ยังไม่ทำ |
-| festivals | fireworks | คืนดอกไม้ไฟ (เดิม) | ร้อน 24 | world/festivals/fireworks.mjs | ยังไม่ทำ |
-| festivals | bells | คืนเสียงระฆัง (เดิม) | ร่วง 4 | world/festivals/bells.mjs | ยังไม่ทำ |
-| festivals | harvest | งานเก็บเกี่ยว แกงหม้อรวม (เดิม) | ร่วง 10 | world/festivals/harvest.mjs | ยังไม่ทำ |
-| festivals | moon | คืนชมจันทร์ | ร่วง 13 | world/festivals/moon.mjs | ยังไม่ทำ |
-| festivals | regatta | แข่งเรือพายชิงธง (รอบปลายปี) | ร่วง 19 | world/festivals/regatta.mjs | ยังไม่ทำ |
-| festivals | sheep | ประกวดแกะขนฟู | ร่วง 22 | world/festivals/sheep.mjs | ยังไม่ทำ |
-| festivals | dog | วันหมาสวน | หนาว 10 | world/festivals/dog.mjs | ยังไม่ทำ |
-| festivals | thanks | วันขอบคุณ (เดิม) | หนาว 14 | world/festivals/thanks.mjs | ยังไม่ทำ |
-| festivals | stars | คืนโคมดาว | หนาว 24 | world/festivals/stars.mjs | ยังไม่ทำ |
-| festivals | farewell | ส่งท้ายปี | หนาว 30 | world/festivals/farewell.mjs | ยังไม่ทำ |
-| map | valley | ผังทรงคนอง | map/minimap | world/map.mjs | ยังไม่ทำ |
+| zones | z01-farm | สวนกลาง | 4 ฤดู | world/zones/z01-farm.mjs | เสร็จ |
+| zones | z02-riverside | ถนนริมน้ำ | 4 ฤดู | world/zones/z02-riverside.mjs | เสร็จ |
+| zones | z03-market | ตลาดท่าน้ำ | 4 ฤดู | world/zones/z03-market.mjs | เสร็จ |
+| zones | z04-temple | ลานวัด | 4 ฤดู | world/zones/z04-temple.mjs | เสร็จ |
+| zones | z05-nipa-forest | ป่าจาก | 4 ฤดู | world/zones/z05-nipa-forest.mjs | เสร็จ |
+| zones | z06-boatyard | อู่เรือเก่า | 4 ฤดู | world/zones/z06-boatyard.mjs | เสร็จ |
+| zones | z07-ranch | ทุ่งลมใต้ | 4 ฤดู | world/zones/z07-ranch.mjs | เสร็จ |
+| zones | z08-mudflat | หาดเลน | 4 ฤดู | world/zones/z08-mudflat.mjs | เสร็จ |
+| zones | z09-radio-roof | ดาดฟ้าวิทยุ | 4 ฤดู | world/zones/z09-radio-roof.mjs | เสร็จ |
+| zones | z10-low-tide-mine | เหมืองน้ำลด | 4 ฤดู | world/zones/z10-low-tide-mine.mjs | เสร็จ |
+| rooms | grandpa | บ้านปู่ | level 1–3 | world/interiors/grandpa.mjs | เสร็จ |
+| rooms | coop | เล้าไก่ | level 1–2 | world/interiors/coop.mjs | เสร็จ |
+| rooms | barn | โรงนา | level 1–2 | world/interiors/barn.mjs | เสร็จ |
+| rooms | stable | คอกม้า | — | world/interiors/stable.mjs | เสร็จ |
+| rooms | greenhouse | เรือนกระจก | — | world/interiors/greenhouse.mjs | เสร็จ |
+| rooms | grocery | ร้านของชำ | — | world/interiors/grocery.mjs | เสร็จ |
+| rooms | clinic | คลินิก | — | world/interiors/clinic.mjs | เสร็จ |
+| rooms | library | ห้องสมุด | — | world/interiors/library.mjs | เสร็จ |
+| rooms | smith | อู่ช่างเหล็ก | — | world/interiors/smith.mjs | เสร็จ |
+| rooms | carpenter | บ้านช่างไม้ | — | world/interiors/carpenter.mjs | เสร็จ |
+| rooms | ranch | ร้านปศุสัตว์ | — | world/interiors/ranch.mjs | เสร็จ |
+| rooms | kitchen | ครัวเรือเร่ | — | world/interiors/kitchen.mjs | เสร็จ |
+| rooms | temple | ศาลาวัด | — | world/interiors/temple.mjs | เสร็จ |
+| rooms | hall | เทศบาล | — | world/interiors/hall.mjs | เสร็จ |
+| rooms | beach | ร้านริมหาด | — | world/interiors/beach.mjs | เสร็จ |
+| rooms | lab | เรือนทดลองดิน | — | world/interiors/lab.mjs | เสร็จ |
+| rooms | pierhouse | เรือนริมท่า | — | world/interiors/pierhouse.mjs | เสร็จ |
+| rooms | chief | บ้านผู้ใหญ่ | — | world/interiors/chief.mjs | เสร็จ |
+| rooms | florist | เรือนดอกไม้ | — | world/interiors/florist.mjs | เสร็จ |
+| rooms | sound | บ้านช่างเสียง | — | world/interiors/sound.mjs | เสร็จ |
+| rooms | radio | หอวิทยุ | — | world/interiors/radio.mjs | เสร็จ |
+| rooms | homemaprang | บ้านมะปราง | — | world/interiors/homemaprang.mjs | เสร็จ |
+| rooms | homenatee | บ้านนที | — | world/interiors/homenatee.mjs | เสร็จ |
+| rooms | homebusaba | บ้านบุษบา | — | world/interiors/homebusaba.mjs | เสร็จ |
+| rooms | homephakin | บ้านภาคิน | — | world/interiors/homephakin.mjs | เสร็จ |
+| rooms | homeploy | บ้านพลอย | — | world/interiors/homeploy.mjs | เสร็จ |
+| rooms | hometham | บ้านหมอธาม | — | world/interiors/hometham.mjs | เสร็จ |
+| rooms | homeing | บ้านอิง | — | world/interiors/homeing.mjs | เสร็จ |
+| rooms | homeit | บ้านอิฐ | — | world/interiors/homeit.mjs | เสร็จ |
+| rooms | homejune | บ้านจูน | — | world/interiors/homejune.mjs | เสร็จ |
+| rooms | homejet | บ้านเจตน์ | — | world/interiors/homejet.mjs | เสร็จ |
+| rooms | housea | บ้านแบบa | — | world/interiors/housea.mjs | เสร็จ |
+| rooms | houseb | บ้านแบบb | — | world/interiors/houseb.mjs | เสร็จ |
+| rooms | housec | บ้านแบบc | — | world/interiors/housec.mjs | เสร็จ |
+| rooms | housed | บ้านแบบd | — | world/interiors/housed.mjs | เสร็จ |
+| rooms | merchant | เรือเร่ | — | world/interiors/merchant.mjs | เสร็จ |
+| mines | yard | เหมืองท้ายอู่ | seed / 1–30 | world/mines.mjs | เสร็จ |
+| mines | tide | เหมืองน้ำลด | seed / 1–30 | world/mines.mjs | เสร็จ |
+| festivals | newyear | เช้าปีใหม่ริมคลอง | ผลิ 1 | world/festivals/newyear.mjs | เสร็จ |
+| festivals | tea | งานน้ำชาใต้ใบบัว | ผลิ 7 | world/festivals/tea.mjs | เสร็จ |
+| festivals | flowers | เทศกาลดอกไม้ (เดิม) | ผลิ 9 | world/festivals/flowers.mjs | เสร็จ |
+| festivals | sweets | วันขนมแทนใจ | ผลิ 15 | world/festivals/sweets.mjs | เสร็จ |
+| festivals | rowing | แข่งเรือพายชิงธง (รอบต้นปี) | ผลิ 19 | world/festivals/rowing.mjs | เสร็จ |
+| festivals | feast | ประชันสำรับ | ผลิ 23 | world/festivals/feast.mjs | เสร็จ |
+| festivals | opening | วันเปิดคลอง | ร้อน 1 | world/festivals/opening.mjs | เสร็จ |
+| festivals | hen | ประกวดไก่งาม | ร้อน 8 | world/festivals/hen.mjs | เสร็จ |
+| festivals | mud | ศึกปาโคลน | ร้อน 13 | world/festivals/mud.mjs | เสร็จ |
+| festivals | cow | ประกวดโคนม | ร้อน 20 | world/festivals/cow.mjs | เสร็จ |
+| festivals | fireworks | คืนดอกไม้ไฟ (เดิม) | ร้อน 24 | world/festivals/fireworks.mjs | เสร็จ |
+| festivals | bells | คืนเสียงระฆัง (เดิม) | ร่วง 4 | world/festivals/bells.mjs | เสร็จ |
+| festivals | harvest | งานเก็บเกี่ยว แกงหม้อรวม (เดิม) | ร่วง 10 | world/festivals/harvest.mjs | เสร็จ |
+| festivals | moon | คืนชมจันทร์ | ร่วง 13 | world/festivals/moon.mjs | เสร็จ |
+| festivals | regatta | แข่งเรือพายชิงธง (รอบปลายปี) | ร่วง 19 | world/festivals/regatta.mjs | เสร็จ |
+| festivals | sheep | ประกวดแกะขนฟู | ร่วง 22 | world/festivals/sheep.mjs | เสร็จ |
+| festivals | dog | วันหมาสวน | หนาว 10 | world/festivals/dog.mjs | เสร็จ |
+| festivals | thanks | วันขอบคุณ (เดิม) | หนาว 14 | world/festivals/thanks.mjs | เสร็จ |
+| festivals | stars | คืนโคมดาว | หนาว 24 | world/festivals/stars.mjs | เสร็จ |
+| festivals | farewell | ส่งท้ายปี | หนาว 30 | world/festivals/farewell.mjs | เสร็จ |
+| map | valley | ผังทรงคนอง | map/minimap | world/map.mjs | เสร็จ |
 | icons | turnip | หัวผักกาด | — | ui/icons.mjs | ยังไม่ทำ |
 | icons | potato | มันฝรั่ง | — | ui/icons.mjs | ยังไม่ทำ |
 | icons | cabbage | กะหล่ำปลี | — | ui/icons.mjs | ยังไม่ทำ |
