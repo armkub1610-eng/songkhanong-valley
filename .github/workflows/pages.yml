@@ -1,0 +1,47 @@
+name: ทดสอบออนไลน์ (GitHub Pages)
+
+# สร้างเกมใน starter/ แล้วขึ้น GitHub Pages ทุกครั้งที่มีงานเข้า main
+# เจ้าของเกมอนุญาตให้เผยแพร่เวอร์ชันทดสอบเมื่อ 19 ธ.ค. 2026 (ดู CLAUDE.md)
+on:
+  push:
+    branches: [main]
+    paths: ['starter/**', 'models/**', 'crops/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: starter/package-lock.json
+      - run: npm ci
+        working-directory: starter
+      - run: npm test
+        working-directory: starter
+      - run: npm run build
+        working-directory: starter
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: starter/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
