@@ -20,7 +20,7 @@ npm run build     # tsc + vite build → dist/
 คีย์บอร์ด: WASD/ลูกศร เดิน · Shift วิ่ง · Space/Enter ใช้ · F เก็บ · Q สลับเครื่องมือ · E สลับของ · 1–4 เลือกเครื่องมือ · Tab กระเป๋า · M แผนที่ · Esc เมนู · R คืนมุมกล้อง · ลากเมาส์หมุนกล้อง · ล้อเมาส์ซูม · คลิกของในฉาก
 จอยเกม: ก้านซ้ายเดิน · ก้านขวากล้อง · ปุ่มล่าง ใช้ · ปุ่มขวา เก็บ · R1 เครื่องมือ · R2 ของ · ปุ่มบน กระเป๋า · Select แผนที่ · Start เมนู
 
-URL ดีบัก (เฉพาะ dev): `?debug=1` (แผงเวลา คุณภาพภาพ fps) `?time=18:30` `?quality=low|mid|high` `?zone=demo-ridge`
+URL ดีบัก (เฉพาะ dev): `?debug=1` (แผงเวลา คุณภาพภาพ fps) `?time=18:30` `?day=5` `?season=summer` `?year=2` `?money=9000` `?weather=rain` `?fast=1` `?quality=low|mid|high` `?zone=demo-ridge`
 ภาพเทียบกับเกมต้นฉบับ: `../docs/shots/parity/compare-*.png` · หลักฐานเฟส 1: `../docs/shots/phase-1/` · เครดิต: `CREDITS.md`
 
 ## ผลตรวจรับเฟส 0 (Handoff.pdf หน้า 3) — 19 ธ.ค. 2026
@@ -35,7 +35,7 @@ URL ดีบัก (เฉพาะ dev): `?debug=1` (แผงเวลา ค
 | สลับดินแห้ง/เปียก | ผ่าน | e2e + `*-07-plot-dry.png` `*-08-plot-wet.png` |
 | pixel ratio 0.65 / 1 / 1.35 ปิดเงาระดับต่ำ | ผ่าน | e2e + `*-09-quality-*.png` |
 
-unit 27 ข้อผ่าน, e2e เฟส 0: 9 ข้อ × 3 ขนาดจอ, เฟส 1: 7 ข้อ × 2 จอ touch — ผ่านทั้งหมด ไม่มี console error
+unit 48 ข้อผ่าน, e2e เฟส 0: 9 ข้อ × 3 ขนาดจอ, เฟส 1 และเฟส 2: อย่างละ 7 ข้อ × 2 จอ touch — ผ่านทั้งหมด ไม่มี console error
 
 ## ข้อจำกัดที่ทราบ
 
