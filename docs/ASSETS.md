@@ -1,6 +1,8 @@
 # บัญชีภาพและเสียง • ทรงคนอง Valley
 
 อิง HARVEST_PLAN สาขา docs/harvest-plan 5343d30 ขอบเขต id ต่อโมดูล ใช้หมวดร่วมกับ id เสมอ รายชื่อปลา อาหาร และสีที่แผนเว้นไว้เป็นข้อเสนอของชุดนี้ ชาวบ้านเดิม 48 รวมร่างคนของหยดฝน แยกภูตออกจากร่างคน และเพิ่มเจ้าของร้านกับหลวงตา รหัสโซนคงตามข้อกำหนดแผนที่
+
+**อัปเดต 19 ธ.ค. 2026:** จำนวนตัวละคร โซน และห้องภายใน ให้ยึด docs/CAST_AND_TOWN.md (33 คน, 5 โซน, อาคาร 22 แห่ง) แถวของชาวบ้านที่ไม่อยู่ในไฟล์นั้นไม่ต้องทำ เพิ่ม: characters rin (หมอริน คู่จีบ), tapan (ตาผัน), ชุดตามอาชีพของคู่จีบ 6 คน คนละ 5 ชุด, rooms: homerin, vet-ranch, poultry, market-stall, gatehut, minegate
 ตรวจเงา flowers, animals, characters และ buildings ด้วย IoU จากกล้องเฉียง 8 เมตร เกณฑ์สูงสุด 85% ต่อคู่ ดู models/silhouette.mjs
 
 | หมวด | id | ชื่อไทย | ตัวเลือก | ไฟล์ | สถานะ |
@@ -398,16 +400,17 @@
 | forage | greenherb | สมุนไพรเขียว | — | models/nature.mjs | ยังไม่ทำ |
 | forage | honey | น้ำผึ้ง | — | models/nature.mjs | ยังไม่ทำ |
 | forage | nipafruit | ลูกจาก | — | models/nature.mjs | ยังไม่ทำ |
+| forage | seashell | เปลือกหอย | — | models/nature.mjs | ยังไม่ทำ |
 | zones | z01-farm | สวนกลาง | 4 ฤดู | world/zones/z01-farm.mjs | ยังไม่ทำ |
 | zones | z02-riverside | ถนนริมน้ำ | 4 ฤดู | world/zones/z02-riverside.mjs | ยังไม่ทำ |
 | zones | z03-market | ตลาดท่าน้ำ | 4 ฤดู | world/zones/z03-market.mjs | ยังไม่ทำ |
 | zones | z04-temple | ลานวัด | 4 ฤดู | world/zones/z04-temple.mjs | ยังไม่ทำ |
-| zones | z05-nipa-forest | ป่าจาก | 4 ฤดู | world/zones/z05-nipa-forest.mjs | ยังไม่ทำ |
+| zones | z05-nipa-forest | ป่าจาก (เชิงเนินไผ่) | 4 ฤดู | world/zones/z05-nipa-forest.mjs | ยังไม่ทำ |
 | zones | z06-boatyard | อู่เรือเก่า | 4 ฤดู | world/zones/z06-boatyard.mjs | ยังไม่ทำ |
 | zones | z07-ranch | ทุ่งลมใต้ | 4 ฤดู | world/zones/z07-ranch.mjs | ยังไม่ทำ |
 | zones | z08-mudflat | หาดเลน | 4 ฤดู | world/zones/z08-mudflat.mjs | ยังไม่ทำ |
-| zones | z09-radio-roof | ดาดฟ้าวิทยุ | 4 ฤดู | world/zones/z09-radio-roof.mjs | ยังไม่ทำ |
-| zones | z10-low-tide-mine | เหมืองน้ำลด | 4 ฤดู | world/zones/z10-low-tide-mine.mjs | ยังไม่ทำ |
+| zones | z09-radio-roof | บ่อน้ำอุ่นและยอดเนินไผ่ (id เดิม) | 4 ฤดู | world/zones/z09-radio-roof.mjs | ยังไม่ทำ |
+| zones | z10-low-tide-mine | สระบัวบนเนิน + เหมืองน้ำลดหน้าหนาว (id เดิม) | 4 ฤดู | world/zones/z10-low-tide-mine.mjs | ยังไม่ทำ |
 | rooms | grandpa | บ้านปู่ | level 1–3 | world/interiors/grandpa.mjs | ยังไม่ทำ |
 | rooms | coop | เล้าไก่ | level 1–2 | world/interiors/coop.mjs | ยังไม่ทำ |
 | rooms | barn | โรงนา | level 1–2 | world/interiors/barn.mjs | ยังไม่ทำ |
