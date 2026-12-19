@@ -6,15 +6,15 @@ export function dispose(root) {
     if (!m.isMesh || !m.userData.owned) return;
     m.userData.owned = false;
     m.geometry.dispose();
-    const entry = cache.get(m.material.color.getHex());
+    const entry = cache.get(m.material.userData.cacheKey);
     if (entry && !--entry.refs) {
-      cache.delete(m.material.color.getHex());
+      cache.delete(m.material.userData.cacheKey);
       m.material.dispose();
     }
   });
   root.removeFromParent();
 }
-export function catalog(labels, variants, draw) {
+export function catalog(labels, variants, draw, style = "") {
   const names = Object.freeze(labels);
   const list = () => Object.keys(names);
   function options(id) {
@@ -47,13 +47,50 @@ export function catalog(labels, variants, draw) {
         const g = geo.index ? geo.toNonIndexed() : geo;
         g.deleteAttribute("uv");
         g.rotateZ(rz).rotateX(rx).rotateY(ry).translate(x, y, z);
-        g.computeVertexNormals();
+        if (!style) g.computeVertexNormals();
         const rgb = new T.Color(c),
           colors = new Float32Array(g.attributes.position.count * 3);
         for (let i = 0; i < colors.length; i += 3) rgb.toArray(colors, i);
         g.setAttribute("color", new T.BufferAttribute(colors, 3));
         parts.push(g);
       }
+      const ball = (w, h, d) => new T.SphereGeometry(1, 7, 4).scale(w, h, d);
+      const rounded = (top, base, h, n) => {
+        const edge = Math.min(top, base, h * 0.36) * 0.46;
+        return new T.LatheGeometry(
+          [
+            [0, -h / 2],
+            [base - edge, -h / 2],
+            [base, -h / 2 + edge],
+            [top, h / 2 - edge],
+            [top - edge, h / 2],
+            [0, h / 2],
+          ].map(([x, y]) => new T.Vector2(x, y)),
+          n,
+        );
+      };
+      if (style === "person")
+        return {
+          rim: (c, x, y, z, r) =>
+            put(new T.TorusGeometry(r, r * 0.1, 3, 12), c, x, y, z),
+          box: (c, x, y, z, w, h, d, ...r) =>
+            put(ball(w * 0.6, h * 0.6, d * 0.6), c, x, y, z, ...r),
+          oval: (c, x, y, z, w, h = w, d = w, ...r) =>
+            put(ball(w, h, d), c, x, y, z, ...r),
+          gem: (c, x, y, z, w, h = w, d = w, ...r) =>
+            put(ball(w, h, d), c, x, y, z, ...r),
+          rod: (c, x, y, z, t, b, h, n = 6, ...r) =>
+            put(rounded(t, b, h, n), c, x, y, z, ...r),
+          round: (c, x, y, z, w, h, d, ...r) =>
+            put(
+              new T.SphereGeometry(1, 12, 9).scale(w, h, d),
+              c,
+              x,
+              y,
+              z,
+              ...r,
+            ),
+        };
       return {
         box: (c, x, y, z, w, h, d, ...r) =>
           put(new T.BoxGeometry(w, h, d), c, x, y, z, ...r),
@@ -75,18 +112,20 @@ export function catalog(labels, variants, draw) {
       // Single-colour batches share a tinted material. Mixed batches use vertex colours.
       const first = new T.Color().fromBufferAttribute(attr, 0);
       const solid = attr.array.every((v, i) => v === attr.array[i % 3]);
-      const key = solid ? first.getHex() : 0xffffff;
+      const tint = solid ? first.getHex() : 0xffffff;
+      const key = style + ":" + tint;
       if (solid) attr.array.fill(1);
       if (!cache.has(key))
         cache.set(key, {
           refs: 0,
           material: new T.MeshLambertMaterial({
-            color: key,
+            color: tint,
             vertexColors: true,
-            flatShading: true,
+            flatShading: !style,
           }),
         });
       const entry = cache.get(key);
+      entry.material.userData.cacheKey = key;
       entry.refs++;
       const mesh = new T.Mesh(geo, entry.material);
       mesh.userData.owned = true;
