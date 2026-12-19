@@ -1490,8 +1490,12 @@ export async function createGame(opts: GameOptions = {}) {
     /** ตำแหน่งป้ายใน DOM เทียบกับตำแหน่งที่คำนวณใหม่จากกล้องปัจจุบัน */
     labelCheck() {
       const v = new THREE.Vector3()
-      return view.labels.map((l) => {
-        const node = document.querySelector<HTMLElement>(`[data-label="${l.key}"]`)!
+      const all = [
+        ...view.labels.map((l) => ({ key: l.key, dom: l.key, position: l.position })),
+        ...[...npcLabels].map(([id, l]) => ({ key: id, dom: `npc:${id}`, position: l.position })),
+      ]
+      return all.map((l) => {
+        const node = document.querySelector<HTMLElement>(`[data-label="${l.dom}"]`)!
         v.copy(l.position).project(camera)
         return {
           key: l.key,

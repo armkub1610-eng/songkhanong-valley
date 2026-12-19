@@ -10,7 +10,7 @@ test('เปิดเกมได้ ไม่มี error ใช้ชิ้น
   expect(s.zone).toBe('z01-farm')
   expect(s.legacyPlayer).toBe(true)
   // ชิ้นที่ยังรอฝั่งกราฟิก: เศษซากในช่องรก (วัชพืช หิน กิ่งไม้) — นอกนั้นต้องมีของจริงครบ
-  const pending = ['nature/weed', 'nature/rock', 'nature/twig']
+  const pending = ['nature/weed', 'nature/rock', 'nature/twig', 'seeds/radish'] // seeds: ภาพซองเมล็ดบนปุ่มสลับของ
   expect(s.missingAssets.map((m) => `${m.category}/${m.id}`).filter((id) => !pending.includes(id))).toEqual([])
   expect(s.render.calls).toBeGreaterThan(20)
   await expect(page.getByTestId('clock')).toHaveText(/^06:\d\d$/) // ตื่น 06:00 แล้วเวลาเดินต่อ
@@ -63,7 +63,7 @@ test('เดินลงคลองและออกนอกโซนไม�
   expect(s.player.x).toBeLessThan(2.1) // ตลิ่งอยู่ที่ x = 2.1
   // ขอบโซนตะวันตก x = −9
   await page.evaluate(() => {
-    window.__valley!.teleport(-8, 2)
+    window.__valley!.teleport(-8, 5.5) // นอกช่องทางออกไปเนินไผ่ (z 0–4) ขอบโซนต้องกั้นไว้
     window.__valley!.setCamera(Math.PI / 2, 0, 7.35) // W = ไปทางตะวันตก
   })
   await page.keyboard.down('KeyW')
@@ -106,7 +106,7 @@ test('กล้องไม่ทะลุกำแพง ซูมและร�
 })
 
 test('ป้ายไทยตรงตำแหน่งหลัง resize', async ({ page }, info) => {
-  await openGame(page)
+  await openGame(page, '?time=17:00&weather=sun')
   await page.evaluate(() => window.__valley!.teleport(-4.6, 1.8)) // ใกล้มะปราง (ป้ายแสดงในระยะ 3.2)
   await waitSim(page, 0.8)
   const check = async () => {
@@ -126,7 +126,7 @@ test('ป้ายไทยตรงตำแหน่งหลัง resize', a
   await waitSim(page, 0.3)
   const after = await check()
   expect(Math.abs(after.domX - before.domX) + Math.abs(after.domY - before.domY)).toBeGreaterThan(5)
-  const box = await page.locator('[data-label="maprang"]').boundingBox()
+  const box = await page.locator('[data-label="npc:maprang"]').boundingBox()
   expect(box!.x + box!.width / 2).toBeCloseTo(after.domX, 0)
   await shot(page, info, 0, '03-labels-after-resize')
   await page.setViewportSize(vp)
@@ -228,6 +228,6 @@ test('พารามิเตอร์ดีบักใน URL และฉา
   const errors = await openGame(page, '?zone=demo-ridge')
   const d = await snap(page)
   expect(d.zone).toBe('demo-ridge')
-  expect(d.missingAssets.map((m) => `${m.category}/${m.id}`)).toEqual(['nature/cassia', 'nature/mango', 'nature/rock'])
+  expect(d.missingAssets.map((m) => `${m.category}/${m.id}`)).toEqual(['nature/cassia', 'nature/mango', 'nature/rock', 'seeds/radish'])
   expect(errors, errors.join('\n')).toEqual([])
 })

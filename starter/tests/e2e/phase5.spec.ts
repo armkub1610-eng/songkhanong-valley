@@ -189,7 +189,7 @@ test('ชาวบ้านมาตามตารางเวลา: เวล
   for (let i = 0; i < s.npcs.length; i++)
     for (let j = i + 1; j < s.npcs.length; j++) expect(Math.hypot(s.npcs[i].x - s.npcs[j].x, s.npcs[i].z - s.npcs[j].z)).toBeGreaterThan(0.8)
   const chan = s.npcs.find((n) => n.id === 'chan')!
-  await g(page, 'teleport', chan.x + 1.2, chan.z + 2.6)
+  await g(page, 'teleport', 0, 12.5) // ยืนทางใต้ของลาน มองขึ้นเหนือเห็นทั้งลานกลางเมือง
   await g(page, 'setCamera', 0, 0, 1)
   await waitSim(page, 0.6)
   s = await snap(page)
