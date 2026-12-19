@@ -44,6 +44,14 @@ const labels = {
   florist: "เรือนดอกไม้",
   sound: "บ้านช่างเสียง",
   bridge: "สะพานเต่าเฒ่า",
+  ...{
+    pond: "บ่อปลา",
+    lumber: "กองไม้",
+    merchant: "เรือเร่",
+    arena: "ลานประกวด",
+    springpool: "บ่อน้ำอุ่น",
+    rooftop: "ดาดฟ้า",
+  },
 };
 const wood = 0x905231,
   cream = 0xffe5ac,
@@ -120,6 +128,130 @@ function draw(id, { level = 1 }, { root, box, rod, oval, gem, anchors }) {
       "kitchen",
       "beach",
     ].includes(id);
+  if (id === "pond" || id === "springpool") {
+    const pond = id === "pond",
+      r = pond ? 2.7 : 1.85;
+    rod(pond ? 0x419ba9 : 0x80e0ca, 0, 0.1, 0, r, r, 0.2, 24);
+    for (let j = 0; j < 36; j++) {
+      let a = (j * Math.PI) / 18,
+        x = Math.sin(a) * r,
+        z = Math.cos(a) * r;
+      oval(
+        j % 2 ? 0x888880 : 0xb8ab96,
+        x,
+        0.14,
+        z,
+        0.32,
+        0.21 + 0.08 * Math.sin(a * 8),
+        0.31,
+      );
+      if (pond && j % 5 === 1) {
+        rod(0x509951, x * 0.76, 0.22, z * 0.76, 0.32, 0.32, 0.025, 8);
+        gem(0xff8fa3, x * 0.76, 0.32, z * 0.76, 0.12, 0.16, 0.12);
+      }
+      if (!pond && j > 12 && j < 24)
+        rod(0xc29652, x * 1.18, 0.59, z * 1.18, 0.16, 0.16, 1.35, 7);
+    }
+    if (!pond) {
+      rod(wood, 1, 0.54, 1, 0.107, 0.107, 1.08);
+      rod(0xb69e4c, 1, 1, 1, 0.122, 0.122, 1.2, 7, 1.57);
+      rod(blue, 1, 0.59, 0.4, 0.066, 0.066, 0.82);
+    }
+    anchors.water = [0, 0.2, 0];
+    return;
+  }
+  if (id === "lumber") {
+    for (let j = 0; j < 5; j++)
+      for (let i = 0; i < 6 - j; i++) {
+        const x = (i - 2.5 + j * 0.5) * 0.34,
+          y = 0.17 + 0.3 * j;
+        rod(wood, x, y, 0, 0.17, 0.17, 1.52, 8, 1.57);
+        rod(cream, x, y, 0.76, 0.136, 0.136, 0.018, 8, 1.57);
+        rod(wood, x, y, 0.78, 0.066, 0.066, 0.018, 7, 1.57);
+      }
+    return;
+  }
+  if (id === "merchant") {
+    for (let i = -8; i <= 8; i++) {
+      const w = 1.92 - i * i * 0.024;
+      box(wood, 0, 0.17 + i * i * 0.004, i * 0.32, w, 0.27, 0.323);
+      for (let k of [-1, 1])
+        box(
+          red,
+          k * w * 0.48,
+          0.38 + i * i * 0.004,
+          i * 0.32,
+          0.08,
+          0.27,
+          0.32,
+        );
+    }
+    for (let k of [-1, 1])
+      for (let j of [-1, 1]) rod(wood, k * 0.8, 1.24, j, 0.054, 0.054, 2);
+    for (let j = -5; j <= 5; j++)
+      box(
+        j % 2 ? cream : blue,
+        j * 0.2,
+        2.42 - 0.062 * Math.abs(j),
+        0,
+        0.213,
+        0.114,
+        2.8,
+        0,
+        0,
+        -Math.sign(j) * 0.3,
+      );
+    for (let i = -2; i <= 2; i++) {
+      rod(0xdf9f4b, i * 0.31, 0.49, 1.58, 0.18, 0.12, 0.29);
+      for (let j = -1; j <= 1; j++)
+        oval(i % 2 ? red : 0xb9d344, i * 0.31, 0.68, 1.58 + 0.112 * j, 0.11);
+    }
+    anchors.deck = [0, 0.31, 0];
+    return;
+  }
+  if (id === "arena") {
+    rod(0xe7bc6a, 0, 0.06, 0, 5, 5, 0.12, 32);
+    for (let j = 2; j < 31; j++) {
+      const a = (j * Math.PI) / 16,
+        x = 4.9 * Math.sin(a),
+        z = 4.9 * Math.cos(a);
+      rod(wood, x, 0.63, z, 0.095, 0.095, 1.26);
+      if (j < 30)
+        for (let h of [0.42, 0.91])
+          box(
+            cream,
+            4.88 * Math.sin(a + 0.098),
+            h,
+            4.88 * Math.cos(a + 0.098),
+            0.98,
+            0.11,
+            0.084,
+            0,
+            a + 0.098,
+          );
+      if (j % 4 === 0) {
+        rod(wood, x, 1.73, z, 0.042, 0.042, 1.62);
+        box(red, x + 0.33, 2.26, z, 0.67, 0.39, 0.07);
+      }
+    }
+    anchors.judge = [0, 0.12, -4];
+    return;
+  }
+  if (id === "rooftop") {
+    box(0xabbabc, 0, 0.16, 0, 6, 0.32, 4);
+    for (let k of [-1, 1]) {
+      for (let i = -8; i <= 8; i++)
+        rod(deep, i * 0.35, 0.81, k * 1.91, 0.028, 0.028, 1);
+      box(blue, 0, 1.31, k * 1.91, 5.92, 0.08, 0.08);
+      for (let i = 0; i < 7; i++)
+        box(cream, k * 1.65, 0.57, -1.52 + i * 0.078, 1.16, 0.52, 0.04);
+    }
+    rod(deep, -2.6, 1.91, 0, 0.036, 0.08, 3.26);
+    for (let i = 0; i < 6; i++)
+      box(red, -2.6, 2.29 + i * 0.21, 0, 1.46 - i * 0.18, 0.061, 0.08);
+    anchors.stairs = [2, 0.32, 0];
+    return;
+  }
   const sizes = {
     coop: [2.2 + level * 0.7, 2.23, 1.55],
     barn: [4.8 + level, 4.5, 4.45],

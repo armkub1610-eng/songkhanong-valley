@@ -80,7 +80,7 @@ await check("animals", 47, 1200);
 
 // buildings
 // Tests for buildings
-await check("buildings", 33, 3000);
+await check("buildings", 39, 3000);
 // End buildings
 
 // props
