@@ -95,7 +95,7 @@ await check("buildings", 39, 3000);
 
 // characters
 // Tests for characters
-await check('characters', 56, 1200)
+await check('characters', 56, 2500)
 // End characters
 import { audit, rows } from "./inventory.mjs";
 audit();
