@@ -41,9 +41,10 @@ export function whereIs(v: VillagerDef, dayIndex: number, minute: number, weathe
   if (home.onlySeason && dateOf(dayIndex).season !== home.onlySeason) return { activity: 'away', zone: home.zone, inside: null, place: 'ไม่อยู่ในเมืองฤดูนี้' }
   // กลางคืนและพายุ: อยู่บ้าน
   if (minute >= 1440 || hour < ROUTINE.wake || hour >= ROUTINE.homeBy || isStormy(weather)) return atHome
-  const from = home.open ?? ROUTINE.workFrom
-  const to = home.close ?? ROUTINE.workTo
-  if (workDay(home, dayIndex) && hour >= from && hour < to) return { activity: 'work', zone: home.zone, inside: home.id, place: home.name }
+  const from = v.hours?.[0] ?? home.open ?? ROUTINE.workFrom
+  const to = v.hours?.[1] ?? home.close ?? ROUTINE.workTo
+  if (workDay(home, dayIndex) && hour >= from && hour < to)
+    return { activity: 'work', zone: home.zone, inside: v.worksOutside ? null : home.id, place: home.name }
   // นอกเวลางาน/วันหยุด: วันฝนอยู่ในอาคาร ไม่งั้นไปที่ประจำ
   if (isWet(weather)) return atHome
   // ก่อนเวลางานของวันทำงาน: เตรียมตัวอยู่บ้าน
@@ -71,7 +72,9 @@ export function canEnter(b: BuildingDef, dayIndex: number, minute: number, weath
   const hour = (minute % 1440) / 60
   if (b.kind === 'home') {
     const owner = VILLAGER[b.residents[0]]
-    const ownerHome = owner && whereIs(owner, dayIndex, minute, weather).inside === b.id
+    const w = owner && whereIs(owner, dayIndex, minute, weather)
+    // เจ้าของอยู่ในบ้าน หรือทำงานกลางแจ้งอยู่หน้าบ้านตัวเอง
+    const ownerHome = !!w && (w.inside === b.id || (w.activity === 'work' && w.zone === b.zone))
     if (hour < ROUTINE.visitFrom || hour >= ROUTINE.visitTo) return { ok: false, reason: `${b.name} · มาเยี่ยมได้ 08:00–20:00` }
     if (!ownerHome) return { ok: false, reason: `${owner?.name ?? 'เจ้าของบ้าน'}ไม่อยู่บ้าน` }
     return { ok: true }

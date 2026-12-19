@@ -7,4 +7,4 @@ export type CropId = (typeof SEED_CROPS)[number]
 /** ชื่อพืช (อ่านจากบัญชีของ) */
 export const CROP_NAME: Record<string, string> = Object.fromEntries(CROPS.map((c) => [c.id, c.name]))
 export const RIPE_STAGE = 3
-export const TOOL_NAME: Record<ToolId, string> = { hoe: 'จอบ', can: 'บัวรดน้ำ', sickle: 'เคียว', axe: 'ขวาน', hammer: 'ค้อน' }
+export const TOOL_NAME: Record<ToolId, string> = { hoe: 'จอบ', can: 'บัวรดน้ำ', sickle: 'เคียว', axe: 'ขวาน', hammer: 'ค้อน' , rod: 'เบ็ดตกปลา' }

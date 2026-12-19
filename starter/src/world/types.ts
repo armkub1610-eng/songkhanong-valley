@@ -19,6 +19,10 @@ export interface ZoneObject {
   label?: string
   /** ให้หันหน้าตามผู้เล่น (ชาวบ้าน/สัตว์ที่ยืนอยู่กับที่) */
   facePlayer?: boolean
+  /** อาคารที่เดินเข้าได้ (id ใน data/town.ts) — ประตูอยู่ที่ door */
+  building?: string
+  /** ตำแหน่งหน้าประตู (จุดกดใช้เพื่อเข้าอาคาร) */
+  door?: [x: number, z: number]
 }
 
 export interface ZoneRect {
@@ -40,8 +44,10 @@ export interface ZoneMarker {
   /** ระยะที่ป้ายเริ่มแสดง (ค่าตั้งต้น 3.2 ตามเกมต้นฉบับ) */
   range?: number
   /** จุดที่กดใช้ได้: sleep = เข้านอน/สมุดบันทึกข้างเตียง, ship = กล่องส่งของ, shop = ร้านค้า */
-  /** gate = ประตูน้ำ (เปิด/ปิด), chest = หีบเครื่องมือ */
-  action?: 'sleep' | 'ship' | 'shop' | 'gate' | 'chest'
+  /** gate = ประตูน้ำ (เปิด/ปิด), chest = หีบเครื่องมือ, exit = ประตูออกจากอาคาร, counter = เคาน์เตอร์ในอาคาร */
+  action?: 'sleep' | 'ship' | 'shop' | 'gate' | 'chest' | 'exit' | 'counter' | 'enter'
+  /** อาคารที่เข้า (เมื่อ action = 'enter') */
+  building?: string
 }
 
 export interface ZonePlot {
@@ -79,6 +85,16 @@ export interface ZoneData {
   solids?: ZoneBox[]
   objects: ZoneObject[]
   markers?: ZoneMarker[]
+  /** ฉากภายในอาคาร: เวลาในเกมหยุดเดิน */
+  indoor?: boolean
+  /** id อาคาร (สำหรับฉากภายใน) */
+  building?: string
+  /** จุดยืนประจำของชาวบ้านในโซนนี้ (id ชาวบ้าน → ตำแหน่ง) — คนที่ไม่มีจุดจะกระจายรอบจุดรวมพล */
+  hangouts?: Record<string, [x: number, z: number]>
+  /** จุดรวมพลกลางโซน (ลานกลางเมือง ฯลฯ) */
+  plaza?: [x: number, z: number]
+  /** ยืด/หดวงยืนรอบจุดรวมพลตามแกน x และ z */
+  plazaSpread?: [sx: number, sz: number]
   plots: ZonePlot[]
   exits: ZoneExit[]
 }

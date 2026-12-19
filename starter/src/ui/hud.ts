@@ -39,6 +39,8 @@ export interface Hud {
   setZone(name: string): void
   setMoney(amount: number): void
   setUseIcon(name: IconName): void
+  /** ภาพเรนเดอร์ของชิ้นจริงบนปุ่ม (null = ใช้ไอคอนเส้น) + ชื่อสั้นใต้ภาพของปุ่มสลับ */
+  setThumb(button: 'use' | 'tool' | 'item', url: string | null, caption?: string): void
   setTool(tool: ToolId | null): void
   /** ของในมือ: ชื่อ รูป สี และจำนวน (0 = ไม่แสดงตัวเลข) */
   setItem(label: string, iconName: IconName, color: string, count: number): void
@@ -56,7 +58,7 @@ export interface Hud {
   wake(): void
 }
 
-const TOOL_ICON: Record<ToolId, IconName> = { hoe: 'hoe', can: 'can', sickle: 'sickle', axe: 'axe', hammer: 'hammer' }
+const TOOL_ICON: Record<ToolId, IconName> = { hoe: 'hoe', can: 'can', sickle: 'sickle', axe: 'axe', hammer: 'hammer', rod: 'rod' }
 
 export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): Hud {
   let vibrate = true
@@ -149,6 +151,15 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
     hold: (on) => on && wheel(item, itemOptions, cb.onItemPick),
   })
   const pad = el('div', { className: 'hud-pad' }, [use, stow, tool, item])
+  const thumbs = { use, tool, item }
+  const thumbParts = new Map<HTMLElement, { img: HTMLImageElement; cap: HTMLElement }>()
+  for (const b of Object.values(thumbs)) {
+    const img = el('img', { className: 'hud-thumb', alt: '' })
+    img.hidden = true
+    const cap = el('span', { className: 'hud-cap' })
+    b.append(img, cap)
+    thumbParts.set(b, { img, cap })
+  }
 
   // ---- วงล้อเลือก (กดปุ่มสลับค้าง) — เลือกด้วยการแตะ ----
   const wheelBox = el('div', { className: 'hud-wheel', testid: 'wheel' })
@@ -235,6 +246,20 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
     },
     setMoney(amount) {
       money.textContent = `${amount} ฿`
+    },
+    setThumb(which, url, caption = '') {
+      const b = thumbs[which]
+      const { img, cap } = thumbParts.get(b)!
+      if (url) {
+        if (img.getAttribute('src') !== url) img.src = url
+        img.hidden = false
+        b.dataset.thumb = '1'
+      } else {
+        img.hidden = true
+        delete b.dataset.thumb
+      }
+      if (cap.textContent !== caption) cap.textContent = caption
+      b.dataset.cap = caption ? '1' : '0'
     },
     setUseIcon(name) {
       setIcon(useIcon, name)

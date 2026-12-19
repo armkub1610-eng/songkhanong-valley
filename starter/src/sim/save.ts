@@ -50,6 +50,12 @@ export function validateSave(raw: unknown): SaveV3 {
   if (!Array.isArray(s.chest)) s.chest = [...START_KIT.chest]
   if (typeof s.hay !== 'number') s.hay = 0
   if (!isObj(s.hearts)) throw new SaveError('เซฟเสียหาย: หัวใจ')
+  // บทสนทนาล่าสุด (เพิ่มในเฟส 5): เซฟรุ่นก่อนไม่มี → เริ่มว่าง; รายการที่รูปร่างผิดถูกทิ้ง
+  const talk: Record<string, { day: number; line: string }> = {}
+  if (isObj(s.talk))
+    for (const [id, t] of Object.entries(s.talk))
+      if (isObj(t) && typeof t.day === 'number' && typeof t.line === 'string') talk[id] = { day: t.day, line: t.line }
+  s.talk = talk
   const inv = s.inventory
   if (!isObj(inv) || !(String(inv.size) in BAG_SIZES)) throw new SaveError('เซฟเสียหาย: กระเป๋า')
   if (!Array.isArray(inv.tools) || !Array.isArray(inv.items) || !Array.isArray(inv.basket)) throw new SaveError('เซฟเสียหาย: ช่องกระเป๋า')

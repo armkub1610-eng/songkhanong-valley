@@ -119,3 +119,164 @@ describe('ระบบสนทนา (CAST_AND_TOWN 5)', () => {
     }
   })
 })
+
+// ---------- โลก 5 โซน: ทางเชื่อม อาคาร ร้าน แผนที่ ----------
+import { TRAVEL } from '../../src/data/controls'
+import { PLAYER } from '../../src/data/player'
+import { SHOP_STOCK, SHOPS } from '../../src/data/shops'
+import { createInventory } from '../../src/sim/inventory'
+import { createVitals } from '../../src/sim/energy'
+import { buy, eat, isOpen, shopOffers } from '../../src/sim/shop'
+import { mapZones } from '../../src/sim/townMap'
+import { zoneBounds } from '../../src/world/geometry'
+import { interiorZone, placedBuildings, TOWN_ZONES } from '../../src/world/town'
+import { arrivalPoint, exitAt, standPoints, zoneKeyOf } from '../../src/world/travel'
+import { getZone } from '../../src/world/zones'
+
+const WORLD = (['A', 'B', 'C', 'D', 'E'] as const).map((k) => getZone(ZONES[k].id))
+const inside = (z: ReturnType<typeof getZone>, x: number, y: number, pad = 0) => {
+  const b = zoneBounds(z)
+  return x >= b.x0 + pad && x <= b.x1 - pad && y >= b.z0 + pad && y <= b.z1 - pad
+}
+
+describe('โลก 5 โซนและทางเชื่อม (HARVEST_PLAN 8.1, CAST_AND_TOWN 2)', () => {
+  it('ทั้ง 5 โซนโหลดได้ และอาคารครบ 22 แห่ง ไม่ซ้ำ', () => {
+    expect(WORLD.map((z) => z.id)).toEqual(['z01-farm', 'z05-nipa-forest', 'z07-ranch', 'z02-riverside', 'z08-mudflat'])
+    const placed = [...placedBuildings(TOWN_ZONES), ...(WORLD[0].markers ?? []).filter((m) => m.building).map((m) => m.building!)]
+    expect(placed.sort()).toEqual(BUILDINGS.map((b) => b.id).sort())
+    // อาคารอยู่ในโซนที่ตารางกำหนด
+    for (const z of TOWN_ZONES) for (const o of z.objects) if (o.building) expect(ZONES[BUILDING[o.building].zone].id, o.building).toBe(z.id)
+    expect(WORLD.map((z) => zoneKeyOf(z.id))).toEqual(['A', 'B', 'C', 'D', 'E'])
+  })
+  it('ทางออกทุกทางมีทางกลับ และจุดโผล่อยู่ในโซน ไม่ติดช่องทางออก', () => {
+    for (const z of WORLD)
+      for (const e of z.exits) {
+        const dest = getZone(e.to)
+        expect(dest.exits.some((x) => x.to === z.id), `${z.id} → ${e.to}`).toBe(true)
+        const a = arrivalPoint(dest, z.id)
+        expect(inside(dest, a.x, a.z, 1), `${z.id} → ${e.to}`).toBe(true)
+        // ยืนอยู่เฉย ๆ หรือเดินเข้าโซนต่อ ต้องไม่ถูกส่งกลับ
+        expect(exitAt(dest, a.x, a.z, 0, 0)).toBeNull()
+        const r = (a.facing * Math.PI) / 180
+        expect(exitAt(dest, a.x, a.z, Math.sin(r) * 3, Math.cos(r) * 3)).toBeNull()
+      }
+    expect(WORLD.every((z) => z.exits.length > 0)).toBe(true)
+  })
+  it('เดินชนขอบตรงช่องทางออกเท่านั้นจึงเปลี่ยนโซน', () => {
+    const farm = WORLD[0]
+    const b = zoneBounds(farm)
+    expect(exitAt(farm, -5.5, b.z0 + 0.3, 0, -3)?.to).toBe('z02-riverside') // เหนือ → เมือง
+    expect(exitAt(farm, b.x0 + 0.3, 2, -3, 0)?.to).toBe('z05-nipa-forest') // ตะวันตก (ซ้าย) → เนินไผ่
+    expect(exitAt(farm, b.x1 - 0.3, -5.5, 3, 0)?.to).toBe('z07-ranch')
+    expect(exitAt(farm, -5.5, b.z0 + 0.3, 0, 3)).toBeNull() // เดินกลับเข้าสวน
+    expect(exitAt(farm, -5.5, b.z0 + 2, 0, -3)).toBeNull() // ยังไม่ถึงขอบ
+    expect(exitAt(farm, 4.62, -3.6, 3, 0)).toBeNull() // หน้าประตูน้ำไม่ใช่ทางออก
+  })
+  it('เดินจากบ้านถึงร้านของชำ ≤ 40 วินาที (เดินธรรมดา)', () => {
+    const farm = WORLD[0]
+    const town = getZone('z02-riverside')
+    const home = farm.markers!.find((m) => m.key === 'home')!.at
+    const fb = zoneBounds(farm)
+    const out: [number, number] = [-4, fb.z0]
+    const a = arrivalPoint(town, farm.id)
+    const door = town.objects.find((o) => o.building === 'grocery')!.door!
+    const dist = Math.hypot(out[0] - home[0], out[1] - home[1]) + Math.hypot(door[0] - a.x, door[1] - a.z)
+    expect(dist / PLAYER.walkSpeed).toBeLessThan(40)
+  })
+  it('ประตูอาคารอยู่ในโซน ไม่ทับอาคารอื่น และไม่อยู่ในช่องทางออก', () => {
+    for (const z of TOWN_ZONES) {
+      const doors = z.objects.filter((o) => o.door)
+      for (const o of doors) {
+        expect(inside(z, o.door![0], o.door![1], 1), o.key).toBe(true)
+        for (const other of z.objects) if (other !== o) expect(Math.hypot(other.at[0] - o.door![0], other.at[1] - o.door![1]), `${o.key} กับ ${other.key}`).toBeGreaterThan(3)
+        expect(exitAt(z, o.door![0], o.door![1], 3, 3)).toBeNull()
+      }
+    }
+  })
+  it('จุดยืนของชาวบ้าน: อยู่ในโซน ไม่ทับอาคาร ไม่ทับกัน และคงที่ไม่ว่าใครจะมาหรือไป', () => {
+    for (const z of WORLD) {
+      const key = zoneKeyOf(z.id)!
+      const all = VILLAGERS.filter((v) => v.leisure.zone === key || BUILDING[v.home].zone === key).map((v) => v.id)
+      const pts = standPoints(z, all)
+      const list = [...pts.entries()]
+      for (const [id, [x, y]] of list) {
+        expect(inside(z, x, y, 0.5), `${z.id}/${id}`).toBe(true)
+        for (const o of z.objects) if (o.building) expect(Math.hypot(o.at[0] - x, o.at[1] - y), `${id} ทับ ${o.key}`).toBeGreaterThan(2.6)
+        expect(exitAt(z, x, y, 3, 3), `${id} ยืนขวางทางออก`).toBeNull()
+      }
+      for (let i = 0; i < list.length; i++)
+        for (let j = i + 1; j < list.length; j++)
+          expect(Math.hypot(list[i][1][0] - list[j][1][0], list[i][1][1] - list[j][1][1]), `${z.id}: ${list[i][0]} กับ ${list[j][0]}`).toBeGreaterThan(0.8)
+      // คนเดิมยืนที่เดิมเมื่อคนอื่นไม่อยู่
+      const half = all.filter((_, i) => i % 2 === 0)
+      const again = standPoints(z, half)
+      for (const id of half) expect(again.get(id)).toEqual(pts.get(id))
+    }
+  })
+  it('ฉากภายในอาคารทุกหลัง: มีประตูออก เคาน์เตอร์ และที่ยืนของคนในอาคาร เวลาหยุด', () => {
+    for (const b of BUILDINGS) {
+      const z = interiorZone(b.id)
+      expect(z.indoor).toBe(true)
+      expect(z.building).toBe(b.id)
+      expect(z.markers!.map((m) => m.action).sort()).toEqual(['counter', 'exit'])
+      expect(inside(z, z.spawn.at[0], z.spawn.at[1], 0.5)).toBe(true)
+      for (const id of b.residents) expect(inside(z, ...z.hangouts![id], 0.5), `${b.id}/${id}`).toBe(true)
+      expect(getZone(`in:${b.id}`).name).toBe(b.name)
+    }
+    expect(() => interiorZone('nowhere')).toThrow()
+  })
+})
+
+describe('ร้านทั้งหมด (HARVEST_PLAN 8.3)', () => {
+  const inv = createInventory()
+  it('ร้านใช้เวลาเปิดปิดจากตารางอาคารที่เดียว', () => {
+    expect(Object.keys(SHOPS).sort()).toEqual(BUILDINGS.filter((b) => b.kind === 'shop').map((b) => b.id).sort())
+    expect(SHOPS.grocery).toMatchObject({ owner: 'พี่จันทร์', open: 9, close: 17, closedDays: [2, 6] })
+    expect(SHOPS.kitchen.owner).toBe('เพ็ญ')
+    for (const id of Object.keys(SHOP_STOCK)) expect(SHOPS[id], id).toBeDefined()
+    expect(isOpen(SHOPS.beach, MON, 12 * 60)).toBe(false) // ร้านริมหาดเปิดเฉพาะฤดูร้อน
+    expect(isOpen(SHOPS.beach, dayIndexOf(1, 1, 5), 12 * 60)).toBe(true)
+  })
+  it('สินค้าตามร้าน: ของชำขายเมล็ดพืช+กระเป๋า+ตะกร้า เรือนดอกไม้ขายเมล็ดดอกไม้ ช่างไม้ขายไม้ 50 ฿', () => {
+    const grocery = shopOffers('grocery', 'spring', inv)
+    expect(grocery.map((o) => o.id)).toEqual(expect.arrayContaining(['seed:radish', 'bag:medium', 'basket']))
+    const florist = shopOffers('florist', 'spring', inv)
+    expect(florist.length).toBeGreaterThan(0)
+    expect(florist.every((o) => o.id.startsWith('seed:'))).toBe(true)
+    expect(florist.some((o) => grocery.some((g) => g.id === o.id))).toBe(false) // ไม่ซ้ำกับร้านของชำ
+    expect(shopOffers('carpenter', 'spring', inv)).toEqual([{ id: 'wood', name: 'ไม้', price: 50, give: { item: 'wood', count: 1 } }])
+    expect(shopOffers('smith', 'spring', inv)).toEqual([]) // อัปเกรดเครื่องมือมาในเฟส 8
+    for (const season of ['spring', 'summer', 'autumn', 'winter'] as const)
+      for (const id of Object.keys(SHOP_STOCK)) for (const o of shopOffers(id, season, inv)) expect(o.price, `${id}/${o.id}`).toBeGreaterThan(0)
+  })
+  it('ของกินที่ร้าน: จ่ายเงิน ฟื้นพลังไม่เกินค่าสูงสุด ลดความล้า ไม่กินที่ในกระเป๋า', () => {
+    const curry = shopOffers('kitchen', 'spring', inv).find((o) => o.id === 'meal:curry-rice')!
+    const r = buy(curry, 3, inv, 100)
+    expect(r).toMatchObject({ ok: true, money: 20, eaten: { energy: 40, fatigue: 10 } }) // ซื้อได้ทีละจาน
+    expect(r.inv).toBe(inv)
+    expect(buy(curry, 1, inv, 79)).toMatchObject({ ok: false, error: 'money' })
+    const tired = { ...createVitals(), energy: 30, fatigue: 25 }
+    expect(eat(tired, 40, 10)).toMatchObject({ energy: 70, fatigue: 15 })
+    expect(eat({ ...tired, energy: 90 }, 40, 40)).toMatchObject({ energy: 100, fatigue: 0 })
+  })
+})
+
+describe('แผนที่', () => {
+  it('แสดง 5 โซน อาคารครบ สถานะเปิดปิดตามเวลา และคนที่อยู่ตอนนี้', () => {
+    const map = mapZones('A', MON, 10 * 60, 'sun')
+    expect(map.map((z) => z.key)).toEqual(['A', 'B', 'C', 'D', 'E'])
+    expect(map.filter((z) => z.here).map((z) => z.name)).toEqual(['สวนกลาง'])
+    expect(map.reduce((n, z) => n + z.buildings.length, 0)).toBe(22)
+    const town = map.find((z) => z.key === 'D')!
+    const grocery = town.buildings.find((b) => b.id === 'grocery')!
+    expect(grocery).toMatchObject({ open: true, sign: 'ร้านของชำ เปิด 09:00–17:00 · หยุด พ, อา', people: ['พี่จันทร์', 'หนึ่ง'] })
+    expect(town.buildings.find((b) => b.id === 'library')!.open).toBe(false) // จันทร์ ห้องสมุดหยุด
+    expect(map.find((z) => z.key === 'A')!.outside).toContain('ลุงเข่ง')
+    const night = mapZones('D', MON, 22 * 60, 'sun')
+    expect(night.every((z) => z.outside.length === 0)).toBe(true) // ค่ำแล้วทุกคนกลับบ้าน
+    expect(night.find((z) => z.key === 'D')!.buildings.find((b) => b.id === 'grocery')!.open).toBe(false)
+  })
+  it('ระยะจอมืดและค่าการเดินทางอยู่ในข้อมูล', () => {
+    expect(TRAVEL.arriveInset).toBeGreaterThan(TRAVEL.edgeMargin + 0.5)
+  })
+})
