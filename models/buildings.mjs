@@ -1,5 +1,15 @@
+import * as T from "three";
 import { catalog, ring } from "./core.mjs";
-export { dispose } from "./core.mjs";
+import { dispose as release } from "./core.mjs";
+export function dispose(group) {
+  group.traverse((o) => {
+    if (o.userData.glass) {
+      o.geometry.dispose();
+      o.material.dispose();
+    }
+  });
+  release(group);
+}
 const labels = {
   grandpa: "บ้านปู่",
   coop: "เล้าไก่",
@@ -40,7 +50,7 @@ const wood = 0x905231,
   deep = 0x473339,
   red = 0xd64c37,
   blue = 0x458caa;
-function draw(id, { level = 1 }, { box, rod, oval, gem, anchors }) {
+function draw(id, { level = 1 }, { root, box, rod, oval, gem, anchors }) {
   const i = Object.keys(labels).indexOf(id),
     roof =
       {
@@ -65,20 +75,21 @@ function draw(id, { level = 1 }, { box, rod, oval, gem, anchors }) {
     return;
   }
   if (id === "dock" || id === "bridge") {
-    for (let j = 0; j < 12; j++)
+    for (let j = 0; j < (id === "bridge" ? 18 : 12); j++)
       box(
         j % 2 ? 0xc5814b : 0xd09358,
         0,
         0.12,
-        (j - 5.5) * 0.4,
+        (j - (id === "bridge" ? 8.5 : 5.5)) * 0.4,
         3,
         0.24,
         0.389,
       );
     for (let k of [-1, 1])
-      for (let z of [-2, 0, 2]) rod(wood, k * 1.38, 0.47, z, 0.106, 0.12, 0.94);
+      for (let z of id === "bridge" ? [-3, -1, 1, 3] : [-2, 0, 2])
+        rod(wood, k * 1.38, 0.47, z, 0.106, 0.12, 0.94);
     if (id === "bridge")
-      for (let k of [-1, 1]) box(red, k * 1.38, 0.94, 0, 0.14, 0.18, 4.7);
+      for (let k of [-1, 1]) box(red, k * 1.38, 0.94, 0, 0.14, 0.18, 6.7);
     anchors.board = [0, 0.24, 2];
     return;
   }
@@ -109,23 +120,319 @@ function draw(id, { level = 1 }, { box, rod, oval, gem, anchors }) {
       "kitchen",
       "beach",
     ].includes(id);
-  const w = tiny
-      ? 1.16
-      : id === "market"
-        ? 2.6
-        : farm
-          ? 3.5 + level * 0.95
-          : id === "house"
-            ? 3.4 + level * 0.26
-            : 4.6,
-    d = tiny ? 1.25 : id === "market" ? 1.65 : 3.42,
-    h = tiny
-      ? 0.94
-      : id === "bell"
-        ? 4.7
-        : id === "house"
-          ? 2.4 + level * 0.2
-          : 2.85;
+  const sizes = {
+    coop: [2.2 + level * 0.7, 2.23, 1.55],
+    barn: [4.8 + level, 4.5, 4.45],
+    stable: [4, 5.4, 3.32],
+    greenhouse: [4, 5.75, 2.4],
+    radio: [3.25, 3, 5.44],
+    grocery: [5.7, 2.65, 2.83],
+    clinic: [4.2, 4.81, 4.34],
+    library: [6.52, 3.87, 3.55],
+    smith: [3.85, 3.45, 2.76],
+    carpenter: [5.23, 2.77, 3.15],
+    ranch: [3.48, 3.1, 2.7],
+    kitchen: [4.09, 2.55, 2.61],
+    market: [2.6, 1.65, 2.5],
+    stage: [6.6, 3, 3.81],
+    temple: [6.6, 5.3, 3.28],
+    bell: [2.9, 2.9, 4.7],
+    hall: [8.24, 5.1, 4.46],
+    beach: [3.63, 2.36, 2.71],
+    lab: [3.2, 4.1, 3.66],
+    pierhouse: [5.89, 3.28, 2.83],
+    chief: [5.27, 4.43, 3.86],
+    florist: [3.07, 2.1, 2.32],
+    sound: [3.64, 3.55, 3.7],
+    house: [
+      [3.21, 3.03, 2.58],
+      [5.5, 2.52, 2.48],
+      [3, 4, 4.03],
+      [4.35, 3.4, 3.7],
+    ][level - 1],
+    grandpa: [3.4 + level, 3.42, 2.85],
+    kennel: [1.16, 1.25, 0.94],
+  };
+  const [w, d, h] = sizes[id] ?? [4.6, 3.42, 2.85];
+  const zf = d / 2;
+  if (open) {
+    for (let j = 0; j < 12; j++)
+      box(
+        j % 2 ? 0xc98648 : 0xd79050,
+        ((j - 5.5) * w) / 12,
+        0.318,
+        0,
+        w / 12 - 0.012,
+        0.046,
+        d,
+      );
+    for (let k of [-1, 1]) {
+      box(wood, k * w * 0.46, h - 0.22, 0, 0.14, 0.23, d);
+      box(cream, 0, h - 0.2, k * d * 0.47, w, 0.146, 0.14);
+      for (let j = -2; j <= 2; j++)
+        box(wood, k * w * 0.46, 0.68, j * d * 0.2, 0.093, 0.77, 0.09);
+      box(cream, k * w * 0.46, 1.03, 0, 0.13, 0.1, d);
+    }
+    if (["temple", "lotus", "bell", "stable", "stage"].includes(id)) {
+      for (let j = 0; j < 9; j++) {
+        let x = (j - 4) * w * 0.093;
+        rod(wood, x, h - 0.35, zf, 0.014, 0.014, 0.5, 4);
+        oval(j % 2 ? red : 0xffd465, x, h - 0.61, zf, 0.102, 0.144, 0.1);
+        gem(cream, x, h - 0.83, zf, 0.024, 0.094, 0.026);
+      }
+      for (let k of [-1, 1])
+        for (let j = -2; j <= 2; j++)
+          box(
+            cream,
+            k * w * 0.44,
+            h - 0.4,
+            j * d * 0.18,
+            0.104,
+            0.15,
+            0.53,
+            0.51,
+          );
+    }
+  }
+  if (["coop", "barn", "sound", "greenhouse"].includes(id))
+    for (let k of [-1, 1])
+      for (let j = -2; j <= 2; j++)
+        box(cream, k * w * 0.5, h * 0.54, d * j * 0.18, 0.077, h * 0.86, 0.046);
+  // Plinth, horizontal cladding, bargeboards and corner lanterns.
+  if (!tiny) {
+    for (let k of [-1, 1]) {
+      for (let j = 0; j < 10; j++) {
+        if (!open && id !== "greenhouse")
+          box(wood, (k * w) / 2, ((j + 0.45) * h) / 10, 0, 0.054, 0.034, d);
+        box(
+          wood,
+          k * w * 0.48,
+          0.19,
+          (j * d) / 10 - d * 0.45,
+          0.25,
+          0.38,
+          0.096,
+        );
+      }
+      for (const z of [-1, 1]) {
+        rod(wood, k * w * 0.47, 0.28, z * d * 0.48, 0.164, 0.18, 0.56, 8);
+        rod(cream, k * w * 0.47, h - 0.17, z * d * 0.48, 0.176, 0.15, 0.24, 8);
+        rod(
+          0xffc657,
+          k * w * 0.45,
+          h - 0.49,
+          z * d * 0.48,
+          0.111,
+          0.11,
+          0.32,
+          8,
+        );
+      }
+    }
+  }
+  if (id === "greenhouse") {
+    const glass = new T.Mesh(
+      new T.BoxGeometry(w, h, d),
+      new T.MeshPhongMaterial({
+        color: 0x72eadb,
+        opacity: 0.21,
+        transparent: true,
+        depthWrite: false,
+      }),
+    );
+    glass.position.y = h / 2;
+    glass.userData.glass = true;
+    root.add(glass);
+    box(wood, 0, 0.09, 0, w, 0.18, d);
+    for (let j = -4; j <= 4; j++)
+      for (let k of [-1, 1]) {
+        const z = (d * j) / 8;
+        box(cream, (k * w) / 2, h / 2, z, 0.07, h, 0.07);
+        box(cream, (k * w) / 4, h + 0.4, z, 2.17, 0.08, 0.08, 0, 0, -k * 0.38);
+        if (j % 2 === 0) {
+          box(wood, k, 0.32, z, 0.81, 0.35, 0.82);
+          oval(0x65b537, k, 0.84, z, 0.42, 0.59, 0.436);
+        }
+      }
+    for (let k of [-1, 1])
+      for (let j of [1, 2, 3])
+        box(cream, (k * w) / 2, j * 0.79, 0, 0.09, 0.062, d);
+    anchors.door = [0, 0, zf + 0.35];
+    return;
+  }
+  if (id === "radio") {
+    box(blue, 0, h / 2, 0, w, h, d);
+    box(cream, 0, h, 0, w + 0.66, 0.26, d + 0.6);
+    for (let k of [-1, 1]) {
+      for (let j = 0; j < 9; j++)
+        box(wood, 1.72 * k, h + 0.48, j * 0.4 - 1.6, 0.05, 0.88, 0.06);
+      box(wood, 1.72 * k, h + 0.94, 0, 0.08, 0.09, 3.45);
+      for (let j = 0; j < 4; j++)
+        box(cream, 0, j * 1.31 + 0.97, 1.51, 2.92, 0.53, 0.09);
+      rod(red, k * 0.22, h + 1.8, 0, 0.03, 0.115, 3.6, 6, 0, 0, k * 0.116);
+    }
+    for (let j = 0; j < 6; j++)
+      box(cream, 0, h + 0.5 + j * 0.52, 0, 1.64 - 0.17 * j, 0.066, 0.07);
+    for (let j = 0; j < 24; j++) {
+      const x = j < 12 ? -2.4 : -3.6,
+        z = 1.97 - Math.min(j, 23 - j) * 0.34;
+      box(wood, x, ((j + 1) * h) / 24, z, 1.2, 0.188, 0.39);
+    }
+    box(wood, -3, h / 2, -2.11, 2.4, 0.19, 0.68);
+    box(wood, -2.93, h, 2.3, 2.56, 0.18, 0.94);
+    box(wood, -1.54, h, 1.88, 0.7, 0.18, 1.01);
+    anchors.roof = [0, h + 0.13, 1];
+    anchors.door = [-2.4, 0, 2.5];
+    return;
+  }
+  if (id === "coop") {
+    box(wood, 0, h / 2, 0, w, h, d);
+    box(deep, 0, 0.83, zf, 0.86, 0.94, 0.08);
+    for (let j = 0; j < 10; j++)
+      box(
+        cream,
+        0,
+        0.46 - j * 0.046,
+        zf + 0.07 + j * 0.145,
+        0.85,
+        0.078,
+        0.146,
+      );
+    for (let k of [-1, 1]) {
+      box(0x5f998b, k * w * 0.32, 0.9, zf, 0.71, 0.66, 0.071);
+      for (let j = -3; j <= 3; j++)
+        box(cream, k * w * 0.32 + j * 0.1, 0.9, zf + 0.05, 0.024, 0.67, 0.03);
+    }
+    for (let j = -8; j <= 8; j++)
+      box(
+        roof,
+        (j * w) / 16,
+        h + 0.14,
+        0,
+        w / 16 + 0.003,
+        0.18,
+        d + 0.48,
+        -0.14,
+      );
+    anchors.door = [0, 0, zf + 1.63];
+    return;
+  }
+  if (
+    [
+      "grocery",
+      "ranch",
+      "florist",
+      "library",
+      "smith",
+      "carpenter",
+      "beach",
+      "clinic",
+      "kitchen",
+      "market",
+    ].includes(id)
+  ) {
+    box(wood, 0.18 * w, h + 0.22, zf + 0.23, 1.31, 0.67, 0.11);
+    for (let k of [-1, 1])
+      box(cream, 0.18 * w + k * 0.57, h + 0.16, zf + 0.25, 0.052, 0.82, 0.17);
+    const symbol = {
+      grocery: "fruit",
+      ranch: "milk",
+      library: "book",
+      smith: "anvil",
+      florist: "flower",
+      carpenter: "log",
+      clinic: "cross",
+    }[id];
+    const x = 0.18 * w,
+      y = h + 0.23,
+      z = zf + 0.32;
+    if (symbol === "book")
+      for (let k of [-1, 1])
+        box(cream, x + 0.192 * k, y, z, 0.36, 0.42, 0.052, 0, 0, k * 0.17);
+    else if (symbol === "anvil") {
+      box(cream, x, y + 0.11, z, 0.76, 0.14, 0.06);
+      box(cream, x, y - 0.08, z, 0.29, 0.26, 0.06);
+    } else if (symbol === "milk") rod(cream, x, y, z, 0.116, 0.173, 0.455, 8);
+    else if (symbol === "cross")
+      for (let k of [0, 1])
+        box(red, x, y, z, k ? 0.14 : 0.49, k ? 0.49 : 0.14, 0.04);
+    else if (symbol === "flower")
+      ring(6, (a, b) => oval(0xff94bd, x + 0.147 * a, y + 0.147 * b, z, 0.104));
+    else if (symbol === "log")
+      box(cream, x, y, z, 0.79, 0.14, 0.05, 0, 0, 0.36);
+    else oval(0xffba34, x, y, z, 0.223, 0.21, 0.092);
+  }
+  if (id === "barn") {
+    for (const k of [-1, 1]) {
+      box(wood, k * 0.76, 1.69, zf + 0.21, 1.5, 3.36, 0.18);
+      for (let j of [-1, 1])
+        box(cream, k * 0.76, 1.7, zf + 0.34, 0.107, 3.54, 0.08, 0, 0, 0.4 * j);
+    }
+    box(cream, 0, h + w * 0.21, 0, 1.2, 1.5, 1.32);
+    rod(roof, 0, h + w * 0.21 + 0.94, 0, 0.03, 1.23, 0.74, 4, 0, 0.785);
+  }
+  if (id === "library")
+    for (let k of [-1, 1]) {
+      box(wood, k * 2, 0.82, zf + 0.54, 1.61, 1.63, 0.37);
+      for (let j = 0; j < 9; j++)
+        for (let a of [0, 1])
+          box(
+            [red, blue, cream][j % 3],
+            k * 2 + (j - 4) * 0.16,
+            0.49 + 0.74 * a,
+            zf + 0.76,
+            0.123,
+            0.41 + 0.036 * (j % 4),
+            0.18,
+          );
+    }
+  if (id === "smith") {
+    rod(0x733833, -w / 2 - 0.35, 0.99, 0, 0.68, 0.93, 1.98, 9);
+    rod(deep, -w / 2 - 0.35, 3, 0, 0.24, 0.43, 3.3, 8);
+    box(deep, 1.32, 0.44, zf + 0.48, 0.55, 0.85, 0.5);
+    box(0x596476, 1.32, 0.94, zf + 0.48, 1.12, 0.24, 0.52);
+  }
+  if (id === "ranch")
+    for (let j = 0; j < 3; j++) {
+      rod(0xbad6da, -2, 0.48, j - 0.9, 0.298, 0.37, 0.93, 8);
+      rod(blue, -2, 0.98, j - 0.9, 0.23, 0.25, 0.12);
+    }
+  if (id === "hall" || id === "clinic") {
+    box(cream, 0, h * 0.72, zf + 0.6, w * 0.92, 0.27, 1.53);
+    for (let j of [-3, -2, -1, 1, 2, 3])
+      rod(cream, w * j * 0.13, h * 0.36, zf + 1.14, 0.127, 0.157, h * 0.72, 10);
+    box(blue, 0, h - 0.62, zf, w * 0.76, 0.53, 0.12);
+    if (id === "hall") rod(roof, 0, h + 1.42, 0, 0.8, 1.54, 2.16, 8);
+  }
+  if (id === "pierhouse")
+    for (let j = 1; j <= 9; j++)
+      box(wood, 0, 0.21, zf + 0.69 + j * 0.24, 2, 0.23, 0.225);
+  if (id === "carpenter")
+    for (let j = 0; j < 6; j++)
+      rod(
+        wood,
+        -w * 0.68,
+        0.27 + 0.46 * (j % 3),
+        0.49 * Math.floor(j / 3),
+        0.225,
+        0.225,
+        3.53,
+        8,
+        1.57,
+      );
+  if (id === "beach")
+    for (let k of [-1, 1]) {
+      rod(wood, k * 2.4, 1.28, 1, 0.052, 0.058, 2.56);
+      rod(cream, k * 2.4, 2.61, 1, 0.06, 1.04, 0.58, 8);
+    }
+  if (id === "lab") rod(0x7ed0b5, 0, h + 0.76, 0, 0.71, 1.22, 1.46, 10);
+  if (id === "florist")
+    for (let k of [-1, 1])
+      for (let j = 0; j < 4; j++) {
+        rod(wood, k * 1.92, 0.34, j - 0.91, 0.33, 0.23, 0.68);
+        oval(0xfb73b5, k * 1.92, 0.82, j - 0.91, 0.354);
+      }
+  if (id === "chief") box(roof, 0, 2.69, 2.33, 5.8, 0.22, 2.16);
   const wall =
     id === "greenhouse"
       ? 0x99e7e6
