@@ -1,27 +1,29 @@
-﻿// ตัวเชื่อมทุกระบบ: sim (กติกา) ↔ render ↔ ui
+// ตัวเชื่อมทุกระบบ: sim (กติกา) ↔ render ↔ ui
 import * as THREE from 'three'
 import * as assets from './assets/registry'
 import { createFollowCamera } from './camera/followCamera'
+import { HUD_DEFAULTS, TOOLS, type ToolId } from './data/hud'
 import { FIXED_DT, PLAYER } from './data/player'
-import type { Quality } from './data/visual'
+import { VISUAL, type Quality } from './data/visual'
 import { createLoop } from './engine/loop'
 import { createEngine } from './engine/renderer'
 import { createInput } from './input/input'
 import { createPhysics } from './physics/physics'
 import { createPlotView, CROP_STAGES, type PlotView } from './render/plotView'
-import { createAtmosphere } from './art/atmosphere'
-import { createWater } from './art/water'
+import { createSky } from './render/sky'
 import { buildZone } from './render/zoneView'
-import { tide } from './sim/tide'
+import { tide } from './sim/daylight'
 import { createPlot, toggleTilled, toggleWet, type PlotState } from './sim/plot'
 import { createHud } from './ui/hud'
 import { createLabels } from './ui/labels'
-import { getZone } from './world/zones'
+import { getZone, zoneSource } from './world/zones'
 
 export interface GameOptions {
   zone?: string
   hour?: number
   quality?: Quality
+  /** แสดงแผงทดสอบ (เวลา คุณภาพภาพ fps) */
+  debug?: boolean
 }
 
 const STAGE_TH = ['ต้นกล้า', 'โต 1', 'โต 2', 'สุก']
@@ -33,31 +35,32 @@ export async function createGame(opts: GameOptions = {}) {
   const physics = await createPhysics() // รอ Rapier ก่อนเริ่มลูป
   const zone = getZone(opts.zone ?? 'z01-farm')
 
-  const sky = createAtmosphere(scene)
-  const water = createWater(scene)
+  const sky = createSky(scene)
   const view = buildZone(zone, scene, physics)
   const labels = createLabels(document.querySelector<HTMLElement>('#labels')!)
   for (const l of view.labels) labels.add(l.key, l.text, l.position, l.range)
 
   // ---- สถานะเกม (เฟส 0) ----
   const state = {
-    hour: opts.hour ?? 9.5,
+    hour: opts.hour ?? 7,
     plots: new Map<string, PlotState>(),
     selected: null as string | null,
+    tool: 'can' as ToolId,
   }
   const plotViews = new Map<string, PlotView>()
+  const plotNumber = new Map<string, number>()
   zone.plots.forEach((p, i) => {
-    state.plots.set(p.id, createPlot(p.id, p.crop ?? null, p.stage ?? 0))
+    state.plots.set(p.id, createPlot(p.id, p.crop ?? null, p.stage ?? 0, p.tilled, p.wet))
+    plotNumber.set(p.id, i + 1)
     const pv = createPlotView(p.id, p.at[0], p.at[1], i, view.root)
-    pv.sync(state.plots.get(p.id)!)
     plotViews.set(p.id, pv)
-    labels.add(`plot:${p.id}`, '', new THREE.Vector3(p.at[0], 1.32, p.at[1]), PLAYER.interactRange)
+    labels.add(`plot:${p.id}`, '', new THREE.Vector3(p.at[0], 1.32, p.at[1]))
   })
 
   const plotText = (p: PlotState) => {
     const name = p.crop ? (assets.nameOf('flowers', p.crop) ?? p.crop) : p.tilled ? 'ดินพรวนแล้ว' : 'ดินว่าง'
     const stage = p.crop ? ` · ${STAGE_TH[Math.min(p.stage, CROP_STAGES.length - 1)]}` : ''
-    return `${name}${stage} · ${p.wet ? 'ดินเปียก' : 'ดินแห้ง'}`
+    return `แปลง ${plotNumber.get(p.id)} · ${name}${stage} · ${p.wet ? 'ดินเปียก' : 'ดินแห้ง'}`
   }
   const refreshPlot = (id: string) => {
     const p = state.plots.get(id)!
@@ -67,9 +70,10 @@ export async function createGame(opts: GameOptions = {}) {
   for (const id of state.plots.keys()) refreshPlot(id)
 
   // วงเลือกแปลง
+  const R = VISUAL.selectRing
   const ring = new THREE.Mesh(
-    new THREE.RingGeometry(0.56, 0.66, 32),
-    new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.95, depthWrite: false }),
+    new THREE.RingGeometry(R.inner, R.outer, 40),
+    new THREE.MeshBasicMaterial({ color: R.color, side: THREE.DoubleSide, depthWrite: false }),
   )
   ring.rotation.x = -Math.PI / 2
   ring.visible = false
@@ -77,8 +81,10 @@ export async function createGame(opts: GameOptions = {}) {
   scene.add(ring)
 
   // ---- ผู้เล่น ----
-  const player = assets.make('characters', 'playera', { accessory: 'hat' })
+  const player = assets.make('characters', 'playera')
   scene.add(player)
+  const can = assets.make('tools', 'can')
+  assets.hold(player, can)
   physics.teleportPlayer(zone.spawn.at[0], zone.spawn.at[1])
   const prev = new THREE.Vector3(zone.spawn.at[0], 0, zone.spawn.at[1])
   const curr = prev.clone()
@@ -91,6 +97,16 @@ export async function createGame(opts: GameOptions = {}) {
   const raycaster = new THREE.Raycaster()
   const ndc = new THREE.Vector2()
 
+  /** สิ่งที่เครื่องมือปัจจุบันทำได้กับแปลงที่เลือก ('' = ทำไม่ได้) */
+  const actionText = (): string => {
+    const p = state.selected ? state.plots.get(state.selected) : null
+    if (!p) return ''
+    if (state.tool === 'can') return p.wet ? 'E · ทำให้ดินแห้ง' : 'E · รดน้ำ'
+    if (state.tool === 'hoe') return p.crop ? '' : p.tilled ? 'E · กลบดิน' : 'E · พรวนดิน'
+    return ''
+  }
+  const updateActionHud = () => hud.setAction(actionText())
+
   const selectPlot = (id: string | null) => {
     if (state.selected === id) return
     if (state.selected)
@@ -99,55 +115,61 @@ export async function createGame(opts: GameOptions = {}) {
     ring.visible = id !== null
     if (id) {
       const pv = plotViews.get(id)!
-      ring.position.set(pv.position.x, 0.13, pv.position.z)
+      ring.position.set(pv.position.x, 0.15, pv.position.z)
       document.querySelector<HTMLElement>(`[data-label="plot:${id}"]`)?.setAttribute('data-selected', '1')
     }
-    updatePlotHud()
+    updateActionHud()
   }
-  const updatePlotHud = () => {
-    const p = state.selected ? state.plots.get(state.selected)! : null
-    hud.setPlot(p ? plotText(p) : '', !!p && !p.crop, !!p?.wet)
+  const useTool = () => {
+    const id = state.selected
+    if (!id || actionText() === '') {
+      if (id && (state.tool === 'seed' || state.tool === 'sickle')) hud.toast(HUD_DEFAULTS.notReady)
+      return
+    }
+    const p = state.plots.get(id)!
+    state.plots.set(id, state.tool === 'can' ? toggleWet(p) : toggleTilled(p))
+    refreshPlot(id)
+    updateActionHud()
   }
-  const waterSelected = () => {
-    if (!state.selected) return
-    state.plots.set(state.selected, toggleWet(state.plots.get(state.selected)!))
-    refreshPlot(state.selected)
-    updatePlotHud()
-  }
-  const tillSelected = () => {
-    if (!state.selected) return
-    state.plots.set(state.selected, toggleTilled(state.plots.get(state.selected)!))
-    refreshPlot(state.selected)
-    updatePlotHud()
+  const setTool = (tool: ToolId) => {
+    state.tool = tool
+    can.visible = tool === 'can'
+    hud.setTool(tool)
+    updateActionHud()
   }
   const setHour = (h: number) => {
     state.hour = Math.min(24, Math.max(0, h))
-    hud.setHour(state.hour)
+    hud.setHour(state.hour, tide(state.hour) > 0)
   }
   const setQuality = (q: Quality) => {
     engine.setQuality(q)
     hud.setQuality(q)
   }
 
-  const hud = createHud(document.querySelector<HTMLElement>('#hud')!, {
-    onHour: setHour,
-    onQuality: setQuality,
-    onResetCamera: () => follow.reset(),
-    onZoom: (f) => follow.zoomBy(f),
-    onWater: waterSelected,
-    onTill: tillSelected,
-  })
+  const hud = createHud(
+    document.querySelector<HTMLElement>('#hud')!,
+    {
+      onHour: setHour,
+      onQuality: setQuality,
+      onResetCamera: () => follow.reset(),
+      onZoom: (f) => follow.zoomBy(f),
+      onTool: setTool,
+      onAction: useTool,
+      onMenu: () => hud.toast(HUD_DEFAULTS.notReady),
+    },
+    opts.debug ?? false,
+  )
   hud.setZone(zone.name)
   setHour(state.hour)
   setQuality(opts.quality ?? 'mid')
-  updatePlotHud()
+  setTool(state.tool)
 
   let manualPick = 0 // เวลาที่ผู้เล่นแตะเลือกแปลงเอง (กันการเลือกอัตโนมัติทับทันที)
   const input = createInput(canvas, {
-    onInteract: waterSelected,
-    onTill: tillSelected,
+    onInteract: useTool,
+    onToolKey: (i) => setTool(TOOLS[i].id),
     onResetCamera: () => follow.reset(),
-    onOrbit: (dx, dy) => follow.rotate(-dx * 0.006, dy * 0.005),
+    onOrbit: (dx, dy) => follow.rotate(-dx * 0.005, dy * 0.005),
     onZoom: (f) => follow.zoomBy(f),
     onTap(x, y) {
       const r = canvas.getBoundingClientRect()
@@ -165,6 +187,8 @@ export async function createGame(opts: GameOptions = {}) {
 
   // ---- ลูป ----
   let simTime = 0
+  let frames = 0
+  let statsAt = -1
   const loop = createLoop({
     fixed(dt) {
       // เดินตามมุมกล้อง + เร่ง/ผ่อนแบบ exponential
@@ -195,10 +219,13 @@ export async function createGame(opts: GameOptions = {}) {
       drawn.lerpVectors(prev, curr, alpha)
       player.position.copy(drawn)
       player.rotation.y = heading
-      assets.animate(player, speed > 3.2 ? 'run' : speed > 0.25 ? 'walk' : 'idle', time)
-      for (const a of view.animated) assets.animate(a, 'idle', time)
-      // ชาวบ้านหันหน้าตามผู้เล่น (แบบต้นฉบับ)
-      for (const c of view.characters) c.rotation.y = Math.atan2(drawn.x - c.position.x, drawn.z - c.position.z)
+      assets.animate(player, speed > 4.6 ? 'run' : speed > 0.25 ? 'walk' : 'idle', time)
+      for (const f of view.facers) f.rotation.y = Math.atan2(drawn.x - f.position.x, drawn.z - f.position.z)
+      for (let i = 0; i < view.animated.length; i++) {
+        const a = view.animated[i]
+        a.position.y = 0
+        assets.animate(a, 'idle', time + i * 1.3)
+      }
       for (const pv of plotViews.values()) pv.sway(time)
 
       // เลือกแปลงที่ใกล้ที่สุดในระยะ
@@ -216,12 +243,15 @@ export async function createGame(opts: GameOptions = {}) {
       }
 
       follow.update(dt, drawn, physics)
-      sky.update(state.hour, drawn, camera.position)
-      water.update(time, tide(state.hour))
+      hud.setZoom(follow.zoomPercent())
+      sky.update(state.hour, camera.position)
+      sky.sun.target.position.copy(drawn)
+      sky.sun.position.add(drawn)
+      view.scenery.update(time, tide(state.hour))
       renderer.render(scene, camera)
       labels.update(camera, engine.width, engine.height, drawn)
       frames++
-      if (time - statsAt > 0.5) {
+      if (opts.debug && time - statsAt > 0.5) {
         statsAt = time
         hud.setStats(
           `${Math.round(loop.fps())} fps · ${renderer.info.render.calls} draw · ${renderer.info.render.triangles} tri · pr ${renderer.getPixelRatio()}`,
@@ -229,9 +259,7 @@ export async function createGame(opts: GameOptions = {}) {
       }
     },
   })
-  let frames = 0
-  let statsAt = -1
-  engine.onResize(() => labels.update(camera, engine.width, engine.height))
+  engine.onResize(() => labels.update(camera, engine.width, engine.height, drawn))
 
   return {
     start: () => loop.start(),
@@ -241,6 +269,7 @@ export async function createGame(opts: GameOptions = {}) {
     snapshot() {
       return {
         zone: zone.id,
+        zoneSource: zoneSource(zone.id),
         hour: state.hour,
         player: { x: curr.x, y: curr.y, z: curr.z, speed, heading },
         camera: {
@@ -248,16 +277,19 @@ export async function createGame(opts: GameOptions = {}) {
           y: camera.position.y,
           z: camera.position.z,
           yaw: follow.yaw,
+          tilt: follow.tilt,
           pitch: follow.pitch,
           zoom: follow.zoom,
           distance: follow.distance,
           occluded: follow.occluded,
         },
         light: { day: sky.day, sun: sky.sun.intensity, hemi: sky.hemi.intensity },
-        water: { time: water.time(), level: water.mesh.position.y },
+        water: { time: view.scenery.waterTime(), level: view.scenery.waterLevel() },
         quality: engine.quality,
         pixelRatio: renderer.getPixelRatio(),
         shadows: renderer.shadowMap.enabled,
+        tool: state.tool,
+        action: actionText(),
         selected: state.selected,
         plots: [...state.plots.values()].map((p) => ({ ...p, rebuilds: plotViews.get(p.id)!.rebuilds })),
         render: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, frames },
@@ -266,20 +298,8 @@ export async function createGame(opts: GameOptions = {}) {
         fixedDt: FIXED_DT,
         missingAssets: assets.missingAssets(),
         assetModules: assets.loadedModules(),
+        legacyPlayer: assets.isLegacy(player),
       }
-    },
-    setHour,
-    setQuality,
-    teleport(x: number, z: number) {
-      physics.teleportPlayer(x, z)
-      curr.set(x, 0, z)
-      prev.copy(curr)
-      vel.set(0, 0)
-    },
-    setCamera(yaw: number, pitch: number, zoom: number) {
-      follow.yaw = yaw
-      follow.pitch = pitch
-      follow.zoom = zoom
     },
     /** ตำแหน่งป้ายใน DOM เทียบกับตำแหน่งที่คำนวณใหม่จากกล้องปัจจุบัน */
     labelCheck() {
@@ -300,8 +320,26 @@ export async function createGame(opts: GameOptions = {}) {
     },
     objects() {
       return Object.fromEntries(
-        zone.objects.map((o) => [o.key, { x: o.at[0], z: o.at[1], rot: o.rot ?? 0, size: assets.sizeOf(view.objects.get(o.key)!) }]),
+        zone.objects.map((o) => [
+          o.key,
+          { x: o.at[0], z: o.at[1], rot: o.rot ?? 0, size: assets.sizeOf(view.objects.get(o.key)!) },
+        ]),
       )
+    },
+    zoneData: () => zone,
+    setHour,
+    setQuality,
+    setTool,
+    teleport(x: number, z: number) {
+      physics.teleportPlayer(x, z)
+      curr.set(x, 0, z)
+      prev.copy(curr)
+      vel.set(0, 0)
+    },
+    setCamera(yaw: number, tilt: number, zoom: number) {
+      follow.yaw = yaw
+      follow.tilt = tilt
+      follow.zoom = zoom
     },
     selectPlot,
     releaseInput: input.releaseAll,

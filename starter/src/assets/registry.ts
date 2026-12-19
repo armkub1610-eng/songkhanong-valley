@@ -1,4 +1,4 @@
-// ชั้นกลางขอชิ้นงานภาพ: make(หมวด, id, options)
+﻿// ชั้นกลางขอชิ้นงานภาพ: make(หมวด, id, options)
 // - ถ้ามีของจริงใน models/ หรือ crops/ → ใช้ของจริง
 // - ถ้ายังไม่มี → คืนกล่องสีชั่วคราวขนาดตามจริงพร้อมป้ายชื่อ และจดรายการที่ขาด
 // โค้ดระบบเกมห้าม import จาก models/ หรือ crops/ ตรง ๆ ให้ผ่านไฟล์นี้เท่านั้น
@@ -7,10 +7,12 @@ import {
   ASSET_SOURCE,
   PLACEHOLDER_BY_CATEGORY,
   PLACEHOLDER_BY_ID,
+  LEGACY_STANDIN,
   PLACEHOLDER_FALLBACK,
   type PlaceholderSpec,
 } from '../data/assets'
 import { artModules } from '../art/models'
+import { animateLegacy, disposeLegacy, holdLegacy, legacyAvailable, makeLegacy } from './legacy'
 
 export type AssetOptions = Record<string, string | number | boolean>
 
@@ -41,8 +43,10 @@ export interface MissingAsset {
 
 // glob แบบ eager: ไฟล์ที่ยังไม่มีจะไม่อยู่ในผลลัพธ์ เมื่อไฟล์เข้ามาใน repo ก็ถูกรวมเองตอน build/dev ครั้งถัดไป
 const globbed = import.meta.glob<AssetModule>(
-  // เฉพาะตัวละคร: ทำใหม่ให้ตรงเกมต้นฉบับแล้ว หมวดอื่นใน models/ crops/ world/ เป็นสไตล์เก่า ห้ามนำเข้า
-  ['../../../models/characters.mjs'],
+  [
+    '../../../models/{flowers,animals,buildings,characters,props,nature}.mjs',
+    '../../../crops/{crops,harvest}.mjs',
+  ],
   { eager: true },
 )
 
@@ -56,24 +60,27 @@ const missing = new Map<string, MissingAsset>()
 const labelCache = new Map<string, THREE.Texture>()
 
 function moduleFor(category: string): AssetModule | undefined {
-  const local = artModules[category]
-  if (local) return local
   const src = ASSET_SOURCE[category]
   return src ? modules.get(src) : undefined
 }
 
 export function has(category: string, id: string): boolean {
   const mod = moduleFor(category)
-  return !!mod && Object.hasOwn(mod.names, id)
+  return hasArt(category, id) || (!!mod && Object.hasOwn(mod.names, id))
+}
+
+function hasArt(category: string, id: string): boolean {
+  const art = artModules[category]
+  return !!art && Object.hasOwn(art.names, id)
 }
 
 export function nameOf(category: string, id: string): string | undefined {
-  return moduleFor(category)?.names[id]
+  return artModules[category]?.names[id] ?? moduleFor(category)?.names[id]
 }
 
 export function list(category: string): string[] {
   const mod = moduleFor(category)
-  return mod ? Object.keys(mod.names) : []
+  return [...new Set([...Object.keys(artModules[category]?.names ?? {}), ...(mod ? Object.keys(mod.names) : [])])]
 }
 
 export function placeholderSpec(category: string, id: string): PlaceholderSpec {
@@ -145,12 +152,32 @@ function makePlaceholder(category: string, id: string, label?: string): THREE.Gr
   return root
 }
 
+const legacySet = new Set(LEGACY_STANDIN)
+const wantsLegacy = (category: string, id: string) =>
+  legacyAvailable() && (legacySet.has(`${category}/${id}`) || legacySet.has(`${category}/*`))
+
 /** ขอชิ้นงาน — คืน Group ที่จุดกำเนิดอยู่กลางฐาน หัน +Z เสมอ ทั้งของจริงและกล่องชั่วคราว */
 export function make(category: string, id: string, options: AssetOptions = {}): THREE.Group {
   const mod = moduleFor(category)
   let out: THREE.Group | null = null
   let reason: MissingAsset['reason'] = 'no-module'
-  if (mod) {
+  if (wantsLegacy(category, id)) {
+    const order = mod ? Object.keys(mod.names).indexOf(id) : -1
+    out = makeLegacy(category, id, options, Math.max(0, order))
+  }
+  // ชิ้นงานสไตล์ต้นฉบับที่สร้างใหม่ใน src/art/models (มาก่อนของเก่าใน models/ crops/)
+  const art = artModules[category]
+  const inArt = !!art && Object.hasOwn(art.names, id)
+  if (!out && inArt) {
+    try {
+      out = art.make(id, options)
+      out.userData.art = true
+    } catch (err) {
+      if (!(err instanceof RangeError)) throw err
+      reason = 'bad-option'
+    }
+  }
+  if (!out && mod && !inArt) {
     reason = 'no-id'
     if (Object.hasOwn(mod.names, id)) {
       try {
@@ -189,11 +216,35 @@ export function anchor(obj: THREE.Object3D, name: string): [number, number, numb
 /** เล่นท่า (เฉพาะของจริงที่โมดูลรองรับ) — กล่องชั่วคราวไม่ทำอะไร */
 export function animate(obj: THREE.Object3D, clip: string, t: number): void {
   if (isPlaceholder(obj)) return
+  if (obj.userData.legacy) return animateLegacy(obj, clip, t)
+  if (obj.userData.art) return artModules[(obj.userData.asset as { category: string }).category]?.animate?.(obj, clip, t)
   const a = obj.userData.asset as { category: string } | undefined
   if (a) moduleFor(a.category)?.animate?.(obj, clip, t)
 }
 
+/** ให้ตัวละครถือของในมือ (ของจริงใช้ anchors.hand, ตัวแทนแบบต้นฉบับใช้ตำแหน่งแขนเดิม) */
+export function hold(character: THREE.Object3D, item: THREE.Object3D): void {
+  if (holdLegacy(character, item)) return
+  const hand = anchor(character, 'hand') ?? [0.3, 0.9, 0.2]
+  character.add(item)
+  item.position.set(hand[0], hand[1], hand[2])
+}
+
+/** จริงเมื่อชิ้นนี้มาจากโมดูลสไตล์ต้นฉบับใน src/art/models */
+export function isArt(obj: THREE.Object3D): boolean {
+  return obj.userData.art === true
+}
+
+export function isLegacy(obj: THREE.Object3D): boolean {
+  return obj.userData.legacy === true
+}
+
 export function dispose(obj: THREE.Object3D): void {
+  if (obj.userData.legacy) return disposeLegacy(obj)
+  if (obj.userData.art) {
+    const art = artModules[(obj.userData.asset as { category: string }).category]
+    if (art?.dispose) return art.dispose(obj)
+  }
   if (isPlaceholder(obj)) {
     obj.traverse((o) => {
       const mesh = o as THREE.Mesh
@@ -221,5 +272,5 @@ export function missingAssets(): MissingAsset[] {
 }
 
 export function loadedModules(): string[] {
-  return [...modules.keys(), ...Object.keys(artModules).map((c) => `art/${c}`)].sort()
+  return [...modules.keys()].sort()
 }

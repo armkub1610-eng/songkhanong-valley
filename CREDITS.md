@@ -1,4 +1,4 @@
-# ทรงคนอง Valley — เครดิตและสัญญาอนุญาต
+﻿# ทรงคนอง Valley — เครดิตและสัญญาอนุญาต
 
 โมเดล ฉาก สัตว์ พืช ลายพื้นหญ้า ไอคอน และ UI ใน `starter/` สร้างจากโค้ดของโปรเจกต์นี้เอง โดยย้ายเทคนิคและตัวเลขมาจากเกมต้นฉบับของโปรเจกต์ (`dist/`, `readable/`) ไม่มีชิ้นงานจากเกมอื่น
 
@@ -6,8 +6,8 @@
 
 | ไฟล์ใน starter | ชื่อชุด | ผู้สร้าง | ลิงก์ | สัญญาอนุญาต |
 |---|---|---|---|---|
-| `starter/src/art/textures/planks.jpg` | Brown Planks 03 (diffuse 1K) | Poly Haven | https://polyhaven.com/a/brown_planks_03 | CC0 1.0 |
-| `starter/src/art/textures/soil.jpg` | Brown Mud 03 (diffuse 1K) | Poly Haven | https://polyhaven.com/a/brown_mud_03 | CC0 1.0 |
+| `starter/src/render/legacy/textures/surface.jpg` | Brown Planks 03 (diffuse 1K) | Poly Haven | https://polyhaven.com/a/brown_planks_03 | CC0 1.0 |
+| `starter/src/render/legacy/textures/soil.jpg` | Brown Mud 03 (diffuse 1K) | Poly Haven | https://polyhaven.com/a/brown_mud_03 | CC0 1.0 |
 
 สองไฟล์นี้คัดลอกจาก `readable/surface.jpg` และ `readable/soil.jpg` ของเกมต้นฉบับ (ดู `dist/CREDITS.md`) สัญญาอนุญาต: https://polyhaven.com/license · https://creativecommons.org/publicdomain/zero/1.0/
 

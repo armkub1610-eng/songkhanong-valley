@@ -8,7 +8,7 @@ export interface InputState {
 
 export interface InputEvents {
   onInteract(): void
-  onTill(): void
+  onToolKey(index: number): void
   onResetCamera(): void
   onOrbit(dx: number, dy: number): void
   onZoom(factor: number): void
@@ -35,8 +35,8 @@ export function createInput(canvas: HTMLElement, ev: InputEvents): { state: Inpu
     down.add(e.code)
     refresh()
     if (e.code === 'KeyE' || e.code === 'Space') ev.onInteract()
-    else if (e.code === 'KeyT') ev.onTill()
     else if (e.code === 'KeyR') ev.onResetCamera()
+    else if (/^Digit[1-4]$/.test(e.code)) ev.onToolKey(Number(e.code.slice(5)) - 1)
   })
   window.addEventListener('keyup', (e) => {
     down.delete(e.code)
@@ -80,7 +80,8 @@ export function createInput(canvas: HTMLElement, ev: InputEvents): { state: Inpu
     'wheel',
     (e) => {
       e.preventDefault()
-      ev.onZoom(Math.exp(e.deltaY * 0.0012))
+      // ต้นฉบับ: ล้อเมาส์ซูมแบบ exp จำกัดครั้งละ ±0.32
+      ev.onZoom(Math.exp(Math.min(0.32, Math.max(-0.32, e.deltaY * (e.deltaMode ? 0.032 : 0.0015)))))
     },
     { passive: false },
   )

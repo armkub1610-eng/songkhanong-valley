@@ -1,17 +1,10 @@
-// แปลงผักหนึ่งแปลง — รูปแบบเดียวกับเกมต้นฉบับ (readable/game.mjs 34449–34517, 36644)
-// แผ่นดินลายภาพถ่ายย้อมสีตามสถานะ + เงาสัมผัส + ต้นพืชจาก registry สร้างใหม่เฉพาะเมื่อสถานะเปลี่ยน
 import * as THREE from 'three'
 import * as assets from '../assets/registry'
-import { contactShadow } from '../art/contactShadow'
-import { SOIL_TINT, soilTexture } from '../art/textures'
+import { VISUAL } from '../data/visual'
 import { plotVisualKey, soilKind, type PlotState } from '../sim/plot'
+import { contactShadow } from './legacy/kit'
 
 export const CROP_STAGES = ['seedling', 'young', 'growing', 'ripe'] as const
-
-/** ขนาดแปลงของเกมต้นฉบับ */
-const TILE = { width: 1.44, height: 0.16, depth: 1.42, y: 0.04, plantY: 0.12, shadow: [1.62, 1.4] as const, shadowY: 0.135 }
-/** การโยกของต้นพืชตามลม (เรเดียน, รอบต่อวินาที) */
-const SWAY = { roll: 0.036, rollSpeed: 2, rollPhase: 0.7, pitch: 0.028, pitchSpeed: 2.7 }
 
 export interface PlotView {
   id: string
@@ -23,25 +16,32 @@ export interface PlotView {
   sway(time: number): void
 }
 
-const tileGeometry = new THREE.BoxGeometry(TILE.width, TILE.height, TILE.depth)
+let soilMap: THREE.Texture | null = null
+const P = VISUAL.plot
+const tileGeo = new THREE.BoxGeometry(P.tile[0], P.tile[1], P.tile[2])
+
+/** พื้นผิวดิน CC0 (Poly Haven Brown Mud 03) ย้อมสีตามสถานะ แห้ง/พรวน/เปียก */
+function soilTexture(): THREE.Texture {
+  if (!soilMap) {
+    soilMap = new THREE.TextureLoader().load(new URL('./legacy/textures/soil.jpg', import.meta.url).href)
+    soilMap.colorSpace = THREE.SRGBColorSpace
+  }
+  return soilMap
+}
 
 export function createPlotView(id: string, x: number, z: number, index: number, parent: THREE.Object3D): PlotView {
   const group = new THREE.Group()
   group.position.set(x, 0, z)
-  const material = new THREE.MeshLambertMaterial({ map: soilTexture(), color: SOIL_TINT.dry })
-  const tile = new THREE.Mesh(tileGeometry, material)
-  tile.position.y = TILE.y
+  const mat = new THREE.MeshLambertMaterial({ map: soilTexture(), color: VISUAL.soil.dry })
+  const tile = new THREE.Mesh(tileGeo, mat)
+  tile.position.y = P.tileY
   tile.castShadow = tile.receiveShadow = true
   tile.userData.plotId = id
   group.add(tile)
-  const shadow = contactShadow(TILE.shadow[0], TILE.shadow[1])
-  shadow.position.y = TILE.shadowY
+  const shadow = contactShadow(P.shadow[0], P.shadow[1])
+  shadow.position.y = P.shadowY
   group.add(shadow)
-  const plantHolder = new THREE.Group()
-  plantHolder.position.y = TILE.plantY
-  group.add(plantHolder)
   parent.add(group)
-
   let key = ''
   let plant: THREE.Object3D | null = null
 
@@ -55,21 +55,23 @@ export function createPlotView(id: string, x: number, z: number, index: number, 
       if (k === key) return false
       key = k
       view.rebuilds++
-      material.color.setHex(SOIL_TINT[soilKind(state)])
+      mat.color.setHex(VISUAL.soil[soilKind(state)])
       if (plant) {
         assets.dispose(plant)
         plant = null
       }
+      shadow.visible = !!state.crop
       if (state.crop) {
         const stage = CROP_STAGES[Math.min(CROP_STAGES.length - 1, Math.max(0, state.stage))]
-        plant = assets.make('flowers', state.crop, { stage, seed: index })
-        plantHolder.add(plant)
+        plant = assets.make('flowers', state.crop, { stage, variant: index })
+        plant.position.y = P.plantY
+        group.add(plant)
       }
       return true
     },
     sway(time) {
-      plantHolder.rotation.z = Math.sin(time * SWAY.rollSpeed + index * SWAY.rollPhase) * SWAY.roll
-      plantHolder.rotation.x = SWAY.pitch * Math.cos(time * SWAY.pitchSpeed + index)
+      // ต้นพืชโยกตามเวลาแบบเหลื่อมกันแต่ละแปลง
+      if (plant) plant.rotation.y = Math.sin(time * 0.9 + index * 1.7) * 0.05
     },
   }
   return view

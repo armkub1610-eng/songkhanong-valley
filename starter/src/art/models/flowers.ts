@@ -61,7 +61,7 @@ export function make(id: string, options: Record<string, string | number | boole
   const look = LOOKS[id]
   const stage = (options.stage ?? 'ripe') as Stage
   if (!look || !(stage in STAGE_SCALE)) throw new RangeError(`flowers/${id} stage=${stage}`)
-  const seed = Number(options.seed ?? 0)
+  const seed = Number(options.seed ?? options.variant ?? 0)
 
   const root = new THREE.Group()
   root.name = `flowers/${id}`

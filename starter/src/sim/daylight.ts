@@ -1,25 +1,24 @@
-// แสงตามเวลา — ฟังก์ชันล้วน ไม่แตะ three.js
-// สูตรเดียวกับเกมต้นฉบับ (readable/game.mjs 36633): เส้นโค้ง sin ที่ขึ้นตอน 06:00 สูงสุด 12:00 ลง 18:00
-// แล้วขยาย ×2 +0.25 และจำกัดช่วง 0.1–1 → กลางวันสว่างเต็มนาน เช้า/เย็นไล่สั้น ๆ กลางคืนยังเห็นฉากราง ๆ
+// แสงและน้ำขึ้นลงตามเวลา — ฟังก์ชันล้วน ไม่แตะ three.js (สูตรตามเกมต้นฉบับ readable/game.mjs 34263, 36633)
+import { LIGHT } from '../data/light'
 
-export const DAYLIGHT = { sunrise: 6, dayLength: 12, gain: 2, lift: 0.25, min: 0.1, max: 1 }
+const wrap = (hour: number) => ((hour % 24) + 24) % 24
 
-const wrapHour = (hour: number) => ((hour % 24) + 24) % 24
-
-/** 0.1 = กลางคืน, 1 = กลางวันเต็ม; hour เป็นชั่วโมง 0–24 (ทศนิยมได้) */
+/** ความสว่างกลางวัน `LIGHT.minDay`..1; hour เป็นชั่วโมง 0–24 (ทศนิยมได้) — เต็มช่วง ~07:30–16:30 */
 export function daylight(hour: number): number {
-  const D = DAYLIGHT
-  const curve = Math.sin(((wrapHour(hour) - D.sunrise) * Math.PI) / D.dayLength)
-  return Math.max(D.min, Math.min(D.max, curve * D.gain + D.lift))
+  const h = wrap(hour)
+  return Math.max(LIGHT.minDay, Math.min(1, Math.sin(((h - LIGHT.sunrise) * Math.PI) / 12) * 2 + 0.25))
 }
 
-/** จริงเมื่อเป็นช่วงมืด (ใช้เปิดโคมไฟ/หิ่งห้อย) */
-export function isNight(hour: number): boolean {
-  return daylight(hour) <= DAYLIGHT.min
+/** น้ำขึ้นลง −1..1 (สูงสุดราว 11:00 ต่ำสุดราว 23:00) */
+export function tide(hour: number): number {
+  return Math.sin(((wrap(hour) - LIGHT.tideZero) * Math.PI) / 6)
 }
+
+export const sunIntensity = (day: number) => day * LIGHT.sunMax
+export const hemiIntensity = (day: number) => LIGHT.hemiBase + day * LIGHT.hemiRange
 
 export function formatClock(hour: number): string {
-  const h = wrapHour(hour)
+  const h = wrap(hour)
   const hh = Math.floor(h)
   const mm = Math.floor((h - hh) * 60)
   return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`

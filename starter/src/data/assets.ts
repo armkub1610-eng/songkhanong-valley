@@ -3,8 +3,25 @@
 
 /** ชื่อไฟล์ (ไม่รวม .mjs) ที่เก็บแต่ละหมวด */
 export const ASSET_SOURCE: Record<string, string> = {
-  // หมวดเดียวที่ยังมาจากนอก starter/ — หมวดอื่นลงทะเบียนใน src/art/models/index.ts
+  flowers: 'models/flowers',
+  animals: 'models/animals',
+  fish: 'models/animals',
+  buildings: 'models/buildings',
+  extensions: 'models/buildings',
   characters: 'models/characters',
+  crops: 'crops/crops',
+  harvest: 'crops/harvest',
+  tools: 'models/props',
+  seeds: 'models/props',
+  supplies: 'models/props',
+  products: 'models/props',
+  ore: 'models/props',
+  gear: 'models/props',
+  furniture: 'models/props',
+  food: 'models/props',
+  cookware: 'models/props',
+  nature: 'models/nature',
+  forage: 'models/nature',
 }
 
 export interface PlaceholderSpec {
@@ -50,3 +67,25 @@ export const PLACEHOLDER_BY_ID: Record<string, PlaceholderSpec> = {
 }
 
 export const PLACEHOLDER_FALLBACK: PlaceholderSpec = { size: [0.5, 0.5, 0.5], color: 0xd65db1 }
+
+/**
+ * ชิ้นที่ให้ใช้ "ตัวแทนสไตล์เกมต้นฉบับ" (starter/src/assets/legacy.ts) แทนของใน models/ ไปก่อน
+ * เพราะของใน models/ ยังไม่เข้าสไตล์ต้นฉบับ (docs/ART_STYLE.md) — เมื่อชิ้นไหนผ่านแล้วให้ลบบรรทัดนั้นออก
+ * รูปแบบ: 'หมวด/id' หรือ 'หมวด/*'
+ */
+export const LEGACY_STANDIN: string[] = [
+  'characters/*',
+  'animals/dog',
+  'animals/horse',
+  'animals/foal',
+  'animals/hen',
+  'animals/chick',
+  'animals/cow',
+  'animals/calf',
+  'animals/sheep',
+  'animals/lamb',
+  'flowers/chili',
+  'flowers/eggplant',
+  'flowers/lemongrass',
+  'tools/can',
+]

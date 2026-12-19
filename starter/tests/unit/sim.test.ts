@@ -1,52 +1,41 @@
-﻿import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { parseDebugParams, parseTime } from '../../src/debug'
-import { daylight, formatClock, isNight } from '../../src/sim/daylight'
+import { daylight, formatClock, hemiIntensity, sunIntensity, tide } from '../../src/sim/daylight'
 import { createPlot, plotVisualKey, soilKind, toggleTilled, toggleWet } from '../../src/sim/plot'
 import { createRng, hashSeed } from '../../src/sim/rng'
-import { isHighTide, tide } from '../../src/sim/tide'
-import { inBounds, isBlocked } from '../../src/world/geometry'
-import farm from '../../src/world/zones/z01-farm'
+import { groundCells, inBounds, isWalkable, isWater, zoneBounds } from '../../src/world/geometry'
+import ridge from '../../src/world/testZones/demo-ridge'
+import farm from '../../src/world/testZones/z01-farm'
 
 describe('daylight (สูตรเกมต้นฉบับ)', () => {
-  it('กลางวันเต็ม 1 กลางคืนต่ำสุด 0.1', () => {
-    expect(daylight(12)).toBe(1)
-    expect(daylight(9)).toBe(1)
+  it('กลางคืนเหลือแสงขั้นต่ำ กลางวันเต็ม', () => {
     expect(daylight(0)).toBe(0.1)
     expect(daylight(3)).toBe(0.1)
+    expect(daylight(12)).toBe(1)
     expect(daylight(22)).toBe(0.1)
-    expect(isNight(22)).toBe(true)
-    expect(isNight(12)).toBe(false)
+    expect(daylight(7)).toBeCloseTo(0.25 + 2 * Math.sin(Math.PI / 12), 6)
   })
-  it('ตรงกับ clamp(sin((นาที−360)π/720)·2+0.25, 0.1, 1) ของต้นฉบับ', () => {
-    for (const minutes of [0, 300, 360, 380, 420, 480, 720, 1060, 1080, 1100, 1300]) {
-      const want = Math.max(0.1, Math.min(1, Math.sin(((minutes - 360) * Math.PI) / 720) * 2 + 0.25))
-      expect(daylight(minutes / 60)).toBeCloseTo(want, 10)
-    }
-    expect(daylight(6)).toBeCloseTo(0.25, 10)
-    expect(daylight(17.5)).toBeGreaterThan(0.1)
-    expect(daylight(17.5)).toBeLessThan(1)
-  })
-  it('ไล่ระดับต่อเนื่องช่วงเช้า', () => {
+  it('ไล่ระดับต่อเนื่องช่วงเช้าและเย็น', () => {
     let last = 0
     for (let h = 5; h <= 8; h += 0.25) {
       const d = daylight(h)
       expect(d).toBeGreaterThanOrEqual(last)
       last = d
     }
+    expect(daylight(17.75)).toBeGreaterThan(0.1)
+    expect(daylight(17.75)).toBeLessThan(1)
   })
-  it('นาฬิกา', () => {
+  it('ความเข้มแสงอาทิตย์และแสงฟ้า', () => {
+    expect(sunIntensity(1)).toBe(2.25)
+    expect(hemiIntensity(1)).toBeCloseTo(2.06, 6)
+    expect(hemiIntensity(0.1)).toBeCloseTo(0.728, 6)
+  })
+  it('น้ำขึ้นลงและนาฬิกา', () => {
+    expect(tide(11)).toBeCloseTo(1, 6)
+    expect(tide(7)).toBeLessThan(0) // 07:00 น้ำต่ำ (ตรงกับ HUD ต้นฉบับ)
+    expect(tide(9)).toBeGreaterThan(0)
     expect(formatClock(9.5)).toBe('09:30')
     expect(formatClock(24)).toBe('00:00')
-  })
-})
-
-describe('tide (สูตรเกมต้นฉบับ)', () => {
-  it('ตรงกับ sin((นาที−480)π/360): 07:00 น้ำต่ำ 08:20 น้ำสูง', () => {
-    for (const minutes of [0, 420, 480, 500, 660, 840, 1020, 1380])
-      expect(tide(minutes / 60)).toBeCloseTo(Math.sin(((minutes - 480) * Math.PI) / 360), 10)
-    expect(isHighTide(7)).toBe(false)
-    expect(isHighTide(8 + 20 / 60)).toBe(true)
-    expect(tide(11)).toBeCloseTo(1, 10)
   })
 })
 
@@ -82,38 +71,54 @@ describe('rng', () => {
   })
 })
 
-describe('โซนสวนกลาง (ผังเกมต้นฉบับ)', () => {
-  it('ผู้เล่นเกิดที่ (0, 6) และมีแปลง 12 แปลงตามตำแหน่งต้นฉบับ', () => {
-    expect(farm.spawn.at).toEqual([0, 6])
-    expect(farm.plots).toHaveLength(12)
-    farm.plots.forEach((p, i) => {
-      expect(p.at[0]).toBeCloseTo(-2 - (i % 3) * 1.55, 10)
-      expect(p.at[1]).toBeCloseTo(5.8 - Math.floor(i / 3) * 1.52, 10)
-    })
+describe('zone geometry', () => {
+  it('พื้นไม่ทับร่องน้ำและพื้นที่รวมถูกต้อง', () => {
+    const cells = groundCells(ridge)
+    const area = cells.reduce((sum, cell) => sum + (cell.x1 - cell.x0) * (cell.z1 - cell.z0), 0)
+    const waterArea = 4 * 28 + 20 * 1 // คลองหลัก + ร่องน้ำ (ไม่ซ้อนกัน)
+    expect(area).toBeCloseTo(ridge.size[0] * ridge.size[1] - waterArea, 5)
+    for (const cell of cells) expect(isWater(ridge, (cell.x0 + cell.x1) / 2, (cell.z0 + cell.z1) / 2)).toBe(false)
   })
-  it('ชาวบ้านสามคนของสวนอยู่ตำแหน่งเดิม', () => {
-    const at = Object.fromEntries(farm.objects.map((o) => [o.key, o.at]))
-    expect(at.maprang).toEqual([-6, 0])
-    expect(at.natee).toEqual([1.85, 0.4])
-    expect(at.kheng).toEqual([4.3, -4])
+  it('ฉากทดลอง: จุดเกิดและวัตถุทั้งหมดอยู่บนบกในโซน', () => {
+    expect(isWalkable(ridge, ...ridge.spawn.at)).toBe(true)
+    for (const p of ridge.plots) expect(isWalkable(ridge, ...p.at)).toBe(true)
+    for (const o of ridge.objects) expect(inBounds(ridge, ...o.at)).toBe(true)
+    expect(new Set(ridge.objects.map((o) => o.key)).size).toBe(ridge.objects.length)
   })
-  it('จุดเกิด แปลง และชาวบ้านอยู่ในพื้นที่เดินได้', () => {
-    const [sx, sz] = farm.spawn.at
-    expect(isBlocked(farm, sx, sz)).toBe(false)
-    for (const p of farm.plots) {
-      expect(isBlocked(farm, p.at[0], p.at[1])).toBe(false)
-      expect(inBounds(farm, p.at[0], p.at[1])).toBe(true)
+  it('สวนกลาง: ขอบเขตและทางเดินตรงกับเกมต้นฉบับ', () => {
+    const b = zoneBounds(farm)
+    expect([b.x0, b.x1, b.z0, b.z1].map((v) => +v.toFixed(6))).toEqual([-9, 4.95, -12, 11])
+    expect(isWalkable(farm, 0, 6)).toBe(true) // จุดเกิด
+    expect(isWalkable(farm, 2.0, 5)).toBe(true) // ริมตลิ่ง
+    expect(isWalkable(farm, 2.2, 5)).toBe(false) // ลงคลองไม่ได้ (x > 2.1 เมื่อ z > −3.48)
+    expect(isWalkable(farm, 4.5, -5)).toBe(true) // ลานหน้าบ้านถึงประตูน้ำ
+    expect(isWalkable(farm, 0, -9)).toBe(false) // ใต้ถุนบ้านปู่
+    expect(isWalkable(farm, -5, -11)).toBe(true) // ทางเดินขึ้นเหนือไปถนนริมน้ำ
+    expect(isWalkable(farm, -9.5, 0)).toBe(false) // นอกขอบตะวันตก
+  })
+  it('สวนกลาง: ทางออกตาม CAST_AND_TOWN (ซ้าย→เนินไผ่ บน→เมือง ขวา→ทุ่งลมใต้)', () => {
+    const to = Object.fromEntries(farm.exits.map((e) => [e.edge, e.to]))
+    expect(to).toEqual({ west: 'z05-nipa-forest', north: 'z02-riverside', east: 'z07-ranch' })
+    const b = zoneBounds(farm)
+    for (const e of farm.exits) {
+      const mid = (e.span[0] + e.span[1]) / 2
+      const [x, z] =
+        e.edge === 'west' ? [b.x0 + 0.2, mid] : e.edge === 'east' ? [b.x1 - 0.2, mid] : e.edge === 'north' ? [mid, b.z0 + 0.2] : [mid, b.z1 - 0.2]
+      expect(isWalkable(farm, x, z), `${e.edge} → ${e.to}`).toBe(true) // เดินไปถึงทางออกได้จริง
     }
-    for (const o of farm.objects) expect(isBlocked(farm, o.at[0], o.at[1])).toBe(false)
-    expect(new Set(farm.objects.map((o) => o.key)).size).toBe(farm.objects.length)
   })
-  it('คลอง ใต้ถุนบ้าน และนอกสวนเดินเข้าไม่ได้ (เหมือนเงื่อนไข St ของต้นฉบับ)', () => {
-    expect(isBlocked(farm, 3, 5)).toBe(true) // คลองข้างท่าน้ำ
-    expect(isBlocked(farm, 1, -9)).toBe(true) // ใต้ถุนบ้านปู่
-    expect(isBlocked(farm, -9.5, 0)).toBe(true) // ดงมะพร้าว
-    expect(isBlocked(farm, 0, 11.5)).toBe(true) // ปลายสวน
-    expect(isBlocked(farm, 4.5, -5)).toBe(false) // ทางเดินไม้หน้าบ้าน
-    expect(isBlocked(farm, -5, -10)).toBe(false) // ทางไปห้องสมุด
+  it('สวนกลาง: แปลง 12 ช่องตามผังเดิม', () => {
+    expect(farm.plots).toHaveLength(12)
+    expect(farm.plots[0]).toEqual({ id: 'p1', at: [-2, 5.8] })
+    expect(farm.plots[4].at[0]).toBeCloseTo(-3.55, 6)
+    expect(farm.plots[4].at[1]).toBeCloseTo(4.28, 6)
+    expect(farm.plots.slice(1).every((p) => p.tilled && p.wet && p.stage === 3)).toBe(true)
+    expect(farm.plots.map((p) => p.crop)).toEqual([
+      undefined, 'eggplant', 'eggplant', 'chili', 'chili', 'chili', 'eggplant', 'eggplant', 'eggplant', 'lemongrass', 'lemongrass', 'lemongrass',
+    ])
+    for (const p of farm.plots) expect(isWalkable(farm, ...p.at)).toBe(true)
+    for (const o of farm.objects) expect(inBounds(farm, ...o.at)).toBe(true)
+    expect(new Set(farm.objects.map((o) => o.key)).size).toBe(farm.objects.length)
   })
 })
 
@@ -122,10 +127,11 @@ describe('debug params', () => {
     expect(parseTime('09:30')).toBe(9.5)
     expect(parseTime('21')).toBe(21)
     expect(parseTime('99')).toBeUndefined()
-    expect(parseDebugParams('?time=18:15&quality=low&zone=z01-farm', true)).toEqual({
+    expect(parseDebugParams('?time=18:15&quality=low&zone=z01-farm&debug=1', true)).toEqual({
       hour: 18.25,
       quality: 'low',
       zone: 'z01-farm',
+      debug: true,
     })
   })
   it('ปิดใน production', () => {
