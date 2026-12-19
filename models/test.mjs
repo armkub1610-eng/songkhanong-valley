@@ -63,7 +63,7 @@ async function check(category, count, limit) {
 
 // flowers
 // Tests for flowers
-// insert-flowers
+await check('flowers', 22, 300)
 // End flowers
 
 // animals

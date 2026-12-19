@@ -10,7 +10,39 @@
 
 ## flowers
 
-<!-- flowers -->
+![Preview](./flowers.png)
+seedling → young → growing → ripe คือ ต้นกล้า โต 1 โต 2 สุก ใช้ regrowth หลังเก็บซ้ำ จุด harvest อยู่ในพิกัดต้น
+```js
+import { flower, dispose } from '../../models/flowers.mjs'
+const model = flower('sunflower', {stage:'ripe'})
+scene.add(model)
+// เมื่อเลิกใช้ เรียก dispose(model)
+```
+
+id | ชื่อ | ตัวเลือก
+---|---|---
+marigold | ดาวเรือง | stage = ripe, seedling, young, growing
+zinnia | บานชื่น | stage = ripe, seedling, young, growing
+sunflower | ทานตะวัน | stage = ripe, seedling, young, growing
+butterflypea | อัญชัน | stage = ripe, seedling, young, growing
+ixora | เข็มแดง | stage = ripe, seedling, young, growing
+radish | หัวไชเท้า | stage = ripe, seedling, young, growing
+morningglory | ผักบุ้ง | stage = ripe, seedling, young, growing, regrowth
+cucumber | แตงกวา | stage = ripe, seedling, young, growing, regrowth
+cabbage | กะหล่ำปลี | stage = ripe, seedling, young, growing
+strawberry | สตรอว์เบอร์รี | stage = ripe, seedling, young, growing, regrowth
+chili | พริก | stage = ripe, seedling, young, growing, regrowth
+tomato | มะเขือเทศ | stage = ripe, seedling, young, growing, regrowth
+corn | ข้าวโพด | stage = ripe, seedling, young, growing, regrowth
+watermelon | แตงโม | stage = ripe, seedling, young, growing, regrowth
+pumpkin | ฟักทอง | stage = ripe, seedling, young, growing, regrowth
+eggplant | มะเขือม่วง | stage = ripe, seedling, young, growing, regrowth
+lemongrass | ตะไคร้ | stage = ripe, seedling, young, growing, regrowth
+carrot | แครอท | stage = ripe, seedling, young, growing
+yam | มันเทศ | stage = ripe, seedling, young, growing, regrowth
+spinach | ผักโขม | stage = ripe, seedling, young, growing
+fodder | หญ้าเลี้ยงสัตว์ | stage = ripe, seedling, young, growing, regrowth
+kumquat | ส้มจี๊ด | stage = ripe, seedling, young, growing, regrowth
 
 ---
 
