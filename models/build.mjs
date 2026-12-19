@@ -19,3 +19,4 @@ await build({
   minify: true,
   outfile: "gallery.js",
 });
+import {report} from "./inventory.mjs"; report()

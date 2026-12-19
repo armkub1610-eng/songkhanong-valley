@@ -1,0 +1,873 @@
+# บัญชีภาพและเสียง • ทรงคนอง Valley
+
+อิง HARVEST_PLAN สาขา docs/harvest-plan 5343d30 ขอบเขต id ต่อโมดูล ใช้หมวดร่วมกับ id เสมอ รายชื่อปลา อาหาร และสีที่แผนเว้นไว้เป็นข้อเสนอของชุดนี้ ชาวบ้านเดิม 48 รวมร่างคนของหยดฝน แยกภูตออกจากร่างคน และเพิ่มเจ้าของร้านกับหลวงตา รหัสโซนคงตามข้อกำหนดแผนที่
+
+| หมวด | id | ชื่อไทย | ตัวเลือก | ไฟล์ | สถานะ |
+|---|---|---|---|---|---|
+| flowers | marigold | ดาวเรือง | stage=ripe/seedling/young/growing | models/flowers.mjs | เสร็จ |
+| flowers | zinnia | บานชื่น | stage=ripe/seedling/young/growing | models/flowers.mjs | เสร็จ |
+| flowers | sunflower | ทานตะวัน | stage=ripe/seedling/young/growing | models/flowers.mjs | เสร็จ |
+| flowers | butterflypea | อัญชัน | stage=ripe/seedling/young/growing | models/flowers.mjs | เสร็จ |
+| flowers | ixora | เข็มแดง | stage=ripe/seedling/young/growing | models/flowers.mjs | เสร็จ |
+| flowers | radish | หัวไชเท้า | stage=ripe/seedling/young/growing | models/flowers.mjs | เสร็จ |
+| flowers | morningglory | ผักบุ้ง | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
+| flowers | cucumber | แตงกวา | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
+| flowers | cabbage | กะหล่ำปลี | stage=ripe/seedling/young/growing | models/flowers.mjs | เสร็จ |
+| flowers | strawberry | สตรอว์เบอร์รี | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
+| flowers | chili | พริก | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
+| flowers | tomato | มะเขือเทศ | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
+| flowers | corn | ข้าวโพด | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
+| flowers | watermelon | แตงโม | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
+| flowers | pumpkin | ฟักทอง | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
+| flowers | eggplant | มะเขือม่วง | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
+| flowers | lemongrass | ตะไคร้ | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
+| flowers | carrot | แครอท | stage=ripe/seedling/young/growing | models/flowers.mjs | เสร็จ |
+| flowers | yam | มันเทศ | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
+| flowers | spinach | ผักโขม | stage=ripe/seedling/young/growing | models/flowers.mjs | เสร็จ |
+| flowers | fodder | หญ้าเลี้ยงสัตว์ | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
+| flowers | kumquat | ส้มจี๊ด | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
+| animals | hen | ไก่ | color | models/animals.mjs | เสร็จ |
+| animals | chick | ลูกเจี๊ยบ | color | models/animals.mjs | เสร็จ |
+| animals | cow | วัว | color | models/animals.mjs | เสร็จ |
+| animals | calf | ลูกวัว | color | models/animals.mjs | เสร็จ |
+| animals | sheep | แกะ | stage=wool/shorn | models/animals.mjs | เสร็จ |
+| animals | lamb | ลูกแกะ | color | models/animals.mjs | เสร็จ |
+| animals | horse | ลมใต้ | color | models/animals.mjs | เสร็จ |
+| animals | foal | ลูกม้า | color | models/animals.mjs | เสร็จ |
+| animals | dog | ข้าวตัง | color | models/animals.mjs | เสร็จ |
+| animals | barb | ปลาตะเพียน | color | models/animals.mjs | เสร็จ |
+| animals | seabass | ปลากะพง | color | models/animals.mjs | เสร็จ |
+| animals | snakehead | ปลาช่อน | color | models/animals.mjs | เสร็จ |
+| animals | koi | ปลาคาร์ป | color | models/animals.mjs | เสร็จ |
+| animals | catfish | ปลาดุก | color | models/animals.mjs | เสร็จ |
+| animals | gourami | ปลากระดี่ | color | models/animals.mjs | เสร็จ |
+| animals | rain | หยดฝน | color | models/animals.mjs | เสร็จ |
+| animals | leaf | ใบอ่อน | color | models/animals.mjs | เสร็จ |
+| animals | stem | สายบัว | color | models/animals.mjs | เสร็จ |
+| animals | pod | ฝักบัว | color | models/animals.mjs | เสร็จ |
+| animals | pollen | เกสร | color | models/animals.mjs | เสร็จ |
+| animals | mist | หมอกเช้า | color | models/animals.mjs | เสร็จ |
+| animals | root | รากแก้ว | color | models/animals.mjs | เสร็จ |
+| animals | turtle | เต่าเฒ่า | color | models/animals.mjs | เสร็จ |
+| buildings | grandpa | บ้านปู่ | level=1/2/3 | models/buildings.mjs | เสร็จ |
+| buildings | coop | เล้าไก่ | level=1/2 | models/buildings.mjs | เสร็จ |
+| buildings | barn | โรงนา | level=1/2 | models/buildings.mjs | เสร็จ |
+| buildings | stable | คอกม้า | — | models/buildings.mjs | เสร็จ |
+| buildings | kennel | บ้านหมา | — | models/buildings.mjs | เสร็จ |
+| buildings | greenhouse | เรือนกระจก | — | models/buildings.mjs | เสร็จ |
+| buildings | silo | ไซโล | — | models/buildings.mjs | เสร็จ |
+| buildings | shipping | กล่องส่งของ | — | models/buildings.mjs | เสร็จ |
+| buildings | gate | ประตูน้ำ | — | models/buildings.mjs | เสร็จ |
+| buildings | dock | ท่าเรือ | — | models/buildings.mjs | เสร็จ |
+| buildings | lotus | ศาลาบัว | — | models/buildings.mjs | เสร็จ |
+| buildings | radio | หอวิทยุ | — | models/buildings.mjs | เสร็จ |
+| buildings | grocery | ร้านของชำ | — | models/buildings.mjs | เสร็จ |
+| buildings | clinic | คลินิก | — | models/buildings.mjs | เสร็จ |
+| buildings | library | ห้องสมุด | — | models/buildings.mjs | เสร็จ |
+| buildings | smith | อู่ช่างเหล็ก | — | models/buildings.mjs | เสร็จ |
+| buildings | carpenter | บ้านช่างไม้ | — | models/buildings.mjs | เสร็จ |
+| buildings | ranch | ร้านปศุสัตว์ | — | models/buildings.mjs | เสร็จ |
+| buildings | kitchen | ครัวเรือเร่ | — | models/buildings.mjs | เสร็จ |
+| buildings | market | แผงตลาด | — | models/buildings.mjs | เสร็จ |
+| buildings | stage | เวทีลานกิจกรรม | — | models/buildings.mjs | เสร็จ |
+| buildings | house | บ้านชาวบ้าน | level=1/2/3/4 | models/buildings.mjs | เสร็จ |
+| buildings | temple | ศาลาวัด | — | models/buildings.mjs | เสร็จ |
+| buildings | bell | หอระฆัง | — | models/buildings.mjs | เสร็จ |
+| buildings | hall | เทศบาล | — | models/buildings.mjs | เสร็จ |
+| buildings | mine | ปากเหมือง | — | models/buildings.mjs | เสร็จ |
+| buildings | beach | ร้านริมหาด | — | models/buildings.mjs | เสร็จ |
+| buildings | lab | เรือนทดลองดิน | — | models/buildings.mjs | เสร็จ |
+| buildings | pierhouse | เรือนริมท่า | — | models/buildings.mjs | เสร็จ |
+| buildings | chief | บ้านผู้ใหญ่ | — | models/buildings.mjs | เสร็จ |
+| buildings | florist | เรือนดอกไม้ | — | models/buildings.mjs | เสร็จ |
+| buildings | sound | บ้านช่างเสียง | — | models/buildings.mjs | เสร็จ |
+| buildings | bridge | สะพานเต่าเฒ่า | — | models/buildings.mjs | เสร็จ |
+| crops | turnip | หัวผักกาด | ต้นฉบับแกลเลอรี | crops/crops.mjs | เสร็จ |
+| crops | potato | มันฝรั่ง | ต้นฉบับแกลเลอรี | crops/crops.mjs | เสร็จ |
+| crops | cabbage | กะหล่ำปลี | ต้นฉบับแกลเลอรี | crops/crops.mjs | เสร็จ |
+| crops | strawberry | สตรอว์เบอร์รี | ต้นฉบับแกลเลอรี | crops/crops.mjs | เสร็จ |
+| crops | tomato | มะเขือเทศ | ต้นฉบับแกลเลอรี | crops/crops.mjs | เสร็จ |
+| crops | corn | ข้าวโพด | ต้นฉบับแกลเลอรี | crops/crops.mjs | เสร็จ |
+| crops | pineapple | สับปะรด | ต้นฉบับแกลเลอรี | crops/crops.mjs | เสร็จ |
+| crops | pumpkin | ฟักทอง | ต้นฉบับแกลเลอรี | crops/crops.mjs | เสร็จ |
+| crops | eggplant | มะเขือม่วง | ต้นฉบับแกลเลอรี | crops/crops.mjs | เสร็จ |
+| crops | yam | มันเทศ | ต้นฉบับแกลเลอรี | crops/crops.mjs | เสร็จ |
+| crops | grapes | องุ่น | ต้นฉบับแกลเลอรี | crops/crops.mjs | เสร็จ |
+| crops | apple | แอปเปิล | ต้นฉบับแกลเลอรี | crops/crops.mjs | เสร็จ |
+| harvest | turnip | หัวผักกาด | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| harvest | potato | มันฝรั่ง | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| harvest | cabbage | กะหล่ำปลี | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| harvest | strawberry | สตรอว์เบอร์รี | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| harvest | tomato | มะเขือเทศ | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| harvest | corn | ข้าวโพด | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| harvest | pineapple | สับปะรด | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| harvest | pumpkin | ฟักทอง | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| harvest | eggplant | มะเขือม่วง | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| harvest | yam | มันเทศ | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| harvest | grapes | องุ่น | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| harvest | apple | แอปเปิล | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| harvest | marigold | ดาวเรือง | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| harvest | zinnia | บานชื่น | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| harvest | sunflower | ทานตะวัน | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| harvest | butterflypea | อัญชัน | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| harvest | ixora | เข็มแดง | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| harvest | radish | หัวไชเท้า | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| harvest | morningglory | ผักบุ้ง | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| harvest | cucumber | แตงกวา | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| harvest | chili | พริก | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| harvest | watermelon | แตงโม | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| harvest | lemongrass | ตะไคร้ | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| harvest | carrot | แครอท | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| harvest | spinach | ผักโขม | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| harvest | fodder | หญ้าเลี้ยงสัตว์ | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| harvest | kumquat | ส้มจี๊ด | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| fish | tilapia | ปลานิล | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
+| fish | carp | ปลาไน | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
+| fish | catla | ปลากระโห้ | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
+| fish | climbingperch | ปลาหมอ | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
+| fish | mullet | ปลากระบอก | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
+| fish | needlefish | ปลาเข็ม | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
+| fish | goby | ปลาบู่ | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
+| fish | eel | ปลาไหล | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
+| fish | pangasius | ปลาสวาย | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
+| fish | trevally | ปลากะมง | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
+| fish | pomfret | ปลาจาระเม็ด | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
+| fish | snapper | ปลากะพงแดง | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
+| fish | mackerel | ปลาทู | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
+| fish | archer | ปลาเสือพ่นน้ำ | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
+| fish | featherback | ปลากราย | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
+| fish | loach | ปลาหมู | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
+| fish | ray | ปลากระเบน | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
+| fish | betta | ปลากัด | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
+| fish | moonfin | ครีบจันทร์ | color / ตำนาน | models/animals.mjs | ยังไม่ทำ |
+| fish | sunscale | เกล็ดตะวัน | color / ตำนาน | models/animals.mjs | ยังไม่ทำ |
+| fish | reedking | ราชากอจาก | color / ตำนาน | models/animals.mjs | ยังไม่ทำ |
+| fish | fogcarp | ไนหมอก | color / ตำนาน | models/animals.mjs | ยังไม่ทำ |
+| fish | pearlray | กระเบนมุก | color / ตำนาน | models/animals.mjs | ยังไม่ทำ |
+| fish | thunderbarb | ตะเพียนสายฟ้า | color / ตำนาน | models/animals.mjs | ยังไม่ทำ |
+| characters | natee | นที | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | ยังไม่ทำ |
+| characters | maprang | มะปราง | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | ยังไม่ทำ |
+| characters | saeng | แสง | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | or | อ้อ | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | bua | บัวผัน | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | phanadet | เดช | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | pen | เพ็ญ | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | son | สน | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | kheng | ลุงเข่ง | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | waree | วารี | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | ploy | พลอย | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | ยังไม่ทำ |
+| characters | phop | ภพ | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | lamiet | ป้าละเมียด | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | phrae | แพร | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | chit | ชิด | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | chan | พี่จันทร์ | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | nueng | หนึ่ง | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | dao | ดาว | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | niam | ยายเนียม | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | kuea | เกื้อ | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | kaem | แก้ม | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | tong | ช่างโต้ง | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | som | ส้ม | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | ladda | ลัดดา | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | sombat | ผู้ใหญ่สมบัติ | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | jet | เจตน์ | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | ยังไม่ทำ |
+| characters | busaba | บุษบา | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | ยังไม่ทำ |
+| characters | nuan | นวล | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | waew | ครูแววดาว | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | piak | เปี๊ยก | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | mai | ไหม | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | tham | หมอธาม | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | ยังไม่ทำ |
+| characters | ing | อิง | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | ยังไม่ทำ |
+| characters | khun | ขุน | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | pim | พิม | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | chai | ชัย | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | phakin | ภาคิน | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | ยังไม่ทำ |
+| characters | june | จูน | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | ยังไม่ทำ |
+| characters | boon | บูรณ์ | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | it | อิฐ | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | ยังไม่ทำ |
+| characters | pan | ป่าน | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | arunee | อรุณี | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | rung | รุ้ง | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | hin | หิน | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | kan | กานต์ | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | yaibua | ยายบัว | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | king | กิ่ง | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | yodfon | หยดฝน | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | sampao | เฮียสำเภา | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | khram | คราม | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | monk | หลวงตา | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | playera | ผู้เล่นหนึ่ง | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | playerb | ผู้เล่นสอง | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | baby | ทารก | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | crawler | วัยคลาน | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| characters | toddler | วัยเดิน | hair/skin/color/accessory | models/characters.mjs | ยังไม่ทำ |
+| extensions | pond | บ่อปลา | — | models/buildings.mjs | ยังไม่ทำ |
+| extensions | lumber | กองไม้ | — | models/buildings.mjs | ยังไม่ทำ |
+| extensions | merchant | เรือเร่ | — | models/buildings.mjs | ยังไม่ทำ |
+| extensions | arena | ลานประกวด | — | models/buildings.mjs | ยังไม่ทำ |
+| extensions | springpool | บ่อน้ำอุ่น | — | models/buildings.mjs | ยังไม่ทำ |
+| extensions | rooftop | ดาดฟ้า | — | models/buildings.mjs | ยังไม่ทำ |
+| tools | hoe | จอบ | level 1–5/cursed/6 | models/props.mjs | ยังไม่ทำ |
+| tools | can | บัวรดน้ำ | level 1–5/cursed/6 | models/props.mjs | ยังไม่ทำ |
+| tools | sickle | เคียว | level 1–5/cursed/6 | models/props.mjs | ยังไม่ทำ |
+| tools | axe | ขวาน | level 1–5/cursed/6 | models/props.mjs | ยังไม่ทำ |
+| tools | hammer | ค้อน | level 1–5/cursed/6 | models/props.mjs | ยังไม่ทำ |
+| gear | rod | เบ็ด | level 1–3 | models/props.mjs | ยังไม่ทำ |
+| gear | brush | แปรง | — | models/props.mjs | ยังไม่ทำ |
+| gear | pail | ถังรีดนม | — | models/props.mjs | ยังไม่ทำ |
+| gear | shears | กรรไกร | — | models/props.mjs | ยังไม่ทำ |
+| gear | basket | ตะกร้า | — | models/props.mjs | ยังไม่ทำ |
+| gear | bag | กระเป๋า | level 1–3 | models/props.mjs | ยังไม่ทำ |
+| gear | bell | กระดิ่ง | — | models/props.mjs | ยังไม่ทำ |
+| gear | medicine | ยาสัตว์ | — | models/props.mjs | ยังไม่ทำ |
+| gear | tonic | ยาบำรุงแม่พันธุ์ | — | models/props.mjs | ยังไม่ทำ |
+| gear | ball | ลูกบอล | — | models/props.mjs | ยังไม่ทำ |
+| gear | flute | ขลุ่ย | — | models/props.mjs | ยังไม่ทำ |
+| gear | key | กุญแจคู่ | — | models/props.mjs | ยังไม่ทำ |
+| gear | feed | อาหารไก่ | — | models/props.mjs | ยังไม่ทำ |
+| gear | hay | หญ้าแห้ง | — | models/props.mjs | ยังไม่ทำ |
+| gear | pellets | อาหารปลา | — | models/props.mjs | ยังไม่ทำ |
+| gear | disc | จานร่อน | — | models/props.mjs | ยังไม่ทำ |
+| gear | saddle | กระเป๋าอาน | — | models/props.mjs | ยังไม่ทำ |
+| seeds | seedmarigold | ซองดาวเรือง | — | models/props.mjs | ยังไม่ทำ |
+| seeds | seedzinnia | ซองบานชื่น | — | models/props.mjs | ยังไม่ทำ |
+| seeds | seedsunflower | ซองทานตะวัน | — | models/props.mjs | ยังไม่ทำ |
+| seeds | seedbutterflypea | ซองอัญชัน | — | models/props.mjs | ยังไม่ทำ |
+| seeds | seedixora | ซองเข็มแดง | — | models/props.mjs | ยังไม่ทำ |
+| seeds | seedradish | ซองหัวไชเท้า | — | models/props.mjs | ยังไม่ทำ |
+| seeds | seedmorningglory | ซองผักบุ้ง | — | models/props.mjs | ยังไม่ทำ |
+| seeds | seedcucumber | ซองแตงกวา | — | models/props.mjs | ยังไม่ทำ |
+| seeds | seedcabbage | ซองกะหล่ำปลี | — | models/props.mjs | ยังไม่ทำ |
+| seeds | seedstrawberry | ซองสตรอว์เบอร์รี | — | models/props.mjs | ยังไม่ทำ |
+| seeds | seedchili | ซองพริก | — | models/props.mjs | ยังไม่ทำ |
+| seeds | seedtomato | ซองมะเขือเทศ | — | models/props.mjs | ยังไม่ทำ |
+| seeds | seedcorn | ซองข้าวโพด | — | models/props.mjs | ยังไม่ทำ |
+| seeds | seedwatermelon | ซองแตงโม | — | models/props.mjs | ยังไม่ทำ |
+| seeds | seedpumpkin | ซองฟักทอง | — | models/props.mjs | ยังไม่ทำ |
+| seeds | seedeggplant | ซองมะเขือม่วง | — | models/props.mjs | ยังไม่ทำ |
+| seeds | seedlemongrass | ซองตะไคร้ | — | models/props.mjs | ยังไม่ทำ |
+| seeds | seedcarrot | ซองแครอท | — | models/props.mjs | ยังไม่ทำ |
+| seeds | seedyam | ซองมันเทศ | — | models/props.mjs | ยังไม่ทำ |
+| seeds | seedspinach | ซองผักโขม | — | models/props.mjs | ยังไม่ทำ |
+| seeds | seedfodder | ซองหญ้าเลี้ยงสัตว์ | — | models/props.mjs | ยังไม่ทำ |
+| seeds | seedkumquat | ซองส้มจี๊ด | — | models/props.mjs | ยังไม่ทำ |
+| products | egg | ไข่ | normal/good/excellent/gold | models/props.mjs | ยังไม่ทำ |
+| products | milk | นม | normal/good/excellent/gold | models/props.mjs | ยังไม่ทำ |
+| products | wool | ขนแกะ | normal/good/excellent/gold | models/props.mjs | ยังไม่ทำ |
+| products | mayo | มายองเนส | normal/good/excellent/gold | models/props.mjs | ยังไม่ทำ |
+| products | cheese | ชีส | normal/good/excellent/gold | models/props.mjs | ยังไม่ทำ |
+| products | yarn | ไหมพรม | normal/good/excellent/gold | models/props.mjs | ยังไม่ทำ |
+| ore | scrap | แร่ขยะ | — | models/props.mjs | ยังไม่ทำ |
+| ore | copper | ทองแดง | — | models/props.mjs | ยังไม่ทำ |
+| ore | silver | เงิน | — | models/props.mjs | ยังไม่ทำ |
+| ore | gold | ทอง | — | models/props.mjs | ยังไม่ทำ |
+| ore | canalstar | ดาวคลอง | — | models/props.mjs | ยังไม่ทำ |
+| ore | flake | เกล็ดน้ำ | — | models/props.mjs | ยังไม่ทำ |
+| ore | shimmer | ประกายคลอง | — | models/props.mjs | ยังไม่ทำ |
+| supplies | gift | ของขวัญ | — | models/props.mjs | ยังไม่ทำ |
+| supplies | necklace | สร้อย | — | models/props.mjs | ยังไม่ทำ |
+| supplies | bracelet | กำไล | — | models/props.mjs | ยังไม่ทำ |
+| supplies | ring | แหวน | — | models/props.mjs | ยังไม่ทำ |
+| supplies | earring | ต่างหู | — | models/props.mjs | ยังไม่ทำ |
+| supplies | goldseed | เมล็ดคูนทอง | — | models/props.mjs | ยังไม่ทำ |
+| supplies | indigoseed | เมล็ดคราม | — | models/props.mjs | ยังไม่ทำ |
+| supplies | wrapping | กระดาษห่อ | — | models/props.mjs | ยังไม่ทำ |
+| supplies | flour | แป้ง | — | models/props.mjs | ยังไม่ทำ |
+| supplies | oil | น้ำมัน | — | models/props.mjs | ยังไม่ทำ |
+| supplies | paste | เครื่องแกง | — | models/props.mjs | ยังไม่ทำ |
+| supplies | wood | ไม้ | — | models/props.mjs | ยังไม่ทำ |
+| supplies | coin | เหรียญแข่งเรือ | — | models/props.mjs | ยังไม่ทำ |
+| supplies | boot | รองเท้าเก่า | — | models/props.mjs | ยังไม่ทำ |
+| supplies | tin | กระป๋อง | — | models/props.mjs | ยังไม่ทำ |
+| supplies | bottle | ขวดจดหมาย | — | models/props.mjs | ยังไม่ทำ |
+| supplies | letter | จดหมาย | — | models/props.mjs | ยังไม่ทำ |
+| supplies | invite | คำเชิญ | — | models/props.mjs | ยังไม่ทำ |
+| supplies | notice | ใบแจ้งจากร้าน | — | models/props.mjs | ยังไม่ทำ |
+| supplies | cure | ยาฟื้นพลัง | — | models/props.mjs | ยังไม่ทำ |
+| supplies | boost | ยาฟื้นพลังพิเศษ | — | models/props.mjs | ยังไม่ทำ |
+| supplies | relief | ยาลดล้า | — | models/props.mjs | ยังไม่ทำ |
+| supplies | refresh | ยาลดล้าพิเศษ | — | models/props.mjs | ยังไม่ทำ |
+| supplies | journal | สมุดแดง | — | models/props.mjs | ยังไม่ทำ |
+| supplies | photo | รูปถ่าย | — | models/props.mjs | ยังไม่ทำ |
+| supplies | tape | เทป | — | models/props.mjs | ยังไม่ทำ |
+| supplies | garland | มาลัย | — | models/props.mjs | ยังไม่ทำ |
+| supplies | paddle | ไม้พาย | — | models/props.mjs | ยังไม่ทำ |
+| supplies | gem | อัญมณี | — | models/props.mjs | ยังไม่ทำ |
+| supplies | burnt | อาหารพัง | — | models/props.mjs | ยังไม่ทำ |
+| cookware | knife | มีด | — | models/props.mjs | ยังไม่ทำ |
+| cookware | pan | กระทะ | — | models/props.mjs | ยังไม่ทำ |
+| cookware | pot | หม้อ | — | models/props.mjs | ยังไม่ทำ |
+| cookware | oven | เตาอบ | — | models/props.mjs | ยังไม่ทำ |
+| cookware | blender | เครื่องปั่น | — | models/props.mjs | ยังไม่ทำ |
+| cookware | roller | ไม้นวด | — | models/props.mjs | ยังไม่ทำ |
+| cookware | seasoning | เครื่องปรุงรส | — | models/props.mjs | ยังไม่ทำ |
+| food | omelet | ไข่เจียวพริกสวน | — | models/props.mjs | ยังไม่ทำ |
+| food | gratin | มะเขืออบชีส | — | models/props.mjs | ยังไม่ทำ |
+| food | steamed | ปลานึ่งตะไคร้ | — | models/props.mjs | ยังไม่ทำ |
+| food | warmmilk | นมสดอุ่น | — | models/props.mjs | ยังไม่ทำ |
+| food | springegg | ไข่ต้มบ่อน้ำอุ่น | — | models/props.mjs | ยังไม่ทำ |
+| food | soup | แกงจืดหัวไชเท้า | — | models/props.mjs | ยังไม่ทำ |
+| food | curry | แกงฟักทอง | — | models/props.mjs | ยังไม่ทำ |
+| food | salad | สลัดสวน | — | models/props.mjs | ยังไม่ทำ |
+| food | stirfry | ผักบุ้งไฟแดง | — | models/props.mjs | ยังไม่ทำ |
+| food | pickles | แตงกวาดอง | — | models/props.mjs | ยังไม่ทำ |
+| food | toast | ขนมปังชีส | — | models/props.mjs | ยังไม่ทำ |
+| food | cake | เค้กสตรอว์เบอร์รี | — | models/props.mjs | ยังไม่ทำ |
+| food | jam | แยมสตรอว์เบอร์รี | — | models/props.mjs | ยังไม่ทำ |
+| food | juice | น้ำส้มจี๊ด | — | models/props.mjs | ยังไม่ทำ |
+| food | tea | ชาอัญชัน | — | models/props.mjs | ยังไม่ทำ |
+| food | lemonade | น้ำผึ้งมะนาว | — | models/props.mjs | ยังไม่ทำ |
+| food | smoothie | แตงโมปั่น | — | models/props.mjs | ยังไม่ทำ |
+| food | pudding | พุดดิ้งนม | — | models/props.mjs | ยังไม่ทำ |
+| food | tart | ทาร์ตข้าวโพด | — | models/props.mjs | ยังไม่ทำ |
+| food | pie | พายฟักทอง | — | models/props.mjs | ยังไม่ทำ |
+| food | pancake | แพนเค้กน้ำผึ้ง | — | models/props.mjs | ยังไม่ทำ |
+| food | noodles | บะหมี่ผักโขม | — | models/props.mjs | ยังไม่ทำ |
+| food | pasta | พาสต้ามะเขือเทศ | — | models/props.mjs | ยังไม่ทำ |
+| food | roast | มันเผา | — | models/props.mjs | ยังไม่ทำ |
+| food | rice | ข้าวผัดไข่ | — | models/props.mjs | ยังไม่ทำ |
+| food | porridge | ข้าวต้มปลา | — | models/props.mjs | ยังไม่ทำ |
+| food | grill | ปลาย่าง | — | models/props.mjs | ยังไม่ทำ |
+| food | chili | น้ำพริกปลา | — | models/props.mjs | ยังไม่ทำ |
+| food | fritter | ข้าวโพดทอด | — | models/props.mjs | ยังไม่ทำ |
+| food | chips | มันทอด | — | models/props.mjs | ยังไม่ทำ |
+| food | stew | สตูเห็ด | — | models/props.mjs | ยังไม่ทำ |
+| food | skewer | ผักเสียบไม้ | — | models/props.mjs | ยังไม่ทำ |
+| food | dumpling | เกี๊ยวเห็ด | — | models/props.mjs | ยังไม่ทำ |
+| food | hotpot | แกงหม้อรวม | — | models/props.mjs | ยังไม่ทำ |
+| food | wrap | กะหล่ำปลีห่อไข่ | — | models/props.mjs | ยังไม่ทำ |
+| food | muffin | มัฟฟินแครอท | — | models/props.mjs | ยังไม่ทำ |
+| food | biscuit | คุกกี้ดอกไม้ | — | models/props.mjs | ยังไม่ทำ |
+| food | buns | ซาลาเปาเห็ด | — | models/props.mjs | ยังไม่ทำ |
+| food | nipa | ขนมจาก | — | models/props.mjs | ยังไม่ทำ |
+| food | icecream | ไอศกรีมนม | — | models/props.mjs | ยังไม่ทำ |
+| furniture | fence | รั้ว | — | models/props.mjs | ยังไม่ทำ |
+| furniture | stump | ตอไม้ | — | models/props.mjs | ยังไม่ทำ |
+| furniture | branch | กิ่งไม้ | — | models/props.mjs | ยังไม่ทำ |
+| furniture | stone | หินเล็ก | — | models/props.mjs | ยังไม่ทำ |
+| furniture | boulder | หินใหญ่ | — | models/props.mjs | ยังไม่ทำ |
+| furniture | weed | วัชพืช | — | models/props.mjs | ยังไม่ทำ |
+| furniture | boat | เรือพาย | — | models/props.mjs | ยังไม่ทำ |
+| furniture | bench | ม้านั่ง | — | models/props.mjs | ยังไม่ทำ |
+| furniture | lamp | โคมไฟ | — | models/props.mjs | ยังไม่ทำ |
+| furniture | sign | ป้าย | — | models/props.mjs | ยังไม่ทำ |
+| furniture | mailbox | ตู้จดหมาย | — | models/props.mjs | ยังไม่ทำ |
+| furniture | bed | เตียง | — | models/props.mjs | ยังไม่ทำ |
+| furniture | doublebed | เตียงคู่ | — | models/props.mjs | ยังไม่ทำ |
+| furniture | fridge | ตู้เย็น | — | models/props.mjs | ยังไม่ทำ |
+| furniture | stove | เตา | — | models/props.mjs | ยังไม่ทำ |
+| furniture | radio | วิทยุ | — | models/props.mjs | ยังไม่ทำ |
+| furniture | chest | หีบ | — | models/props.mjs | ยังไม่ทำ |
+| furniture | cupboard | ตู้เก็บของ | — | models/props.mjs | ยังไม่ทำ |
+| furniture | table | โต๊ะ | — | models/props.mjs | ยังไม่ทำ |
+| furniture | chair | เก้าอี้ | — | models/props.mjs | ยังไม่ทำ |
+| furniture | bookshelf | ชั้นหนังสือ | — | models/props.mjs | ยังไม่ทำ |
+| furniture | calendar | ปฏิทิน | — | models/props.mjs | ยังไม่ทำ |
+| furniture | fireplace | เตาผิง | — | models/props.mjs | ยังไม่ทำ |
+| furniture | phone | โทรศัพท์ | — | models/props.mjs | ยังไม่ทำ |
+| furniture | incubator | ตู้ฟัก | — | models/props.mjs | ยังไม่ทำ |
+| furniture | churn | เครื่องมายองเนส | — | models/props.mjs | ยังไม่ทำ |
+| furniture | press | เครื่องชีส | — | models/props.mjs | ยังไม่ทำ |
+| furniture | spinner | เครื่องปั่นไหม | — | models/props.mjs | ยังไม่ทำ |
+| furniture | counter | เคาน์เตอร์ | — | models/props.mjs | ยังไม่ทำ |
+| furniture | trough | รางอาหาร | — | models/props.mjs | ยังไม่ทำ |
+| furniture | ladder | บันได | — | models/props.mjs | ยังไม่ทำ |
+| furniture | pit | จุดตก | — | models/props.mjs | ยังไม่ทำ |
+| furniture | flag | ธง | — | models/props.mjs | ยังไม่ทำ |
+| furniture | lantern | โคมดาว | — | models/props.mjs | ยังไม่ทำ |
+| furniture | banner | ธงราว | — | models/props.mjs | ยังไม่ทำ |
+| furniture | drum | กลอง | — | models/props.mjs | ยังไม่ทำ |
+| furniture | trophy | ถ้วยรางวัล | — | models/props.mjs | ยังไม่ทำ |
+| furniture | buoy | ทุ่น | — | models/props.mjs | ยังไม่ทำ |
+| nature | cassia | คูน | level 1–5 | models/nature.mjs | ยังไม่ทำ |
+| nature | nipa | ต้นจาก | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
+| nature | mango | มะม่วง | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
+| nature | tamarind | มะขาม | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
+| nature | coconut | มะพร้าว | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
+| nature | banyan | ไทร | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
+| nature | bush | พุ่มไม้ | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
+| nature | grass | หญ้าเลี้ยงสัตว์ | stage 1–3 | models/nature.mjs | ยังไม่ทำ |
+| nature | lotus | กอบัว | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
+| nature | rock | หิน | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
+| forage | shoot | หน่อไม้ | — | models/nature.mjs | ยังไม่ทำ |
+| forage | mushroom | เห็ด | — | models/nature.mjs | ยังไม่ทำ |
+| forage | berries | ผลไม้ป่า | — | models/nature.mjs | ยังไม่ทำ |
+| forage | redherb | สมุนไพรแดง | — | models/nature.mjs | ยังไม่ทำ |
+| forage | blueherb | สมุนไพรฟ้า | — | models/nature.mjs | ยังไม่ทำ |
+| forage | greenherb | สมุนไพรเขียว | — | models/nature.mjs | ยังไม่ทำ |
+| forage | honey | น้ำผึ้ง | — | models/nature.mjs | ยังไม่ทำ |
+| forage | nipafruit | ลูกจาก | — | models/nature.mjs | ยังไม่ทำ |
+| zones | z01-farm | สวนกลาง | 4 ฤดู | world/zones/z01-farm.mjs | ยังไม่ทำ |
+| zones | z02-riverside | ถนนริมน้ำ | 4 ฤดู | world/zones/z02-riverside.mjs | ยังไม่ทำ |
+| zones | z03-market | ตลาดท่าน้ำ | 4 ฤดู | world/zones/z03-market.mjs | ยังไม่ทำ |
+| zones | z04-temple | ลานวัด | 4 ฤดู | world/zones/z04-temple.mjs | ยังไม่ทำ |
+| zones | z05-nipa-forest | ป่าจาก | 4 ฤดู | world/zones/z05-nipa-forest.mjs | ยังไม่ทำ |
+| zones | z06-boatyard | อู่เรือเก่า | 4 ฤดู | world/zones/z06-boatyard.mjs | ยังไม่ทำ |
+| zones | z07-ranch | ทุ่งลมใต้ | 4 ฤดู | world/zones/z07-ranch.mjs | ยังไม่ทำ |
+| zones | z08-mudflat | หาดเลน | 4 ฤดู | world/zones/z08-mudflat.mjs | ยังไม่ทำ |
+| zones | z09-radio-roof | ดาดฟ้าวิทยุ | 4 ฤดู | world/zones/z09-radio-roof.mjs | ยังไม่ทำ |
+| zones | z10-low-tide-mine | เหมืองน้ำลด | 4 ฤดู | world/zones/z10-low-tide-mine.mjs | ยังไม่ทำ |
+| rooms | grandpa | บ้านปู่ | level 1–3 | world/interiors/grandpa.mjs | ยังไม่ทำ |
+| rooms | coop | เล้าไก่ | level 1–2 | world/interiors/coop.mjs | ยังไม่ทำ |
+| rooms | barn | โรงนา | level 1–2 | world/interiors/barn.mjs | ยังไม่ทำ |
+| rooms | stable | คอกม้า | — | world/interiors/stable.mjs | ยังไม่ทำ |
+| rooms | greenhouse | เรือนกระจก | — | world/interiors/greenhouse.mjs | ยังไม่ทำ |
+| rooms | grocery | ร้านของชำ | — | world/interiors/grocery.mjs | ยังไม่ทำ |
+| rooms | clinic | คลินิก | — | world/interiors/clinic.mjs | ยังไม่ทำ |
+| rooms | library | ห้องสมุด | — | world/interiors/library.mjs | ยังไม่ทำ |
+| rooms | smith | อู่ช่างเหล็ก | — | world/interiors/smith.mjs | ยังไม่ทำ |
+| rooms | carpenter | บ้านช่างไม้ | — | world/interiors/carpenter.mjs | ยังไม่ทำ |
+| rooms | ranch | ร้านปศุสัตว์ | — | world/interiors/ranch.mjs | ยังไม่ทำ |
+| rooms | kitchen | ครัวเรือเร่ | — | world/interiors/kitchen.mjs | ยังไม่ทำ |
+| rooms | temple | ศาลาวัด | — | world/interiors/temple.mjs | ยังไม่ทำ |
+| rooms | hall | เทศบาล | — | world/interiors/hall.mjs | ยังไม่ทำ |
+| rooms | beach | ร้านริมหาด | — | world/interiors/beach.mjs | ยังไม่ทำ |
+| rooms | lab | เรือนทดลองดิน | — | world/interiors/lab.mjs | ยังไม่ทำ |
+| rooms | pierhouse | เรือนริมท่า | — | world/interiors/pierhouse.mjs | ยังไม่ทำ |
+| rooms | chief | บ้านผู้ใหญ่ | — | world/interiors/chief.mjs | ยังไม่ทำ |
+| rooms | florist | เรือนดอกไม้ | — | world/interiors/florist.mjs | ยังไม่ทำ |
+| rooms | sound | บ้านช่างเสียง | — | world/interiors/sound.mjs | ยังไม่ทำ |
+| rooms | radio | หอวิทยุ | — | world/interiors/radio.mjs | ยังไม่ทำ |
+| rooms | homemaprang | บ้านมะปราง | — | world/interiors/homemaprang.mjs | ยังไม่ทำ |
+| rooms | homenatee | บ้านนที | — | world/interiors/homenatee.mjs | ยังไม่ทำ |
+| rooms | homebusaba | บ้านบุษบา | — | world/interiors/homebusaba.mjs | ยังไม่ทำ |
+| rooms | homephakin | บ้านภาคิน | — | world/interiors/homephakin.mjs | ยังไม่ทำ |
+| rooms | homeploy | บ้านพลอย | — | world/interiors/homeploy.mjs | ยังไม่ทำ |
+| rooms | hometham | บ้านหมอธาม | — | world/interiors/hometham.mjs | ยังไม่ทำ |
+| rooms | homeing | บ้านอิง | — | world/interiors/homeing.mjs | ยังไม่ทำ |
+| rooms | homeit | บ้านอิฐ | — | world/interiors/homeit.mjs | ยังไม่ทำ |
+| rooms | homejune | บ้านจูน | — | world/interiors/homejune.mjs | ยังไม่ทำ |
+| rooms | homejet | บ้านเจตน์ | — | world/interiors/homejet.mjs | ยังไม่ทำ |
+| rooms | housea | บ้านแบบa | — | world/interiors/housea.mjs | ยังไม่ทำ |
+| rooms | houseb | บ้านแบบb | — | world/interiors/houseb.mjs | ยังไม่ทำ |
+| rooms | housec | บ้านแบบc | — | world/interiors/housec.mjs | ยังไม่ทำ |
+| rooms | housed | บ้านแบบd | — | world/interiors/housed.mjs | ยังไม่ทำ |
+| rooms | merchant | เรือเร่ | — | world/interiors/merchant.mjs | ยังไม่ทำ |
+| mines | yard | เหมืองท้ายอู่ | seed / 1–30 | world/mines.mjs | ยังไม่ทำ |
+| mines | tide | เหมืองน้ำลด | seed / 1–30 | world/mines.mjs | ยังไม่ทำ |
+| festivals | newyear | เช้าปีใหม่ริมคลอง | ผลิ 1 | world/festivals/newyear.mjs | ยังไม่ทำ |
+| festivals | tea | งานน้ำชาใต้ใบบัว | ผลิ 7 | world/festivals/tea.mjs | ยังไม่ทำ |
+| festivals | flowers | เทศกาลดอกไม้ (เดิม) | ผลิ 9 | world/festivals/flowers.mjs | ยังไม่ทำ |
+| festivals | sweets | วันขนมแทนใจ | ผลิ 15 | world/festivals/sweets.mjs | ยังไม่ทำ |
+| festivals | rowing | แข่งเรือพายชิงธง (รอบต้นปี) | ผลิ 19 | world/festivals/rowing.mjs | ยังไม่ทำ |
+| festivals | feast | ประชันสำรับ | ผลิ 23 | world/festivals/feast.mjs | ยังไม่ทำ |
+| festivals | opening | วันเปิดคลอง | ร้อน 1 | world/festivals/opening.mjs | ยังไม่ทำ |
+| festivals | hen | ประกวดไก่งาม | ร้อน 8 | world/festivals/hen.mjs | ยังไม่ทำ |
+| festivals | mud | ศึกปาโคลน | ร้อน 13 | world/festivals/mud.mjs | ยังไม่ทำ |
+| festivals | cow | ประกวดโคนม | ร้อน 20 | world/festivals/cow.mjs | ยังไม่ทำ |
+| festivals | fireworks | คืนดอกไม้ไฟ (เดิม) | ร้อน 24 | world/festivals/fireworks.mjs | ยังไม่ทำ |
+| festivals | bells | คืนเสียงระฆัง (เดิม) | ร่วง 4 | world/festivals/bells.mjs | ยังไม่ทำ |
+| festivals | harvest | งานเก็บเกี่ยว แกงหม้อรวม (เดิม) | ร่วง 10 | world/festivals/harvest.mjs | ยังไม่ทำ |
+| festivals | moon | คืนชมจันทร์ | ร่วง 13 | world/festivals/moon.mjs | ยังไม่ทำ |
+| festivals | regatta | แข่งเรือพายชิงธง (รอบปลายปี) | ร่วง 19 | world/festivals/regatta.mjs | ยังไม่ทำ |
+| festivals | sheep | ประกวดแกะขนฟู | ร่วง 22 | world/festivals/sheep.mjs | ยังไม่ทำ |
+| festivals | dog | วันหมาสวน | หนาว 10 | world/festivals/dog.mjs | ยังไม่ทำ |
+| festivals | thanks | วันขอบคุณ (เดิม) | หนาว 14 | world/festivals/thanks.mjs | ยังไม่ทำ |
+| festivals | stars | คืนโคมดาว | หนาว 24 | world/festivals/stars.mjs | ยังไม่ทำ |
+| festivals | farewell | ส่งท้ายปี | หนาว 30 | world/festivals/farewell.mjs | ยังไม่ทำ |
+| map | valley | ผังทรงคนอง | map/minimap | world/map.mjs | ยังไม่ทำ |
+| icons | turnip | หัวผักกาด | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | potato | มันฝรั่ง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | cabbage | กะหล่ำปลี | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | strawberry | สตรอว์เบอร์รี | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | tomato | มะเขือเทศ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | corn | ข้าวโพด | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | pineapple | สับปะรด | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | pumpkin | ฟักทอง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | eggplant | มะเขือม่วง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | yam | มันเทศ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | grapes | องุ่น | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | apple | แอปเปิล | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | marigold | ดาวเรือง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | zinnia | บานชื่น | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | sunflower | ทานตะวัน | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | butterflypea | อัญชัน | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | ixora | เข็มแดง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | radish | หัวไชเท้า | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | morningglory | ผักบุ้ง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | cucumber | แตงกวา | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | chili | พริก | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | watermelon | แตงโม | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | lemongrass | ตะไคร้ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | carrot | แครอท | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | spinach | ผักโขม | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | fodder | หญ้าเลี้ยงสัตว์ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | kumquat | ส้มจี๊ด | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | hoe | จอบ | level | ui/icons.mjs | ยังไม่ทำ |
+| icons | can | บัวรดน้ำ | level | ui/icons.mjs | ยังไม่ทำ |
+| icons | sickle | เคียว | level | ui/icons.mjs | ยังไม่ทำ |
+| icons | axe | ขวาน | level | ui/icons.mjs | ยังไม่ทำ |
+| icons | hammer | ค้อน | level | ui/icons.mjs | ยังไม่ทำ |
+| icons | rod | เบ็ด | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | brush | แปรง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | pail | ถังรีดนม | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | shears | กรรไกร | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | basket | ตะกร้า | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | bag | กระเป๋า | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | bell | กระดิ่ง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | medicine | ยาสัตว์ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | tonic | ยาบำรุงแม่พันธุ์ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | ball | ลูกบอล | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | flute | ขลุ่ย | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | key | กุญแจคู่ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | feed | อาหารไก่ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | hay | หญ้าแห้ง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | pellets | อาหารปลา | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | disc | จานร่อน | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | saddle | กระเป๋าอาน | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | seedmarigold | ซองดาวเรือง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | seedzinnia | ซองบานชื่น | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | seedsunflower | ซองทานตะวัน | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | seedbutterflypea | ซองอัญชัน | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | seedixora | ซองเข็มแดง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | seedradish | ซองหัวไชเท้า | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | seedmorningglory | ซองผักบุ้ง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | seedcucumber | ซองแตงกวา | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | seedcabbage | ซองกะหล่ำปลี | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | seedstrawberry | ซองสตรอว์เบอร์รี | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | seedchili | ซองพริก | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | seedtomato | ซองมะเขือเทศ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | seedcorn | ซองข้าวโพด | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | seedwatermelon | ซองแตงโม | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | seedpumpkin | ซองฟักทอง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | seedeggplant | ซองมะเขือม่วง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | seedlemongrass | ซองตะไคร้ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | seedcarrot | ซองแครอท | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | seedyam | ซองมันเทศ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | seedspinach | ซองผักโขม | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | seedfodder | ซองหญ้าเลี้ยงสัตว์ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | seedkumquat | ซองส้มจี๊ด | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | egg | ไข่ | grade | ui/icons.mjs | ยังไม่ทำ |
+| icons | milk | นม | grade | ui/icons.mjs | ยังไม่ทำ |
+| icons | wool | ขนแกะ | grade | ui/icons.mjs | ยังไม่ทำ |
+| icons | mayo | มายองเนส | grade | ui/icons.mjs | ยังไม่ทำ |
+| icons | cheese | ชีส | grade | ui/icons.mjs | ยังไม่ทำ |
+| icons | yarn | ไหมพรม | grade | ui/icons.mjs | ยังไม่ทำ |
+| icons | scrap | แร่ขยะ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | copper | ทองแดง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | silver | เงิน | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | gold | ทอง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | canalstar | ดาวคลอง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | flake | เกล็ดน้ำ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | shimmer | ประกายคลอง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | gift | ของขวัญ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | necklace | สร้อย | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | bracelet | กำไล | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | ring | แหวน | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | earring | ต่างหู | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | goldseed | เมล็ดคูนทอง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | indigoseed | เมล็ดคราม | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | wrapping | กระดาษห่อ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | flour | แป้ง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | oil | น้ำมัน | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | paste | เครื่องแกง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | wood | ไม้ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | coin | เหรียญแข่งเรือ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | boot | รองเท้าเก่า | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | tin | กระป๋อง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | bottle | ขวดจดหมาย | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | letter | จดหมาย | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | invite | คำเชิญ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | notice | ใบแจ้งจากร้าน | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | cure | ยาฟื้นพลัง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | boost | ยาฟื้นพลังพิเศษ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | relief | ยาลดล้า | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | refresh | ยาลดล้าพิเศษ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | journal | สมุดแดง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | photo | รูปถ่าย | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | tape | เทป | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | garland | มาลัย | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | paddle | ไม้พาย | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | gem | อัญมณี | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | burnt | อาหารพัง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | knife | มีด | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | pan | กระทะ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | pot | หม้อ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | oven | เตาอบ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | blender | เครื่องปั่น | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | roller | ไม้นวด | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | seasoning | เครื่องปรุงรส | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | omelet | ไข่เจียวพริกสวน | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | gratin | มะเขืออบชีส | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | steamed | ปลานึ่งตะไคร้ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | warmmilk | นมสดอุ่น | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | springegg | ไข่ต้มบ่อน้ำอุ่น | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | soup | แกงจืดหัวไชเท้า | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | curry | แกงฟักทอง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | salad | สลัดสวน | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | stirfry | ผักบุ้งไฟแดง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | pickles | แตงกวาดอง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | toast | ขนมปังชีส | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | cake | เค้กสตรอว์เบอร์รี | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | jam | แยมสตรอว์เบอร์รี | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | juice | น้ำส้มจี๊ด | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | tea | ชาอัญชัน | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | lemonade | น้ำผึ้งมะนาว | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | smoothie | แตงโมปั่น | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | pudding | พุดดิ้งนม | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | tart | ทาร์ตข้าวโพด | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | pie | พายฟักทอง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | pancake | แพนเค้กน้ำผึ้ง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | noodles | บะหมี่ผักโขม | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | pasta | พาสต้ามะเขือเทศ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | roast | มันเผา | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | rice | ข้าวผัดไข่ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | porridge | ข้าวต้มปลา | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | grill | ปลาย่าง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | fritter | ข้าวโพดทอด | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | chips | มันทอด | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | stew | สตูเห็ด | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | skewer | ผักเสียบไม้ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | dumpling | เกี๊ยวเห็ด | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | hotpot | แกงหม้อรวม | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | wrap | กะหล่ำปลีห่อไข่ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | muffin | มัฟฟินแครอท | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | biscuit | คุกกี้ดอกไม้ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | buns | ซาลาเปาเห็ด | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | nipa | ขนมจาก | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | icecream | ไอศกรีมนม | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | fence | รั้ว | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | stump | ตอไม้ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | branch | กิ่งไม้ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | stone | หินเล็ก | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | boulder | หินใหญ่ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | weed | วัชพืช | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | boat | เรือพาย | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | bench | ม้านั่ง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | lamp | โคมไฟ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | sign | ป้าย | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | mailbox | ตู้จดหมาย | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | bed | เตียง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | doublebed | เตียงคู่ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | fridge | ตู้เย็น | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | stove | เตา | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | radio | วิทยุ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | chest | หีบ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | cupboard | ตู้เก็บของ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | table | โต๊ะ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | chair | เก้าอี้ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | bookshelf | ชั้นหนังสือ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | calendar | ปฏิทิน | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | fireplace | เตาผิง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | phone | โทรศัพท์ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | incubator | ตู้ฟัก | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | churn | เครื่องมายองเนส | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | press | เครื่องชีส | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | spinner | เครื่องปั่นไหม | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | counter | เคาน์เตอร์ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | trough | รางอาหาร | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | ladder | บันได | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | pit | จุดตก | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | flag | ธง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | lantern | โคมดาว | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | banner | ธงราว | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | drum | กลอง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | trophy | ถ้วยรางวัล | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | buoy | ทุ่น | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | shoot | หน่อไม้ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | mushroom | เห็ด | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | berries | ผลไม้ป่า | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | redherb | สมุนไพรแดง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | blueherb | สมุนไพรฟ้า | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | greenherb | สมุนไพรเขียว | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | honey | น้ำผึ้ง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | nipafruit | ลูกจาก | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalhen | ไก่ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalchick | ลูกเจี๊ยบ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalcow | วัว | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalcalf | ลูกวัว | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalsheep | แกะ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animallamb | ลูกแกะ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalhorse | ลมใต้ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalfoal | ลูกม้า | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animaldog | ข้าวตัง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalbarb | ปลาตะเพียน | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalseabass | ปลากะพง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalsnakehead | ปลาช่อน | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalkoi | ปลาคาร์ป | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalcatfish | ปลาดุก | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalgourami | ปลากระดี่ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalrain | หยดฝน | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalleaf | ใบอ่อน | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalstem | สายบัว | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalpod | ฝักบัว | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalpollen | เกสร | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalmist | หมอกเช้า | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalroot | รากแก้ว | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalturtle | เต่าเฒ่า | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animaltilapia | ปลานิล | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalcarp | ปลาไน | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalcatla | ปลากระโห้ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalclimbingperch | ปลาหมอ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalmullet | ปลากระบอก | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalneedlefish | ปลาเข็ม | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalgoby | ปลาบู่ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animaleel | ปลาไหล | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalpangasius | ปลาสวาย | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animaltrevally | ปลากะมง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalpomfret | ปลาจาระเม็ด | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalsnapper | ปลากะพงแดง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalmackerel | ปลาทู | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalarcher | ปลาเสือพ่นน้ำ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalfeatherback | ปลากราย | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalloach | ปลาหมู | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalray | ปลากระเบน | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalbetta | ปลากัด | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalmoonfin | ครีบจันทร์ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalsunscale | เกล็ดตะวัน | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalreedking | ราชากอจาก | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalfogcarp | ไนหมอก | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalpearlray | กระเบนมุก | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | animalthunderbarb | ตะเพียนสายฟ้า | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | a | ทำ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | b | ใช้ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | menu | เมนู | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | sun | แดด | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | rain | ฝน | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | storm | พายุ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | fog | หมอก | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | blizzard | พายุหนาว | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | spring | ใบไม้ผลิ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | summer | ร้อน | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | autumn | ใบไม้ร่วง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | winter | หนาว | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | black | หัวใจดำ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | purple | หัวใจม่วง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | sky | หัวใจฟ้า | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | green | หัวใจเขียว | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | yellow | หัวใจเหลือง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | orange | หัวใจส้ม | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | red | หัวใจแดง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | sick | ป่วย | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | hungry | หิว | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | happy | สุข | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | pregnant | ตั้งท้อง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | pin | หมุด | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | shop | ร้านค้า | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | farm | ไร่ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | dock | ท่าเรือ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | person | คน | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | map | แผนที่ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | settings | ตั้งค่า | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | save | บันทึก | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | back | กลับ | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | energy | พลัง | — | ui/icons.mjs | ยังไม่ทำ |
+| icons | whistle | ผิวปาก | — | ui/icons.mjs | ยังไม่ทำ |
+| portraits | natee | นที | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | maprang | มะปราง | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | saeng | แสง | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | or | อ้อ | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | bua | บัวผัน | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | phanadet | เดช | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | pen | เพ็ญ | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | son | สน | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | kheng | ลุงเข่ง | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | waree | วารี | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | ploy | พลอย | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | phop | ภพ | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | lamiet | ป้าละเมียด | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | phrae | แพร | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | chit | ชิด | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | chan | พี่จันทร์ | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | nueng | หนึ่ง | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | dao | ดาว | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | niam | ยายเนียม | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | kuea | เกื้อ | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | kaem | แก้ม | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | tong | ช่างโต้ง | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | som | ส้ม | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | ladda | ลัดดา | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | sombat | ผู้ใหญ่สมบัติ | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | jet | เจตน์ | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | busaba | บุษบา | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | nuan | นวล | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | waew | ครูแววดาว | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | piak | เปี๊ยก | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | mai | ไหม | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | tham | หมอธาม | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | ing | อิง | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | khun | ขุน | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | pim | พิม | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | chai | ชัย | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | phakin | ภาคิน | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | june | จูน | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | boon | บูรณ์ | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | it | อิฐ | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | pan | ป่าน | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | arunee | อรุณี | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | rung | รุ้ง | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | hin | หิน | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | kan | กานต์ | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | yaibua | ยายบัว | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | king | กิ่ง | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | yodfon | หยดฝน | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | sampao | เฮียสำเภา | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | khram | คราม | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| portraits | monk | หลวงตา | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| screens | title | เริ่มเกม | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
+| screens | hud | ควบคุม | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
+| screens | dialogue | บทสนทนา | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
+| screens | bag | กระเป๋า | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
+| screens | wheel | วงล้อเครื่องมือ | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
+| screens | map | แผนที่ | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
+| screens | shop | ร้านค้า | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
+| screens | people | สมุดชาวบ้าน | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
+| screens | animals | สมุดสัตว์ | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
+| screens | summary | สรุปฟาร์ม | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
+| screens | calendar | ปฏิทิน | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
+| screens | cooking | ทำอาหาร | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
+| screens | fishing | ตกปลา | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
+| screens | save | เซฟ | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
+| screens | settings | ตั้งค่า | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
+| screens | result | ประเมิน | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
+| screens | journal | สมุดปู่ | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
+| screens | radio | วิทยุ | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
+| screens | letters | จดหมาย | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
+| screens | menu | เมนู | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
+| screens | fishbook | สมุดปลา | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
+| screens | shipping | ของที่ส่ง | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
+| fx | rain | ฝน | — | fx/index.mjs | ยังไม่ทำ |
+| fx | storm | พายุ | — | fx/index.mjs | ยังไม่ทำ |
+| fx | fog | หมอก | — | fx/index.mjs | ยังไม่ทำ |
+| fx | leaves | ใบไม้ร่วง | — | fx/index.mjs | ยังไม่ทำ |
+| fx | fireflies | หิ่งห้อย | — | fx/index.mjs | ยังไม่ทำ |
+| fx | fireworks | ดอกไม้ไฟ | — | fx/index.mjs | ยังไม่ทำ |
+| fx | dust | ฝุ่นดิน | — | fx/index.mjs | ยังไม่ทำ |
+| fx | splash | น้ำกระเซ็น | — | fx/index.mjs | ยังไม่ทำ |
+| fx | sparkle | ประกายเก็บของ | — | fx/index.mjs | ยังไม่ทำ |
+| fx | hearts | หัวใจลอย | — | fx/index.mjs | ยังไม่ทำ |
+| fx | smoke | ควัน | — | fx/index.mjs | ยังไม่ทำ |
+| sky | spring | ใบไม้ผลิ | dawn/noon/dusk/night × sun/rain/storm/fog/blizzard | fx/sky/index.mjs | ยังไม่ทำ |
+| sky | summer | ร้อน | dawn/noon/dusk/night × sun/rain/storm/fog/blizzard | fx/sky/index.mjs | ยังไม่ทำ |
+| sky | autumn | ใบไม้ร่วง | dawn/noon/dusk/night × sun/rain/storm/fog/blizzard | fx/sky/index.mjs | ยังไม่ทำ |
+| sky | winter | หนาว | dawn/noon/dusk/night × sun/rain/storm/fog/blizzard | fx/sky/index.mjs | ยังไม่ทำ |
+| sfx | hoe | จอบ | — | audio/index.mjs | ยังไม่ทำ |
+| sfx | can | บัวรดน้ำ | — | audio/index.mjs | ยังไม่ทำ |
+| sfx | sickle | เคียว | — | audio/index.mjs | ยังไม่ทำ |
+| sfx | axe | ขวาน | — | audio/index.mjs | ยังไม่ทำ |
+| sfx | hammer | ค้อน | — | audio/index.mjs | ยังไม่ทำ |
+| sfx | step | ฝีเท้า | — | audio/index.mjs | ยังไม่ทำ |
+| sfx | hen | ไก่ | — | audio/index.mjs | ยังไม่ทำ |
+| sfx | chick | ลูกเจี๊ยบ | — | audio/index.mjs | ยังไม่ทำ |
+| sfx | cow | วัว | — | audio/index.mjs | ยังไม่ทำ |
+| sfx | sheep | แกะ | — | audio/index.mjs | ยังไม่ทำ |
+| sfx | horse | ม้า | — | audio/index.mjs | ยังไม่ทำ |
+| sfx | dog | สุนัข | — | audio/index.mjs | ยังไม่ทำ |
+| sfx | water | น้ำ | — | audio/index.mjs | ยังไม่ทำ |
+| sfx | rain | ฝน | — | audio/index.mjs | ยังไม่ทำ |
+| sfx | bell | ระฆัง | — | audio/index.mjs | ยังไม่ทำ |
+| sfx | click | กดปุ่ม | — | audio/index.mjs | ยังไม่ทำ |
+| sfx | confirm | ยืนยัน | — | audio/index.mjs | ยังไม่ทำ |
+| sfx | cancel | ย้อนกลับ | — | audio/index.mjs | ยังไม่ทำ |
+| sfx | rod | เบ็ด | — | audio/index.mjs | ยังไม่ทำ |
+| sfx | brush | แปรง | — | audio/index.mjs | ยังไม่ทำ |
+| sfx | pail | รีดนม | — | audio/index.mjs | ยังไม่ทำ |
+| sfx | shears | กรรไกร | — | audio/index.mjs | ยังไม่ทำ |
+| sfx | whistle | ผิวปาก | — | audio/index.mjs | ยังไม่ทำ |
+| music | spring | เช้ากล้าอ่อน | — | audio/index.mjs | ยังไม่ทำ |
+| music | summer | ลมจากท่า | — | audio/index.mjs | ยังไม่ทำ |
+| music | autumn | รวงส้ม | — | audio/index.mjs | ยังไม่ทำ |
+| music | winter | ม่านคลอง | — | audio/index.mjs | ยังไม่ทำ |
+| music | night | เงาจันทร์ | — | audio/index.mjs | ยังไม่ทำ |
+| music | festival | ลานเรือ | — | audio/index.mjs | ยังไม่ทำ |
+| music | shop | ร้านริมทาง | — | audio/index.mjs | ยังไม่ทำ |
