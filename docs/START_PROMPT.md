@@ -10,6 +10,8 @@
 | **กราฟิก** | feat/art | starter/src/art, starter/src/assets, starter/src/render/legacy (เฉพาะรูปทรงเพื่อลดภาระ), starter/src/audio (เสียงและเพลง), docs/shots, docs/ART_STYLE.md, docs/ART_REVIEW.md, docs/audio, CREDITS.md, เพิ่มแถวใน docs/ASSETS.md, starter/src/main.ts เฉพาะจุดเปิดฉากตรวจ | sim, input, ui, data, world, tests ของระบบเกม |
 | **ระบบเกม** | feat/harvest-systems | starter/src ส่วน sim, input, ui, data, world, camera, physics, engine, game.ts, starter/tests, starter/scripts, docs/PROGRESS.md, docs/ARCHITECTURE.md, starter/README.md | starter/src/art, starter/src/assets, starter/src/render/legacy, starter/src/audio |
 
+**ภาพ 2D จาก GPT:** อ่าน art2d/README.md ตัวกราฟิกเป็นผู้รับภาพจาก art2d/incoming/ (โฟลเดอร์นี้ไม่ขึ้น git) ตรวจ แปลงเป็น WebP ย้ายเข้า starter/ และใส่ใน registry รูปหน้าใช้ในกล่องบทสนทนา (ระบบเกมเรียกผ่าน registry) ถ้ายังไม่มีภาพ ให้ใช้ภาพเรนเดอร์จากโมเดล 3D แทน
+
 **GPT (ทีมเขียนบท):** เขียนเฉพาะ docs/content/ (บทพูด ฉากหัวใจ เทศกาล จดหมาย วิทยุ เหตุการณ์ คำอธิบายของ) เป็น JSON ตาม docs/content/README.md ตัวระบบเกมนำเข้าไปใช้ใน starter/src/data ตอนทำเฟสที่เกี่ยวข้อง (ถ้ามีบทใน docs/content ให้ใช้บทนั้นแทนบทที่เขียนเอง) ห้าม Claude Code ทั้งสองตัวแก้ docs/content/
 
 ทั้งสองตัวห้ามแตะ: dist/, readable/, .openai/, models/, crops/, world/ (โฟลเดอร์บนสุด), docs/HARVEST_PLAN.md, docs/START_PROMPT.md, docs/CAST_AND_TOWN.md
@@ -59,6 +61,7 @@
 4. ชาวบ้านที่เหลือในตาราง CAST_AND_TOWN หัวข้อ 3 (คนเดิมหน้าตาตามเกมแรก ทุกคนแยกกันได้จากด้านหลัง) + ภูตบัว 7 ตน
 5. สัตว์ที่เหลือ + ลูกสัตว์ + ท่าทาง
 6. ชุดที่เหลือของคู่จีบ 6 คน (วันหยุด หน้าหนาว เทศกาล แต่งงาน) + ลูกตามวัย
+6.5 สีหน้า 6 แบบบนหน้าโมเดล 3D ของคู่จีบ 6 คน + ชาวบ้านสำคัญ 10 คน (normal smile shy sad angry surprised เป็น texture/decal หน้า ไม่เพิ่มรูปทรง) + ฟองอารมณ์ 6 ไอคอน + ท่าตอบรับของขวัญ 5 ระดับ ตาม CAST_AND_TOWN 5.1 ถ่ายภาพเทียบทุกสีหน้าลง docs/shots/review/faces/
 7. อาคาร 22 แห่ง + ภายในทุกหลัง + บ้านผู้เล่นทุกระดับต่อเติม + เล้า โรงนา คอกม้า เรือนกระจก
 8. ของป่า ต้นไม้ตามฤดู แร่ หิน ตอไม้
 9. ของใช้ เฟอร์นิเจอร์ อาหาร ปลา
