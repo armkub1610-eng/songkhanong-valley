@@ -1,13 +1,18 @@
-// @ts-nocheck
+﻿// @ts-nocheck
 /* eslint-disable */
 // ฉากหลังของเกมต้นฉบับ: ฝั่งคลองตรงข้าม (บ้านเรือนริมน้ำ เรือพาย) และมุมห้องสมุดริมสวน
 // ย้ายแบบกลไกจาก readable/game.mjs บรรทัด 26095–26244, 25411–25463 ด้วย scripts/port-legacy.mjs — ตัวเลขทุกตัวคงตามต้นฉบับ
 // ชื่อตัวแปรภายในยังสั้นตามต้นฉบับ แก้เฉพาะเมื่อจำเป็น ชิ้นนี้เป็นตัวแทนชั่วคราวจนกว่า models/ จะเข้าสไตล์เดียวกัน
 import * as THREE from 'three'
-import { part, contactShadow, bakeGroup, mergeGeometries, leafGeometry, leafMaterial, WOOD_LIGHT, WOOD_DARK, LEAF_GREEN } from './kit'
+import { part, contactShadow, bakeGroup, mergeGeometries, leafGeometry, leafMaterial, withFarLod, WOOD_LIGHT, WOOD_DARK, LEAF_GREEN } from './kit'
 
 /** ฝั่งคลองตรงข้าม — คืนเรือพาย (boat) และละอองน้ำ (splashes) ให้ผู้เรียกซ่อน/ใช้ภายหลัง */
+/** ทางเลียบคลอง ศาลาบัว และเหมืองอยู่นอกสวน เห็นเป็นฉากหลังไกล จึงสร้างด้วยรูปทรงระดับ "ฉากไกล" (kit.withFarLod) */
 export function buildRiverBackdrop(scene) {
+  return withFarLod(() => buildRiverBackdropDetailed(scene))
+}
+
+function buildRiverBackdropDetailed(scene) {
 const stopZ = (g) => 32 - 16 * g; // ต้นฉบับบรรทัด 26058
   const g = new THREE.Group(),
     A = new THREE.Group(),

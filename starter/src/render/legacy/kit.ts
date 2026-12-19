@@ -1,4 +1,4 @@
-// ชุดเครื่องมือวาดภาพที่ย้ายมาจากเกมต้นฉบับ (readable/game.mjs 23758–23868, 24097–24112)
+﻿// ชุดเครื่องมือวาดภาพที่ย้ายมาจากเกมต้นฉบับ (readable/game.mjs 23758–23868, 24097–24112)
 // ค่าตัวเลขคงตามต้นฉบับทุกตัวเพื่อให้ภาพเท่ากัน
 import * as THREE from 'three'
 import { mergeGeometries as merge } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -40,13 +40,18 @@ export function grassTexture(): THREE.CanvasTexture {
 }
 
 /** ใบไม้: แบ่งยาว 10 ช่วง แถวละ 3 จุด ยกเส้นกลางใบ มี position/uv/color/index */
+/** จริงขณะสร้างฉากนิ่ง: ใบสั้นกว่า 1 หน่วยใช้ 5 ช่วงแทน 10 (กอใบเตี้ยริมร่องน้ำ มองไม่ออกที่ระยะกล้องเกม) */
+let sceneLeafLod = false
+const LEAF_SEGMENTS = { full: 10, small: 5, smallBelow: 1 }
+
 export function leafGeometry(width: number, length: number, rise: number, droop: number, color: number): THREE.BufferGeometry {
   const pos: number[] = []
   const uv: number[] = []
   const idx: number[] = []
   const col: number[] = []
-  for (let o = 0; o <= 10; o++) {
-    const a = o / 10
+  const segments = sceneLeafLod && length < LEAF_SEGMENTS.smallBelow ? LEAF_SEGMENTS.small : LEAF_SEGMENTS.full
+  for (let o = 0; o <= segments; o++) {
+    const a = o / segments
     const w = width * Math.pow(Math.sin(Math.PI * a), 0.72)
     const z = a * length
     const y = a * rise - a * a * droop
@@ -82,8 +87,8 @@ export const cropLeaves = [
 const v2 = (x: number, y: number) => new THREE.Vector2(x, y)
 /** ผลผลิตจาก LatheGeometry: พริก และมะเขือ */
 export const cropFruits = [
-  new THREE.LatheGeometry([v2(0.005, -0.29), v2(0.042, -0.19), v2(0.076, -0.04), v2(0.086, 0.09), v2(0.068, 0.15), v2(0.01, 0.17)], 10),
-  new THREE.LatheGeometry([v2(0.001, -0.28), v2(0.11, -0.25), v2(0.16, -0.17), v2(0.16, -0.03), v2(0.11, 0.09), v2(0.085, 0.19), v2(0.005, 0.22)], 14),
+  new THREE.LatheGeometry([v2(0.005, -0.29), v2(0.042, -0.19), v2(0.076, -0.04), v2(0.086, 0.09), v2(0.068, 0.15), v2(0.01, 0.17)], 7),
+  new THREE.LatheGeometry([v2(0.001, -0.28), v2(0.11, -0.25), v2(0.16, -0.17), v2(0.16, -0.03), v2(0.11, 0.09), v2(0.085, 0.19), v2(0.005, 0.22)], 10),
 ]
 export const cropFruitMaterials = [16066058, 7479727].map(
   (color) => new THREE.MeshPhongMaterial({ color, shininess: 22, specular: 8934758 }),
@@ -116,21 +121,95 @@ const unitSphere = new THREE.SphereGeometry(0.5, 12, 9)
 const unitCylinder = new THREE.CylinderGeometry(0.36, 0.5, 1, 10)
 const fullShapes = [unitBox, unitSphere, unitCylinder]
 const lambertByColor = new Map<number, THREE.MeshLambertMaterial>()
-// รุ่นสามเหลี่ยมน้อยสำหรับชิ้นจิ๋วของฉาก (กอหญ้า ดอกไม้ กรวด) — มองไม่ออกที่ระยะกล้องปกติ แต่ลดสามเหลี่ยมได้ราวครึ่ง
-const smallShapes = [unitBox, new THREE.SphereGeometry(0.5, 6, 4), new THREE.CylinderGeometry(0.36, 0.5, 1, 5)]
-const SMALL_PART = 0.3
-let lodSmallParts = false
+// รุ่นสามเหลี่ยมน้อยของฉากนิ่ง — เลือกตามขนาดชิ้น ยิ่งเล็กยิ่งหยาบ มองไม่ออกที่ระยะกล้องเกม (งบมือถือ ≤ 150,000 สามเหลี่ยมต่อโซน)
+// ฉากใกล้ (สวนที่เดินได้):
+//   ทรงกลม: ≤ 0.22 หรือใบเรียวยาว ทรงแปดหน้า (8) · ≤ 0.7 และเมฆไกล 6×4 (36) · ≤ 0.9 8×5 (64) · พุ่มใหญ่ 8×6 (80)
+//   ทรงกระบอก: หนา ≤ 0.12 → เตี้ย ≤ 0.3 เป็นกรวยสามเหลี่ยม (3) ไม่งั้นสามเหลี่ยมไม่มีฝา (6) · ≤ 0.3 ห้าเหลี่ยม (20) · ใหญ่กว่านั้น 10 เหลี่ยม (40)
+// ฉากไกล (หมู่บ้านและฝั่งคลองที่เห็นเป็นฉากหลัง อยู่ในหมอก 14–84): ไม่วาดชิ้นที่เล็กกว่า 0.3, ทรงกลม ≤ 0.6 ทรงแปดหน้า ที่เหลือ 6×4, ทรงกระบอกหนา ≤ 0.6 สามเหลี่ยมไม่มีฝา ที่เหลือห้าเหลี่ยม
+const SPHERE_LOD = [
+  new THREE.SphereGeometry(0.5, 4, 2), // 8
+  new THREE.SphereGeometry(0.5, 6, 4), // 36
+  new THREE.SphereGeometry(0.5, 8, 5), // 64
+  new THREE.SphereGeometry(0.5, 8, 6), // 80
+]
+const CYLINDER_LOD = [
+  new THREE.ConeGeometry(0.5, 1, 3, 1, true), // 3
+  new THREE.CylinderGeometry(0.36, 0.5, 1, 3, 1, true), // 6
+  new THREE.CylinderGeometry(0.36, 0.5, 1, 5), // 20
+]
+/** เกณฑ์ขนาด (หน่วยโลก) ของแต่ละระดับ */
+const LOD_SIZE = {
+  tiny: 0.22,
+  small: 0.7,
+  medium: 0.9,
+  /** ทรงกลมเรียวยาว (ใบกล้วยห้อย): ด้านแคบไม่เกินค่านี้ */
+  slender: 0.6,
+  /** ทรงกลมยักษ์ที่อยู่ไกลเสมอ (เมฆ) */
+  huge: 4,
+  thinPost: 0.12,
+  shortPost: 0.3,
+  /** ชิ้นเล็กที่อยู่สูงกว่านี้ถือว่าอยู่บนต้นไม้ */
+  canopyHeight: 2,
+  farSkip: 0.3,
+  /** ฉากไกล: ทรงกระบอกหนาไม่เกินค่านี้ (ลำต้น เสา กระถาง) ใช้สามเหลี่ยมไม่มีฝา */
+  farPost: 0.6,
+  farTiny: 0.6,
+}
+const LOD_NONE = 0
+const LOD_NEAR = 1
+const LOD_FAR = 2
+/** ตัวละครและสัตว์: ลดเฉพาะชิ้นจิ๋ว (ตา แก้ม ปาก ประกายตา นิ้ว) รูปทรงหลักคงความละเอียดเดิม */
+const LOD_CHARACTER = 3
+let lodMode = LOD_NONE
 
-/** สร้างฉากโดยให้ชิ้นที่เล็กไม่เกิน 0.3 หน่วยใช้รูปทรงสามเหลี่ยมน้อย (ไม่ใช้กับตัวละคร/สัตว์) */
-export function withSmallPartLod<T>(build: () => T): T {
-  lodSmallParts = true
+function sceneShape(shape: number, y: number, sx: number, sy: number, sz: number): THREE.BufferGeometry {
+  const largest = Math.max(sx, sy, sz)
+  if (lodMode === LOD_CHARACTER) return shape === 1 && largest <= LOD_SIZE.tiny ? SPHERE_LOD[1] : fullShapes[shape]
+  if (lodMode === LOD_FAR) {
+    if (shape === 1) return largest <= LOD_SIZE.farTiny ? SPHERE_LOD[0] : SPHERE_LOD[1]
+    if (shape === 2) return Math.max(sx, sz) <= LOD_SIZE.farPost ? CYLINDER_LOD[1] : CYLINDER_LOD[2]
+    return fullShapes[shape]
+  }
+  if (shape === 1) {
+    if (largest <= LOD_SIZE.tiny) return SPHERE_LOD[0]
+    if (largest <= LOD_SIZE.small && y >= LOD_SIZE.canopyHeight) return SPHERE_LOD[0] // ผลและช่อดอกบนต้นไม้ อยู่สูงไกลกล้อง
+    if (Math.min(sx, sz) <= LOD_SIZE.slender && largest > LOD_SIZE.medium) return SPHERE_LOD[0] // ใบห้อยเรียวยาว: ทรงแปดหน้ายืดเป็นรูปใบ
+    if (largest <= LOD_SIZE.small || largest >= LOD_SIZE.huge) return SPHERE_LOD[1]
+    if (largest <= LOD_SIZE.medium) return SPHERE_LOD[2]
+    return SPHERE_LOD[2] // พุ่มไม้ใหญ่ ซ้อนกันหลายลูกจึงไม่เห็นเหลี่ยม
+  }
+  if (shape === 2) {
+    if (Math.max(sx, sz) <= LOD_SIZE.thinPost) return sy <= LOD_SIZE.shortPost ? CYLINDER_LOD[0] : CYLINDER_LOD[1]
+    if (largest <= LOD_SIZE.shortPost) return CYLINDER_LOD[2]
+  }
+  return fullShapes[shape]
+}
+function withLod<T>(mode: number, build: () => T): T {
+  const previous = lodMode
+  lodMode = mode
+  sceneLeafLod = mode === LOD_NEAR || mode === LOD_FAR
   try {
     return build()
   } finally {
-    lodSmallParts = false
+    lodMode = previous
+    sceneLeafLod = previous === LOD_NEAR || previous === LOD_FAR
   }
 }
 
+/** สร้างฉากนิ่งโดยให้ชิ้นเล็กใช้รูปทรงสามเหลี่ยมน้อยตามขนาด (ไม่ใช้กับตัวละคร/สัตว์ที่ขยับใกล้กล้อง) */
+export function withSmallPartLod<T>(build: () => T): T {
+  return withLod(LOD_NEAR, build)
+}
+
+/** สร้างตัวละคร/สัตว์: ชิ้นจิ๋วบนหน้าใช้ทรงกลม 6×4 แทน 12×9 (มองไม่ออกที่ระยะกล้องเกม) */
+export function withCharacterLod<T>(build: () => T): T {
+  return withLod(LOD_CHARACTER, build)
+}
+
+/** สร้างฉากหลังไกล: หยาบกว่าฉากใกล้ และไม่วาดชิ้นจิ๋วที่มองไม่เห็นจากพื้นที่เล่น */
+export function withFarLod<T>(build: () => T): T {
+  return withLod(LOD_FAR, build)
+}
 /** โรงงาน mesh ของต้นฉบับ: กล่อง/ทรงกลม/ทรงกระบอกหน่วยเดียว ปรับตำแหน่งและสเกลทีละชิ้น วัสดุ Lambert เก็บตามสี */
 export function part(
   parent: THREE.Object3D,
@@ -145,12 +224,12 @@ export function part(
 ): THREE.Mesh {
   let mat = lambertByColor.get(color)
   if (!mat) lambertByColor.set(color, (mat = new THREE.MeshLambertMaterial({ color })))
-  const small = lodSmallParts && Math.max(sx, sy, sz) <= SMALL_PART
-  const mesh = new THREE.Mesh((small ? smallShapes : fullShapes)[shape], mat)
+  const mesh = new THREE.Mesh(lodMode === LOD_NONE ? fullShapes[shape] : sceneShape(shape, y, sx, sy, sz), mat)
   mesh.position.set(x, y, z)
   mesh.scale.set(sx, sy, sz)
   mesh.castShadow = mesh.receiveShadow = true
-  parent.add(mesh)
+  // ฉากไกล: ชิ้นจิ๋วสร้างไว้ให้โค้ดเรียกต่อได้ แต่ไม่ใส่ในฉาก
+  if (lodMode !== LOD_FAR || Math.max(sx, sy, sz) > LOD_SIZE.farSkip) parent.add(mesh)
   return mesh
 }
 
