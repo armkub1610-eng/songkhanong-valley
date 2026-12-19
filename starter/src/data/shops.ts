@@ -1,4 +1,7 @@
-// ร้านค้า (CAST_AND_TOWN หัวข้อ 3, HARVEST_PLAN 8.3) — เฟส 3 มีร้านของชำ; ร้านอื่นเพิ่มในเฟส 5
+// ร้านค้า (CAST_AND_TOWN หัวข้อ 3, HARVEST_PLAN 8.3) — เวลาเปิดปิดมาจากตารางอาคารใน data/town.ts ที่เดียว
+import type { CropSource } from './crops'
+import { BUILDINGS, VILLAGER } from './town'
+
 export interface ShopDef {
   id: string
   name: string
@@ -8,10 +11,43 @@ export interface ShopDef {
   close: number
   /** วันหยุด: 0 = จันทร์ … 6 = อาทิตย์ */
   closedDays: number[]
+  onlySeason?: 'summer'
 }
 
-export const SHOPS: Record<string, ShopDef> = {
-  grocery: { id: 'grocery', name: 'ร้านของชำ', owner: 'พี่จันทร์', open: 9, close: 17, closedDays: [2, 6] }, // หยุด พ, อา
+export const SHOPS: Record<string, ShopDef> = Object.fromEntries(
+  BUILDINGS.filter((b) => b.kind === 'shop' && b.open !== undefined && b.close !== undefined).map((b) => [
+    b.id,
+    { id: b.id, name: b.name, owner: VILLAGER[b.residents[0]].name, open: b.open!, close: b.close!, closedDays: b.closedDays, onlySeason: b.onlySeason },
+  ]),
+)
+
+/** รายการขายของแต่ละร้าน */
+export type StockDef =
+  /** ซองเมล็ดตามฤดูจากแหล่งที่กำหนด ('unlock' = ปลดล็อกเมื่อส่งพืชของฤดูครบ) */
+  | { kind: 'seeds'; sources: CropSource[] }
+  | { kind: 'bag' }
+  | { kind: 'basket' }
+  | { kind: 'item'; item: string; price: number }
+  /** ของกินที่ร้าน: กินทันที ฟื้นพลัง ลดความล้า */
+  | { kind: 'meal'; id: string; name: string; price: number; energy: number; fatigue: number }
+
+export const SHOP_STOCK: Record<string, StockDef[]> = {
+  grocery: [{ kind: 'seeds', sources: ['grocery', 'unlock'] }, { kind: 'bag' }, { kind: 'basket' }],
+  florist: [{ kind: 'seeds', sources: ['florist'] }],
+  boat: [{ kind: 'seeds', sources: ['boat'] }],
+  ranch: [{ kind: 'seeds', sources: ['ranch'] }],
+  carpenter: [{ kind: 'item', item: 'wood', price: 50 }],
+  kitchen: [
+    { kind: 'meal', id: 'meal:curry-rice', name: 'ข้าวราดแกง', price: 80, energy: 40, fatigue: 10 },
+    { kind: 'meal', id: 'meal:boat-noodle', name: 'ก๋วยเตี๋ยวเรือ', price: 60, energy: 28, fatigue: 6 },
+    { kind: 'meal', id: 'meal:lemongrass', name: 'น้ำตะไคร้', price: 30, energy: 12, fatigue: 4 },
+  ],
+  market: [{ kind: 'meal', id: 'meal:khanom-jak', name: 'ขนมจาก', price: 10, energy: 4, fatigue: 0 }],
+  clinic: [{ kind: 'meal', id: 'meal:tonic', name: 'ยาบำรุง', price: 200, energy: 60, fatigue: 30 }],
+  beach: [
+    { kind: 'meal', id: 'meal:shaved-ice', name: 'น้ำแข็งไส', price: 40, energy: 15, fatigue: 5 },
+    { kind: 'meal', id: 'meal:coconut', name: 'น้ำมะพร้าว', price: 35, energy: 12, fatigue: 6 },
+  ],
 }
 
 /** กล่องส่งของ (5.5): ชิดมาเก็บ 17:00 ทุกวัน เว้นวันเทศกาล */

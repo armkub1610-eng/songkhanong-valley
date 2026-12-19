@@ -21,14 +21,26 @@ async function goTo(page: Page, x: number, z: number, target: string) {
   await page.evaluate(([px, pz]) => window.__valley!.teleport(px, pz), [x, z])
   await expect.poll(async () => (await snap(page)).target?.id).toBe(target)
 }
-const STALL: [number, number, string] = [-4.6, -5.0, 'grocery']
+/** ร้านของชำอยู่ในเมือง (เฟส 5): เข้าร้านแล้วไปยืนหน้าเคาน์เตอร์ */
+async function toDoor(page: Page, id: string) {
+  await page.evaluate(() => window.__valley!.gotoZone('z02-riverside'))
+  const door = (await snap(page)).spots.find((m) => m.key === `door:${id}`)!
+  await goTo(page, door.x, door.z + 0.3, `door:${id}`)
+}
+async function enterShop(page: Page, id: string) {
+  await toDoor(page, id)
+  await page.getByTestId('btn-use').tap() // เข้าทางประตู
+  await expect.poll(async () => (await snap(page)).building).toBe(id)
+  await goTo(page, 0, -0.4, 'counter')
+}
+const backToFarm = (page: Page) => page.evaluate(() => window.__valley!.gotoZone('z01-farm'))
 const BOX: [number, number, string] = [0.6, -4.4, 'sell']
 
 test('ซื้อเมล็ดที่ร้านของชำ → ปลูก → เก็บ → ใส่กล่องส่งของ → ได้เงินตอน 17:00', async ({ page }, info) => {
   test.setTimeout(300_000)
   const errors = await openGame(page, '?day=2&time=9:30') // อังคาร 09:30 ร้านเปิด
   // ---- ซื้อ ----
-  await goTo(page, ...STALL)
+  await enterShop(page, 'grocery')
   await page.getByTestId('btn-use').tap()
   await expect(page.getByTestId('panel-title')).toHaveText('ร้านของชำ · พี่จันทร์')
   await expect(page.getByTestId('shop-money')).toContainText('เงินของคุณ 500 ฿')
@@ -51,6 +63,7 @@ test('ซื้อเมล็ดที่ร้านของชำ → ปล
   await expect(page.getByTestId('toast')).toHaveText('เงินไม่พอ')
   expect((await snap(page)).money).toBe(300)
   await page.getByTestId('panel-close').tap()
+  await backToFarm(page)
 
   // ---- ปลูก ---- (เปิดประตูน้ำก่อน น้ำในร่องสวนตอนเริ่มเกมเค็มเกินจะรดพืช)
   await page.evaluate(() => window.__valley!.setGate(true))
@@ -114,17 +127,17 @@ test('ซื้อเมล็ดที่ร้านของชำ → ปล
 
 test('ร้านของชำ: ปิดนอกเวลาและวันหยุด ป้ายบอกเวลาเปิด สต็อกเมล็ดตามฤดู', async ({ page }) => {
   await openGame(page, '?day=2&time=8:00')
-  await goTo(page, ...STALL)
+  await toDoor(page, 'grocery')
   await page.getByTestId('btn-use').tap()
   await expect(page.getByTestId('toast')).toHaveText('ร้านของชำ เปิด 09:00–17:00 · หยุด พ, อา')
   await expect(page.getByTestId('panel')).toBeHidden()
   await openGame(page, '?day=3&time=12:00') // พุธ = วันหยุดร้าน
-  await goTo(page, ...STALL)
+  await toDoor(page, 'grocery')
   await page.getByTestId('btn-use').tap()
   await expect(page.getByTestId('toast')).toContainText('หยุด พ, อา')
   await expect(page.getByTestId('panel')).toBeHidden()
   await openGame(page, '?season=autumn&day=2&time=12:00') // ฤดูใบไม้ร่วง: เมล็ดอีกชุด
-  await goTo(page, ...STALL)
+  await enterShop(page, 'grocery')
   await page.getByTestId('btn-use').tap()
   await expect(page.getByTestId('offer-seed:eggplant')).toContainText('140 ฿')
   await expect(page.getByTestId('offer-seed:carrot')).toContainText('280 ฿')
@@ -149,7 +162,7 @@ test('กระเป๋าเต็ม: ของขึ้นมือ แล�
   await expect(page.getByTestId('toast')).toHaveText('กระเป๋าเต็ม ของยังอยู่ในมือ')
 
   // ซื้อกระเป๋ากลาง 2,500 ฿
-  await goTo(page, ...STALL)
+  await enterShop(page, 'grocery')
   await page.getByTestId('btn-use').tap()
   await page.getByTestId('buy-bag:medium').tap()
   let s = await snap(page)
@@ -158,6 +171,7 @@ test('กระเป๋าเต็ม: ของขึ้นมือ แล�
   expect([s.inventory.tools.length, s.inventory.items.length]).toEqual([4, 4])
   await expect(page.getByTestId('offer-bag:large')).toContainText('6000 ฿') // ใบใหญ่ขายหลังซื้อใบกลาง
   await page.getByTestId('panel-close').tap()
+  await backToFarm(page)
   await page.getByTestId('btn-bag').tap()
   await expect(page.getByTestId('panel-title')).toHaveText('กระเป๋า · กระเป๋ากลาง')
   await expect(page.getByTestId('bag-item-3')).toBeVisible()
@@ -183,7 +197,7 @@ test('กระเป๋าเต็ม: ของขึ้นมือ แล�
 test('ตะกร้า: ซื้อ ถือ เก็บผลลงตะกร้า แล้วเทลงกล่องส่งของทีเดียว', async ({ page }, info) => {
   await openGame(page, '?day=2&time=10:00&money=4500')
   await page.getByTestId('btn-stow').tap() // เก็บเมล็ดเข้ากระเป๋า
-  await goTo(page, ...STALL)
+  await enterShop(page, 'grocery')
   await page.getByTestId('btn-use').tap()
   await expect(page.getByTestId('offer-basket')).toContainText('4000 ฿')
   await page.getByTestId('buy-basket').tap()
@@ -191,6 +205,7 @@ test('ตะกร้า: ซื้อ ถือ เก็บผลลงตะ�
   expect(s.money).toBe(500)
   await expect(page.getByTestId('offer-basket')).toHaveCount(0) // มีแล้วไม่ขายซ้ำ
   await page.getByTestId('panel-close').tap()
+  await backToFarm(page)
   // ถือตะกร้า
   for (let i = 0; i < 4 && (await snap(page)).handItem?.id !== 'basket'; i++) await page.getByTestId('btn-item').tap()
   expect((await snap(page)).handItem?.id).toBe('basket')

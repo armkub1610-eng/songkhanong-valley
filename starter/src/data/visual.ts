@@ -41,3 +41,25 @@ export const VISUAL = {
 
 export type Quality = keyof typeof VISUAL.quality
 export const QUALITY_ORDER: Quality[] = ['low', 'mid', 'high']
+
+/** ฉากภายในอาคารแบบมาตรฐาน (ตัวแทนจนกว่าฝั่งกราฟิกจะส่งฉากจริง) */
+export const INTERIOR_LOOK = {
+  floor: 0xb98a5e,
+  wall: 0xe9dcc3,
+  trim: 0x7a5236,
+  counter: 0x8a5a36,
+  doorMat: 0x4f7a52,
+  wallHeight: 2.6,
+  wallThickness: 0.25,
+  counterSize: [3.2, 0.95, 0.7] as [number, number, number],
+} as const
+
+/** ภาพไอคอนเรนเดอร์ของเครื่องมือ/ของ (render/thumbs.ts) */
+export const THUMB = {
+  size: 128,
+  hemi: 1.5,
+  sun: 1.6,
+  /** ทิศกล้อง (มองเฉียงจากหน้า-บน-ขวา) */
+  view: [0.55, 0.45, 1] as [number, number, number],
+  releaseMs: 4000,
+} as const

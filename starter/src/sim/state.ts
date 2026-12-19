@@ -28,6 +28,8 @@ export interface GameState {
   player: { zone: string; x: number; z: number }
   /** หัวใจคู่จีบ 0–700 (ย้ายจากเซฟเดิม ×7 — ระบบจริงมาในเฟส 9) */
   hearts: Record<string, number>
+  /** บทที่แต่ละคนพูดล่าสุด (วัน + บรรทัด) — ใช้กันพูดซ้ำสองวันติดกัน และรู้ว่าเคยคุยแล้ว */
+  talk?: Record<string, { day: number; line: string }>
 }
 
 export function createNewGame(plots: PlotState[], zone: string, x: number, z: number, weatherSeed: number): GameState {

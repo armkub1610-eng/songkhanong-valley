@@ -56,7 +56,7 @@ export const BUILDINGS: BuildingDef[] = [
   b('smith', 'อู่ช่างบูรณ์', 'D', 'smith', 'shop', ['boon', 'it'], [10, 16], [THU], 'อัปเกรดเครื่องมือ เครื่องประดับ เครื่องแปรรูป'),
   b('kitchen', 'เรือนครัวเพ็ญ', 'D', 'kitchen', 'shop', ['pen', 'natee'], [8, 21], [], 'อาหารจานเดียว น้ำ นั่งคุยตอนค่ำ'),
   b('florist', 'เรือนดอกไม้', 'D', 'florist', 'shop', ['busaba', 'nuan'], [9, 17], [TUE], 'เมล็ดดอกไม้ ช่อดอกไม้ ย้อมผ้า'),
-  b('radio', 'สถานีวิทยุและห้องเสียง', 'D', 'sound', 'public', ['june', 'phakin'], [10, 18], [SAT], 'ขอเพลง ฟังเทป ช้อปทางวิทยุ'),
+  b('radio', 'สถานีวิทยุและห้องเสียง', 'D', 'radio', 'public', ['june', 'phakin'], [10, 18], [SAT], 'ขอเพลง ฟังเทป ช้อปทางวิทยุ'),
   b('lab', 'เรือนทดลองดิน', 'D', 'lab', 'public', ['maprang', 'dao'], [9, 16], [SUN], 'ตรวจดิน ตรวจความเค็ม ปุ๋ย'),
   b('chief', 'บ้านผู้ใหญ่สมบัติ', 'D', 'chief', 'home', ['sombat', 'jet'], null, [], 'เควสต์ชุมชน'),
   b('hall', 'เทศบาล', 'D', 'hall', 'public', ['arunee', 'pan'], [9, 16], [SAT, SUN], 'ประกาศเทศกาล แผนที่ ถ่ายรูปที่ระลึก'),
@@ -70,7 +70,7 @@ export const BUILDINGS: BuildingDef[] = [
   b('lotus', 'ศาลาบัว', 'B', 'lotus', 'public', ['yaibua'], null, [], 'ถวายของ จ้างภูตบัว'),
   b('mine', 'ปากเหมือง', 'B', 'mine', 'public', ['hin'], null, [], 'บอกชั้นเหมือง รับซื้อแร่'),
   b('gatehut', 'กระท่อมประตูน้ำ', 'A', 'house', 'home', ['kheng'], null, [], 'สอนเล่น 3 วันแรก ประตูน้ำ'),
-  b('boat', 'เรือเร่', 'E', 'kitchen', 'shop', ['sampao'], [11, 16], [FRI], 'เมล็ดหายาก ของแปลก'),
+  b('boat', 'เรือเร่', 'E', 'dock', 'shop', ['sampao'], [11, 16], [FRI], 'เมล็ดหายาก ของแปลก'),
   b('beach', 'ร้านริมหาด', 'E', 'beach', 'shop', ['khram'], [11, 19], [], 'อาหารฤดูร้อน', { onlySeason: 'summer' }),
 ]
 
@@ -91,6 +91,10 @@ export interface VillagerDef {
   legacyName?: string
   /** บทบรรทัดแรกของตัวละครใหม่ที่ไม่มีในเกมต้นฉบับ */
   firstLine?: string
+  /** ทำงานกลางแจ้ง (ไม่อยู่ในอาคาร): ช่วงเวลางานยืนที่จุดประจำของโซนบ้าน */
+  worksOutside?: boolean
+  /** เวลางานเฉพาะตัว (ชั่วโมง) แทนเวลาเปิดปิดของอาคาร */
+  hours?: [from: number, to: number]
 }
 
 const v = (id: string, name: string, role: string, home: string, leisureZone: ZoneKey, place: string, extra: Partial<VillagerDef> = {}): VillagerDef => ({
@@ -128,16 +132,16 @@ export const VILLAGERS: VillagerDef[] = [
   v('piak', 'เปี๊ยก', 'ช่างระฆัง', 'temple', 'D', 'อู่ช่างบูรณ์'),
   v('lamiet', 'ป้าละเมียด', 'แม่ค้าขนมจาก', 'market', 'D', 'ศาลาวัด'),
   v('niam', 'ยายเนียม', 'คนเก็บเมล็ดพันธุ์', 'niam', 'D', 'แผงตลาด'),
-  v('saeng', 'แสง', 'คนตกปลา', 'pier', 'E', 'จุดตกปลาปากคลอง'),
+  v('saeng', 'แสง', 'คนตกปลา', 'pier', 'E', 'จุดตกปลาปากคลอง', { worksOutside: true }),
   v('chit', 'ชิด', 'คนส่งของ', 'pier', 'D', 'เรือนครัวเพ็ญ'),
   v('bua', 'บัวผัน', 'คนเลี้ยงม้า', 'ranch', 'C', 'ทุ่งลมใต้', { candidate: true }),
   v('taphan', 'ตาผัน', 'ปู่ของบัวผัน', 'ranch', 'C', 'ม้านั่งหน้าคอก', { legacyName: undefined, firstLine: 'ม้ามันรู้นะว่าใครรักมัน ไม่ต้องพูดสักคำ' }),
   v('phanadet', 'เดช', 'คนเลี้ยงไก่', 'coop', 'D', 'แผงตลาด'),
   v('tong', 'ช่างโต้ง', 'ช่างไม้', 'carpenter', 'D', 'เรือนครัวเพ็ญ'),
   v('ladda', 'ลัดดา', 'คนหาของป่า (ภรรยาช่างโต้ง)', 'carpenter', 'B', 'ป่าไผ่'),
-  v('yaibua', 'ยายบัว', 'คนเฝ้าศาลาบัว', 'lotus', 'B', 'สระบัว'),
+  v('yaibua', 'ยายบัว', 'คนเฝ้าศาลาบัว', 'lotus', 'B', 'สระบัว', { worksOutside: true }),
   v('hin', 'หิน', 'คนงานเหมือง', 'mine', 'D', 'อู่ช่างบูรณ์'),
-  v('kheng', 'ลุงเข่ง', 'คนเฝ้าน้ำ', 'gatehut', 'A', 'ประตูน้ำ'),
+  v('kheng', 'ลุงเข่ง', 'คนเฝ้าน้ำ', 'gatehut', 'A', 'ประตูน้ำ', { worksOutside: true, hours: [6, 20] }), // เฝ้าประตูน้ำตั้งแต่เช้าจนค่ำ (สอนเล่น 3 วันแรก)
   v('sampao', 'เฮียสำเภา', 'พ่อค้าเรือเร่', 'boat', 'E', 'ท่าเรือเร่', { legacyName: undefined, firstLine: 'ของบนเรือเฮียไม่ซ้ำกันสักเที่ยว อยากได้อะไรต้องรีบนะ' }),
   v('khram', 'คราม', 'เจ้าของร้านริมหาด (มาเฉพาะฤดูร้อน)', 'beach', 'E', 'หาดเลน', { legacyName: undefined, firstLine: 'หน้าร้อนปีนี้ลมดี น้ำมะพร้าวเย็น ๆ สักแก้วไหม' }),
 ]

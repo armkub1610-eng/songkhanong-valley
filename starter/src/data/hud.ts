@@ -10,5 +10,4 @@ export type ToolId = (typeof TOOLS)[number]['id']
 
 /** ค่าตั้งต้นของแผงสถานะ (สถานะเริ่มเกมของต้นฉบับ) — ระบบเวลา/เงิน/พลังจริงมาในเฟส 2–3 */
 export const HUD_DEFAULTS = {
-  mapNotReady: 'แผนที่จะเปิดเมื่อมีหลายโซน (เฟส 5)',
 } as const

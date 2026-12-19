@@ -190,3 +190,14 @@ html, body {
   .hud-status progress { width: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { .hud-btn { transition: none; } .hud-btn.pressed { transform: none; } }
+
+/* ---- แผนที่ (เฟส 5) ---- */
+.map-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, minmax(44px, auto)); gap: 6px; }
+.map-zone { display: grid; gap: 2px; align-content: center; min-height: 44px; text-align: center; }
+.map-zone small { opacity: .8; font-size: 11px; }
+.map-zone[data-here='1'] { outline: 3px solid #f2b705; outline-offset: -3px; }
+.map-people { margin: 0; font-size: 13px; }
+.map-state { font-size: 12px; font-weight: 700; white-space: nowrap; }
+/* จอมืดสั้น ๆ ตอนเปลี่ยนฉาก */
+.zone-fade { position: fixed; inset: 0; background: #10201c; opacity: 0; pointer-events: none; transition: opacity 220ms ease-out; z-index: 40; }
+.zone-fade[data-on='1'] { opacity: 1; transition: none; }
