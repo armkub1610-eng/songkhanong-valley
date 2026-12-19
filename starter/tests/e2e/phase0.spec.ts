@@ -11,7 +11,7 @@ test('เปิดเกมได้ ไม่มี error ใช้ชิ้น
   expect(s.legacyPlayer).toBe(true)
   expect(s.missingAssets).toEqual([])
   expect(s.render.calls).toBeGreaterThan(20)
-  await expect(page.getByTestId('clock')).toHaveText('07:00')
+  await expect(page.getByTestId('clock')).toHaveText(/^06:\d\d$/) // ตื่น 06:00 แล้วเวลาเดินต่อ
   await expect(page.getByTestId('debug')).toHaveCount(0) // แผงทดสอบอยู่ในโหมด debug เท่านั้น
   const status = (await page.getByTestId('status').boundingBox())!
   expect(status.x).toBeLessThan(40)
@@ -217,7 +217,8 @@ test('คุณภาพภาพ: pixel ratio 0.65 / 1 / 1.35 และปิ�
 test('พารามิเตอร์ดีบักใน URL และฉากทดลองจากข้อมูลโซน', async ({ page }) => {
   await openGame(page, '?time=20:30&quality=low')
   const s = await snap(page)
-  expect(s.hour).toBe(20.5)
+  expect(s.hour).toBeGreaterThanOrEqual(20.5) // เวลาเริ่มตาม URL แล้วเดินต่อ
+  expect(s.hour).toBeLessThan(21)
   expect(s.quality).toBe('low')
   // โซนที่ไม่มีฉากประกอบสำเร็จรูป: พื้น/น้ำสร้างจากข้อมูล และชิ้นที่ยังไม่มีเป็นกล่องชั่วคราว
   const errors = await openGame(page, '?zone=demo-ridge')
