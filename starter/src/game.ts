@@ -285,7 +285,9 @@ export async function createGame(opts: GameOptions = {}) {
   let itemWheel: number[] = []
   let toolWheel: number[] = []
   // ---- สลับแล้วต้องรู้ทันทีว่าถืออะไร (HARVEST_PLAN 3.0): ชูชิ้นใหม่เหนือหัว + ป้ายชื่อ และภาพจริงบนปุ่ม ----
-  const thumbs = createThumbs()
+  const ownThumbs = createThumbs()
+  // ภาพไอคอนของชิ้น: ใช้ของ registry (ฝั่งกราฟิก) ก่อน; ชิ้นที่ยังเป็นกล่องชั่วคราวใช้ภาพเรนเดอร์ของเราแทน
+  const thumbs = { get: (category: string, id: string) => assets.icon(category, id) || ownThumbs.get(category, id) }
   /** หมวดและ id ใน registry ของของชิ้นหนึ่ง */
   const assetOf = (itemId: string): [string, string] =>
     ITEMS[itemId]?.kind === 'crop' ? ['harvest', itemId] : itemId === BASKET.id ? ['gear', itemId] : ITEMS[itemId]?.kind === 'seed' ? ['seeds', itemId.replace('seed:', '')] : ['props', itemId]
@@ -521,8 +523,14 @@ export async function createGame(opts: GameOptions = {}) {
     heart: def.candidate ? heartColor(state.hearts[def.id] ?? 0) : undefined,
   })
   let emote: { bubble: Bubble; left: number } | null = null
+  /** จุดเชื่อมฟองอารมณ์ 3D ของฝั่งกราฟิก: ถ้า registry มี emote(obj, ชนิด, วินาที) ใช้ของนั้น ไม่งั้นใช้ฟองไอคอน SVG ของ UI */
+  const modelEmote = (assets as unknown as { emote?: (obj: THREE.Object3D, bubble: string, seconds: number) => boolean }).emote
   const showEmote = (obj: THREE.Object3D, bubble: Bubble) => {
     labels.remove('emote')
+    if (modelEmote?.(obj, bubble, FRIENDSHIP.bubbleSeconds)) {
+      emote = { bubble, left: FRIENDSHIP.bubbleSeconds }
+      return
+    }
     const l = labels.add('emote', '', new THREE.Vector3(obj.position.x, assets.sizeOf(obj).height + 0.85, obj.position.z))
     l.el.classList.add('emote')
     l.el.dataset.bubble = bubble
@@ -1040,7 +1048,11 @@ export async function createGame(opts: GameOptions = {}) {
     const here = zoneKeyOf(zone.indoor ? (state.returnTo?.zone ?? '') : zone.id)
     panel.open(
       'แผนที่ทรงคนอง',
-      (body) => renderMap(body, mapZones(here, state.clock.dayIndex, state.clock.minute, weatherToday()), selected, (key) => openMap(key)),
+      (body) =>
+        renderMap(body, mapZones(here, state.clock.dayIndex, state.clock.minute, weatherToday()), selected, (key) => openMap(key), {
+          // จุดเชื่อมภาพแผนที่ของฝั่งกราฟิก: registry.mapImage() คืน URL เมื่อภาพพร้อม
+          image: (assets as unknown as { mapImage?: () => string | undefined }).mapImage?.(),
+        }),
       true,
     )
     hud.setModal(true)
@@ -1464,7 +1476,8 @@ export async function createGame(opts: GameOptions = {}) {
         obj.scale.setScalar((obj.userData.baseScale as number) * Math.max(0.001, hand.scale))
       }
 
-      if (emote && (emote.left -= dt) <= 0) {
+      if (show) assets.poseUpperBody(player, 'show', show.t) // ท่ายกแขนชูโชว์ของฝั่งกราฟิก
+      if (emote && !showHeld && (emote.left -= dt) <= 0) {
         labels.remove('emote')
         emote = null
       }

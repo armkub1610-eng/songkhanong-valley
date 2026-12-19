@@ -230,3 +230,8 @@ html, body {
 .world-label.emote[data-bubble='sweat'] { color: #3f8ee0; }
 .gift-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .gift-actions button { min-height: 44px; flex: 1; }
+
+/* แผนที่แบบมีภาพพื้นหลัง (ภาพจาก registry): ชื่อโซนเป็นป้ายวางทับตามตำแหน่ง */
+.map-grid.map-image { display: block; position: relative; aspect-ratio: 16 / 9; background-size: cover; background-position: center; border-radius: 14px; overflow: hidden; }
+.map-grid.map-image .map-zone { position: absolute; transform: translate(-50%, -50%); min-width: 88px; padding: 4px 10px; }
+.map-grid.map-image .map-zone[data-here='1']::before { content: ''; position: absolute; left: 50%; top: -10px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #e03a4a; border: 2px solid #fff; }

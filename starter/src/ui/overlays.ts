@@ -10,7 +10,8 @@ export interface DialogueLook {
 }
 export interface Dialogue {
   /** look: รูปหน้า (URL จาก registry) สีหน้า และสีหัวใจของคู่จีบ — เปลี่ยนตามบรรทัดได้ด้วย setFace */
-  open(name: string, role: string, lines: string[], look?: DialogueLook): void
+  /** lineLooks: สีหน้า/รูปหน้าของแต่ละบรรทัด (ตามช่อง face ของบท) — ไม่ระบุใช้ look เดียวทั้งกล่อง */
+  open(name: string, role: string, lines: string[], look?: DialogueLook, lineLooks?: DialogueLook[]): void
   setFace(look: DialogueLook): void
   /** แตะ: ถ้าตัวหนังสือยังไหลอยู่ให้แสดงครบ ไม่งั้นไปบรรทัดถัดไป/ปิด — คืน true ถ้ากล่องยังเปิดอยู่ */
   advance(): boolean
@@ -45,12 +46,16 @@ export function createDialogue(root: HTMLElement, onClose: () => void): Dialogue
   box.hidden = true
   root.append(box)
   let lines: string[] = []
+  let looks: DialogueLook[] = []
+  let baseLook: DialogueLook | undefined
   let index = 0
   let shown = 0
   const d: Dialogue = {
     setFace: setLook,
-    open(n, r, l, look) {
-      setLook(look)
+    open(n, r, l, look, perLine) {
+      looks = perLine ?? []
+      baseLook = look
+      setLook(looks[0] ?? look)
       name.textContent = n
       role.textContent = r
       lines = l
@@ -74,6 +79,7 @@ export function createDialogue(root: HTMLElement, onClose: () => void): Dialogue
         return false
       }
       text.textContent = ''
+      setLook(looks[index] ?? baseLook) // รูปหน้าเปลี่ยนตามบรรทัด
       return true
     },
     close() {
