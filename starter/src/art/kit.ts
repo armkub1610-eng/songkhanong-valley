@@ -1,4 +1,4 @@
-// ชุดประกอบโมเดลของทรงคนอง — ย้ายมาจาก mesh factory ของเกมต้นฉบับ (readable/game.mjs 24093–24107, 24771)
+﻿// ชุดประกอบโมเดลของทรงคนอง — ย้ายมาจาก mesh factory ของเกมต้นฉบับ (readable/game.mjs 24093–24107, 24771)
 //
 // ทุกชิ้นในเกมประกอบจากรูปทรงพื้นฐาน 3 แบบ ขนาด 1 หน่วย แล้วยืด/ย้าย/หมุนทีละชิ้น:
 //   BOX  กล่อง            → ไม้กระดาน เสา ผนัง
@@ -12,18 +12,24 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 export const BOX = 0
 export const BALL = 1
 export const POST = 2
-/** ทรงกลมหยาบ 7×5 สำหรับชิ้นเล็กมากที่มีจำนวนเยอะ (กลีบดอกหญ้า ก้อนกรวด) */
+/** ทรงกลมหยาบ 6×4 (36 สามเหลี่ยม) สำหรับชิ้นเล็กที่มีจำนวนเยอะ (ผลไม้บนต้น หินขอบบ่อ) */
 export const BALL_LOW = 3
-/** ทรงกระบอกสอบ 4 เหลี่ยมไม่มีฝา สำหรับใบหญ้าเล็กจำนวนมาก */
+/** ทรงกระบอกสอบ 3 เหลี่ยมไม่มีฝา (6 สามเหลี่ยม) สำหรับใบหญ้าเล็กจำนวนมาก */
 export const POST_LOW = 4
-export type Shape = 0 | 1 | 2 | 3 | 4
+/** ทรงแปดหน้า (8 สามเหลี่ยม) สำหรับชิ้นจิ๋วจำนวนมหาศาล (กลีบดอกหญ้า กรวด ช่อดอก) */
+export const BALL_TINY = 5
+/** ใบหญ้าปลายแหลม: กรวย 3 เหลี่ยมไม่มีฐาน (3 สามเหลี่ยม) */
+export const BLADE = 6
+export type Shape = 0 | 1 | 2 | 3 | 4 | 5 | 6
 
 const GEOMETRY: THREE.BufferGeometry[] = [
   new THREE.BoxGeometry(),
   new THREE.SphereGeometry(0.5, 12, 9),
   new THREE.CylinderGeometry(0.36, 0.5, 1, 10),
-  new THREE.SphereGeometry(0.5, 7, 5),
-  new THREE.CylinderGeometry(0.36, 0.5, 1, 4, 1, true),
+  new THREE.SphereGeometry(0.5, 6, 4),
+  new THREE.CylinderGeometry(0.36, 0.5, 1, 3, 1, true),
+  new THREE.SphereGeometry(0.5, 4, 2),
+  new THREE.ConeGeometry(0.5, 1, 3, 1, true),
 ]
 
 const lambertBySolidColor = new Map<number, THREE.MeshLambertMaterial>()

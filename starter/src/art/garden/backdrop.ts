@@ -3,7 +3,7 @@
 // พิกัดเป็นพิกัดโลกของสวนกลาง: ผู้เล่นเริ่มที่ (0, 6) หันไปทาง −Z (ทิศบ้านปู่) คลองใหญ่อยู่ฝั่ง +X
 import * as THREE from 'three'
 import { contactShadow } from '../contactShadow'
-import { BALL, BALL_LOW, POST, POST_LOW, mergeParts, part, partsFor } from '../kit'
+import { BALL, BALL_LOW, BALL_TINY, BLADE, POST, POST_LOW, mergeParts, part, partsFor } from '../kit'
 import { leafGeometry, leafMaterial, mergeLeaves, LEAF_TWIST } from '../leaf'
 import { lehmer, SCENE_SEED } from '../rng'
 
@@ -78,7 +78,7 @@ export function buildGardenBackdrop(textures: GardenTextures): GardenBackdrop {
   }
   for (let i = 0; i < 16; i++) {
     const x = rnd() * 100 - 50
-    for (let k = 0; k < 4; k++) q(0xffffff, x + k * 2, 6 + rnd() * 3, -109, 6, 3, 4, BALL)
+    for (let k = 0; k < 4; k++) q(0xffffff, x + k * 2, 6 + rnd() * 3, -109, 6, 3, 4, BALL_LOW)
   }
 
   // ---- ต้นมะพร้าว: ลำต้นสอบ ทางใบ 10 ใบ ลูกมะพร้าว 3 ลูก ----
@@ -88,7 +88,7 @@ export function buildGardenBackdrop(textures: GardenTextures): GardenBackdrop {
       const lift = rnd() * 1.9 - 0.3
       addLeaf(leafGeometry(0.46, 3.55, 2.8 + lift, 3.7, PALM_GREENS[i % 3]), x, height, z, i * LEAF_TWIST)
     }
-    for (let i = -1; i <= 1; i++) q(0xb2cf30, x + i * 0.36, height - 0.4, z + 0.26, 0.53, 0.67, 0.51, BALL)
+    for (let i = -1; i <= 1; i++) q(0xb2cf30, x + i * 0.36, height - 0.4, z + 0.26, 0.53, 0.67, 0.51, BALL_LOW)
   }
   for (let i = 0; i < 23; i++) {
     const x = i % 2 ? -11 - rnd() * 4 : 20 + rnd() * 6
@@ -101,7 +101,7 @@ export function buildGardenBackdrop(textures: GardenTextures): GardenBackdrop {
   // ---- ดงกล้วย/ใบห้อยสองฝั่ง ----
   for (let i = 0; i < 280; i++) {
     const x = i % 2 ? 18 + rnd() * 3 : -11 - rnd() * 3
-    const blade = q(i % 3 ? LEAF_GREEN : 0xa1cb2c, x, 1, (i % 3 ? 4 : -12) + rnd() * 7, 0.52, 2 + rnd() * 2, 0.38, BALL)
+    const blade = q(i % 3 ? LEAF_GREEN : 0xa1cb2c, x, 1, (i % 3 ? 4 : -12) + rnd() * 7, 0.52, 2 + rnd() * 2, 0.38, BALL_LOW)
     blade.rotation.z = rnd() * 1.7 - 0.85
   }
 
@@ -111,7 +111,7 @@ export function buildGardenBackdrop(textures: GardenTextures): GardenBackdrop {
     const z = rnd() * 21 - 11
     if (Math.hypot(x - 0.6, z - 9.65) < 1.55 || (x > 2.25 && z > -3.5) || (x > -7 && x < -1 && z > -2 && z < 7)) continue
     q(i % 5 ? 0x70b532 : 0xc0e74d, x, 0.07, z, 0.1, 0.24, 0.1, POST_LOW).rotation.z = 0.4
-    if (i % 6 === 0) q(i % 4 ? 0xffcb32 : 0xfffbea, x, 0.19, z, 0.18, 0.14, 0.18, BALL_LOW)
+    if (i % 6 === 0) q(i % 4 ? 0xffcb32 : 0xfffbea, x, 0.19, z, 0.18, 0.14, 0.18, BALL_TINY)
   }
 
   // ---- ไม้ผลพุ่มกลม (มะม่วง): พุ่ม = ทรงกลม 24 ลูกวนรอบยอด ผลห้อยใต้พุ่มลูกละ 3 ผล ----
@@ -266,11 +266,11 @@ export function buildGardenBackdrop(textures: GardenTextures): GardenBackdrop {
       continue
     const height = 0.08 + rnd() * 0.12
     for (let k = -1; k < 2; k++)
-      q([0x83c139, 0x6ab936, 0xb9df45][i % 3], x + k * 0.06, height * 0.5, z, 0.045, height, 0.045, POST_LOW).rotation.z = -k * 0.5
+      q([0x83c139, 0x6ab936, 0xb9df45][i % 3], x + k * 0.06, height * 0.5, z, 0.06, height, 0.06, BLADE).rotation.z = -k * 0.5
     if (i % 12 === 0) {
       for (let k = 0; k < 5; k++)
-        q(i % 24 ? 0xfffbea : 0xffc420, x + Math.sin(k * 1.257) * 0.085, 0.24, z + Math.cos(k * 1.257) * 0.085, 0.123, 0.076, 0.12, BALL_LOW)
-      q(0xffae18, x, 0.284, z, 0.087, 0.08, 0.087, BALL_LOW)
+        q(i % 24 ? 0xfffbea : 0xffc420, x + Math.sin(k * 1.257) * 0.085, 0.24, z + Math.cos(k * 1.257) * 0.085, 0.123, 0.076, 0.12, BALL_TINY)
+      q(0xffae18, x, 0.284, z, 0.087, 0.08, 0.087, BALL_TINY)
     }
   }
 
@@ -293,7 +293,7 @@ export function buildGardenBackdrop(textures: GardenTextures): GardenBackdrop {
     const z = -5 + rnd() * 3
     const y = 3.7 + rnd() * 1.5
     q(0x68bd29, x, y, z, 0.63, 0.42, 0.56, BALL_LOW)
-    for (let k = 0; k < 4; k++) q(k % 2 ? 0xffdf16 : 0xffbf14, x + 0.06 * Math.sin(k), y - k * 0.116, z + 0.23, 0.21 - k * 0.027, 0.17, 0.18, BALL_LOW)
+    for (let k = 0; k < 4; k++) q(k % 2 ? 0xffdf16 : 0xffbf14, x + 0.06 * Math.sin(k), y - k * 0.116, z + 0.23, 0.21 - k * 0.027, 0.17, 0.18, BALL_TINY)
   }
   // ---- ใบบัวและดอกบัวในคลอง ----
   for (let i = 0; i < 30; i++) {
@@ -320,14 +320,14 @@ export function buildGardenBackdrop(textures: GardenTextures): GardenBackdrop {
     for (let i = 0; i < 42; i++) {
       const x = -0.99 + 0.302 * side
       const z = 0.15 + i * 0.165
-      q(i % 3 ? 0x92bb31 : 0x85ad3e, x, 0.035, z, 0.111, 0.101, 0.205, BALL_LOW)
+      q(i % 3 ? 0x92bb31 : 0x85ad3e, x, 0.035, z, 0.111, 0.101, 0.205, BALL_TINY)
       if (i % 3 === 0) q(0xb3eeea, -1 + rnd() * 0.2, 0.025, z, 0.14, 0.012, 0.035)
     }
   // ---- ทางเดินกรวดโค้งจากท่าน้ำไปบ้าน ----
   for (let i = 0; i < 190; i++) {
     const z = rnd() * 9 - 3
     const x = 0.43 + 0.38 * Math.sin(z * 0.83) + rnd() * 0.77
-    q(i % 4 === 0 ? 0xdbc678 : 0xc4c865, x, -0.008, z, 0.05 + rnd() * 0.51, 0.024, 0.068 + rnd() * 0.22, BALL_LOW)
+    q(i % 4 === 0 ? 0xdbc678 : 0xc4c865, x, -0.008, z, 0.05 + rnd() * 0.51, 0.024, 0.068 + rnd() * 0.22, BALL_TINY)
   }
   // ---- กอใบเตี้ยริมร่องน้ำฝั่งซ้าย ----
   for (let i = 0; i < 140; i++) {

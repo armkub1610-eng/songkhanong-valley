@@ -1,9 +1,9 @@
-// พืชในแปลง (หมวด flowers ของ docs/ASSETS.md) — เริ่มจากสามชนิดของเกมต้นฉบับ (readable/game.mjs 23823–23853, 34480–34515)
+﻿// พืชในแปลง (หมวด flowers ของ docs/ASSETS.md) — เริ่มจากสามชนิดของเกมต้นฉบับ (readable/game.mjs 23823–23853, 34480–34515)
 // หนึ่งแปลงมีสองกอ แต่ละกอ = ก้าน + ใบ 14–19 ใบบิดวนขึ้นไป (ใบจาก leaf.ts) ผลสุกห้อยกอละ 3 ผล (Lathe + Phong)
 // ระยะโตใช้การย่อ/ขยายทั้งกอ: ต้นกล้า 0.22 → โต 1 0.5 → โต 2 0.76 → สุก 1
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { BALL, bake, disposeBaked, part } from '../kit'
+import { BALL_LOW, bake, disposeBaked, part } from '../kit'
 import { LEAF_TWIST, leafGeometry, leafMaterial, mergeLeaves } from '../leaf'
 import { glossy, latheGeometry, PROFILE, PRODUCE_COLOR } from '../produce'
 
@@ -86,7 +86,7 @@ export function make(id: string, options: Record<string, string | number | boole
         fruitMesh.updateMatrix()
         fruits.push(look.fruit.geometry.clone().applyMatrix4(fruitMesh.matrix))
         // ขั้วผล
-        part(root, PRODUCE_COLOR.calyx, fruitMesh.position.x - k * 0.04, fruitMesh.position.y + 0.173, fruitMesh.position.z, 0.19, 0.116, 0.18, BALL)
+        part(root, PRODUCE_COLOR.calyx, fruitMesh.position.x - k * 0.04, fruitMesh.position.y + 0.173, fruitMesh.position.z, 0.19, 0.116, 0.18, BALL_LOW)
       }
   }
   bake(root)
