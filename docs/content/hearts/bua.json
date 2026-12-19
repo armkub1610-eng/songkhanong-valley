@@ -1,0 +1,409 @@
+{
+  "id": "bua",
+  "events": [
+    {
+      "level": "purple",
+      "place": "คอกบัวผัน",
+      "time": "เช้า",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "ลูกม้าคาบหมวกฟางวิ่งผ่านหน้าคุณ",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "เฮ้ย! เอาหมวกคืนมาก่อนเจ้าถั่ว!",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "ให้วิ่งไล่ทางซ้ายไหม",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "อย่าไล่! มันนึกว่าเราเล่นด้วย",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "บัวผันหอบจนต้องเท้าเข่า",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "แล้วเมื่อกี้ใครวิ่งตามมันมา",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "คนเสียหมวกไง ถามได้!",
+          "face": "smile"
+        },
+        {
+          "speaker": "bua",
+          "text": "แม่มันอยู่ตรงประตูเล็ก เห็นไหม",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "เราต้องเปิดทางให้มันเดินกลับไปหาแม่",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "เจ้าถั่วสะบัดหมวกจนฟางปลิว",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "ใบนั้นตาสานให้ฉันด้วย",
+          "face": "sad"
+        },
+        {
+          "speaker": "bua",
+          "text": "{player} ช่วยฉันทีได้ไหม",
+          "face": "normal"
+        }
+      ],
+      "choices": [
+        {
+          "text": "ฉันเปิดประตู เธอพาแม่มันมาใกล้ ๆ",
+          "delta": 30,
+          "reply": [
+            {
+              "speaker": "bua",
+              "text": "นั่นไง หูตั้งแล้ว! มาหาแม่มา",
+              "face": "smile"
+            },
+            {
+              "speaker": "narration",
+              "text": "เจ้าถั่ววางหมวกในรางน้ำแล้วเดินเข้าคอก",
+              "face": "normal"
+            }
+          ]
+        },
+        {
+          "text": "เรียกคนมาล้อมให้แน่นเลย",
+          "delta": -10,
+          "reply": [
+            {
+              "speaker": "bua",
+              "text": "เดี๋ยวมันตกใจชนรั้วสิ!",
+              "face": "normal"
+            },
+            {
+              "speaker": "bua",
+              "text": "ขอยืนห่าง ๆ ก่อนนะ ฉันจะเดินอ้อมไป",
+              "face": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "blue",
+      "place": "ทุ่งลมใต้",
+      "time": "บ่าย",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "บัวผันตรวจสายรัดหมวกให้คุณอีกครั้ง",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "แน่นไปไหม ลองพยักหน้าซิ",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "พยักได้ แต่ขาฝั่งนี้ไม่ยอมขยับ",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "ดีแล้ว วันนี้เราขี่ม้า ไม่ได้ขี่ขาตัวเอง",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "บัวผันจับเชือก เดินนำม้าไปช้า ๆ",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "มองต้นตาลไกล ๆ อย่าจ้องหูมัน",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "หูมันหันกลับมาฟังเราด้วย",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "มันรอว่าเธอจะขอให้ไปไหนไง",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "ม้าหยุดอยู่ตรงรอยล้อเกวียน",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "เรากลัวมันก้าวแล้วจะตก",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "ครั้งแรกฉันกอดคอม้าจนตาต้องแกะทีละนิ้ว",
+          "face": "shy"
+        },
+        {
+          "speaker": "bua",
+          "text": "อยากลองอีกก้าวไหม",
+          "face": "normal"
+        }
+      ],
+      "choices": [
+        {
+          "text": "อยาก ถ้าเธอยังเดินอยู่ข้าง ๆ",
+          "delta": 30,
+          "reply": [
+            {
+              "speaker": "bua",
+              "text": "โธ่ ฉันจะไปไหนได้ เชือกอยู่ในมือนี่!",
+              "face": "smile"
+            },
+            {
+              "speaker": "bua",
+              "text": "ค่อย ๆ ไปนะ ฉันก็ชอบเดินข้างเธอ",
+              "face": "shy"
+            }
+          ]
+        },
+        {
+          "text": "ดึงมันข้ามไปเลย จะได้จบ ๆ",
+          "delta": -10,
+          "reply": [
+            {
+              "speaker": "bua",
+              "text": "ถ้าคนยังเกร็ง ม้าก็กลัวตามนะ",
+              "face": "sad"
+            },
+            {
+              "speaker": "bua",
+              "text": "ลงมาพักข้างฉันก่อนดีกว่า",
+              "face": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "yellow",
+      "place": "เล้าเดช",
+      "time": "วันฝน",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "ฝนกระหน่ำหลังคาเพิงข้างเล้าไก่",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "เข้ามาเร็ว! ระวังถังตรงนั้นด้วย",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "ทำไมแม่แต้มมาอยู่ที่นี่",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "มันเดินมาหลบฝนแล้วซึม ไม่ยอมกินหญ้า",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "ฉันเรียกคนมาตรวจแล้ว เขาให้เฝ้าดูมันก่อน",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "บัวผันลูบหน้าผากวัวเบา ๆ",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "ปกติได้ยินเสียงถังนี่ต้องดันฉันก้นจ้ำเบ้า",
+          "face": "sad"
+        },
+        {
+          "speaker": "bua",
+          "text": "วันนี้ถังอยู่ตรงจมูก ยังไม่สนเลย",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "เธอนั่งตรงนี้นานหรือยัง",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "ตั้งแต่ไก่ตัวนั้นยังไม่มีลูกมั้ง",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "ไก่ตัวผู้โก่งคอขัน",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "โอย ฉันเริ่มพูดมั่วแล้วว่ะ",
+          "face": "sad"
+        }
+      ],
+      "choices": [
+        {
+          "text": "ฉันเฝ้าให้ เธอไปเปลี่ยนเสื้อแห้งนะ",
+          "delta": 30,
+          "reply": [
+            {
+              "speaker": "bua",
+              "text": "ถ้ามันลุกเรียกฉันดัง ๆ เลยนะ",
+              "face": "normal"
+            },
+            {
+              "speaker": "bua",
+              "text": "ฝากลูบตรงข้างหูด้วย มันชอบ",
+              "face": "shy"
+            }
+          ]
+        },
+        {
+          "text": "เขาตรวจแล้วนี่ กลับกันเถอะ",
+          "delta": -10,
+          "reply": [
+            {
+              "speaker": "bua",
+              "text": "แต่ฉันรับปากตาไว้ว่าจะเฝ้า",
+              "face": "sad"
+            },
+            {
+              "speaker": "bua",
+              "text": "กลับก่อนเลย เดี๋ยวฉันรอฝนซา",
+              "face": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "orange",
+      "place": "ทุ่งลมใต้",
+      "time": "เย็น",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "แม่แต้มดันถังเปล่ากลิ้งลงเนิน",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "ดูสิ แรงกลับมาเต็มถังแล้ว!",
+          "face": "smile"
+        },
+        {
+          "speaker": "player",
+          "text": "เจ้าถั่วก็เลิกขโมยหมวกแล้วนะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "มันเปลี่ยนไปขโมยถุงเท้าตาแทน",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "บัวผันปลดผ้าพันคอมาปัดหญ้าบนม้านั่ง",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "เมื่อก่อนฉันชอบอวดว่าดูแลทั้งคอกได้คนเดียว",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "ให้อาหาร ซ่อมรั้ว เฝ้าคลอด ฉันทำได้หมด",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "แต่พอแม่แต้มกลับมากินหญ้าคำแรก",
+          "face": "sad"
+        },
+        {
+          "speaker": "bua",
+          "text": "ฉันดันวิ่งออกมาหาเธอทั้งที่มือยังถือฟาง",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "ตอนนั้นได้ฟางเต็มหน้าเลย",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "ฉันไม่อยากดูแลคอกนี้คนเดียวอีกแล้ว",
+          "face": "shy"
+        },
+        {
+          "speaker": "bua",
+          "text": "เรื่องดี ๆ ก็อยากมีคนให้วิ่งไปบอกน่ะ",
+          "face": "normal"
+        }
+      ],
+      "choices": [
+        {
+          "text": "พรุ่งนี้ตะโกนข้ามรั้วมาเลย เราจะวิ่งไปหา",
+          "delta": 30,
+          "reply": [
+            {
+              "speaker": "bua",
+              "text": "ได้! แต่พรุ่งนี้เธอมาเปิดรั้วเองเลยไหม",
+              "face": "smile"
+            },
+            {
+              "speaker": "bua",
+              "text": "ฉันจะสอนผูกเงื่อนที่เจ้าถั่วแกะไม่ได้",
+              "face": "shy"
+            }
+          ]
+        },
+        {
+          "text": "ลองจ้างคนเพิ่มไหม จะได้เบาแรง",
+          "delta": -10,
+          "reply": [
+            {
+              "speaker": "bua",
+              "text": "อือ งานก็คงเบาลง",
+              "face": "normal"
+            },
+            {
+              "speaker": "bua",
+              "text": "แต่คนที่ฉันอยากวิ่งไปหาก็ยังเป็นเธอนะ",
+              "face": "sad"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

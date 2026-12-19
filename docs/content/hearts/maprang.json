@@ -1,0 +1,414 @@
+{
+  "id": "maprang",
+  "events": [
+    {
+      "level": "purple",
+      "place": "เรือนทดลองดิน",
+      "time": "บ่าย",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "มะปรางเรียงขวดดินจากซ้ายไปขวา",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "สิบแปด สิบเก้า แล้วก็... ว่างเปล่า",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "ขวดสุดท้ายก็มีดินอยู่นี่",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "ดินมี ฉลากไม่มี ปัญหาใหญ่กว่าเดิมอีก",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "เธอดึงกระดาษแผ่นเล็กออกจากแขนเสื้อ",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "เจอแล้ว! อ้าว ใบเสร็จค่าก๋วยเตี๋ยว",
+          "face": "smile"
+        },
+        {
+          "speaker": "player",
+          "text": "จำไม่ได้เหรอว่าเก็บจากไหน",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "เมื่อเช้าไปสามสวน รองเท้าสองคู่",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "ทั้งสองคู่มีดินครบสามสวน",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "มะปรางหันขวดเข้าหาแสง",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "มีเศษเปลือกหอยอยู่สองชิ้น",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "เธอว่าพอจะสรุปได้ไหม",
+          "face": "normal"
+        }
+      ],
+      "choices": [
+        {
+          "text": "เขียนว่ายังไม่รู้ แล้วกลับไปเก็บใหม่กัน",
+          "delta": 30,
+          "reply": [
+            {
+              "speaker": "maprang",
+              "text": "คำตอบถูกใจมาก หักศูนย์คะแนน",
+              "face": "smile"
+            },
+            {
+              "speaker": "maprang",
+              "text": "เธอถือสมุดนะ ฉันจะเอาฉลากไปเผื่อสิบใบ",
+              "face": "normal"
+            }
+          ]
+        },
+        {
+          "text": "เขียนว่าสวนฉันไปก่อนก็ได้",
+          "delta": -10,
+          "reply": [
+            {
+              "speaker": "maprang",
+              "text": "งั้นคราวหน้าเราจะเชื่อขวดนี้ได้ยังไง",
+              "face": "sad"
+            },
+            {
+              "speaker": "maprang",
+              "text": "ขอแยกไว้ก่อนนะ",
+              "face": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "blue",
+      "place": "แปลงสวนกลาง",
+      "time": "เช้า",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "มะปรางปักไม้สามอันข้างร่องน้ำ",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "ต้นร่อง กลางร่อง ปลายร่อง เลือกมาหนึ่งจุด",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "เอาปลายร่อง ตรงนั้นใบหงิก",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "ดี ตาไวกว่าเครื่องวัดของฉันอีก",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "เธอตักน้ำใส่ถ้วย ล้างหัววัดแล้วจุ่มลงไป",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "ค่าตรงนี้สูงกว่าต้นร่องเกือบสองเท่า",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "งั้นต้องรื้อร่องเลยไหม",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "ช้าก่อน เราวัดแค่ครั้งเดียว",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "ใบจากลอยวนติดกิ่งไม้ใต้สะพานเล็ก",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "น้ำตรงนั้นวนอยู่กับที่เลย",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "ถ้าเอากิ่งไม้ออก เราจะเสียตัวอย่างก่อนแก้",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "ฉันมีมือสองข้าง ขาดอีกสองพอดี",
+          "face": "normal"
+        }
+      ],
+      "choices": [
+        {
+          "text": "ฉันจดเวลาให้ วัดซ้ำแล้วค่อยเอาออก",
+          "delta": 30,
+          "reply": [
+            {
+              "speaker": "maprang",
+              "text": "บวกอีกหนึ่งช่องในตารางนะ ชื่อคนช่วย",
+              "face": "smile"
+            },
+            {
+              "speaker": "maprang",
+              "text": "จะได้จำว่าใครเห็นใบจากก่อนฉัน",
+              "face": "shy"
+            }
+          ]
+        },
+        {
+          "text": "เอากิ่งออกเลย เดี๋ยวตัวเลขก็สวยเอง",
+          "delta": -10,
+          "reply": [
+            {
+              "speaker": "maprang",
+              "text": "ฉันอยากรู้ว่าน้ำดีขึ้นจริงไหม",
+              "face": "sad"
+            },
+            {
+              "speaker": "maprang",
+              "text": "ตัวเลขสวยอย่างเดียวปลูกผักไม่ได้หรอก",
+              "face": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "yellow",
+      "place": "สระบัว",
+      "time": "บ่าย",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "มะปรางวาดสี่เหลี่ยมบนดินด้วยกิ่งไผ่",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "สวนแม่ฉันเคยมีกว้างแค่สิบสองก้าว",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "ยาวยี่สิบสามก้าว ถ้าใช้ขาแม่เดินนะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "แล้วถ้าใช้ขาเธอล่ะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "ตอนนั้นนับได้สี่สิบเจ็ด แถมล้มสองที",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "เธอวาดวงกลมเล็ก ๆ ที่มุมสวน",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "แม่ปลูกมะเขือเทศไว้ตรงนี้",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "ปีที่น้ำเค็มเข้า แม่ถอนทิ้งไปทีละต้น",
+          "face": "sad"
+        },
+        {
+          "speaker": "maprang",
+          "text": "ฉันจดวัน จดจำนวน จดทุกอย่างที่คิดออก",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "แล้ววงกลมข้าง ๆ นั่นคืออะไร",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "เก้าอี้แม่ ฉันเพิ่งนึกออกว่ายังไม่เคยวาดมัน",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "ฉันจำไม่ได้แล้วว่าแม่นั่งตรงนั้นคุยอะไรกับฉัน",
+          "face": "sad"
+        }
+      ],
+      "choices": [
+        {
+          "text": "นั่งตรงนี้ด้วยกันไหม เผื่อนึกอะไรออกอีก",
+          "delta": 30,
+          "reply": [
+            {
+              "speaker": "maprang",
+              "text": "ขอนั่งนานหน่อยนะ ไม่ต้องจับเวลา",
+              "face": "shy"
+            },
+            {
+              "speaker": "narration",
+              "text": "เธอวาดเก้าอี้ตัวที่สองชิดกับตัวแรก",
+              "face": "normal"
+            }
+          ]
+        },
+        {
+          "text": "ถ้าตอนนั้นมีเครื่องวัดคงไม่เสียสวน",
+          "delta": -10,
+          "reply": [
+            {
+              "speaker": "maprang",
+              "text": "อาจจะนะ แต่ตอนนั้นแม่ทำเท่าที่ทำได้แล้ว",
+              "face": "sad"
+            },
+            {
+              "speaker": "maprang",
+              "text": "ฉันไม่อยากให้แม่ต้องย้อนกลับไปสอบใหม่",
+              "face": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "orange",
+      "place": "เรือนทดลองดิน",
+      "time": "ค่ำ",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "บนโต๊ะมีขวดเปล่ากับฉลากสองใบ",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "ขวดนี้ไม่มีหมายเลข ตั้งใจนะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "คราวนี้ตรวจแขนเสื้อหรือยัง",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "ทั้งสองข้าง กระเป๋าอีกหกช่องด้วย",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "มะปรางวางดินจากสวนกลางข้างดินสวนแม่",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "อย่างละหนึ่งช้อน ฉันขอแบ่งมาปลูกมะเขือเทศ",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "แล้วจะวัดอะไรบ้าง",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "จำนวนวันที่งอก ความสูง แล้วก็...",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "จำนวนมื้อที่เราได้นั่งกินด้วยกัน",
+          "face": "shy"
+        },
+        {
+          "speaker": "narration",
+          "text": "ฉลากใบแรกเขียนว่า วันแรกของสวนเรา",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "ถ้าเธอรู้สึกว่าเร็วไป ฉันมีใบสำรอง",
+          "face": "normal"
+        },
+        {
+          "speaker": "player",
+          "text": "ใบสำรองเขียนว่าอะไร",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "เหมือนกันทุกตัว ฉันตื่นเต้นเลยเขียนซ้ำ",
+          "face": "shy"
+        }
+      ],
+      "choices": [
+        {
+          "text": "ติดใบแรกที่ขวด อีกใบติดกระถางบ้านเรา",
+          "delta": 30,
+          "reply": [
+            {
+              "speaker": "maprang",
+              "text": "ตกลง เริ่มนับวันนี้เป็นวันที่หนึ่ง",
+              "face": "smile"
+            },
+            {
+              "speaker": "maprang",
+              "text": "ฉันขอเอาเก้าอี้ไปวางสองตัวนะ",
+              "face": "shy"
+            }
+          ]
+        },
+        {
+          "text": "ใช้เลขขวดต่อไปเถอะ ค้นง่ายกว่า",
+          "delta": -10,
+          "reply": [
+            {
+              "speaker": "maprang",
+              "text": "งั้นฉันเขียนเลขไว้ใต้ขวด",
+              "face": "sad"
+            },
+            {
+              "speaker": "maprang",
+              "text": "ส่วนสองใบนี้ขอเก็บไว้ในสมุดก่อนนะ",
+              "face": "normal"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
