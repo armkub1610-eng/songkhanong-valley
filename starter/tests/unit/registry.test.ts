@@ -1,27 +1,41 @@
 import { describe, expect, it } from 'vitest'
 import * as assets from '../../src/assets/registry'
-import farm from '../../src/world/testZones/z01-farm'
+import farm from '../../src/world/zones/z01-farm'
 
 describe('asset registry', () => {
-  it('โหลดโมดูลจริงจาก models/ และ crops/', () => {
+  it('ใช้ตัวละครจาก models/characters และหมวดอื่นจาก starter/src/art เท่านั้น', () => {
     const mods = assets.loadedModules()
-    for (const m of ['models/flowers', 'models/animals', 'models/buildings', 'models/characters', 'crops/crops', 'crops/harvest'])
-      expect(mods).toContain(m)
+    expect(mods).toContain('models/characters')
+    expect(mods).toContain('art/flowers')
+    // ชิ้นงานสไตล์เก่าต้องไม่ถูกดึงเข้ามา
+    for (const old of ['models/flowers', 'models/animals', 'models/buildings', 'crops/crops', 'crops/harvest'])
+      expect(mods).not.toContain(old)
   })
 
   it('ของที่มีแล้วใช้ของจริง พร้อมขนาดและไม่เป็นกล่องชั่วคราว', () => {
-    const house = assets.make('buildings', 'grandpa', { level: 1 })
-    expect(assets.isPlaceholder(house)).toBe(false)
-    expect(assets.sizeOf(house).height).toBeGreaterThan(1)
-    const chili = assets.make('flowers', 'chili', { stage: 'ripe' })
+    const chili = assets.make('flowers', 'chili', { stage: 'ripe', seed: 2 })
     expect(assets.isPlaceholder(chili)).toBe(false)
-    const crop = assets.make('crops', 'pumpkin')
-    expect(assets.isPlaceholder(crop)).toBe(false)
-    expect(assets.sizeOf(crop).width).toBeGreaterThan(0)
-    const fish = assets.make('fish', 'tilapia')
-    expect(assets.isPlaceholder(fish)).toBe(false)
+    expect(assets.sizeOf(chili).height).toBeGreaterThan(0.5)
+    expect(assets.nameOf('flowers', 'eggplant')).toBe('มะเขือม่วง')
+    const kheng = assets.make('characters', 'kheng')
+    expect(assets.isPlaceholder(kheng)).toBe(false)
     expect(assets.nameOf('characters', 'kheng')).toBe('ลุงเข่ง')
-    for (const o of [house, chili, crop, fish]) assets.dispose(o)
+    for (const o of [chili, kheng]) assets.dispose(o)
+  })
+
+  it('ต้นพืชย่อขนาดตามระยะโตแบบต้นฉบับ และรวมเหลือไม่เกิน 3 mesh', () => {
+    const scales = (['seedling', 'young', 'growing', 'ripe'] as const).map((stage) => {
+      const plant = assets.make('flowers', 'eggplant', { stage })
+      let meshes = 0
+      plant.traverse((o) => {
+        if ((o as { isMesh?: boolean }).isMesh) meshes++
+      })
+      expect(meshes).toBeLessThanOrEqual(3)
+      const s = plant.scale.x
+      assets.dispose(plant)
+      return s
+    })
+    expect(scales).toEqual([0.22, 0.5, 0.76, 1])
   })
 
   it('ของที่ยังไม่มีคืนกล่องขนาดตามตารางและจดรายการที่ขาด', () => {
@@ -41,22 +55,22 @@ describe('asset registry', () => {
     for (const o of [hoe, tree, again]) assets.dispose(o)
   })
 
-  it('ตัวเลือกที่ของจริงยังไม่รองรับ → กล่องชั่วคราว ไม่ล้ม', () => {
+  it('ตัวเลือกหรือ id ที่ยังไม่รองรับ → กล่องชั่วคราว ไม่ล้ม', () => {
     const odd = assets.make('flowers', 'chili', { stage: 'frozen' })
     expect(assets.isPlaceholder(odd)).toBe(true)
     expect(assets.missingAssets().some((r) => r.id === 'chili' && r.reason === 'bad-option')).toBe(true)
-    const none = assets.make('animals', 'dragon')
+    const none = assets.make('flowers', 'dragonfruit')
     expect(assets.isPlaceholder(none)).toBe(true)
-    expect(assets.missingAssets().some((r) => r.id === 'dragon' && r.reason === 'no-id')).toBe(true)
+    expect(assets.missingAssets().some((r) => r.id === 'dragonfruit' && r.reason === 'no-id')).toBe(true)
   })
 
-  it('ทุกชิ้นในโซนทดสอบสร้างได้', () => {
+  it('ทุกชิ้นในโซนสวนกลางเป็นของจริง ไม่มีกล่องชั่วคราว', () => {
     for (const o of farm.objects) {
       const obj = assets.make(o.category, o.id, o.options)
+      expect(assets.isPlaceholder(obj), `${o.category}/${o.id}`).toBe(false)
       expect(assets.sizeOf(obj).height).toBeGreaterThan(0)
       assets.dispose(obj)
     }
-    for (const p of farm.plots)
-      if (p.crop) expect(assets.has('flowers', p.crop)).toBe(true)
+    for (const p of farm.plots) if (p.crop) expect(assets.has('flowers', p.crop)).toBe(true)
   })
 })

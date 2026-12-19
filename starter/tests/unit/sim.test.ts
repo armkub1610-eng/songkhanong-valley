@@ -1,38 +1,52 @@
-import { describe, expect, it } from 'vitest'
+﻿import { describe, expect, it } from 'vitest'
 import { parseDebugParams, parseTime } from '../../src/debug'
-import { daylight, formatClock, sunArc, warmth } from '../../src/sim/daylight'
+import { daylight, formatClock, isNight } from '../../src/sim/daylight'
 import { createPlot, plotVisualKey, soilKind, toggleTilled, toggleWet } from '../../src/sim/plot'
 import { createRng, hashSeed } from '../../src/sim/rng'
-import { groundCells, inBounds, isWater } from '../../src/world/geometry'
-import farm from '../../src/world/testZones/z01-farm'
+import { isHighTide, tide } from '../../src/sim/tide'
+import { inBounds, isBlocked } from '../../src/world/geometry'
+import farm from '../../src/world/zones/z01-farm'
 
-describe('daylight', () => {
-  it('มืดตอนกลางคืน สว่างเต็มตอนกลางวัน', () => {
-    expect(daylight(0)).toBe(0)
-    expect(daylight(3)).toBe(0)
+describe('daylight (สูตรเกมต้นฉบับ)', () => {
+  it('กลางวันเต็ม 1 กลางคืนต่ำสุด 0.1', () => {
     expect(daylight(12)).toBe(1)
-    expect(daylight(22)).toBe(0)
+    expect(daylight(9)).toBe(1)
+    expect(daylight(0)).toBe(0.1)
+    expect(daylight(3)).toBe(0.1)
+    expect(daylight(22)).toBe(0.1)
+    expect(isNight(22)).toBe(true)
+    expect(isNight(12)).toBe(false)
   })
-  it('ไล่ระดับต่อเนื่องช่วงเช้าและเย็น', () => {
+  it('ตรงกับ clamp(sin((นาที−360)π/720)·2+0.25, 0.1, 1) ของต้นฉบับ', () => {
+    for (const minutes of [0, 300, 360, 380, 420, 480, 720, 1060, 1080, 1100, 1300]) {
+      const want = Math.max(0.1, Math.min(1, Math.sin(((minutes - 360) * Math.PI) / 720) * 2 + 0.25))
+      expect(daylight(minutes / 60)).toBeCloseTo(want, 10)
+    }
+    expect(daylight(6)).toBeCloseTo(0.25, 10)
+    expect(daylight(17.5)).toBeGreaterThan(0.1)
+    expect(daylight(17.5)).toBeLessThan(1)
+  })
+  it('ไล่ระดับต่อเนื่องช่วงเช้า', () => {
     let last = 0
-    for (let h = 5; h <= 7.5; h += 0.25) {
+    for (let h = 5; h <= 8; h += 0.25) {
       const d = daylight(h)
       expect(d).toBeGreaterThanOrEqual(last)
       last = d
     }
-    expect(daylight(18.5)).toBeGreaterThan(0)
-    expect(daylight(18.5)).toBeLessThan(1)
   })
-  it('แสงอุ่นเฉพาะช่วงรอยต่อ', () => {
-    expect(warmth(12)).toBe(0)
-    expect(warmth(0)).toBe(0)
-    expect(warmth(6)).toBeGreaterThan(0.5)
-  })
-  it('มุมดวงอาทิตย์และนาฬิกา', () => {
-    expect(sunArc(6)).toBe(0)
-    expect(sunArc(18.5)).toBe(1)
+  it('นาฬิกา', () => {
     expect(formatClock(9.5)).toBe('09:30')
     expect(formatClock(24)).toBe('00:00')
+  })
+})
+
+describe('tide (สูตรเกมต้นฉบับ)', () => {
+  it('ตรงกับ sin((นาที−480)π/360): 07:00 น้ำต่ำ 08:20 น้ำสูง', () => {
+    for (const minutes of [0, 420, 480, 500, 660, 840, 1020, 1380])
+      expect(tide(minutes / 60)).toBeCloseTo(Math.sin(((minutes - 480) * Math.PI) / 360), 10)
+    expect(isHighTide(7)).toBe(false)
+    expect(isHighTide(8 + 20 / 60)).toBe(true)
+    expect(tide(11)).toBeCloseTo(1, 10)
   })
 })
 
@@ -68,24 +82,38 @@ describe('rng', () => {
   })
 })
 
-describe('zone geometry', () => {
-  it('พื้นไม่ทับร่องน้ำและพื้นที่รวมถูกต้อง', () => {
-    const cells = groundCells(farm)
-    const area = cells.reduce((s, c) => s + (c.x1 - c.x0) * (c.z1 - c.z0), 0)
-    // คลองหลัก 4×28 + ร่องน้ำ 20×1 ซ้อนกัน 4×1 (x 8..8 ถึง 12) → หักส่วนซ้อน
-    const overlap = Math.max(0, Math.min(8, 12) - Math.max(-12, 8)) * 1
-    const waterArea = 4 * 28 + 20 * 1 - overlap
-    expect(area).toBeCloseTo(farm.size[0] * farm.size[1] - waterArea, 5)
-    for (const c of cells) expect(isWater(farm, (c.x0 + c.x1) / 2, (c.z0 + c.z1) / 2)).toBe(false)
+describe('โซนสวนกลาง (ผังเกมต้นฉบับ)', () => {
+  it('ผู้เล่นเกิดที่ (0, 6) และมีแปลง 12 แปลงตามตำแหน่งต้นฉบับ', () => {
+    expect(farm.spawn.at).toEqual([0, 6])
+    expect(farm.plots).toHaveLength(12)
+    farm.plots.forEach((p, i) => {
+      expect(p.at[0]).toBeCloseTo(-2 - (i % 3) * 1.55, 10)
+      expect(p.at[1]).toBeCloseTo(5.8 - Math.floor(i / 3) * 1.52, 10)
+    })
   })
-  it('จุดเกิดและวัตถุทั้งหมดอยู่บนบกในโซน', () => {
-    expect(isWater(farm, ...farm.spawn.at)).toBe(false)
+  it('ชาวบ้านสามคนของสวนอยู่ตำแหน่งเดิม', () => {
+    const at = Object.fromEntries(farm.objects.map((o) => [o.key, o.at]))
+    expect(at.maprang).toEqual([-6, 0])
+    expect(at.natee).toEqual([1.85, 0.4])
+    expect(at.kheng).toEqual([4.3, -4])
+  })
+  it('จุดเกิด แปลง และชาวบ้านอยู่ในพื้นที่เดินได้', () => {
+    const [sx, sz] = farm.spawn.at
+    expect(isBlocked(farm, sx, sz)).toBe(false)
     for (const p of farm.plots) {
-      expect(isWater(farm, ...p.at)).toBe(false)
-      expect(inBounds(farm, ...p.at)).toBe(true)
+      expect(isBlocked(farm, p.at[0], p.at[1])).toBe(false)
+      expect(inBounds(farm, p.at[0], p.at[1])).toBe(true)
     }
-    for (const o of farm.objects) expect(inBounds(farm, ...o.at)).toBe(true)
+    for (const o of farm.objects) expect(isBlocked(farm, o.at[0], o.at[1])).toBe(false)
     expect(new Set(farm.objects.map((o) => o.key)).size).toBe(farm.objects.length)
+  })
+  it('คลอง ใต้ถุนบ้าน และนอกสวนเดินเข้าไม่ได้ (เหมือนเงื่อนไข St ของต้นฉบับ)', () => {
+    expect(isBlocked(farm, 3, 5)).toBe(true) // คลองข้างท่าน้ำ
+    expect(isBlocked(farm, 1, -9)).toBe(true) // ใต้ถุนบ้านปู่
+    expect(isBlocked(farm, -9.5, 0)).toBe(true) // ดงมะพร้าว
+    expect(isBlocked(farm, 0, 11.5)).toBe(true) // ปลายสวน
+    expect(isBlocked(farm, 4.5, -5)).toBe(false) // ทางเดินไม้หน้าบ้าน
+    expect(isBlocked(farm, -5, -10)).toBe(false) // ทางไปห้องสมุด
   })
 })
 

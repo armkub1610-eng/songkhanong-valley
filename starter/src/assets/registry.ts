@@ -10,6 +10,7 @@ import {
   PLACEHOLDER_FALLBACK,
   type PlaceholderSpec,
 } from '../data/assets'
+import { artModules } from '../art/models'
 
 export type AssetOptions = Record<string, string | number | boolean>
 
@@ -40,10 +41,8 @@ export interface MissingAsset {
 
 // glob แบบ eager: ไฟล์ที่ยังไม่มีจะไม่อยู่ในผลลัพธ์ เมื่อไฟล์เข้ามาใน repo ก็ถูกรวมเองตอน build/dev ครั้งถัดไป
 const globbed = import.meta.glob<AssetModule>(
-  [
-    '../../../models/{flowers,animals,buildings,characters,props,nature}.mjs',
-    '../../../crops/{crops,harvest}.mjs',
-  ],
+  // เฉพาะตัวละคร: ทำใหม่ให้ตรงเกมต้นฉบับแล้ว หมวดอื่นใน models/ crops/ world/ เป็นสไตล์เก่า ห้ามนำเข้า
+  ['../../../models/characters.mjs'],
   { eager: true },
 )
 
@@ -57,6 +56,8 @@ const missing = new Map<string, MissingAsset>()
 const labelCache = new Map<string, THREE.Texture>()
 
 function moduleFor(category: string): AssetModule | undefined {
+  const local = artModules[category]
+  if (local) return local
   const src = ASSET_SOURCE[category]
   return src ? modules.get(src) : undefined
 }
@@ -220,5 +221,5 @@ export function missingAssets(): MissingAsset[] {
 }
 
 export function loadedModules(): string[] {
-  return [...modules.keys()].sort()
+  return [...modules.keys(), ...Object.keys(artModules).map((c) => `art/${c}`)].sort()
 }

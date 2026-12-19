@@ -3,25 +3,8 @@
 
 /** ชื่อไฟล์ (ไม่รวม .mjs) ที่เก็บแต่ละหมวด */
 export const ASSET_SOURCE: Record<string, string> = {
-  flowers: 'models/flowers',
-  animals: 'models/animals',
-  fish: 'models/animals',
-  buildings: 'models/buildings',
-  extensions: 'models/buildings',
+  // หมวดเดียวที่ยังมาจากนอก starter/ — หมวดอื่นลงทะเบียนใน src/art/models/index.ts
   characters: 'models/characters',
-  crops: 'crops/crops',
-  harvest: 'crops/harvest',
-  tools: 'models/props',
-  seeds: 'models/props',
-  supplies: 'models/props',
-  products: 'models/props',
-  ore: 'models/props',
-  gear: 'models/props',
-  furniture: 'models/props',
-  food: 'models/props',
-  cookware: 'models/props',
-  nature: 'models/nature',
-  forage: 'models/nature',
 }
 
 export interface PlaceholderSpec {

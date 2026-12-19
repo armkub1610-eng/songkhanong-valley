@@ -42,3 +42,8 @@ export function isWater(zone: ZoneData, x: number, z: number): boolean {
 export function inBounds(zone: ZoneData, x: number, z: number): boolean {
   return Math.abs(x) <= zone.size[0] / 2 && Math.abs(z) <= zone.size[1] / 2
 }
+
+/** จริงเมื่อจุดอยู่ในกล่องกันชนของโซน (เดินเข้าไม่ได้) */
+export function isBlocked(zone: ZoneData, x: number, z: number): boolean {
+  return (zone.colliders ?? []).some((c) => inside(c, x, z))
+}

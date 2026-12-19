@@ -38,11 +38,32 @@ export interface ZoneExit {
   span: [from: number, to: number]
 }
 
+/** กล่องกันชนที่กำหนดเอง: solid = กันผู้เล่นและกล้อง, block = กันผู้เล่นอย่างเดียว (น้ำ ขอบโซน) */
+export interface ZoneCollider {
+  at: [x: number, z: number]
+  size: [w: number, d: number]
+  height?: number
+  rot?: number
+  kind: 'solid' | 'block'
+}
+
+/** ป้ายลอยที่ไม่ผูกกับวัตถุ (จุดขาย ประตูน้ำ ทางออก) */
+export interface ZoneSign {
+  key: string
+  text: string
+  at: [x: number, z: number]
+  height?: number
+}
+
 export interface ZoneData {
   id: string
   name: string
   size: [w: number, d: number]
   spawn: { at: [x: number, z: number]; facing?: number }
+  /** ชื่อฉากนิ่งที่วาดไว้ทั้งผืน (เช่น 'garden') — เมื่อกำหนด จะไม่สร้างพื้นหญ้าอัตโนมัติ และใช้ colliders แทน */
+  backdrop?: string
+  colliders?: ZoneCollider[]
+  signs?: ZoneSign[]
   /** ร่องน้ำ/คลองในโซน (เดินลงไม่ได้) */
   water: ZoneRect[]
   objects: ZoneObject[]

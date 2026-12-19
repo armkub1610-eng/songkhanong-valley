@@ -1,12 +1,12 @@
 // สร้างฉาก 3D + collider จาก ZoneData (ไม่มีกติกาเกมในไฟล์นี้)
 import * as THREE from 'three'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import * as assets from '../assets/registry'
-import { VISUAL } from '../data/visual'
+import { contactShadow } from '../art/contactShadow'
+import { buildGardenBackdrop, type GardenBackdrop } from '../art/garden/backdrop'
+import { grassTexture } from '../art/grass'
+import { planksTexture } from '../art/textures'
 import type { Physics } from '../physics/physics'
-import { groundCells } from '../world/geometry'
 import type { ZoneData, ZoneObject } from '../world/types'
-import { contactShadowMaterial, grassTexture } from './textures'
 
 export interface ZoneLabel {
   key: string
@@ -20,78 +20,44 @@ export interface ZoneView {
   labels: ZoneLabel[]
   /** วัตถุที่มีท่าทาง (สัตว์/คน) ให้ลูปเรียก animate */
   animated: THREE.Object3D[]
+  /** ชาวบ้านที่หันหน้าตามผู้เล่น */
+  characters: THREE.Object3D[]
+  backdrop: GardenBackdrop | null
   dispose(): void
 }
 
-const GROUND_THICKNESS = 1
+const FLOOR_THICKNESS = 1
 const WALL_HEIGHT = 3
-/** ป้ายของสิ่งสูง (บ้าน/ต้นไม้) ลอยไม่เกินระดับนี้ จะได้อยู่ในจอที่กล้องมุมเฉียง */
-const LABEL_MAX_HEIGHT = 2.4
+/** ความสูงป้ายของเกมต้นฉบับ: เหนือหัวคน 2.23 ม. ป้ายจุดสนใจ 1.32 ม. */
+const LABEL_HEIGHT = { character: 2.23, sign: 1.32, tallMax: 2.4 }
+/** เงาสัมผัสใต้ตัวคนของเกมต้นฉบับ */
+const CHARACTER_SHADOW = { width: 1.72, depth: 1.09, y: 0.032 }
 
 export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics): ZoneView {
   const root = new THREE.Group()
   root.name = `zone:${zone.id}`
   const [w, d] = zone.size
-  const rep = VISUAL.grassTexture.repeat
 
-  // พื้นหญ้า: กล่องย่อยรอบร่องน้ำ รวมเป็น mesh เดียว
-  const parts: THREE.BufferGeometry[] = []
-  for (const c of groundCells(zone)) {
-    const cw = c.x1 - c.x0
-    const cd = c.z1 - c.z0
-    const g = new THREE.BoxGeometry(cw, GROUND_THICKNESS, cd)
-    g.translate((c.x0 + c.x1) / 2, -GROUND_THICKNESS / 2, (c.z0 + c.z1) / 2)
-    const pos = g.attributes.position
-    const uv = g.attributes.uv
-    for (let i = 0; i < pos.count; i++)
-      uv.setXY(i, (pos.getX(i) / w) * rep[0] + pos.getY(i) * 0.3, (pos.getZ(i) / d) * rep[1] + pos.getY(i) * 0.3)
-    parts.push(g)
-    physics.addBox(
-      { x: (c.x0 + c.x1) / 2, y: -GROUND_THICKNESS / 2, z: (c.z0 + c.z1) / 2 },
-      { x: cw / 2, y: GROUND_THICKNESS / 2, z: cd / 2 },
-      0,
-      'solid',
-    )
-  }
+  let backdrop: GardenBackdrop | null = null
   const grass = grassTexture()
-  const ground = new THREE.Mesh(mergeGeometries(parts), new THREE.MeshLambertMaterial({ map: grass }))
-  ground.receiveShadow = true
-  ground.name = 'ground'
-  root.add(ground)
-  parts.forEach((g) => g.dispose())
+  if (zone.backdrop === 'garden') {
+    backdrop = buildGardenBackdrop({ grass, planks: planksTexture() })
+    root.add(backdrop.root)
+  } else if (zone.backdrop) throw new RangeError(`ไม่รู้จักฉากนิ่ง ${zone.backdrop}`)
 
-  // ก้นคลอง (กันมองทะลุใต้ผิวน้ำ)
-  const bed = new THREE.Mesh(
-    new THREE.PlaneGeometry(w + 60, d + 60),
-    new THREE.MeshLambertMaterial({ color: 0x2c6f78 }),
-  )
-  bed.rotation.x = -Math.PI / 2
-  bed.position.y = -GROUND_THICKNESS + 0.02
-  root.add(bed)
-
-  // กันเดินลงน้ำและออกนอกโซน
+  // พื้นเดิน: แผ่นเดียวทั้งโซน ผิวบนอยู่ที่ y = 0
+  physics.addBox({ x: 0, y: -FLOOR_THICKNESS / 2, z: 0 }, { x: w, y: FLOOR_THICKNESS / 2, z: d }, 0, 'solid')
+  for (const c of zone.colliders ?? []) {
+    const h = c.height ?? WALL_HEIGHT
+    physics.addBox({ x: c.at[0], y: h / 2, z: c.at[1] }, { x: c.size[0] / 2, y: h / 2, z: c.size[1] / 2 }, c.rot ?? 0, c.kind)
+  }
   for (const r of zone.water)
-    physics.addBox(
-      { x: r.at[0], y: WALL_HEIGHT / 2 - 0.5, z: r.at[1] },
-      { x: r.size[0] / 2, y: WALL_HEIGHT / 2, z: r.size[1] / 2 },
-      0,
-      'block',
-    )
-  const t = 0.5
-  const walls: [number, number, number, number][] = [
-    [0, -d / 2 - t, w / 2 + 1, t],
-    [0, d / 2 + t, w / 2 + 1, t],
-    [-w / 2 - t, 0, t, d / 2 + 1],
-    [w / 2 + t, 0, t, d / 2 + 1],
-  ]
-  for (const [x, z, hx, hz] of walls)
-    physics.addBox({ x, y: WALL_HEIGHT / 2, z }, { x: hx, y: WALL_HEIGHT / 2, z: hz }, 0, 'block')
+    physics.addBox({ x: r.at[0], y: WALL_HEIGHT / 2, z: r.at[1] }, { x: r.size[0] / 2, y: WALL_HEIGHT / 2, z: r.size[1] / 2 }, 0, 'block')
 
-  const shadowMat = contactShadowMaterial()
-  const shadowGeo = new THREE.PlaneGeometry(1, 1)
   const objects = new Map<string, THREE.Object3D>()
   const labels: ZoneLabel[] = []
   const animated: THREE.Object3D[] = []
+  const characters: THREE.Object3D[] = []
 
   for (const o of zone.objects) {
     const obj = assets.make(o.category, o.id, o.options)
@@ -101,18 +67,22 @@ export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics):
     objects.set(o.key, obj)
     const size = assets.sizeOf(obj)
     if (o.solid) addCollider(physics, o, obj)
-    // เงาสัมผัสใต้วัตถุ (ช่วยตอนปิดเงาระดับต่ำ)
-    const blob = new THREE.Mesh(shadowGeo, shadowMat)
-    blob.rotation.x = -Math.PI / 2
+    const isCharacter = o.category === 'characters'
+    const blob = isCharacter
+      ? contactShadow(CHARACTER_SHADOW.width, CHARACTER_SHADOW.depth)
+      : contactShadow(size.width * 1.35, size.depth * 1.35)
+    blob.position.set(o.at[0], CHARACTER_SHADOW.y, o.at[1])
     blob.rotation.z = -obj.rotation.y
-    blob.scale.set(size.width * 1.35, size.depth * 1.35, 1)
-    blob.position.set(o.at[0], 0.015, o.at[1])
-    blob.renderOrder = 1
     root.add(blob)
-    if (o.label)
-      labels.push({ key: o.key, text: o.label, position: new THREE.Vector3(o.at[0], Math.min(size.height, LABEL_MAX_HEIGHT) + 0.35, o.at[1]) })
-    if (o.category === 'animals' || o.category === 'characters') animated.push(obj)
+    if (o.label) {
+      const y = isCharacter ? LABEL_HEIGHT.character : Math.min(size.height, LABEL_HEIGHT.tallMax) + 0.35
+      labels.push({ key: o.key, text: o.label, position: new THREE.Vector3(o.at[0], y, o.at[1]) })
+    }
+    if (o.category === 'animals' || isCharacter) animated.push(obj)
+    if (isCharacter) characters.push(obj)
   }
+  for (const s of zone.signs ?? [])
+    labels.push({ key: `sign:${s.key}`, text: s.text, position: new THREE.Vector3(s.at[0], s.height ?? LABEL_HEIGHT.sign, s.at[1]) })
 
   scene.add(root)
   return {
@@ -120,14 +90,12 @@ export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics):
     objects,
     labels,
     animated,
+    characters,
+    backdrop,
     dispose() {
       for (const obj of objects.values()) assets.dispose(obj)
-      ground.geometry.dispose()
-      ;(ground.material as THREE.Material).dispose()
+      backdrop?.dispose()
       grass.dispose()
-      shadowGeo.dispose()
-      shadowMat.map?.dispose()
-      shadowMat.dispose()
       root.removeFromParent()
       physics.clear()
     },
@@ -136,9 +104,5 @@ export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics):
 
 function addCollider(physics: Physics, o: ZoneObject, obj: THREE.Object3D) {
   const s = assets.sizeOf(obj)
-  // ของจริงหมวดธรรมชาติชนแค่ลำต้น; กล่องชั่วคราวชนเต็มกล่อง
-  const trunk = o.category === 'nature' && !assets.isPlaceholder(obj) && s.height > 1.5
-  const hx = trunk ? Math.min(0.45, s.width / 2) : s.width / 2
-  const hz = trunk ? Math.min(0.45, s.depth / 2) : s.depth / 2
-  physics.addBox({ x: o.at[0], y: s.height / 2, z: o.at[1] }, { x: hx, y: s.height / 2, z: hz }, o.rot ?? 0, 'solid')
+  physics.addBox({ x: o.at[0], y: s.height / 2, z: o.at[1] }, { x: s.width / 2, y: s.height / 2, z: s.depth / 2 }, o.rot ?? 0, 'solid')
 }

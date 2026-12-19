@@ -1,21 +1,22 @@
-// ตัวเชื่อมทุกระบบ: sim (กติกา) ↔ render ↔ ui
+﻿// ตัวเชื่อมทุกระบบ: sim (กติกา) ↔ render ↔ ui
 import * as THREE from 'three'
 import * as assets from './assets/registry'
 import { createFollowCamera } from './camera/followCamera'
 import { FIXED_DT, PLAYER } from './data/player'
-import { VISUAL, type Quality } from './data/visual'
+import type { Quality } from './data/visual'
 import { createLoop } from './engine/loop'
 import { createEngine } from './engine/renderer'
 import { createInput } from './input/input'
 import { createPhysics } from './physics/physics'
 import { createPlotView, CROP_STAGES, type PlotView } from './render/plotView'
-import { createSky } from './render/sky'
-import { createWater } from './render/water'
+import { createAtmosphere } from './art/atmosphere'
+import { createWater } from './art/water'
 import { buildZone } from './render/zoneView'
+import { tide } from './sim/tide'
 import { createPlot, toggleTilled, toggleWet, type PlotState } from './sim/plot'
 import { createHud } from './ui/hud'
 import { createLabels } from './ui/labels'
-import { getZone, zoneSource } from './world/zones'
+import { getZone } from './world/zones'
 
 export interface GameOptions {
   zone?: string
@@ -32,8 +33,8 @@ export async function createGame(opts: GameOptions = {}) {
   const physics = await createPhysics() // รอ Rapier ก่อนเริ่มลูป
   const zone = getZone(opts.zone ?? 'z01-farm')
 
-  const sky = createSky(scene)
-  const water = createWater(scene, Math.max(...zone.size) + 200)
+  const sky = createAtmosphere(scene)
+  const water = createWater(scene)
   const view = buildZone(zone, scene, physics)
   const labels = createLabels(document.querySelector<HTMLElement>('#labels')!)
   for (const l of view.labels) labels.add(l.key, l.text, l.position)
@@ -213,11 +214,8 @@ export async function createGame(opts: GameOptions = {}) {
       }
 
       follow.update(dt, drawn, physics)
-      sky.update(state.hour, camera.position)
-      sky.sun.target.position.copy(drawn)
-      sky.sun.position.add(drawn)
-      const tide = Math.sin((time * Math.PI * 2) / VISUAL.water.tidePeriodSec)
-      water.update(time, tide)
+      sky.update(state.hour, drawn, camera.position)
+      water.update(time, tide(state.hour))
       renderer.render(scene, camera)
       labels.update(camera, engine.width, engine.height)
       frames++
@@ -241,7 +239,6 @@ export async function createGame(opts: GameOptions = {}) {
     snapshot() {
       return {
         zone: zone.id,
-        zoneSource: zoneSource(zone.id),
         hour: state.hour,
         player: { x: curr.x, y: curr.y, z: curr.z, speed, heading },
         camera: {
