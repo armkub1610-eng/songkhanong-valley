@@ -8,6 +8,11 @@ let sharedMaterial: THREE.MeshBasicMaterial | null = null
 
 function material(): THREE.MeshBasicMaterial {
   if (sharedMaterial) return sharedMaterial
+  if (typeof document === 'undefined') {
+    // ไม่มี canvas (รัน unit test ใน node): ใช้แผ่นสีเรียบแทนลายไล่ระดับ
+    sharedMaterial = new THREE.MeshBasicMaterial({ color: 0x2a1306, transparent: true, opacity: 0.3, depthWrite: false })
+    return sharedMaterial
+  }
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = SIZE
   const ctx = canvas.getContext('2d')!
