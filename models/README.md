@@ -326,7 +326,35 @@ buoy | ทุ่น | —
 
 ## nature
 
-<!-- nature -->
+![Preview](./nature.png)
+เลือก level สำหรับคูน stage สำหรับหญ้า และ season สำหรับไม้ตามฤดู
+```js
+import { nature, dispose } from '../../models/nature.mjs'
+const model = nature('cassia',{level:4})
+scene.add(model)
+// เมื่อเลิกใช้ เรียก dispose(model)
+```
+
+id | ชื่อ | ตัวเลือก
+---|---|---
+cassia | คูน | level = 1, 2, 3, 4, 5
+nipa | ต้นจาก | season = spring, summer, autumn, winter
+mango | มะม่วง | season = spring, summer, autumn, winter
+tamarind | มะขาม | season = spring, summer, autumn, winter
+coconut | มะพร้าว | season = spring, summer, autumn, winter
+banyan | ไทร | season = spring, summer, autumn, winter
+bush | พุ่มไม้ | season = spring, summer, autumn, winter
+grass | หญ้าเลี้ยงสัตว์ | stage = 1, 2, 3
+lotus | กอบัว | season = spring, summer, autumn, winter
+rock | หิน | season = spring, summer, autumn, winter
+shoot | หน่อไม้ | —
+mushroom | เห็ด | —
+berries | ผลไม้ป่า | —
+redherb | สมุนไพรแดง | —
+blueherb | สมุนไพรฟ้า | —
+greenherb | สมุนไพรเขียว | —
+honey | น้ำผึ้ง | —
+nipafruit | ลูกจาก | —
 
 ---
 

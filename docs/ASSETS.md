@@ -380,24 +380,24 @@
 | furniture | drum | กลอง | — | models/props.mjs | เสร็จ |
 | furniture | trophy | ถ้วยรางวัล | — | models/props.mjs | เสร็จ |
 | furniture | buoy | ทุ่น | — | models/props.mjs | เสร็จ |
-| nature | cassia | คูน | level 1–5 | models/nature.mjs | ยังไม่ทำ |
-| nature | nipa | ต้นจาก | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
-| nature | mango | มะม่วง | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
-| nature | tamarind | มะขาม | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
-| nature | coconut | มะพร้าว | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
-| nature | banyan | ไทร | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
-| nature | bush | พุ่มไม้ | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
-| nature | grass | หญ้าเลี้ยงสัตว์ | stage 1–3 | models/nature.mjs | ยังไม่ทำ |
-| nature | lotus | กอบัว | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
-| nature | rock | หิน | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
-| forage | shoot | หน่อไม้ | — | models/nature.mjs | ยังไม่ทำ |
-| forage | mushroom | เห็ด | — | models/nature.mjs | ยังไม่ทำ |
-| forage | berries | ผลไม้ป่า | — | models/nature.mjs | ยังไม่ทำ |
-| forage | redherb | สมุนไพรแดง | — | models/nature.mjs | ยังไม่ทำ |
-| forage | blueherb | สมุนไพรฟ้า | — | models/nature.mjs | ยังไม่ทำ |
-| forage | greenherb | สมุนไพรเขียว | — | models/nature.mjs | ยังไม่ทำ |
-| forage | honey | น้ำผึ้ง | — | models/nature.mjs | ยังไม่ทำ |
-| forage | nipafruit | ลูกจาก | — | models/nature.mjs | ยังไม่ทำ |
+| nature | cassia | คูน | level 1–5 | models/nature.mjs | เสร็จ |
+| nature | nipa | ต้นจาก | spring/summer/autumn/winter | models/nature.mjs | เสร็จ |
+| nature | mango | มะม่วง | spring/summer/autumn/winter | models/nature.mjs | เสร็จ |
+| nature | tamarind | มะขาม | spring/summer/autumn/winter | models/nature.mjs | เสร็จ |
+| nature | coconut | มะพร้าว | spring/summer/autumn/winter | models/nature.mjs | เสร็จ |
+| nature | banyan | ไทร | spring/summer/autumn/winter | models/nature.mjs | เสร็จ |
+| nature | bush | พุ่มไม้ | spring/summer/autumn/winter | models/nature.mjs | เสร็จ |
+| nature | grass | หญ้าเลี้ยงสัตว์ | stage 1–3 | models/nature.mjs | เสร็จ |
+| nature | lotus | กอบัว | spring/summer/autumn/winter | models/nature.mjs | เสร็จ |
+| nature | rock | หิน | spring/summer/autumn/winter | models/nature.mjs | เสร็จ |
+| forage | shoot | หน่อไม้ | — | models/nature.mjs | เสร็จ |
+| forage | mushroom | เห็ด | — | models/nature.mjs | เสร็จ |
+| forage | berries | ผลไม้ป่า | — | models/nature.mjs | เสร็จ |
+| forage | redherb | สมุนไพรแดง | — | models/nature.mjs | เสร็จ |
+| forage | blueherb | สมุนไพรฟ้า | — | models/nature.mjs | เสร็จ |
+| forage | greenherb | สมุนไพรเขียว | — | models/nature.mjs | เสร็จ |
+| forage | honey | น้ำผึ้ง | — | models/nature.mjs | เสร็จ |
+| forage | nipafruit | ลูกจาก | — | models/nature.mjs | เสร็จ |
 | zones | z01-farm | สวนกลาง | 4 ฤดู | world/zones/z01-farm.mjs | ยังไม่ทำ |
 | zones | z02-riverside | ถนนริมน้ำ | 4 ฤดู | world/zones/z02-riverside.mjs | ยังไม่ทำ |
 | zones | z03-market | ตลาดท่าน้ำ | 4 ฤดู | world/zones/z03-market.mjs | ยังไม่ทำ |
