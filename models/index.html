@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="th">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>สมุดสวน • ทรงคนอง Valley</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #f6f1df;
+      color: #17453c;
+      font:
+        16px Arial,
+        sans-serif;
+      margin: 2% auto;
+      width: 94%;
+      max-width: 1200px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 2px solid #244c40;
+      padding: 15px 0;
+    }
+    small {
+      font-weight: bold;
+      letter-spacing: 3px;
+      color: #925127;
+    }
+    h1 {
+      margin: 4px 0;
+      font-size: 26px;
+    }
+    header div {
+      margin-right: auto;
+    }
+    main {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(195px, 45%), 1fr));
+      gap: 12px;
+      margin-top: 15px;
+    }
+    article {
+      background: #fffdf6;
+      border: 1px solid #e2dbc4;
+      border-radius: 18px;
+      text-align: center;
+      padding: 6px 5px 14px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      background: radial-gradient(
+        ellipse 30% 6% at 50% 81%,
+        #76512835,
+        transparent
+      );
+      cursor: grab;
+      touch-action: pan-y;
+    }
+    b {
+      display: block;
+    }
+    select,
+    button,
+    input {
+      font: inherit;
+      border: 1px solid #d4d9c5;
+      border-radius: 8px;
+      background: #f4f6eb;
+      color: inherit;
+      margin: 4px;
+      padding: 5px;
+      max-width: 93%;
+    }
+    button {
+      background: #21584c;
+      color: white;
+      padding: 9px;
+    }
+    label {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+    }
+    em {
+      font: 12px monospace;
+      color: #8a6950;
+      display: block;
+      margin: 4px;
+    }
+    input {
+      width: 36px;
+      height: 28px;
+    }
+  </style>
+  <header>
+    <div>
+      <small>SONGKHANONG VALLEY</small>
+      <h1>สมุดสวน</h1>
+      ลากเพื่อหมุน • ใช้ลูกศร ← →
+    </div>
+    <select aria-label="หมวด" id="category"></select
+    ><button>คืนมุมมอง</button>
+  </header>
+  <main></main>
+  <script src="./gallery.js"></script>
+</html>
