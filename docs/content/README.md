@@ -15,3 +15,7 @@
 | `events.json` | เหตุการณ์สุ่ม 30 เรื่อง (HARVEST_PLAN 12.4) | `[{"id","condition","script":[...],"reward"}]` |
 | `items.json` | คำอธิบายสั้นของพืช ผลผลิต ปลา แร่ อาหาร เครื่องมือ (ไม่เกิน 40 ตัวอักษร) | `{"<itemId>":"คำอธิบาย"}` ใช้ id จาก starter/src/data/items.ts และ crops.ts |
 | `endings.json` | บทส่งท้าย "บ้านของเรา" ของคู่สมรส 6 คน + ฉากประเมิน 3 ปี (ชาวบ้านแต่ละคนพูดถึงผู้เล่น 2 แบบ: ผ่าน/ไม่ผ่าน) | `{"spouse":{"<id>":""},"evaluation":{"<id>":{"pass","fail"}}}` |
+
+
+## ช่อง face
+ใช้ได้ 6 ค่า: `normal` `smile` `shy` `sad` `angry` `surprised` (ดู CAST_AND_TOWN 5.1) บทตอบรับของขวัญต้องใช้สีหน้าตามตารางระดับความชอบ
