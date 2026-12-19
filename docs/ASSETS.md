@@ -1,4 +1,4 @@
-﻿# บัญชีภาพและเสียง • ทรงคนอง Valley
+# บัญชีภาพและเสียง • ทรงคนอง Valley
 
 อิง HARVEST_PLAN สาขา docs/harvest-plan 5343d30 ขอบเขต id ต่อโมดูล ใช้หมวดร่วมกับ id เสมอ รายชื่อปลา อาหาร และสีที่แผนเว้นไว้เป็นข้อเสนอของชุดนี้ ชาวบ้านเดิม 48 รวมร่างคนของหยดฝน แยกภูตออกจากร่างคน และเพิ่มเจ้าของร้านกับหลวงตา รหัสโซนคงตามข้อกำหนดแผนที่
 
@@ -218,12 +218,12 @@
 | extensions | arena | ลานประกวด | — | models/buildings.mjs | เสร็จ |
 | extensions | springpool | บ่อน้ำอุ่น | — | models/buildings.mjs | เสร็จ |
 | extensions | rooftop | ดาดฟ้า | — | models/buildings.mjs | เสร็จ |
-| tools | hoe | จอบ | level 1–5/cursed/6 | models/props.mjs | ยังไม่ทำ |
-| tools | can | บัวรดน้ำ | level 1–5/cursed/6 | models/props.mjs | ยังไม่ทำ |
-| tools | sickle | เคียว | level 1–5/cursed/6 | models/props.mjs | ยังไม่ทำ |
-| tools | axe | ขวาน | level 1–5/cursed/6 | models/props.mjs | ยังไม่ทำ |
-| tools | hammer | ค้อน | level 1–5/cursed/6 | models/props.mjs | ยังไม่ทำ |
-| gear | rod | เบ็ด | level 1–3 | models/props.mjs | ยังไม่ทำ |
+| tools | hoe | จอบ | level 1–5/cursed/6 | starter/src/art/models/tools.ts | เสร็จ |
+| tools | can | บัวรดน้ำ | level 1–5/cursed/6 | starter/src/art/models/tools.ts | เสร็จ |
+| tools | sickle | เคียว | level 1–5/cursed/6 | starter/src/art/models/tools.ts | เสร็จ |
+| tools | axe | ขวาน | level 1–5/cursed/6 | starter/src/art/models/tools.ts | เสร็จ |
+| tools | hammer | ค้อน | level 1–5/cursed/6 | starter/src/art/models/tools.ts | เสร็จ |
+| gear | rod | เบ็ด | level 1–3 (รองรับ 1–6, cursed) | starter/src/art/models/tools.ts | เสร็จ |
 | gear | brush | แปรง | — | models/props.mjs | ยังไม่ทำ |
 | gear | pail | ถังรีดนม | — | models/props.mjs | ยังไม่ทำ |
 | gear | shears | กรรไกร | — | models/props.mjs | ยังไม่ทำ |
@@ -240,28 +240,28 @@
 | gear | pellets | อาหารปลา | — | models/props.mjs | ยังไม่ทำ |
 | gear | disc | จานร่อน | — | models/props.mjs | ยังไม่ทำ |
 | gear | saddle | กระเป๋าอาน | — | models/props.mjs | ยังไม่ทำ |
-| seeds | seedmarigold | ซองดาวเรือง | — | models/props.mjs | ยังไม่ทำ |
-| seeds | seedzinnia | ซองบานชื่น | — | models/props.mjs | ยังไม่ทำ |
-| seeds | seedsunflower | ซองทานตะวัน | — | models/props.mjs | ยังไม่ทำ |
-| seeds | seedbutterflypea | ซองอัญชัน | — | models/props.mjs | ยังไม่ทำ |
-| seeds | seedixora | ซองเข็มแดง | — | models/props.mjs | ยังไม่ทำ |
-| seeds | seedradish | ซองหัวไชเท้า | — | models/props.mjs | ยังไม่ทำ |
-| seeds | seedmorningglory | ซองผักบุ้ง | — | models/props.mjs | ยังไม่ทำ |
-| seeds | seedcucumber | ซองแตงกวา | — | models/props.mjs | ยังไม่ทำ |
-| seeds | seedcabbage | ซองกะหล่ำปลี | — | models/props.mjs | ยังไม่ทำ |
-| seeds | seedstrawberry | ซองสตรอว์เบอร์รี | — | models/props.mjs | ยังไม่ทำ |
-| seeds | seedchili | ซองพริก | — | models/props.mjs | ยังไม่ทำ |
-| seeds | seedtomato | ซองมะเขือเทศ | — | models/props.mjs | ยังไม่ทำ |
-| seeds | seedcorn | ซองข้าวโพด | — | models/props.mjs | ยังไม่ทำ |
-| seeds | seedwatermelon | ซองแตงโม | — | models/props.mjs | ยังไม่ทำ |
-| seeds | seedpumpkin | ซองฟักทอง | — | models/props.mjs | ยังไม่ทำ |
-| seeds | seedeggplant | ซองมะเขือม่วง | — | models/props.mjs | ยังไม่ทำ |
-| seeds | seedlemongrass | ซองตะไคร้ | — | models/props.mjs | ยังไม่ทำ |
-| seeds | seedcarrot | ซองแครอท | — | models/props.mjs | ยังไม่ทำ |
-| seeds | seedyam | ซองมันเทศ | — | models/props.mjs | ยังไม่ทำ |
-| seeds | seedspinach | ซองผักโขม | — | models/props.mjs | ยังไม่ทำ |
-| seeds | seedfodder | ซองหญ้าเลี้ยงสัตว์ | — | models/props.mjs | ยังไม่ทำ |
-| seeds | seedkumquat | ซองส้มจี๊ด | — | models/props.mjs | ยังไม่ทำ |
+| seeds | seedmarigold | ซองดาวเรือง | — | starter/src/art/models/items.ts | เสร็จ |
+| seeds | seedzinnia | ซองบานชื่น | — | starter/src/art/models/items.ts | เสร็จ |
+| seeds | seedsunflower | ซองทานตะวัน | — | starter/src/art/models/items.ts | เสร็จ |
+| seeds | seedbutterflypea | ซองอัญชัน | — | starter/src/art/models/items.ts | เสร็จ |
+| seeds | seedixora | ซองเข็มแดง | — | starter/src/art/models/items.ts | เสร็จ |
+| seeds | seedradish | ซองหัวไชเท้า | — | starter/src/art/models/items.ts | เสร็จ |
+| seeds | seedmorningglory | ซองผักบุ้ง | — | starter/src/art/models/items.ts | เสร็จ |
+| seeds | seedcucumber | ซองแตงกวา | — | starter/src/art/models/items.ts | เสร็จ |
+| seeds | seedcabbage | ซองกะหล่ำปลี | — | starter/src/art/models/items.ts | เสร็จ |
+| seeds | seedstrawberry | ซองสตรอว์เบอร์รี | — | starter/src/art/models/items.ts | เสร็จ |
+| seeds | seedchili | ซองพริก | — | starter/src/art/models/items.ts | เสร็จ |
+| seeds | seedtomato | ซองมะเขือเทศ | — | starter/src/art/models/items.ts | เสร็จ |
+| seeds | seedcorn | ซองข้าวโพด | — | starter/src/art/models/items.ts | เสร็จ |
+| seeds | seedwatermelon | ซองแตงโม | — | starter/src/art/models/items.ts | เสร็จ |
+| seeds | seedpumpkin | ซองฟักทอง | — | starter/src/art/models/items.ts | เสร็จ |
+| seeds | seedeggplant | ซองมะเขือม่วง | — | starter/src/art/models/items.ts | เสร็จ |
+| seeds | seedlemongrass | ซองตะไคร้ | — | starter/src/art/models/items.ts | เสร็จ |
+| seeds | seedcarrot | ซองแครอท | — | starter/src/art/models/items.ts | เสร็จ |
+| seeds | seedyam | ซองมันเทศ | — | starter/src/art/models/items.ts | เสร็จ |
+| seeds | seedspinach | ซองผักโขม | — | starter/src/art/models/items.ts | เสร็จ |
+| seeds | seedfodder | ซองหญ้าเลี้ยงสัตว์ | — | starter/src/art/models/items.ts | เสร็จ |
+| seeds | seedkumquat | ซองส้มจี๊ด | — | starter/src/art/models/items.ts | เสร็จ |
 | products | egg | ไข่ | normal/good/excellent/gold | models/props.mjs | ยังไม่ทำ |
 | products | milk | นม | normal/good/excellent/gold | models/props.mjs | ยังไม่ทำ |
 | products | wool | ขนแกะ | normal/good/excellent/gold | models/props.mjs | ยังไม่ทำ |

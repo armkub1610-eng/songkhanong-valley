@@ -119,6 +119,9 @@ export function animateLegacy(root: THREE.Object3D, clip: string, t: number): vo
   }
 }
 
+/** เวลาที่ของเด้งขึ้นเหนือหัวในท่าชูโชว์ (วินาที) — จังหวะค้างและหายเป็นของฝั่งระบบเกม */
+export const SHOW_RISE_SECONDS = 0.15
+
 /** ระยะเวลาหนึ่งจังหวะใช้เครื่องมือของเกมต้นฉบับ (วินาที) */
 export const TOOL_SWING_SECONDS = 0.58
 
@@ -127,7 +130,8 @@ export const TOOL_SWING_SECONDS = 0.58
  * t = วินาทีนับจากเริ่มท่า; ท่าที่เป็นจังหวะเดียว (hoe can sickle axe hammer hold) จบที่ TOOL_SWING_SECONDS
  *   hoe ไถ: ยกสองมือแล้วสับลง · can รดน้ำ: ยื่นแขนเอียงบัว · sickle เกี่ยว: กวาดแขนในแนวราบ
  *   axe ฟัน: เงื้อสูงกว่าจอบ · hammer ทุบ: เงื้อเหนือหัวแล้วทุบ · hold หว่าน/ยื่นของ: ยื่นมือก้มตัว
- *   fish ตกปลา: เหวี่ยงคันเบ็ดแล้วถือค้าง · carry ชูของเหนือหัว (ค้าง ใช้ร่วมกับ walk ได้โดยเรียกหลังท่าเดิน)
+ *   fish ตกปลา: เหวี่ยงคันเบ็ดแล้วถือค้าง · carry ชูของเหนือหัว (ค้าง) · show ชูโชว์ของชิ้นใหม่ (ของเด้งขึ้น 150 ms แล้วเหมือน carry)
+ *   carry/show ไม่แตะขา: เรียก animate ด้วย 'walk' ก่อนแล้วเรียกซ้ำด้วย 'show' ไม่ได้ (ท่อนบนจะถูกรีเซ็ต) — ใช้ poseUpperBody() แทน
  */
 function poseTool(root: THREE.Object3D, rig: CharacterRig, clip: string, t: number): void {
   const u = Math.min(1, Math.max(0, t / TOOL_SWING_SECONDS)) // 0 → 1 ตลอดจังหวะ
@@ -144,6 +148,15 @@ function poseTool(root: THREE.Object3D, rig: CharacterRig, clip: string, t: numb
     const asset = held.userData.asset as { category: string; id: string } | undefined
     if (asset?.category === 'tools' && asset.id === 'can') held.rotation.z = 0.16 - (clip === 'can' ? beat * 1.1 : 0)
   }
+  // ชูโชว์ของชิ้นใหม่เหนือหัว (HARVEST_PLAN 3.0): ของเด้งขึ้นใน 150 ms แล้วค้าง ท่าแขนเหมือน carry เดินต่อได้
+  if (clip === 'show')
+    for (const child of root.children)
+      if (child.userData.carried) {
+        const rise = Math.min(1, t / SHOW_RISE_SECONDS)
+        const pop = 1 + 0.7 * Math.sin(Math.PI * rise) * (1 - rise) // เด้งเกินนิดแล้วนิ่ง
+        child.scale.setScalar(Math.max(0.001, rise * pop))
+        child.rotation.y = (child.userData.carriedYaw ?? 0) + (1 - rise) * -1.2
+      }
   switch (clip) {
     case 'hoe':
       both(-windUp(3.3) * 2.1)
@@ -178,6 +191,7 @@ function poseTool(root: THREE.Object3D, rig: CharacterRig, clip: string, t: numb
       root.rotation.x += cast >= 1 ? -0.06 : (1 - eased) * -0.18
       break
     }
+    case 'show':
     case 'carry':
       rig.arms.forEach((arm, i) => {
         // แขนสั้นกว่าหัว: กางออกข้างให้เห็นมือประคองของข้างหัว
@@ -186,6 +200,17 @@ function poseTool(root: THREE.Object3D, rig: CharacterRig, clip: string, t: numb
       })
       break
   }
+}
+
+/**
+ * ทับเฉพาะท่อนบน (แขนและของในมือ) ด้วยท่า carry/show หลังจากเล่นท่าเดิน/วิ่งแล้ว — ให้ตัวละครเดินต่อได้ระหว่างชูโชว์
+ * เรียกหลัง animate(ตัวละคร, 'walk' | 'run' | 'idle', เวลา) ในเฟรมเดียวกัน; t = วินาทีนับจากเริ่มชู
+ */
+export function poseUpperBodyLegacy(root: THREE.Object3D, clip: 'carry' | 'show', t: number): boolean {
+  const rig = root.userData.legacyRig as CharacterRig | undefined
+  if (root.userData.kind !== 'character' || !rig) return false
+  poseTool(root, rig, clip, t)
+  return true
 }
 
 /** ให้ตัวละครแบบต้นฉบับถือของ (ตำแหน่งบัวรดน้ำตามต้นฉบับ) — คืน false ถ้าไม่ใช่ร่างแบบต้นฉบับ */
@@ -213,9 +238,19 @@ export function carryLegacy(character: THREE.Object3D, item: THREE.Object3D): bo
   // วางของให้แตะยอดหัว/หมวกพอดี (ตัวละครหัวโตแขนสั้น ยกของสูงกว่านี้จะดูลอย)
   character.updateWorldMatrix(true, true)
   const top = new THREE.Box3().setFromObject(character).max.y - character.getWorldPosition(new THREE.Vector3()).y
-  character.add(item)
-  item.position.set(0, top / character.scale.y + 0.01, 0.05)
+  // ของที่จุดกำเนิดไม่ได้อยู่ที่ฐาน (เครื่องมือ จุดกำเนิดที่จุดจับ) ให้ยกขึ้นจนก้นของแตะยอดหัว
+  item.position.set(0, 0, 0)
   item.rotation.set(0, 0, 0)
+  item.updateWorldMatrix(false, true)
+  const drop = Math.max(0, -new THREE.Box3().setFromObject(item).min.y)
+  character.add(item)
+  item.position.set(0, top / character.scale.y + 0.01 + drop, 0.05)
+  // ของมีด้าม: หันด้านข้างของใบ/คมเข้าหากล้อง (กล้องเกมอยู่หน้าหรือหลังตัวละคร) ให้เห็นรูปทรงเต็ม ไม่ใช่สันบาง
+  const asset = item.userData.asset as { category: string; id: string } | undefined
+  const handled = (asset?.category === 'tools' && asset.id !== 'can') || (asset?.category === 'gear' && asset.id === 'rod')
+  item.userData.carriedYaw = handled ? Math.PI / 2 : 0
+  item.rotation.y = item.userData.carriedYaw
+  item.userData.carried = true
   return true
 }
 
