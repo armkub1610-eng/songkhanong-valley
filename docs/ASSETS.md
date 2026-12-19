@@ -4,15 +4,15 @@
 
 | หมวด | id | ชื่อไทย | ตัวเลือก | ไฟล์ | สถานะ |
 |---|---|---|---|---|---|
-| flowers | marigold | ดาวเรือง | stage=ripe/seedling/young/growing | models/flowers.mjs | เสร็จ |
-| flowers | zinnia | บานชื่น | stage=ripe/seedling/young/growing | models/flowers.mjs | เสร็จ |
-| flowers | sunflower | ทานตะวัน | stage=ripe/seedling/young/growing | models/flowers.mjs | เสร็จ |
-| flowers | butterflypea | อัญชัน | stage=ripe/seedling/young/growing | models/flowers.mjs | เสร็จ |
-| flowers | ixora | เข็มแดง | stage=ripe/seedling/young/growing | models/flowers.mjs | เสร็จ |
-| flowers | radish | หัวไชเท้า | stage=ripe/seedling/young/growing | models/flowers.mjs | เสร็จ |
+| flowers | marigold | ดาวเรือง | stage=ripe/seedling/young/growing/spent | models/flowers.mjs | เสร็จ |
+| flowers | zinnia | บานชื่น | stage=ripe/seedling/young/growing/spent | models/flowers.mjs | เสร็จ |
+| flowers | sunflower | ทานตะวัน | stage=ripe/seedling/young/growing/spent | models/flowers.mjs | เสร็จ |
+| flowers | butterflypea | อัญชัน | stage=ripe/seedling/young/growing/spent | models/flowers.mjs | เสร็จ |
+| flowers | ixora | เข็มแดง | stage=ripe/seedling/young/growing/spent | models/flowers.mjs | เสร็จ |
+| flowers | radish | หัวไชเท้า | stage=ripe/seedling/young/growing/spent | models/flowers.mjs | เสร็จ |
 | flowers | morningglory | ผักบุ้ง | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
 | flowers | cucumber | แตงกวา | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
-| flowers | cabbage | กะหล่ำปลี | stage=ripe/seedling/young/growing | models/flowers.mjs | เสร็จ |
+| flowers | cabbage | กะหล่ำปลี | stage=ripe/seedling/young/growing/spent | models/flowers.mjs | เสร็จ |
 | flowers | strawberry | สตรอว์เบอร์รี | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
 | flowers | chili | พริก | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
 | flowers | tomato | มะเขือเทศ | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
@@ -21,9 +21,9 @@
 | flowers | pumpkin | ฟักทอง | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
 | flowers | eggplant | มะเขือม่วง | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
 | flowers | lemongrass | ตะไคร้ | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
-| flowers | carrot | แครอท | stage=ripe/seedling/young/growing | models/flowers.mjs | เสร็จ |
+| flowers | carrot | แครอท | stage=ripe/seedling/young/growing/spent | models/flowers.mjs | เสร็จ |
 | flowers | yam | มันเทศ | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
-| flowers | spinach | ผักโขม | stage=ripe/seedling/young/growing | models/flowers.mjs | เสร็จ |
+| flowers | spinach | ผักโขม | stage=ripe/seedling/young/growing/spent | models/flowers.mjs | เสร็จ |
 | flowers | fodder | หญ้าเลี้ยงสัตว์ | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
 | flowers | kumquat | ส้มจี๊ด | stage=ripe/seedling/young/growing/regrowth | models/flowers.mjs | เสร็จ |
 | animals | hen | ไก่ | color | models/animals.mjs | เสร็จ |
@@ -94,33 +94,33 @@
 | crops | yam | มันเทศ | ต้นฉบับแกลเลอรี | crops/crops.mjs | เสร็จ |
 | crops | grapes | องุ่น | ต้นฉบับแกลเลอรี | crops/crops.mjs | เสร็จ |
 | crops | apple | แอปเปิล | ต้นฉบับแกลเลอรี | crops/crops.mjs | เสร็จ |
-| harvest | turnip | หัวผักกาด | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
-| harvest | potato | มันฝรั่ง | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
-| harvest | cabbage | กะหล่ำปลี | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
-| harvest | strawberry | สตรอว์เบอร์รี | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
-| harvest | tomato | มะเขือเทศ | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
-| harvest | corn | ข้าวโพด | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
-| harvest | pineapple | สับปะรด | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
-| harvest | pumpkin | ฟักทอง | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
-| harvest | eggplant | มะเขือม่วง | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
-| harvest | yam | มันเทศ | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
-| harvest | grapes | องุ่น | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
-| harvest | apple | แอปเปิล | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
-| harvest | marigold | ดาวเรือง | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
-| harvest | zinnia | บานชื่น | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
-| harvest | sunflower | ทานตะวัน | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
-| harvest | butterflypea | อัญชัน | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
-| harvest | ixora | เข็มแดง | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
-| harvest | radish | หัวไชเท้า | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
-| harvest | morningglory | ผักบุ้ง | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
-| harvest | cucumber | แตงกวา | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
-| harvest | chili | พริก | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
-| harvest | watermelon | แตงโม | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
-| harvest | lemongrass | ตะไคร้ | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
-| harvest | carrot | แครอท | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
-| harvest | spinach | ผักโขม | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
-| harvest | fodder | หญ้าเลี้ยงสัตว์ | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
-| harvest | kumquat | ส้มจี๊ด | โมเดลถือในมือ ≤300 | crops/harvest.mjs | ยังไม่ทำ |
+| harvest | turnip | หัวผักกาด | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
+| harvest | potato | มันฝรั่ง | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
+| harvest | cabbage | กะหล่ำปลี | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
+| harvest | strawberry | สตรอว์เบอร์รี | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
+| harvest | tomato | มะเขือเทศ | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
+| harvest | corn | ข้าวโพด | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
+| harvest | pineapple | สับปะรด | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
+| harvest | pumpkin | ฟักทอง | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
+| harvest | eggplant | มะเขือม่วง | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
+| harvest | yam | มันเทศ | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
+| harvest | grapes | องุ่น | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
+| harvest | apple | แอปเปิล | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
+| harvest | marigold | ดาวเรือง | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
+| harvest | zinnia | บานชื่น | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
+| harvest | sunflower | ทานตะวัน | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
+| harvest | butterflypea | อัญชัน | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
+| harvest | ixora | เข็มแดง | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
+| harvest | radish | หัวไชเท้า | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
+| harvest | morningglory | ผักบุ้ง | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
+| harvest | cucumber | แตงกวา | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
+| harvest | chili | พริก | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
+| harvest | watermelon | แตงโม | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
+| harvest | lemongrass | ตะไคร้ | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
+| harvest | carrot | แครอท | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
+| harvest | spinach | ผักโขม | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
+| harvest | fodder | หญ้าเลี้ยงสัตว์ | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
+| harvest | kumquat | ส้มจี๊ด | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
 | fish | tilapia | ปลานิล | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
 | fish | carp | ปลาไน | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |
 | fish | catla | ปลากระโห้ | color / ทั่วไป | models/animals.mjs | ยังไม่ทำ |

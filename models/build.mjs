@@ -3,6 +3,7 @@ import { readdirSync } from "node:fs";
 const files = readdirSync(".").filter((x) =>
   /^(flowers|animals|buildings|props|nature|characters)\.mjs$/.test(x),
 );
+files.push("../crops/harvest.mjs");
 if (!files.length) throw Error("Missing categories");
 await build({
   stdin: {
@@ -12,7 +13,7 @@ await build({
         .map((x, i) => "import * as m" + i + ' from "./' + x + '"')
         .join("\n") +
       '\nimport {show} from "./viewer.mjs";show({' +
-      files.map((x, i) => x.split(".")[0] + ":m" + i).join(",") +
+      files.map((x, i) => x.split("/").pop().split(".")[0] + ":m" + i).join(",") +
       "})",
   },
   bundle: true,
