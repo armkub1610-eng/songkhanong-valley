@@ -48,7 +48,42 @@ kumquat | ส้มจี๊ด | stage = ripe, seedling, young, growing, regrow
 
 ## animals
 
-<!-- animals -->
+![Preview](./animals.png)
+ปรับ color ได้ทุกตัว ท่า idle, walk, eat, sleep มีข้อต่อ head และขา หาง ครีบหรือแขนตามชนิด
+```js
+import { animal, dispose, animate } from '../../models/animals.mjs'
+const model = animal('sheep',{stage:'shorn'})
+scene.add(model)
+// ในลูปแต่ละเฟรม ใช้เวลาเป็นวินาที
+animate(model, 'walk', elapsedSeconds)
+// เมื่อเลิกใช้ เรียก dispose(model)
+```
+
+id | ชื่อ | ตัวเลือก
+---|---|---
+hen | ไก่ | —
+chick | ลูกเจี๊ยบ | —
+cow | วัว | —
+calf | ลูกวัว | —
+sheep | แกะ | stage = wool, shorn
+lamb | ลูกแกะ | —
+horse | ลมใต้ | —
+foal | ลูกม้า | —
+dog | ข้าวตัง | —
+barb | ปลาตะเพียน | —
+seabass | ปลากะพง | —
+snakehead | ปลาช่อน | —
+koi | ปลาคาร์ป | —
+catfish | ปลาดุก | —
+gourami | ปลากระดี่ | —
+rain | หยดฝน | —
+leaf | ใบอ่อน | —
+stem | สายบัว | —
+pod | ฝักบัว | —
+pollen | เกสร | —
+mist | หมอกเช้า | —
+root | รากแก้ว | —
+turtle | เต่าเฒ่า | —
 
 ---
 
