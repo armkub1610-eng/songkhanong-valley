@@ -2,7 +2,7 @@
 // เมล็ดเป็น "ของ" ในมือ ไม่ใช่เครื่องมือ — หว่านด้วยการกดใช้ขณะถือเมล็ด
 import type { Season } from '../data/calendar'
 import { CROP } from '../data/crops'
-import { TOOL_NAME } from '../data/farm'
+import { FIELD, TOOL_NAME } from '../data/farm'
 import type { ToolId } from '../data/hud'
 import { canSow, clearPlot, harvestPlot, isRipe } from './crops'
 import type { Debris, PlotState } from './plot'
@@ -10,8 +10,8 @@ import type { Debris, PlotState } from './plot'
 export type PlotNeed = ToolId | 'sow'
 
 /** เครื่องมือที่ใช้เก็บเศษซากแต่ละชนิด */
-export const DEBRIS_TOOL: Record<Debris, ToolId> = { weed: 'sickle', stone: 'hammer', twig: 'axe' }
-export const DEBRIS_NAME: Record<Debris, string> = { weed: 'วัชพืช', stone: 'หินเล็ก', twig: 'กิ่งไม้' }
+export const DEBRIS_TOOL: Record<Debris, ToolId> = { weed: 'sickle', stone: 'hammer', twig: 'axe', stump: 'axe', boulder: 'hammer' }
+export const DEBRIS_NAME: Record<Debris, string> = { weed: 'วัชพืช', stone: 'หินเล็ก', twig: 'กิ่งไม้', stump: 'ตอไม้', boulder: 'ก้อนหินใหญ่' }
 
 /** สิ่งที่ช่องนี้ต้องการตอนนี้ (null = รอโต ทำอะไรไม่ได้) */
 export function plotNeed(p: PlotState): PlotNeed | null {
@@ -31,6 +31,8 @@ export interface ToolResult {
   message: string
   /** ของที่เก็บได้ 1 หน่วย (ผลผลิต ดอกไม้ หรือไม้จากกิ่งไม้) */
   item?: string
+  /** จำนวนของที่ได้ (ไม่ระบุ = 1) */
+  itemCount?: number
   /** หญ้าแห้งที่ได้ (ตัดหญ้าเลี้ยงสัตว์) */
   hay?: number
 }
@@ -42,7 +44,11 @@ export function useToolOnPlot(p: PlotState, tool: ToolId, saltNow = 0): ToolResu
   if (need !== tool) return { plot: p, ok: false, message: needHint(need) }
   if (p.debris) {
     const debris = p.debris
-    return { plot: { ...p, debris: null }, ok: true, message: `เก็บ${DEBRIS_NAME[debris]}แล้ว`, item: debris === 'twig' ? 'wood' : undefined }
+    // ตอไม้/ก้อนหินใหญ่ต้องฟันหรือทุบหลายครั้ง
+    const left = (p.debrisHp ?? 1) - 1
+    if (left > 0) return { plot: { ...p, debrisHp: left }, ok: true, message: `${DEBRIS_NAME[debris]}ยังไม่แตก (อีก ${left} ครั้ง)` }
+    const { debrisHp: _hp, ...rest } = p
+    return { plot: { ...rest, debris: null }, ok: true, message: `เก็บ${DEBRIS_NAME[debris]}แล้ว`, item: debris === 'twig' || debris === 'stump' ? 'wood' : undefined, itemCount: debris === 'stump' ? FIELD.stumpWood : 1 }
   }
   switch (tool) {
     case 'hoe':

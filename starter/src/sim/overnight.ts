@@ -23,9 +23,9 @@ export interface MorningReport {
 }
 
 /** จบวันนี้แล้วเริ่มเช้าวันใหม่ตามผลการนอน/หมดสติ (wake) */
-export function nextMorning(state: GameState, wake: Wake): { state: GameState; report: MorningReport } {
+export function nextMorning(state: GameState, wake: Wake, forcedToday: Weather | null = null): { state: GameState; report: MorningReport } {
   const today = state.clock.dayIndex
-  const todayWeather = weatherOn(state.weatherSeed, today)
+  const todayWeather = forcedToday ?? weatherOn(state.weatherSeed, today) // forcedToday = อากาศที่บังคับไว้ (ดีบัก)
   const tomorrow = today + 1
   const weather = weatherOn(state.weatherSeed, tomorrow)
   const grown: string[] = []

@@ -45,7 +45,7 @@ const zone: ZoneData = {
   plaza: [-4.5, -4.5],
   markers: [
     { key: 'sell', label: 'กล่องส่งของ', at: [1.4, -4.5], action: 'ship' },
-    { key: 'door:gatehut', label: 'กระท่อมลุงเข่ง', at: [3.0, -3.8], action: 'enter', building: 'gatehut' },
+    { key: 'door:gatehut', label: 'กระท่อมลุงเข่ง', at: [2.5, -3.75], action: 'enter', building: 'gatehut' },
     { key: 'home', label: 'บ้าน · นอน', at: [3.5, -5.5], action: 'sleep' },
     { key: 'sluice', label: 'ประตูน้ำ', at: [4.7, -3.35], action: 'gate' },
     { key: 'chest', label: 'หีบเครื่องมือ', at: [1.9, -6.6], action: 'chest' },

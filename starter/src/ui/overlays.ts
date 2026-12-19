@@ -3,8 +3,16 @@ import { CONTROLS } from '../data/controls'
 import { el } from './icons'
 
 // ---------- กล่องบทสนทนา ----------
+export interface DialogueLook {
+  face?: string
+  portrait?: string
+  heart?: string
+}
 export interface Dialogue {
-  open(name: string, role: string, lines: string[]): void
+  /** look: รูปหน้า (URL จาก registry) สีหน้า และสีหัวใจของคู่จีบ — เปลี่ยนตามบรรทัดได้ด้วย setFace */
+  /** lineLooks: สีหน้า/รูปหน้าของแต่ละบรรทัด (ตามช่อง face ของบท) — ไม่ระบุใช้ look เดียวทั้งกล่อง */
+  open(name: string, role: string, lines: string[], look?: DialogueLook, lineLooks?: DialogueLook[]): void
+  setFace(look: DialogueLook): void
   /** แตะ: ถ้าตัวหนังสือยังไหลอยู่ให้แสดงครบ ไม่งั้นไปบรรทัดถัดไป/ปิด — คืน true ถ้ากล่องยังเปิดอยู่ */
   advance(): boolean
   close(): void
@@ -19,16 +27,35 @@ export function createDialogue(root: HTMLElement, onClose: () => void): Dialogue
   const role = el('small', { testid: 'dialogue-role' })
   const text = el('p', { testid: 'dialogue-text' })
   const more = el('span', { className: 'hud-dialogue-more', textContent: '▾' })
-  const box = el('div', { className: 'hud-dialogue', testid: 'dialogue' }, [el('div', {}, [name, role]), text, more])
+  const face = el('img', { className: 'hud-dialogue-face', alt: '', testid: 'dialogue-face' })
+  face.hidden = true
+  const heart = el('span', { className: 'hud-dialogue-heart', testid: 'dialogue-heart' })
+  const box = el('div', { className: 'hud-dialogue', testid: 'dialogue' }, [face, el('div', {}, [name, role, heart]), text, more])
+  const setLook = (look: DialogueLook = {}) => {
+    box.dataset.face = look.face ?? 'normal'
+    if (look.portrait) {
+      if (face.getAttribute('src') !== look.portrait) face.src = look.portrait
+      face.hidden = false
+    } else face.hidden = true
+    box.dataset.portrait = look.portrait ? '1' : '0'
+    heart.dataset.heart = look.heart ?? ''
+    heart.textContent = look.heart ? '♥' : ''
+  }
   box.setAttribute('role', 'dialog')
   box.setAttribute('aria-live', 'polite')
   box.hidden = true
   root.append(box)
   let lines: string[] = []
+  let looks: DialogueLook[] = []
+  let baseLook: DialogueLook | undefined
   let index = 0
   let shown = 0
   const d: Dialogue = {
-    open(n, r, l) {
+    setFace: setLook,
+    open(n, r, l, look, perLine) {
+      looks = perLine ?? []
+      baseLook = look
+      setLook(looks[0] ?? look)
       name.textContent = n
       role.textContent = r
       lines = l
@@ -52,6 +79,7 @@ export function createDialogue(root: HTMLElement, onClose: () => void): Dialogue
         return false
       }
       text.textContent = ''
+      setLook(looks[index] ?? baseLook) // รูปหน้าเปลี่ยนตามบรรทัด
       return true
     },
     close() {
@@ -90,6 +118,19 @@ export function createPanel(root: HTMLElement, onChange: (open: boolean) => void
   backdrop.hidden = true
   root.append(backdrop)
   let pushed = false
+  // แผ่นอาจเปิดขึ้นมาใต้นิ้วที่ยังกดปุ่ม HUD อยู่: click ที่ตามมาตอนยกนิ้วต้องไม่ไปโดนปุ่มในแผ่น
+  // → รับ click ได้หลังมีการแตะใหม่บนแผ่นเท่านั้น (detail 0 = กดจากคีย์บอร์ด/โปรแกรมอ่านจอ ผ่านได้)
+  let armed = false
+  backdrop.addEventListener('pointerdown', () => (armed = true), true)
+  backdrop.addEventListener(
+    'click',
+    (e) => {
+      if (armed || e.detail === 0) return
+      e.stopPropagation()
+      e.preventDefault()
+    },
+    true,
+  )
   const p: Panel = {
     open(t, build, sheet = false) {
       backdrop.dataset.sheet = sheet ? '1' : '0'
@@ -98,6 +139,7 @@ export function createPanel(root: HTMLElement, onChange: (open: boolean) => void
       build(body)
       if (backdrop.hidden) {
         backdrop.hidden = false
+        armed = false
         // ปุ่มย้อนกลับของ Android ปิดเมนู ไม่ออกจากเกม
         history.pushState({ panel: true }, '')
         pushed = true

@@ -57,4 +57,11 @@ export function lineCount(villagerId: string): number {
   return (v && firstLine(v) ? 1 : 0) + (e ? e.general.length + e.rain.length + e.work.length : 0)
 }
 
+/** เลือกหนึ่งบรรทัดจากชุดบทที่เตรียมไว้ (เช่น บทจีบตามฤดู×หัวใจจาก docs/content): คงที่ทั้งวัน ไม่ซ้ำกับเมื่อวาน — ไม่มีให้เลือกคืน null */
+export function pickFrom<T extends { text: string }>(lines: T[], villagerId: string, dayIndex: number, seed: number, lastLine?: string): T | null {
+  const choices = lines.filter((l) => l.text && l.text !== lastLine)
+  if (!choices.length) return null
+  return choices[createRng(hashSeed('content', seed, villagerId, dayIndex)).int(choices.length)]
+}
+
 export const allVillagerIds = (): string[] => VILLAGERS.map((v) => v.id)

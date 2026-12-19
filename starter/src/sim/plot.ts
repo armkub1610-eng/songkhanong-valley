@@ -1,5 +1,5 @@
 // สถานะช่องดินหนึ่งช่อง (HARVEST_PLAN 6.2): รก → โล่ง → ไถ → หว่าน → รด → โต → สุก → (เก็บซ้ำ)
-export type Debris = 'weed' | 'stone' | 'twig'
+export type Debris = 'weed' | 'stone' | 'twig' | 'stump' | 'boulder'
 
 export interface PlotState {
   id: string
@@ -20,6 +20,8 @@ export interface PlotState {
   saltDays?: number
   /** เศษซากที่ต้องเก็บก่อนไถ (ช่องที่ยังรก) */
   debris?: Debris | null
+  /** จำนวนครั้งที่ต้องฟัน/ทุบอีก (ตอไม้ ก้อนหินใหญ่) — ไม่มี = ครั้งเดียวหมด */
+  debrisHp?: number
 }
 
 export const createPlot = (

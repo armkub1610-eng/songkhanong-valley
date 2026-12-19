@@ -56,6 +56,9 @@ export function validateSave(raw: unknown): SaveV3 {
     for (const [id, t] of Object.entries(s.talk))
       if (isObj(t) && typeof t.day === 'number' && typeof t.line === 'string') talk[id] = { day: t.day, line: t.line }
   s.talk = talk
+  const gifted: Record<string, number> = {}
+  if (isObj(s.gifted)) for (const [id, d] of Object.entries(s.gifted)) if (typeof d === 'number') gifted[id] = d
+  s.gifted = gifted
   const inv = s.inventory
   if (!isObj(inv) || !(String(inv.size) in BAG_SIZES)) throw new SaveError('เซฟเสียหาย: กระเป๋า')
   if (!Array.isArray(inv.tools) || !Array.isArray(inv.items) || !Array.isArray(inv.basket)) throw new SaveError('เซฟเสียหาย: ช่องกระเป๋า')

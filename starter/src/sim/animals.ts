@@ -1,0 +1,269 @@
+// วงจรสัตว์เลี้ยง (HARVEST_PLAN 7) — ฟังก์ชันล้วน ไม่แก้ค่าที่รับเข้ามา
+import { ANIMAL_HEALTH, ANIMAL_HEART, BREEDING, HOUSE_CAPACITY, POND, RESALE, SPECIES, type AnimalKind, type Grade, type House, type Product } from '../data/animals'
+import type { Weather } from '../data/weather'
+import { isWet } from './weather'
+
+export interface Animal {
+  id: string
+  kind: AnimalKind
+  name: string
+  /** อายุที่โตแล้ว (วัน) */
+  age: number
+  heart: number
+  fed: boolean
+  petted: boolean
+  brushed: boolean
+  outside: boolean
+  hungryDays: number
+  /** ป่วยมากี่วัน (0 = แข็งแรง) */
+  sickDays: number
+  /** อยู่ที่คอกรักษาจนถึงเช้าวันนี้ (dayIndex) */
+  awayUntil: number | null
+  /** วันที่สะสมก่อนออกผลผลิต และผลผลิตพร้อมเก็บหรือยัง */
+  productDays: number
+  ready: boolean
+  /** ตั้งท้องมากี่วัน (null = ไม่ท้อง) */
+  pregnant: number | null
+  /** เคยชนะประกวด (เยี่ยม → ทอง) */
+  champion: boolean
+}
+
+export interface Ranch {
+  animals: Animal[]
+  /** ระดับต่อเติม 1–2 */
+  level: { coop: number; barn: number }
+  /** ไข่ในตู้ฟัก: ฟักมากี่วัน */
+  incubator: number[]
+  /** ตัวนับสำหรับ id ใหม่ */
+  nextId: number
+  dog: { heart: number; played: boolean }
+  pond: { fish: number; fed: boolean; eventSeen: boolean }
+}
+
+export const createRanch = (): Ranch => ({
+  animals: [],
+  level: { coop: 1, barn: 1 },
+  incubator: [],
+  nextId: 1,
+  dog: { heart: 0, played: false },
+  pond: { fish: 0, fed: false, eventSeen: false },
+})
+
+const clampHeart = (v: number) => Math.round(Math.min(ANIMAL_HEART.max, Math.max(0, v)) * 10) / 10
+const adultAge = (kind: AnimalKind) => SPECIES[kind].growDays.reduce((a, b) => a + b, 0)
+export const isAdult = (a: Animal): boolean => a.age >= adultAge(a.kind)
+export const isAway = (a: Animal): boolean => a.awayUntil !== null
+
+/** ระยะ: 0 = เด็ก, 1 = วัยรุ่น (วัว/แกะ), ตัวสุดท้าย = โตเต็มวัย */
+export function growthStage(a: Animal): number {
+  let left = a.age
+  let i = 0
+  for (const d of SPECIES[a.kind].growDays) {
+    if (left < d) return i
+    left -= d
+    i++
+  }
+  return i
+}
+
+export const capacity = (r: Ranch, house: House): number => HOUSE_CAPACITY[house][(house === 'stable' ? 1 : r.level[house]) - 1]
+/** ที่ที่ใช้ไปแล้ว: ตัวที่อยู่คอกรักษา ไข่ในตู้ฟัก และลูกในท้องก็จองที่ไว้ */
+export const occupancy = (r: Ranch, house: House): number =>
+  r.animals.filter((a) => SPECIES[a.kind].house === house).length +
+  (house === 'coop' ? r.incubator.length : r.animals.filter((a) => SPECIES[a.kind].house === house && a.pregnant !== null).length)
+export const hasRoom = (r: Ranch, kind: AnimalKind): boolean => occupancy(r, SPECIES[kind].house) < capacity(r, SPECIES[kind].house)
+
+export function grade(a: Animal): Grade {
+  if (a.heart >= ANIMAL_HEART.excellent) return a.champion ? 'gold' : 'excellent'
+  return a.heart >= ANIMAL_HEART.good ? 'good' : 'normal'
+}
+/** id ของผลผลิตในบัญชีของ: เกรดธรรมดา = "milk", อื่น ๆ = "milk-good"; ไข่มีแค่ egg กับ egg-gold */
+export function productItem(p: Product, g: Grade): string {
+  if (g === 'normal' || (p === 'egg' && g !== 'gold')) return p
+  return `${p}-${g}`
+}
+
+function newborn(r: Ranch, kind: AnimalKind, heart: number, age: number, name?: string): Ranch {
+  const id = `a${r.nextId}`
+  const a: Animal = {
+    id,
+    kind,
+    name: name ?? `${SPECIES[kind].name} ${r.nextId}`,
+    age,
+    heart,
+    fed: false,
+    petted: false,
+    brushed: false,
+    outside: false,
+    hungryDays: 0,
+    sickDays: 0,
+    awayUntil: null,
+    productDays: 0,
+    ready: false,
+    pregnant: null,
+    champion: false,
+  }
+  return { ...r, nextId: r.nextId + 1, animals: [...r.animals, a] }
+}
+
+export type BuyAnimal = { ok: true; ranch: Ranch; money: number } | { ok: false; error: 'money' | 'room' | 'not-sold' }
+/** ซื้อจากบัวผัน/เดช: ได้ตัวโตเต็มวัย วันที่ซื้อผู้ขายให้อาหารมาแล้ว */
+export function buyAnimal(r: Ranch, kind: AnimalKind, money: number, name?: string): BuyAnimal {
+  const price = SPECIES[kind].price
+  if (price === undefined) return { ok: false, error: 'not-sold' }
+  if (!hasRoom(r, kind)) return { ok: false, error: 'room' }
+  if (money < price) return { ok: false, error: 'money' }
+  const next = newborn(r, kind, ANIMAL_HEART.bought, adultAge(kind), name)
+  next.animals[next.animals.length - 1].fed = true
+  return { ok: true, ranch: next, money: money - price }
+}
+/** บัวผันฝากลูกม้า "ลมใต้" */
+export const adoptHorse = (r: Ranch): Ranch => (r.animals.some((a) => a.kind === 'horse') ? r : newborn(r, 'horse', ANIMAL_HEART.bought, 0, 'ลมใต้'))
+
+export function resalePrice(a: Animal): number {
+  const base = SPECIES[a.kind].price
+  if (base === undefined) return 0
+  return Math.round(base * (RESALE.atZero + (RESALE.atMax - RESALE.atZero) * (a.heart / ANIMAL_HEART.max)))
+}
+/** ขายคืน: ตัวที่ท้อง ป่วย หรืออยู่คอกรักษาขายไม่ได้ */
+export function sellAnimal(r: Ranch, id: string): { ranch: Ranch; paid: number } | null {
+  const a = r.animals.find((x) => x.id === id)
+  if (!a || SPECIES[a.kind].price === undefined || a.pregnant !== null || a.sickDays > 0 || isAway(a)) return null
+  return { ranch: { ...r, animals: r.animals.filter((x) => x !== a) }, paid: resalePrice(a) }
+}
+
+const patch = (r: Ranch, id: string, f: (a: Animal) => Animal): Ranch => ({ ...r, animals: r.animals.map((a) => (a.id === id && !isAway(a) ? f(a) : a)) })
+export const petAnimal = (r: Ranch, id: string): Ranch => patch(r, id, (a) => (a.petted ? a : { ...a, petted: true, heart: clampHeart(a.heart + ANIMAL_HEART.pet) }))
+export const brushAnimal = (r: Ranch, id: string): Ranch =>
+  patch(r, id, (a) => (a.brushed || a.kind === 'hen' ? a : { ...a, brushed: true, heart: clampHeart(a.heart + ANIMAL_HEART.brush) }))
+export const winContest = (r: Ranch, id: string): Ranch => patch(r, id, (a) => ({ ...a, champion: true, heart: clampHeart(a.heart + ANIMAL_HEART.contestWin) }))
+export const setOutside = (r: Ranch, house: House, outside: boolean): Ranch => ({
+  ...r,
+  animals: r.animals.map((a) => (SPECIES[a.kind].house === house && !isAway(a) ? { ...a, outside } : a)),
+})
+
+/** ใส่อาหารในราง: ให้ตัวที่ยังไม่ได้กินตามลำดับจนอาหารหมด — คืนจำนวนที่ใช้ไป */
+export function feedHouse(r: Ranch, house: House, stock: number): { ranch: Ranch; used: number } {
+  let used = 0
+  const animals = r.animals.map((a) => {
+    if (SPECIES[a.kind].house !== house || a.fed || isAway(a) || used >= stock) return a
+    used++
+    return { ...a, fed: true }
+  })
+  return { ranch: used ? { ...r, animals } : r, used }
+}
+
+export const cure = (r: Ranch, id: string): Ranch => patch(r, id, (a) => ({ ...a, sickDays: 0, hungryDays: 0 }))
+
+/** เก็บผลผลิตของตัวนี้ (ไข่ / รีดนม / ตัดขน) */
+export function collect(r: Ranch, id: string): { ranch: Ranch; item: string } | null {
+  const a = r.animals.find((x) => x.id === id)
+  const p = a && SPECIES[a.kind].product
+  if (!a || !p || !a.ready || isAway(a)) return null
+  return { ranch: patch(r, id, (x) => ({ ...x, ready: false, productDays: 0 })), item: productItem(p, grade(a)) }
+}
+
+/** วางไข่ในตู้ฟัก (ต้องมีที่ในเล้า) */
+export const incubate = (r: Ranch): Ranch | null => (hasRoom(r, 'hen') ? { ...r, incubator: [...r.incubator, 0] } : null)
+/** ยาบำรุงแม่พันธุ์: วัว/แกะโตเต็มวัย แข็งแรง ยังไม่ท้อง และมีที่ให้ลูก */
+export function breed(r: Ranch, id: string): Ranch | null {
+  const a = r.animals.find((x) => x.id === id)
+  if (!a || (a.kind !== 'cow' && a.kind !== 'sheep') || !isAdult(a) || a.sickDays > 0 || a.pregnant !== null || isAway(a) || !hasRoom(r, a.kind)) return null
+  return patch(r, id, (x) => ({ ...x, pregnant: 0 }))
+}
+
+export interface AnimalNight {
+  /** id ของตัวที่เกิดเหตุการณ์ */
+  born: string[]
+  grown: string[]
+  sick: string[]
+  /** ถูกรับไปรักษา / กลับมาแล้ว / ตาย (โหมดยาก) / ม้าถูกเอาคืน */
+  taken: string[]
+  returned: string[]
+  died: string[]
+  horseReturned: boolean
+  pondEvent: boolean
+}
+
+/** ข้ามคืน: today = อากาศของวันที่เพิ่งจบ, tomorrow = dayIndex ของเช้าวันใหม่ */
+export function ranchOvernight(r: Ranch, ctx: { weather: Weather; tomorrow: number; hard?: boolean }): { ranch: Ranch; night: AnimalNight } {
+  const night: AnimalNight = { born: [], grown: [], sick: [], taken: [], returned: [], died: [], horseReturned: false, pondEvent: false }
+  const wet = isWet(ctx.weather)
+  const animals: Animal[] = []
+  const births: AnimalKind[] = []
+  for (const before of r.animals) {
+    const a: Animal = { ...before, fed: false, petted: false, brushed: false }
+    if (a.awayUntil !== null) {
+      if (ctx.tomorrow >= a.awayUntil) {
+        // กลับจากคอกรักษา: หายแล้ว กินอิ่มมาแล้ว หัวใจลด
+        Object.assign(a, { awayUntil: null, sickDays: 0, hungryDays: 0, outside: false, heart: clampHeart(a.heart + ANIMAL_HEART.afterVet) })
+        night.returned.push(a.id)
+      }
+      animals.push(a)
+      continue
+    }
+    // ปล่อยกินหญ้าในทุ่งวันที่ไม่มีฝน = อิ่มโดยไม่ต้องให้อาหาร
+    const ate = before.fed || (a.outside && !wet)
+    a.hungryDays = ate ? 0 : a.hungryDays + 1
+    if (!ate) a.heart = clampHeart(a.heart + ANIMAL_HEART.hungry)
+    if (a.outside) a.heart = clampHeart(a.heart + (wet ? ANIMAL_HEART.rainedOn : ANIMAL_HEART.sunshine))
+
+    if (a.kind === 'horse' && a.hungryDays >= ANIMAL_HEALTH.horseTakenBack) {
+      night.horseReturned = true
+      continue
+    }
+    if (a.sickDays > 0) a.sickDays++
+    else if ((a.outside && wet) || a.hungryDays >= ANIMAL_HEALTH.hungryDays) {
+      a.sickDays = 1
+      night.sick.push(a.id)
+    }
+    if (a.sickDays > ANIMAL_HEALTH.sickLimit) {
+      if (ctx.hard) {
+        night.died.push(a.id)
+        continue
+      }
+      a.awayUntil = ctx.tomorrow + ANIMAL_HEALTH.vetDays
+      a.outside = false
+      night.taken.push(a.id)
+      animals.push(a)
+      continue
+    }
+    // โต ออกผลผลิต และท้อง เดินต่อเฉพาะวันที่อิ่มและไม่ป่วย (ผลผลิตที่พร้อมเก็บอยู่แล้วไม่หาย)
+    if (ate && a.sickDays === 0) {
+      const wasAdult = isAdult(a)
+      if (!wasAdult) {
+        a.age++
+        if (isAdult(a)) night.grown.push(a.id)
+      } else if (SPECIES[a.kind].product && !a.ready) {
+        a.productDays++
+        a.ready = a.productDays >= SPECIES[a.kind].every!
+      }
+      if (a.pregnant !== null && ++a.pregnant >= BREEDING.pregnantDays) {
+        a.pregnant = null
+        births.push(a.kind)
+      }
+    }
+    animals.push(a)
+  }
+  let next: Ranch = { ...r, animals }
+  const eggs = r.incubator.map((d) => d + 1)
+  next.incubator = eggs.filter((d) => d < BREEDING.incubateDays)
+  for (let i = next.incubator.length; i < eggs.length; i++) births.push('hen')
+  for (const kind of births) {
+    night.born.push(`a${next.nextId}`)
+    next = newborn(next, kind, ANIMAL_HEART.born, 0)
+    next.animals[next.animals.length - 1].fed = false
+  }
+  next.dog = { ...r.dog, played: false }
+  const p = r.pond
+  const grow = p.fed && p.fish >= POND.minBreed ? Math.ceil(p.fish / POND.perNewFish) : 0
+  const fish = Math.max(p.fish, Math.min(POND.max, p.fish + grow))
+  night.pondEvent = !p.eventSeen && fish >= POND.event
+  next.pond = { fish, fed: false, eventSeen: p.eventSeen || night.pondEvent }
+  return { ranch: next, night }
+}
+
+/** เล่นบอล/อุ้มข้าวตังวันละครั้ง */
+export const playWithDog = (r: Ranch): Ranch => (r.dog.played ? r : { ...r, dog: { played: true, heart: clampHeart(r.dog.heart + ANIMAL_HEART.pet) } })
+export const addFish = (r: Ranch): Ranch => ({ ...r, pond: { ...r.pond, fish: Math.min(POND.max, r.pond.fish + 1) } })
+export const feedFish = (r: Ranch): Ranch => ({ ...r, pond: { ...r.pond, fed: true } })
