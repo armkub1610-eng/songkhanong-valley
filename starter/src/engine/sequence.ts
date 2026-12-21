@@ -16,6 +16,28 @@ export interface Sequence {
   update(dt: number): void
 }
 
+/** กดระหว่างลำดับกำลังเดิน: จำการกดล่าสุดไว้ แล้วทำทันทีที่ลำดับจบ (ไม่ทิ้งการกด) */
+export interface TapQueue {
+  run(fn: () => void): void
+  /** เรียกทุกเฟรมหลังเดินลำดับ */
+  flush(): void
+}
+export function createTapQueue(busy: () => boolean): TapQueue {
+  let next: (() => void) | null = null
+  return {
+    run(fn) {
+      if (busy()) next = fn
+      else fn()
+    },
+    flush() {
+      if (!next || busy()) return
+      const fn = next
+      next = null
+      fn()
+    },
+  }
+}
+
 export function createSequence(): Sequence {
   let steps: Step[] = []
   let t = -1 // −1 = ขั้นแรกยังไม่เริ่ม

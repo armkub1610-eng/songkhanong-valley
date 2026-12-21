@@ -70,6 +70,7 @@ export type EntryCheck = { ok: true } | { ok: false; reason: string }
 /** กติกาเข้าอาคาร: ร้าน/ที่สาธารณะตามเวลาเปิด (ป้ายบอกเวลา), บ้านคน 08–20 ถ้าเจ้าของอยู่ */
 export function canEnter(b: BuildingDef, dayIndex: number, minute: number, weather: Weather): EntryCheck {
   const hour = (minute % 1440) / 60
+  if (b.always) return { ok: true }
   if (b.kind === 'home') {
     const owner = VILLAGER[b.residents[0]]
     const w = owner && whereIs(owner, dayIndex, minute, weather)
@@ -86,8 +87,10 @@ export function canEnter(b: BuildingDef, dayIndex: number, minute: number, weath
 const DAY = ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา']
 /** ข้อความป้ายหน้าประตู: เวลาเปิดและวันหยุด */
 export function buildingSign(b: BuildingDef): string {
-  if (b.open === undefined || b.close === undefined) return `${b.name} · เปิดตลอด`
   const pad = (h: number) => `${String(h).padStart(2, '0')}:00`
+  // บ้านคนไม่ได้เปิดตลอด: บอกเวลาเยี่ยมให้ตรงกับ canEnter
+  if (b.kind === 'home' && !b.always) return `${b.name} · เยี่ยมได้ ${pad(ROUTINE.visitFrom)}–${pad(ROUTINE.visitTo)} เมื่อเจ้าของอยู่`
+  if (b.open === undefined || b.close === undefined) return `${b.name} · เปิดตลอด`
   const closed = b.closedDays.length ? ` · หยุด ${b.closedDays.map((d) => DAY[d]).join(', ')}` : ''
   const season = b.onlySeason ? ' · เฉพาะฤดูร้อน' : ''
   return `${b.name} เปิด ${pad(b.open)}–${pad(b.close)}${closed}${season}`

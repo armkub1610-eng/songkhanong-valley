@@ -177,11 +177,15 @@ export function createPanel(root: HTMLElement, onChange: (open: boolean) => void
     open(t, build, sheet = false, look = '') {
       backdrop.dataset.look = look
       backdrop.dataset.sheet = sheet ? '1' : '0'
+      // วาดแผ่นเดิมซ้ำ (เช่นแตะช่องในกระเป๋า) ต้องอยู่ตำแหน่งเลื่อนเดิม; เปิดแผ่นใหม่เริ่มบนสุด
+      const top = !backdrop.hidden && title.textContent === t ? card.scrollTop : 0
       title.textContent = t
       body.replaceChildren()
       build(body)
-      if (backdrop.hidden) {
-        backdrop.hidden = false
+      const fresh = backdrop.hidden
+      backdrop.hidden = false
+      card.scrollTop = top
+      if (fresh) {
         armed = false
         // ปุ่มย้อนกลับของ Android ปิดเมนู ไม่ออกจากเกม
         history.pushState({ panel: true }, '')

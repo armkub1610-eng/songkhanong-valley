@@ -324,3 +324,7 @@ html, body {
 .zone-banner[hidden] { display: none; }
 .zone-banner[data-still='1'] { animation: none; }
 @keyframes zone-banner { 0% { transform: translate(-50%, -160%); opacity: 0; } 14%, 86% { transform: translate(-50%, 0); opacity: 1; } 100% { transform: translate(-50%, 0); opacity: 0; } }
+/* แถบมิตรภาพของชาวบ้านที่ไม่ใช่คู่จีบ */
+.friend-bar { display: inline-block; vertical-align: middle; width: 72px; height: 10px; border: 2px solid #6b4423; background: #e9d6ad; }
+.friend-bar i { display: block; height: 100%; background: #b98a4a; }
+.people-card .friend-bar { display: block; margin-top: 3px; }

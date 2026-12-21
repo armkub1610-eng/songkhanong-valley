@@ -41,7 +41,7 @@ import { SOUND } from './data/sound'
 import { TEXT_SPEED_NAME, type TextSpeed } from './data/voices'
 import { createSound } from './ui/sound'
 import { fullscreenButton } from './ui/fullscreen'
-import { backButton, createTitle, renderCalendar, renderFacts, renderItemGrid, renderMenu, renderPeople, renderPerson, type PersonInfo } from './ui/screens'
+import { closenessMark, backButton, createTitle, renderCalendar, renderFacts, renderItemGrid, renderMenu, renderPeople, renderPerson, type PersonInfo } from './ui/screens'
 import { renderCards, renderReel, type Card } from './ui/gather'
 import { renderPicks, renderRecipes, togglePick, type Pick } from './ui/kitchen'
 import { actionRow, ageText, animalStatus, heartText, renderAnimals } from './ui/ranch'
@@ -110,13 +110,12 @@ import { arrivalPoint, exitAt, standPoints, zoneKeyOf } from './world/travel'
 import type { ZoneData, ZoneExit, ZoneMarker } from './world/types'
 import { getZone, zoneSource, useFlatFarm } from './world/zones'
 import { BUMP, DOOR_KIND, REFILL_SECONDS, TRANSITION, ZONE_BANNER, type DoorKind } from './data/transition'
-import { createSequence, type Step } from './engine/sequence'
+import { createTapQueue, createSequence, type Step } from './engine/sequence'
 import { LIGHT } from './data/light'
 import { LOOK_V3 } from './data/look'
 import { SEASON_NAME, WEEKDAY_FULL } from './data/calendar'
 import { VILLAGERS } from './data/town'
-import { maxPoints } from './sim/friendship'
-import { FRIENDSHIP } from './data/gifts'
+import { closeness, heartOf } from './sim/friendship'
 import { cleanName, DOG_NAME_DEFAULT, farmTitle, type Profile } from './sim/profile'
 import { completion } from './sim/summary'
 import { createNaming } from './ui/naming'
@@ -698,6 +697,7 @@ export async function createGame(opts: GameOptions = {}) {
   const modal = () => !!title || dialogue.isOpen() || panel.isOpen()
   /** กำลังเปลี่ยนโซน/เข้าประตู: ปุ่มไม่ทำงาน เวลาในเกมหยุด */
   const seq = createSequence()
+  const taps = createTapQueue(() => seq.busy())
   const curtain = createCurtain()
   /** ทิศที่ตัวละครเดินเองระหว่างเปลี่ยนฉาก */
   let walkDir: [number, number] | null = null
@@ -745,8 +745,7 @@ export async function createGame(opts: GameOptions = {}) {
       portrait: flat ?? p?.url,
       fullBody: p ? !p.bust : false,
       voice: def.id,
-      // คนทั่วไปคะแนนเต็ม 100: เทียบเป็นสเกลเดียวกับคู่จีบก่อนเลือกสี
-      heart: heartColor((state.hearts[def.id] ?? 0) * (def.candidate ? 1 : FRIENDSHIP.maxCandidate / FRIENDSHIP.max)),
+      heart: heartOf(state.hearts, def.id),
     }
   }
   let emote: { bubble: Bubble; t: number; group: THREE.Group; obj: THREE.Object3D } | null = null
@@ -1800,7 +1799,7 @@ export async function createGame(opts: GameOptions = {}) {
         const locked = () => hud.toast('ซื้อกระเป๋าใบใหญ่ขึ้นได้ที่ร้านของชำ')
         const toolKids = (t: string | null): (Node | string)[] =>
           t ? [pic(toolThumb(t)), el('small', { textContent: TOOLS.find((x) => x.id === t)?.label ?? t })] : [el('small', { textContent: 'ว่าง' })]
-        const tools = el('div', { className: 'hud-panel-row' })
+        const tools = el('div', { className: 'bag-grid' })
         tools.append(slot('bag-tool-hand', toolKids(inv().handTool), { hand: true }, () => openBag(null)))
         inv().tools.forEach((t, i) =>
           tools.append(slot(`bag-tool-${i}`, toolKids(t), { selected: pick?.row === 'tool' && pick.slot === i }, () => openBag(t ? { row: 'tool', slot: i } : null))),
@@ -1808,7 +1807,7 @@ export async function createGame(opts: GameOptions = {}) {
         for (let i = inv().tools.length; i < BAG_SIZES.large.tools; i++) tools.append(slot(`bag-lock-tool-${i}`, [el('small', { textContent: 'ล็อก' })], { locked: true }, locked))
         const itemKids = (st: Stack | null): (Node | string)[] =>
           st ? [pic(thumbs.get(...assetOf(st.id))), el('small', { textContent: `×${st.id === BASKET.id ? basketCount(inv()) : st.count}` })] : [el('small', { textContent: 'ว่าง' })]
-        const items = el('div', { className: 'hud-panel-row' })
+        const items = el('div', { className: 'bag-grid' })
         items.append(slot('bag-item-hand', itemKids(inv().handItem), { hand: true }, () => openBag(null)))
         inv().items.forEach((st, i) =>
           items.append(slot(`bag-item-${i}`, itemKids(st), { selected: pick?.row === 'item' && pick.slot === i }, () => openBag(st ? { row: 'item', slot: i } : null))),
@@ -1827,7 +1826,7 @@ export async function createGame(opts: GameOptions = {}) {
             setInventory(pick.row === 'tool' ? holdTool(inv(), pick.slot) : holdItem(inv(), pick.slot))
             openBag(null)
           })
-          const row = el('div', { className: 'hud-panel-row' }, [el('span', { textContent: detail, testid: 'bag-detail' }), hold])
+          const row = el('div', { className: 'hud-panel-row bag-actions' }, [el('span', { textContent: detail, testid: 'bag-detail' }), hold])
           if (pick.row === 'item') {
             const drop = el('button', { type: 'button', textContent: 'วางลงพื้น', testid: 'bag-act-drop' })
             drop.addEventListener('click', () => {
@@ -2463,8 +2462,9 @@ export async function createGame(opts: GameOptions = {}) {
       name: def.name,
       role: def.role,
       met: !!talked || state.gifted[def.id] !== undefined || points > 0,
-      heart: def.candidate ? heartColor(points) : undefined,
+      heart: heartOf(state.hearts, def.id),
       points,
+      friendship: closeness(state.hearts, def.id),
       place: whereIs(def, today, state.clock.minute, weatherToday()).place,
       talkedToday: talked?.day === today,
       giftedToday: state.gifted[def.id] === today,
@@ -2495,7 +2495,7 @@ export async function createGame(opts: GameOptions = {}) {
     })
   }
   /** สมุดข้อมูลฟาร์ม 5 หน้า (ลูกศรซ้าย-ขวา): สวน · ของที่ส่ง · ปลา · หัวใจ · พืชในไร่ */
-  const FARM_PAGES = ['สวนของเรา', 'ของที่ส่งขาย', 'ปลาที่จับได้', 'หัวใจชาวบ้าน', 'พืชในไร่']
+  const FARM_PAGES = ['สวนของเรา', 'ของที่ส่งขาย', 'ปลาที่จับได้', 'ความสนิทกับชาวบ้าน', 'พืชในไร่']
   const openFarm = (page = 0) => {
     const plots = [...state.plots.values()]
     const growing = new Map<string, { n: number; ripe: number }>()
@@ -2547,11 +2547,11 @@ export async function createGame(opts: GameOptions = {}) {
       if (page === 1) return renderItemGrid(body, Object.entries(state.shipping.shipped).map(([id, n]) => ({ icon: thumbs.get(...assetOf(id)), name: itemName(id), note: `ส่งแล้ว ${n} ชิ้น` })), 'ยังไม่เคยส่งของ')
       if (page === 2) return renderItemGrid(body, FISH.filter((f) => state.gather.fish[f.id]).map((f) => ({ icon: thumbs.get('fish', f.id), name: f.name, note: `จับได้ ${state.gather.fish[f.id].count} ตัว` })), 'ยังจับปลาไม่ได้')
       if (page === 3) {
-        const known = VILLAGERS.filter((v) => state.talk[v.id]).sort((a, b) => (state.hearts[b.id] ?? 0) / maxPoints(b.id) - (state.hearts[a.id] ?? 0) / maxPoints(a.id))
+        const known = VILLAGERS.filter((v) => state.talk[v.id]).sort((a, b) => closeness(state.hearts, b.id) - closeness(state.hearts, a.id))
         if (!known.length) return body.append(el('p', { textContent: 'ยังไม่ได้คุยกับใคร' }))
         const facts = el('div', { className: 'farm-facts' })
         body.append(facts)
-        return renderFacts(facts, known.map((v) => ({ icon: pixelFace(v.id) ?? portraitFor(v.id, 'normal')?.url ?? iconUrl('person'), label: v.name, value: `♥ ${Math.round(((state.hearts[v.id] ?? 0) / maxPoints(v.id)) * 100)}%` })))
+        return renderFacts(facts, known.map((v) => ({ icon: pixelFace(v.id) ?? portraitFor(v.id, 'normal')?.url ?? iconUrl('person'), label: v.name, value: closenessMark({ heart: heartOf(state.hearts, v.id), friendship: closeness(state.hearts, v.id) }), testid: `friend-${v.id}` })))
       }
       renderFacts(body, [{ icon: iconUrl('rain'), label: 'ช่องที่ยังต้องรดน้ำ', value: `${dry} ช่อง`, testid: 'farm-dry' }])
       renderItemGrid(
@@ -2913,6 +2913,8 @@ export async function createGame(opts: GameOptions = {}) {
   const guard = <A extends unknown[]>(fn: (...a: A) => void) => (...a: A) => {
     if (!seq.busy()) fn(...a)
   }
+  /** กระเป๋า แผนที่ เมนู: แตะระหว่างฉากไม่ว่าง (เดินผ่านประตู เปลี่ยนโซน) จำไว้แล้วเปิดทันทีที่ว่าง */
+  const queued = (fn: () => void) => () => taps.run(fn)
   const hud = createHud(
     hudRoot,
     {
@@ -2934,9 +2936,9 @@ export async function createGame(opts: GameOptions = {}) {
       },
       onItemNext: guard(nextItem),
       onItemPick: (i) => pickItemSlot(itemWheel[i]),
-      onBag: guard(openBag),
-      onMap: guard(() => openMap()),
-      onMenu: guard(openMenu),
+      onBag: queued(() => !modal() && openBag()),
+      onMap: queued(() => !modal() && openMap()),
+      onMenu: queued(() => !modal() && openMenu()),
       onClockHold: guard(() => !modal() && openFarm()),
       onHour: setHour,
       onQuality: setQuality,
@@ -2956,9 +2958,9 @@ export async function createGame(opts: GameOptions = {}) {
     toolNext: guard(nextTool),
     toolSelect: guard((i: number) => TOOLS[i] && setTool(TOOLS[i].id)),
     itemNext: guard(nextItem),
-    openBag: guard(() => (panel.isOpen() ? panel.close() : openBag())),
-    openMap: guard(() => (panel.isOpen() ? panel.close() : openMap())),
-    openMenu: guard(() => (modal() ? cancel() : openMenu())),
+    openBag: queued(() => (panel.isOpen() ? panel.close() : openBag())),
+    openMap: queued(() => (panel.isOpen() ? panel.close() : openMap())),
+    openMenu: queued(() => (modal() ? cancel() : openMenu())),
     orbit: (dx, dy) => {
       counts.orbit++
       follow.rotate(-dx * CONTROLS.orbitPerPx, dy * CONTROLS.orbitPerPx)
@@ -3199,6 +3201,7 @@ export async function createGame(opts: GameOptions = {}) {
       actorTint.copy(sky.sun.color).multiplyScalar(sky.sun.intensity / LIGHT.sunMax).lerp(WHITE, 0.45).multiplyScalar(0.35 + 0.65 * Math.min(1, sky.hemi.intensity / (LIGHT.hemiBase + LIGHT.hemiRange)))
       updateActors(!!zone.look, follow.yaw, actorTint)
       seq.update(dt)
+      taps.flush()
       refreshStatus()
       sky.update(hour(), camera.position)
       sky.sun.target.position.copy(drawn)
