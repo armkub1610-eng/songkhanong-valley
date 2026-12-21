@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img" aria-label="ทรงคนอง Valley">
+  <!-- โลโก้ของเกมเราเอง: ป้ายไม้ทรงรีแขวนเชือก ตัวหนังสือขาวขอบเข้ม ประดับช่อดอกคูนและใบไม้ -->
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e0a45c"/>
+      <stop offset="1" stop-color="#b9743a"/>
+    </linearGradient>
+    <clipPath id="oval"><ellipse cx="320" cy="160" rx="286" ry="112"/></clipPath>
+  </defs>
+  <path d="M150 20 L190 78 M490 20 L450 78" stroke="#8a5a2c" stroke-width="9" stroke-linecap="round"/>
+  <ellipse cx="320" cy="172" rx="300" ry="122" fill="#5a3418" opacity="0.35"/>
+  <ellipse cx="320" cy="160" rx="300" ry="124" fill="#6e4220"/>
+  <ellipse cx="320" cy="160" rx="286" ry="112" fill="url(#wood)"/>
+  <g clip-path="url(#oval)" stroke="#9a6030" stroke-width="3" fill="none" opacity="0.7">
+    <path d="M20 96 C180 84 420 108 620 92"/>
+    <path d="M20 140 C200 128 400 152 620 136"/>
+    <path d="M20 186 C160 176 440 198 620 182"/>
+    <path d="M20 230 C220 220 420 240 620 226"/>
+    <ellipse cx="128" cy="160" rx="16" ry="8"/>
+    <ellipse cx="520" cy="206" rx="13" ry="6"/>
+  </g>
+  <ellipse cx="320" cy="160" rx="270" ry="98" fill="none" stroke="#f6d9a2" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/>
+  <g font-family="'Mali','Sarabun','Noto Sans Thai','Leelawadee UI',sans-serif" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#4a2a12" stroke-linejoin="round" fill="#fffaf0">
+    <text x="320" y="158" font-size="84" stroke-width="16">ทรงคนอง</text>
+    <text x="320" y="228" font-size="54" stroke-width="12" fill="#ffe27a" letter-spacing="4">Valley</text>
+  </g>
+  <g>
+    <path d="M70 92 q-26 -30 -6 -56 q28 14 26 48 z" fill="#5cb536" stroke="#3a7d22" stroke-width="4"/>
+    <path d="M96 84 q-6 -36 22 -52 q20 24 2 54 z" fill="#7ed04a" stroke="#3a7d22" stroke-width="4"/>
+    <g fill="#ffd23c" stroke="#c98a12" stroke-width="3">
+      <circle cx="552" cy="74" r="13"/><circle cx="572" cy="98" r="12"/><circle cx="540" cy="102" r="11"/><circle cx="562" cy="126" r="10"/><circle cx="548" cy="148" r="8"/>
+    </g>
+  </g>
+</svg>

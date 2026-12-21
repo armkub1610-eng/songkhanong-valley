@@ -29,6 +29,8 @@ export type Box4 = readonly [x0: number, z0: number, x1: number, z1: number]
 export interface ShoreMask {
   texture: THREE.DataTexture
   box: Box4
+  /** สัดส่วนช่องที่เป็นน้ำ (0 = ไม่มีน้ำเลย แปลว่าเขตน้ำที่ส่งมาใช้ไม่ได้) */
+  wet: number
 }
 
 /** ระยะไกลสุดที่แผนที่ตลิ่งเก็บ (เมตร) — เกินนี้ถือว่าน้ำลึก */
@@ -70,7 +72,9 @@ export function shoreMask(isLand: (x: number, z: number) => boolean, box: Box4, 
   const texture = new THREE.DataTexture(data, w, h, THREE.RedFormat)
   texture.magFilter = texture.minFilter = THREE.LinearFilter
   texture.needsUpdate = true
-  return { texture, box }
+  let wet = 0
+  for (let k = 0; k < data.length; k++) if (data[k] > 0) wet++
+  return { texture, box, wet: wet / data.length }
 }
 
 const NOISE = /* glsl */ `

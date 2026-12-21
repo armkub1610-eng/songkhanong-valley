@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <!-- พื้นหลังหน้าสรุปฟาร์ม: ลายตารางพาสเทลของเราเอง (ปูซ้ำได้) เขียวอ่อน–ครีม มีใบไม้และดอกคูนเล็กสลับช่อง -->
+  <rect width="96" height="96" fill="#f3f7dc"/>
+  <rect width="48" height="48" fill="#dff0c4"/>
+  <rect x="48" y="48" width="48" height="48" fill="#dff0c4"/>
+  <rect x="48" width="48" height="48" fill="#fdf3d2"/>
+  <rect y="48" width="48" height="48" fill="#fdf3d2"/>
+  <path d="M0 48 H96 M48 0 V96" stroke="#ffffff" stroke-width="3" opacity="0.8"/>
+  <path d="M24 30 q-9 -10 0 -18 q9 8 0 18 z" fill="#b6dd8e"/>
+  <path d="M72 78 q-9 -10 0 -18 q9 8 0 18 z" fill="#b6dd8e"/>
+  <g fill="#ffe08a"><circle cx="72" cy="20" r="4.5"/><circle cx="66" cy="27" r="3.5"/><circle cx="78" cy="27" r="3.5"/></g>
+  <g fill="#ffe08a"><circle cx="24" cy="68" r="4.5"/><circle cx="18" cy="75" r="3.5"/><circle cx="30" cy="75" r="3.5"/></g>
+</svg>

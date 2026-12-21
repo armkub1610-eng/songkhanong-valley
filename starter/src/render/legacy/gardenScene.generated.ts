@@ -8,8 +8,8 @@ import { part, leafGeometry, leafMaterial, contactShadow, grassTexture, mergeGeo
 import { FARM_BOUNDS } from '../../art/farm/layout'
 import { buildFieldLand } from '../../art/farm/field'
 import { WATER_STYLE, shoreMask, waterMaterial } from '../../art/water'
-import { isWater } from '../../world/geometry'
-import { getZone } from '../../world/zones'
+import { FARM_PLOTS, plotBounds } from '../../art/farm/layout'
+import { paintedGrass } from '../../art/paint'
 
 // ลานไร่ 36×28 ช่อง (HARVEST_PLAN 6.1): ของประดับของฉากต้นฉบับที่ตกในลานถูกเคลียร์ออก (กอหญ้า ดอกหญ้า ใบกล้วยห้อย มะม่วงข้างคอก กอใบเตี้ย)
 // คอกริมสวนย้ายขึ้นไปทางเหนือ บ่อปลาและท่าตกปลาอยู่ที่เดิม
@@ -30,7 +30,10 @@ function rand() {
   return ((seed = (seed * 16807) % 2147483647), seed / 2147483647);
 }
 const lawn = part(scene, 10148169, -7.35, -0.52, 1, 19.3, 1, 26);
-lawn.material = new THREE.MeshLambertMaterial({ map: grassTexture() });
+// สนามหญ้าลายวาดมือ (ART_DIRECTION_V2 ข้อ 2) — ไม่มี DOM (เทสต์) ใช้ลายเดิม
+const lawnMap = typeof document !== 'undefined' ? paintedGrass() : grassTexture();
+if (typeof document !== 'undefined') lawnMap.repeat.set(5, 6.5);
+lawn.material = new THREE.MeshLambertMaterial({ map: lawnMap });
 const lawnStrip = part(scene, LEAF_GREEN, 3.65, -0.53, -7.7, 2.7, 1, 8.6);
 lawnStrip.material = lawn.material;
 const plankTexture = new THREE.TextureLoader().load(new URL("./textures/surface.jpg", import.meta.url).href);
@@ -44,13 +47,12 @@ const plankMaterial = new THREE.MeshLambertMaterial({ map: plankTexture, color: 
 addStatic(8635979, 21, -0.56, 1, 9, 1, 28);
 // ผิวน้ำคลอง: shader น้ำชุดเดียวของทั้งเกม (art/water.ts) แทนลายคลื่น sin ของต้นฉบับ — ฟองตามตลิ่งจากเขตน้ำของโซนสวนกลาง
 const river = part(scene, 4110536, 0, -0.38, 0, 230, 0.1, 230);
-const farmZone = getZone('z01-farm');
-const riverWater = waterMaterial(
-  WATER_STYLE.canal,
-  farmZone ? shoreMask((x, z) => !isWater(farmZone, x, z), [-70, -70, 70, 70], 512) : undefined,
-);
+// แผ่นดินของสวนกลาง: สนามหญ้า 2 ผืนของฉากต้นฉบับ + แปลงยกร่อง 4 ผืน (ใช้คำนวณฟองตามตลิ่ง)
+const farmLand = [[-17, -12, 2.3, 14], [2.3, -12, 5, -3.4], ...FARM_PLOTS.map((p) => { const b = plotBounds(p); return [b.minX, b.minZ, b.maxX, b.maxZ]; })];
+const riverWater = waterMaterial(WATER_STYLE.canal, shoreMask((x, z) => farmLand.some(([x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1), [-70, -50, 40, 50], 640));
 const riverTime = riverWater.uTime;
-river.material = riverWater.material;for (let g = 0; g < 75; g++)
+river.material = riverWater.material;
+for (let g = 0; g < 75; g++)
   addStatic(9755091, rand() * 60 - 50, -0.21, -14 - rand() * 28, rand() * 3, 0.02, 0.16);
 for (let g = 0; g < 42; g++) {
   let A = 2 + rand() * 10;

@@ -310,6 +310,18 @@ export const farm = { layout: farmLayout, createFieldView, buildLand: buildField
  *   exits, markers, hangouts, plaza  ทางออก จุดกดใช้ จุดยืนของชาวบ้าน
  *   build(root)              สร้างฉาก 3D (พื้น ถนน คลอง สะพาน ของประกอบ) คืน { update, waterTime, waterLevel, dispose } แบบเดียวกับ render/scenery.ts
  */
+/**
+ * sprite sheet ที่ถ่ายจากโมเดล 3D ของเรา (ART_DIRECTION_V2 ข้อ 3.5) — id: playerb kheng dog hen horse field
+ *   sprites.sheet(id) → { url, meta }  (meta.clips[ท่า] = { col, frames, fps, loop }, แถว = ทิศ 8 ทิศ)
+ *   sprites.createBillboard(id) → แผ่นภาพหันเข้ากล้อง: board.set(ท่า, sprites.directionRow(หันx, หันz, กล้องx − ตัวx, กล้องz − ตัวz), วินาที)
+ *   พืช/เศษซากในไร่วาดเป็นแผ่นภาพเองใน farm.createFieldView() แล้ว (ปิดด้วย { sprites: false })
+ */
+export * as sprites from '../art/sprites'
+import logoUrl from './ui/logo.svg?url'
+import summaryBgUrl from './ui/summary-bg.svg?url'
+import titleBgUrl from './ui/title-bg.jpg?url'
+/** ภาพ UI ของหน้าเริ่มเกมและหน้าสรุปฟาร์ม (ART_DIRECTION_V2 ข้อ 5.1): โลโก้ป้ายไม้ · ฉากหลังหน้าเริ่ม (1688×780) · ลายตารางพาสเทลปูซ้ำ 96 px */
+export const ui = { logo: logoUrl, titleBackground: titleBgUrl, summaryBackground: summaryBgUrl }
 export { ZONE_SCENES as zones } from '../art/zones'
 export type { ZoneScene, ZoneScenery } from '../art/zones'
 
