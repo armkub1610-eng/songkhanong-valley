@@ -154,7 +154,7 @@ export function createPanel(root: HTMLElement, onChange: (open: boolean) => void
   const title = el('h2', { testid: 'panel-title' })
   const body = el('div', { className: 'hud-panel-body' })
   const closeBtn = el('button', { type: 'button', textContent: 'ปิด', testid: 'panel-close' })
-  const card = el('div', { className: 'hud-panel', testid: 'panel' }, [title, body, closeBtn])
+  const card = el('div', { className: 'hud-panel', testid: 'panel' }, [el('div', { className: 'hud-panel-head' }, [title, closeBtn]), body])
   card.setAttribute('role', 'dialog')
   const backdrop = el('div', { className: 'hud-backdrop', testid: 'panel-backdrop' }, [card])
   backdrop.hidden = true

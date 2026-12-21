@@ -1110,14 +1110,15 @@ export async function createGame(opts: GameOptions = {}) {
   /** แผนที่: 5 โซน อาคาร เวลาเปิด และคนที่อยู่ตอนนี้ */
   const openMap = (selected = zoneKeyOf(zone.indoor ? (state.returnTo?.zone ?? '') : zone.id) ?? 'A') => {
     const here = zoneKeyOf(zone.indoor ? (state.returnTo?.zone ?? '') : zone.id)
+    const on = getZone(here ? ZONES[here].id : zone.id)
+    const at = zone.indoor && state.returnTo ? state.returnTo : { x: curr.x, z: curr.z }
     panel.open(
       'แผนที่ทรงคนอง',
       (body) =>
         renderMap(body, mapZones(here, state.clock.dayIndex, state.clock.minute, weatherToday()), selected, (key) => openMap(key), {
-          // จุดเชื่อมภาพแผนที่ของฝั่งกราฟิก: registry.mapImage() คืน URL เมื่อภาพพร้อม
-          image: (assets as unknown as { mapImage?: () => string | undefined }).mapImage?.(),
+          image: assets.mapImage(),
+          player: here ? { key: here, u: (at.x - (on.center?.[0] ?? 0)) / on.size[0] + 0.5, v: (at.z - (on.center?.[1] ?? 0)) / on.size[1] + 0.5 } : undefined,
         }),
-      true,
     )
     hud.setModal(true)
   }

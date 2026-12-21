@@ -158,7 +158,9 @@ html, body {
 .hud-backdrop[data-sheet='1'] .hud-panel button:not(.hud-slot) { min-height: 40px; }
 .hud-backdrop[data-sheet='1'] .hud-panel-row { gap: 6px; }
 /* ปุ่มปิดของแผ่นกระเป๋าอยู่มุมขวาบน ไม่กินความสูง */
-.hud-backdrop[data-sheet='1'] [data-testid='panel-close'] { position: absolute; top: 6px; right: 10px; width: auto; margin: 0; min-height: 36px; }
+.hud-panel-head { position: sticky; top: -14px; z-index: 2; display: flex; align-items: center; justify-content: space-between; margin: -14px -16px 6px; padding: 8px 12px 6px 16px; background: var(--color-card); }
+.hud-panel-head h2 { margin: 0; }
+.hud-panel-head [data-testid='panel-close'] { width: auto; margin: 0; min-height: 40px; }
 .hud-slot {
   position: relative; height: 48px; min-height: 48px; min-width: 52px; width: auto; padding: 0 6px; justify-content: center; flex-direction: column; gap: 0;
   border-radius: 12px; background: var(--color-button); font-size: 12px; line-height: 1.1; white-space: nowrap;
@@ -246,6 +248,17 @@ html, body {
 .gift-actions button { min-height: 44px; flex: 1; }
 
 /* แผนที่แบบมีภาพพื้นหลัง (ภาพจาก registry): ชื่อโซนเป็นป้ายวางทับตามตำแหน่ง */
-.map-grid.map-image { display: block; position: relative; aspect-ratio: 16 / 9; background-size: cover; background-position: center; border-radius: 14px; overflow: hidden; }
-.map-grid.map-image .map-zone { position: absolute; transform: translate(-50%, -50%); min-width: 88px; padding: 4px 10px; }
-.map-grid.map-image .map-zone[data-here='1']::before { content: ''; position: absolute; left: 50%; top: -10px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #e03a4a; border: 2px solid #fff; }
+.map-grid.map-image { display: block; position: relative; background-size: cover; background-position: center; border-radius: 14px; overflow: hidden; }
+.map-grid.map-image .map-zone { position: absolute; transform: translate(-50%, -50%); min-height: 0; padding: 3px 9px; font-size: 13px; line-height: 1.2; border-radius: 12px; background: #fffbeeee; }
+.map-grid.map-image .map-zone::after { content: ''; position: absolute; inset: -8px; } /* พื้นที่แตะ ≥ 44px */
+.map-grid.map-image .map-zone[aria-pressed='true'] { background: var(--color-accent); color: #fff; }
+.map-grid.map-image .map-zone { white-space: nowrap; }
+.map-dot { position: absolute; z-index: 1; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #e03a4a; border: 3px solid #fff; box-shadow: 0 0 0 2px #0005; pointer-events: none; }
+.map-page { display: grid; gap: 10px; }
+.map-info { display: grid; gap: 6px; align-content: start; }
+.map-card { grid-template-columns: 1fr auto; }
+.hud-panel:has(.map-image) { width: min(800px, calc(100% - 24px)); }
+@media (orientation: landscape) {
+  .map-page:has(.map-image) { grid-template-columns: minmax(0, calc((100dvh - 110px) * 4 / 3)) minmax(200px, 1fr); }
+  .map-page:has(.map-image) .map-image { position: sticky; top: 0; align-self: start; }
+}
