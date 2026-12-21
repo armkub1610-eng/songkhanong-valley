@@ -317,11 +317,18 @@ export const farm = { layout: farmLayout, createFieldView, buildLand: buildField
  *   พืช/เศษซากในไร่วาดเป็นแผ่นภาพเองใน farm.createFieldView() แล้ว (ปิดด้วย { sprites: false })
  */
 export * as sprites from '../art/sprites'
-import logoUrl from './ui/logo.svg?url'
-import summaryBgUrl from './ui/summary-bg.svg?url'
-import titleBgUrl from './ui/title-bg.jpg?url'
-/** ภาพ UI ของหน้าเริ่มเกมและหน้าสรุปฟาร์ม (ART_DIRECTION_V2 ข้อ 5.1): โลโก้ป้ายไม้ · ฉากหลังหน้าเริ่ม (1688×780) · ลายตารางพาสเทลปูซ้ำ 96 px */
+import logoUrl from './ui/logo.png?url'
+import summaryBgUrl from './ui/summary-bg.png?url'
+import titleBgUrl from './ui/title-bg.png?url'
+/** ภาพ UI ของหน้าเริ่มเกมและหน้าสรุปฟาร์ม (ART_DIRECTION_V2 ข้อ 5.1): ภาพพิกเซลขนาดจริง ขยายด้วย CSS image-rendering: pixelated — โลโก้ 256×120 · ฉากหลังหน้าเริ่ม 563×260 · ลายตารางปูซ้ำ 32×32 */
 export const ui = { logo: logoUrl, titleBackground: titleBgUrl, summaryBackground: summaryBgUrl }
+/**
+ * ภาพพิกเซล 2D ทั้งจอ (ART_DIRECTION_V2 กล่องอัปเดตสุดท้าย)
+ *   const pass = pixel.createPixelPass(renderer) → pass.render(scene, camera) แทน renderer.render · pass.resize() เมื่อจอเปลี่ยนขนาด
+ *   pixel.pixelCamera(orthoCamera, จุดมอง, กว้าง/สูง, pass.height, ก้ม 55, หัน 45) → 1 พิกเซล sprite = 1 พิกเซลภาพ
+ *   ต้องปิดหมอก (scene.fog = null): กล้องอยู่ไกล 120 ม. หมอกตามระยะจะกลบสีทั้งจอ
+ */
+export * as pixel from '../art/pixel'
 export { ZONE_SCENES as zones } from '../art/zones'
 export type { ZoneScene, ZoneScenery } from '../art/zones'
 
