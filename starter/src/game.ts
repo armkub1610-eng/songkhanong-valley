@@ -6,12 +6,13 @@ import { CALENDAR } from './data/calendar'
 import { CONTROLS, SWITCH_SHOW, TOOL_USE, TRAVEL } from './data/controls'
 import { ENERGY, MONEY } from './data/energy'
 import { CROP } from './data/crops'
+import { LEGACY_PLOTS } from './data/farm'
 import { TOOLS, type ToolId } from './data/hud'
 import { BAG_SIZES, BASKET, ITEMS, START_KIT, itemName } from './data/items'
 import { FIXED_DT, PLAYER } from './data/player'
 import { CONTENT } from './data/content'
 import { FESTIVALS } from './data/festivals'
-import { GIFT_REACTION, GIFT_REPEAT, FRIENDSHIP, PLAYER_NAME_DEFAULT, type Bubble, type Face } from './data/gifts'
+import { GIFT_REACTION, GIFT_REPEAT, PLAYER_NAME_DEFAULT, type Bubble, type Face } from './data/gifts'
 import { SHIPPING, SHOPS, SHOP_STOCK } from './data/shops'
 import { BUILDING, VILLAGER, ZONES } from './data/town'
 import { VISUAL, type Quality } from './data/visual'
@@ -22,6 +23,7 @@ import { createEngine } from './engine/renderer'
 import { createActions } from './input/actions'
 import { createPhysics } from './physics/physics'
 import { createCrowd } from './render/crowd'
+import { createFieldRender, type FieldRender } from './render/fieldView'
 import { createPlotView, type PlotView } from './render/plotView'
 import { createSky } from './render/sky'
 import { createThumbs } from './render/thumbs'
@@ -31,6 +33,7 @@ import { tide } from './sim/daylight'
 import { addFatigue, collapse, condition, createVitals, sleep, spendForTool, type Wake } from './sim/energy'
 import { FACE_BY_HEART, festivalLine, fill, giftLine, romanceLines } from './sim/content'
 import { pickFrom, pickLine } from './sim/dialogue'
+import { cellAt, cellCenter, cellId, cellOf, cellsAround, createField, migratePlotsToField, packField } from './sim/field'
 import { giveGift, heartColor, isBirthday, talkBonus } from './sim/friendship'
 import { needHint, plotNeed, sowPlot, useToolOnPlot } from './sim/farm'
 import {
@@ -110,8 +113,10 @@ const FARM_ZONE = ZONES.A.id
 const NPC_LABEL_RANGE = 9
 const RANGE = { plot: PLAYER.interactRange, npc: 1.85, item: 1.2, spot: 1.6 } as const
 const TOOL_CLIP: Record<ToolId | 'sow', string> = { hoe: 'hoe', sow: 'sow', can: 'can', sickle: 'sickle', axe: 'axe', hammer: 'hammer', rod: 'rod' }
-/** หว่านทีเดียวรอบช่องเป้า 3×3 (ระยะระหว่างช่อง ≤ 1.6 หน่วย) */
+/** แปลงเดี่ยวนอกไร่ตาราง (ฉากทดลอง): หว่านรอบช่องเป้าที่ห่างไม่เกินนี้ */
 const SOW_REACH = 1.6
+/** ไร่ตาราง: ช่องเป้าคือช่องที่อยู่หน้าตัวละครระยะนี้ */
+const FIELD_REACH = 0.85
 
 export async function createGame(opts: GameOptions = {}) {
   const canvas = document.querySelector<HTMLCanvasElement>('#scene')!
@@ -174,16 +179,30 @@ export async function createGame(opts: GameOptions = {}) {
   const counts = { use: 0, tapScene: 0, orbit: 0, zoom: 0 }
 
   const plotViews = new Map<string, PlotView>()
-  const plotNumber = new Map<string, number>()
-  // สถานะแปลงของสวนอยู่ตลอดทั้งเกม ไม่ว่าผู้เล่นจะอยู่โซนไหน; ภาพแปลงสร้างเฉพาะของโซนที่ยืนอยู่
-  const initPlots = (z: ZoneData) =>
-    z.plots.forEach((p, i) => {
-      if (!state.plots.has(p.id)) state.plots.set(p.id, { ...createPlot(p.id, p.crop ?? null, p.stage ?? 0, p.tilled, p.wet), debris: p.debris ?? null })
-      plotNumber.set(p.id, i + 1)
-    })
-  initPlots(getZone(FARM_ZONE))
-  if (zone.id !== FARM_ZONE) initPlots(zone)
+  let field: FieldRender | null = null
+  // สถานะไร่อยู่ตลอดทั้งเกม ไม่ว่าผู้เล่นจะอยู่โซนไหน; ภาพสร้างเฉพาะของโซนที่ยืนอยู่
+  for (const p of createField(state.weatherSeed)) state.plots.set(p.id, p)
+  for (const p of zone.plots) state.plots.set(p.id, { ...createPlot(p.id, p.crop ?? null, p.stage ?? 0, p.tilled, p.wet), debris: p.debris ?? null })
+  /** ภาพของช่องหนึ่งช่องตรงกับสถานะล่าสุด */
+  const drawPlot = (p: PlotState) => {
+    if (cellOf(p.id)) field?.sync(p)
+    else plotViews.get(p.id)?.sync(p)
+  }
+  const plotAt = (id: string): { x: number; z: number } | null => {
+    const c = cellOf(id)
+    if (c) {
+      const [x, z] = cellCenter(c.col, c.row)
+      return { x, z }
+    }
+    return plotViews.get(id)?.position ?? null
+  }
   const buildPlotViews = () => {
+    field?.dispose()
+    field = null
+    if (zone.field) {
+      field = createFieldRender(view.root)
+      for (const p of state.plots.values()) field.sync(p)
+    }
     plotViews.clear()
     zone.plots.forEach((p, i) => {
       const pv = createPlotView(p.id, p.at[0], p.at[1], i, view.root)
@@ -269,6 +288,7 @@ export async function createGame(opts: GameOptions = {}) {
   const follow = createFollowCamera(camera)
   const raycaster = new THREE.Raycaster()
   const ndc = new THREE.Vector2()
+  const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
 
   function teleport(x: number, z: number) {
     physics.teleportPlayer(x, z)
@@ -470,7 +490,14 @@ export async function createGame(opts: GameOptions = {}) {
     for (const m of spots) consider({ kind: 'spot', id: m.key, x: m.at[0], z: m.at[1] }, RANGE.spot)
     if (best) return best
     for (const pv of plotViews.values()) consider({ kind: 'plot', id: pv.id, x: pv.position.x, z: pv.position.z }, RANGE.plot)
-    return best
+    if (best || !field) return best
+    // ไร่ตาราง: ช่องหน้าตัวละคร (ยืนชิดขอบไร่หันออกนอกไร่ = ช่องที่ยืนอยู่)
+    const c = cellAt(curr.x + Math.sin(heading) * FIELD_REACH, curr.z + Math.cos(heading) * FIELD_REACH) ?? cellAt(curr.x, curr.z)
+    return c ? cellTarget(c.col, c.row) : null
+  }
+  const cellTarget = (col: number, row: number): Target => {
+    const [x, z] = cellCenter(col, row)
+    return { kind: 'plot', id: cellId(col, row), x, z }
   }
   const useIconFor = (t: Target | null): IconName => {
     if (!t) return 'hand'
@@ -485,7 +512,7 @@ export async function createGame(opts: GameOptions = {}) {
     state.target = t
     ring.visible = arrow.visible = !!t
     if (t) {
-      const s = t.kind === 'plot' || t.kind === 'spot' ? 1 : t.kind === 'npc' ? 0.75 : 0.5
+      const s = t.kind === 'plot' ? (field ? 0.72 : 1) : t.kind === 'spot' ? 1 : t.kind === 'npc' ? 0.75 : 0.5
       ring.scale.setScalar(s)
       ring.position.set(t.x, 0.15, t.z)
       arrow.position.set(t.x, t.kind === 'npc' ? playerHeight + 0.45 : t.kind === 'plot' ? 1.5 : 0.9, t.z)
@@ -509,12 +536,11 @@ export async function createGame(opts: GameOptions = {}) {
   }
   // ---------- คุย / ให้ของขวัญ / สีหน้า / ฟองอารมณ์ (CAST_AND_TOWN 5, 5.1) ----------
   const playerName = () => PLAYER_NAME_DEFAULT
-  /** ตัวสั่งเปลี่ยนสีหน้าของโมเดล 3D: เรียก hook ของ registry ถ้าฝั่งกราฟิกมีให้ และจดไว้ที่ userData.face */
-  const modelFace = (assets as unknown as { setFace?: (obj: THREE.Object3D, face: string) => void }).setFace
+  /** สั่งเปลี่ยนสีหน้าของโมเดล 3D ผ่าน registry และจดไว้ที่ userData.face */
   let faced: THREE.Object3D | null = null
   const setFace = (obj: THREE.Object3D, face: Face) => {
     obj.userData.face = face
-    modelFace?.(obj, face)
+    assets.setExpression(obj, face)
     faced = face === 'normal' ? null : obj
   }
   const lookOf = (def: (typeof VILLAGER)[string], face: Face) => ({
@@ -522,20 +548,15 @@ export async function createGame(opts: GameOptions = {}) {
     portrait: assets.portrait(def.id, face),
     heart: def.candidate ? heartColor(state.hearts[def.id] ?? 0) : undefined,
   })
-  let emote: { bubble: Bubble; left: number } | null = null
-  /** จุดเชื่อมฟองอารมณ์ 3D ของฝั่งกราฟิก: ถ้า registry มี emote(obj, ชนิด, วินาที) ใช้ของนั้น ไม่งั้นใช้ฟองไอคอน SVG ของ UI */
-  const modelEmote = (assets as unknown as { emote?: (obj: THREE.Object3D, bubble: string, seconds: number) => boolean }).emote
+  let emote: { bubble: Bubble; t: number; group: THREE.Group } | null = null
+  const clearEmote = () => {
+    if (emote) assets.disposeEmote(emote.group)
+    emote = null
+  }
+  /** ฟองอารมณ์ 3D เหนือหัวจาก registry (burst = หัวใจลอยตอนชอบมาก) */
   const showEmote = (obj: THREE.Object3D, bubble: Bubble) => {
-    labels.remove('emote')
-    if (modelEmote?.(obj, bubble, FRIENDSHIP.bubbleSeconds)) {
-      emote = { bubble, left: FRIENDSHIP.bubbleSeconds }
-      return
-    }
-    const l = labels.add('emote', '', new THREE.Vector3(obj.position.x, assets.sizeOf(obj).height + 0.85, obj.position.z))
-    l.el.classList.add('emote')
-    l.el.dataset.bubble = bubble
-    l.el.replaceChildren(icon(bubble))
-    emote = { bubble, left: FRIENDSHIP.bubbleSeconds }
+    clearEmote()
+    emote = { bubble, t: 0, group: assets.emote(obj, bubble === 'surprise' ? 'exclaim' : bubble, bubble === 'heart') }
   }
   const festivalToday = () => {
     const d = dateOf(state.clock.dayIndex)
@@ -658,7 +679,7 @@ export async function createGame(opts: GameOptions = {}) {
     const cost = toolCostMultiplier(weatherToday())
     const setPlot = (id: string, next: PlotState) => {
       state.plots.set(id, next)
-      plotViews.get(id)?.sync(next)
+      drawPlot(next)
     }
     if (need === 'sow') {
       // หว่าน: ต้องถือเมล็ดไว้ในมือ — หว่านทีเดียวได้ทุกช่องที่ไถแล้วในระยะ 3×3 รอบช่องเป้า (ใช้เมล็ดช่องละ 1)
@@ -675,15 +696,18 @@ export async function createGame(opts: GameOptions = {}) {
       if (spend.strained && !spend.collapsed) hud.toast('หมดแรงแล้ว ฝืนทำจะล้าสะสม')
       startUse('sow', () => {
         if (spend.collapsed) pendingCollapse = true
-        const around = [...plotViews.values()]
-          .filter((pv) => Math.abs(pv.position.x - t.x) <= SOW_REACH && Math.abs(pv.position.z - t.z) <= SOW_REACH)
-          .sort((a, b) => Math.hypot(a.position.x - t.x, a.position.z - t.z) - Math.hypot(b.position.x - t.x, b.position.z - t.z))
+        const around = cellOf(t.id)
+          ? cellsAround(t.id)
+          : [...plotViews.values()]
+              .filter((pv) => Math.abs(pv.position.x - t.x) <= SOW_REACH && Math.abs(pv.position.z - t.z) <= SOW_REACH)
+              .sort((a, b) => Math.hypot(a.position.x - t.x, a.position.z - t.z) - Math.hypot(b.position.x - t.x, b.position.z - t.z))
+              .map((pv) => pv.id)
         let sown = 0
-        for (const pv of around) {
+        for (const id of around) {
           if (!inv().handItem || inv().handItem!.id !== h.id) break
-          const r = sowPlot(state.plots.get(pv.id)!, crop, season)
+          const r = sowPlot(state.plots.get(id)!, crop, season)
           if (!r.ok) continue
-          setPlot(pv.id, r.plot)
+          setPlot(id, r.plot)
           setInventory(consumeHand(inv()))
           sown++
         }
@@ -794,6 +818,12 @@ export async function createGame(opts: GameOptions = {}) {
     for (const n of npcs) test(n.obj, { kind: 'npc', id: n.id, x: n.obj.position.x, z: n.obj.position.z })
     for (const g of state.ground) test(g.obj, { kind: 'item', id: g.id, x: g.x, z: g.z })
     for (const pv of plotViews.values()) test(pv.group, { kind: 'plot', id: pv.id, x: pv.position.x, z: pv.position.z })
+    // ไร่ตาราง: จุดที่แตะบนพื้นตรงกับช่องไหน (ของที่อยู่ใกล้กล้องกว่ามาก่อน)
+    if (field) {
+      const p = raycaster.ray.intersectPlane(groundPlane, new THREE.Vector3())
+      const c = p && p.distanceTo(camera.position) < hitD ? cellAt(p.x, p.z) : null
+      if (c) hit = cellTarget(c.col, c.row)
+    }
     const t = hit as Target | null
     if (!t) return
     const range = RANGE[t.kind]
@@ -1149,10 +1179,11 @@ export async function createGame(opts: GameOptions = {}) {
     state.chest = [...g.chest]
     state.hay = g.hay
     state.hearts = { ...g.hearts }
-    for (const p of g.plots) {
-      if (!state.plots.has(p.id)) continue
+    // ไร่ตาราง: เซฟเก็บเฉพาะช่องที่เปลี่ยน ช่องอื่นสร้างจาก seed; เซฟรุ่นแปลงตายตัว (p1–p18) ถูกย้ายเข้าผืนข้างบ้าน
+    const moved = migratePlotsToField(g.plots.filter((p) => cellOf(p.id) || LEGACY_PLOTS.some((l) => l.id === p.id)), LEGACY_PLOTS, g.weatherSeed)
+    for (const p of [...moved.field, ...g.plots.filter((x) => plotViews.has(x.id))]) {
       state.plots.set(p.id, { ...p })
-      plotViews.get(p.id)?.sync(p)
+      drawPlot(p)
     }
     if (movePlayer) {
       // โหลดเซฟ: ไปยังโซนที่บันทึกไว้ (เซฟจากฉากภายในหรือโซนที่ไม่มีแล้ว → กลับสวน)
@@ -1173,8 +1204,13 @@ export async function createGame(opts: GameOptions = {}) {
     setInventory(structuredClone(g.inventory))
     refreshStatus()
   }
+  /** สถานะสำหรับเขียนไฟล์เซฟ: ไร่เก็บเฉพาะช่องที่ต่างจากวันแรก */
+  const toSaveState = (): GameState => {
+    const g = toGameState()
+    return { ...g, plots: [...packField(g.plots.filter((p) => cellOf(p.id)), g.weatherSeed), ...g.plots.filter((p) => !cellOf(p.id))] }
+  }
   const autosave = () => {
-    writeSlot('auto', toGameState(), v2Rest).catch((err) => console.warn('บันทึกอัตโนมัติไม่สำเร็จ', err))
+    writeSlot('auto', toSaveState(), v2Rest).catch((err) => console.warn('บันทึกอัตโนมัติไม่สำเร็จ', err))
   }
 
   // ---------- จบวัน: นอน / หมดสติ ----------
@@ -1205,7 +1241,7 @@ export async function createGame(opts: GameOptions = {}) {
     panel.close()
     endDay(sleep(state.vitals, state.clock.minute, CALENDAR.wakeMinute), 'sleep')
     if (slot) {
-      await writeSlot(slot, toGameState(), v2Rest)
+      await writeSlot(slot, toSaveState(), v2Rest)
       hud.toast(`บันทึกช่อง ${slot} แล้ว · ${formatDate(state.clock.dayIndex)}`)
     }
   }
@@ -1266,7 +1302,7 @@ export async function createGame(opts: GameOptions = {}) {
       })
       const out = el('button', { type: 'button', textContent: 'ส่งออกไฟล์เซฟ', testid: 'export-file' })
       out.addEventListener('click', () => {
-        const blob = new Blob([exportSave({ version: 3, savedAt: new Date().toISOString(), state: toGameState(), ...(v2Rest ? { v2: v2Rest } : {}) })], { type: 'application/json' })
+        const blob = new Blob([exportSave({ version: 3, savedAt: new Date().toISOString(), state: toSaveState(), ...(v2Rest ? { v2: v2Rest } : {}) })], { type: 'application/json' })
         const a = el('a', { href: URL.createObjectURL(blob), download: 'songkhanong-save.json' })
         a.click()
         URL.revokeObjectURL(a.href)
@@ -1350,7 +1386,7 @@ export async function createGame(opts: GameOptions = {}) {
     for (const [id, p] of state.plots)
       if (p.crop && !p.wet) {
         state.plots.set(id, { ...p, wet: true })
-        plotViews.get(id)?.sync(state.plots.get(id)!)
+        drawPlot(state.plots.get(id)!)
       }
   syncCrowd()
   hud.setZone(zone.name)
@@ -1480,10 +1516,7 @@ export async function createGame(opts: GameOptions = {}) {
       }
 
       if (show) assets.poseUpperBody(player, 'show', show.t) // ท่ายกแขนชูโชว์ของฝั่งกราฟิก
-      if (emote && !showHeld && (emote.left -= dt) <= 0) {
-        labels.remove('emote')
-        emote = null
-      }
+      if (emote && !(showHeld && emote.t > 0.3) && !assets.updateEmote(emote.group, (emote.t += dt))) clearEmote()
       // ปิดกล่องบทพูดแล้ว และฟองอารมณ์หมดเวลา → สีหน้ากลับเป็นปกติ
       if (faced && !dialogue.isOpen() && !emote) setFace(faced, 'normal')
 
@@ -1513,6 +1546,7 @@ export async function createGame(opts: GameOptions = {}) {
       if (crowdStamp !== crowdKey()) syncCrowd() // ชาวบ้านมา/ไปตามตารางเวลา
       crowd.update(time, drawn.x, drawn.z)
       for (const pv of plotViews.values()) pv.sway(time)
+      field?.update(drawn.x, drawn.z)
       for (const g of state.ground) g.obj.rotation.y = time * 0.8
       if (speed > 0.05 || (frames & 7) === 0) refreshTarget()
       arrow.position.y += Math.sin(time * 5) * 0.004
@@ -1662,6 +1696,8 @@ export async function createGame(opts: GameOptions = {}) {
       )
     },
     zoneData: () => zone,
+    plotAt,
+    fieldStats: () => field?.stats() ?? null,
     /** ---- ดีบัก/เทสต์เฟส 5 ---- */
     gotoZone(id: string, x?: number, z?: number) {
       state.returnTo = null
@@ -1702,7 +1738,7 @@ export async function createGame(opts: GameOptions = {}) {
       state.money = amount
     },
     gameState: toGameState,
-    saveSlot: (slot: SlotId) => writeSlot(slot, toGameState(), v2Rest),
+    saveSlot: (slot: SlotId) => writeSlot(slot, toSaveState(), v2Rest),
     loadSlot: async (slot: SlotId) => {
       const info = await readSlot(slot)
       if (info.save) loadSave(info.save)
@@ -1713,7 +1749,7 @@ export async function createGame(opts: GameOptions = {}) {
       // ตั้ง stage โดยไม่ระบุ growth: ให้ประมาณวันโตจากระยะใหม่
       const p = { ...state.plots.get(id)!, ...('stage' in patch && !('growth' in patch) ? { growth: undefined } : {}), ...patch }
       state.plots.set(id, p)
-      plotViews.get(id)?.sync(p)
+      drawPlot(p)
       refreshTarget()
     },
     teleport(x: number, z: number) {

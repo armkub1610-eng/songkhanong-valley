@@ -66,6 +66,8 @@ export interface ZoneExit {
   edge: Edge
   /** ช่วงตามแนวขอบที่เดินออกได้ */
   span: [from: number, to: number]
+  /** แนวของช่องทางออก (x ของ west/east, z ของ north/south) เมื่อไม่ได้อยู่ที่ขอบโซนพอดี */
+  line?: number
 }
 
 export interface ZoneData {
@@ -96,5 +98,7 @@ export interface ZoneData {
   /** ยืด/หดวงยืนรอบจุดรวมพลตามแกน x และ z */
   plazaSpread?: [sx: number, sz: number]
   plots: ZonePlot[]
+  /** โซนนี้มีไร่ตาราง (data/farm.ts FIELD) */
+  field?: boolean
   exits: ZoneExit[]
 }

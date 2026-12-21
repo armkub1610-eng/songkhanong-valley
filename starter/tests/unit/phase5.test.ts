@@ -166,7 +166,7 @@ describe('โลก 5 โซนและทางเชื่อม (HARVEST_PLA
     const farm = WORLD[0]
     const b = zoneBounds(farm)
     expect(exitAt(farm, -5.5, b.z0 + 0.3, 0, -3)?.to).toBe('z02-riverside') // เหนือ → เมือง
-    expect(exitAt(farm, b.x0 + 0.3, 2, -3, 0)?.to).toBe('z05-nipa-forest') // ตะวันตก (ซ้าย) → เนินไผ่
+    expect(exitAt(farm, -8.7, 2, -3, 0)?.to).toBe('z05-nipa-forest') // ตะวันตก (ซ้าย) → เนินไผ่
     expect(exitAt(farm, b.x1 - 0.3, -5.5, 3, 0)?.to).toBe('z07-ranch')
     expect(exitAt(farm, -5.5, b.z0 + 0.3, 0, 3)).toBeNull() // เดินกลับเข้าสวน
     expect(exitAt(farm, -5.5, b.z0 + 2, 0, -3)).toBeNull() // ยังไม่ถึงขอบ
