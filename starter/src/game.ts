@@ -55,7 +55,11 @@ import { FACE_BY_HEART, festivalLine, fill, giftLine, romanceLines } from './sim
 import { pickFrom, pickLine } from './sim/dialogue'
 import { cellAt, cellCenter, cellId, cellOf, cellsAround, createField, migratePlotsToField, moatRects, packField } from './sim/field'
 import { friendPrices, giftLevel, giveGift, heartColor, isBirthday, talkBonus } from './sim/friendship'
-import { pairKeyOffers, spouseLine } from './sim/family'
+import { PAIR_KEY } from './data/story'
+import { CANDIDATES } from './sim/content'
+import { pairKeyOffers, propose, PROPOSE_ERROR_TEXT, spouseLine, type FamilyNight } from './sim/family'
+import { CATEGORY_NAME, currentGate, epilogue, gateOpensOn, inspectGate, repairGate, talkGate, totalScore, verdictScene, type Category } from './sim/story'
+import { GATE_PLAN, EVALUATION } from './data/story'
 import { seedLuck } from './sim/lotus'
 import { needHint, plotNeed, sowPlot, useToolOnPlot } from './sim/farm'
 import {
@@ -758,9 +762,135 @@ export async function createGame(opts: GameOptions = {}) {
     const d = dateOf(state.clock.dayIndex)
     return FESTIVALS.find((f) => f.season === d.season && f.day === d.day) ?? null
   }
+  // ---------- เนื้อเรื่อง: ประตูน้ำ ขอแต่งงาน งานแต่ง ประเมิน 3 ปี บทส่งท้าย ----------
+  // หน้าจอเท่านั้น: กติกาและข้อความเรื่องมาจาก sim/story, sim/family (บทเดิมของเกมต้นฉบับ) ไม่แต่งบทเพิ่ม
+  const storyText = (text: string | null | undefined, kind = 'text'): HTMLElement[] => (text ? [el('p', { className: `story-${kind}`, textContent: fill(text, playerName()), testid: `story-${kind}` })] : [])
+  const storyButton = (text: string, testid: string, tap: () => void) => {
+    const b = el('button', { type: 'button', textContent: text, testid })
+    b.addEventListener('click', tap)
+    return b
+  }
+  const storyPanel = (title: string, build: (body: HTMLElement) => void) => {
+    panel.open(title, build)
+    hud.setModal(true)
+  }
+  /** หน้าประตูน้ำ: ความคืบหน้า ขั้นของบานที่ทำอยู่ ตรวจจุด เลือกวิธีซ่อม */
+  const openGate = (done?: { text: string | null; note: string | null }) => {
+    const gs = toGameState()
+    const g = currentGate(gs)
+    const here = zone.indoor ? state.returnTo?.zone : zone.id
+    storyPanel(`ประตูน้ำ · ซ่อมแล้ว ${state.gate.repaired}/${GATES} บาน`, (body) => {
+      body.dataset.story = 'gate'
+      const actions = el('div', { className: 'gift-actions' })
+      if (done) body.append(...storyText(done.text), ...storyText(done.note, 'note'))
+      if (done || !g) {
+        if (!done && state.gate.repaired < GATES) body.append(el('p', { textContent: `บานถัดไปเริ่มซ่อมได้ ${formatDate(gateOpensOn(state.gate.repaired))}`, testid: 'gate-wait' }))
+        if (state.life.story.verdict) actions.append(storyButton('ผลประเมิน', 'story-verdict', openVerdict))
+        if (!state.life.story.finished && epilogue(CONTENT, gs)) actions.append(storyButton('บทส่งท้าย', 'story-epilogue', openEpilogue))
+      } else {
+        const step = state.life.story.step
+        const wood = GATE_PLAN[g.index].wood ?? 0
+        body.append(el('h3', { textContent: `บานที่ ${g.index + 1} · ${g.story.place} · ${g.story.title}`, testid: 'gate-title' }))
+        if (step === 0) body.append(el('p', { textContent: `ไปคุยกับ${VILLAGER[g.who]?.name ?? g.story.who}ก่อน`, testid: 'gate-who' }))
+        else if (here !== g.zone) body.append(el('p', { textContent: `ต้องไปตรวจที่${getZone(g.zone).name}`, testid: 'gate-where' }))
+        else if (step === 1)
+          actions.append(storyButton(`ตรวจ${g.story.spot ?? 'ประตูน้ำ'}`, 'gate-inspect', () => {
+            const r = inspectGate(toGameState())
+            if (r) state.life = structuredClone(r.state.life)
+            openGate()
+          }))
+        else {
+          body.append(...storyText(g.story.inspect))
+          if (g.story.choices) g.story.choices.forEach((c, i) => actions.append(storyButton(c, `gate-choice-${i}`, () => fixGate(i as 0 | 1))))
+          else actions.append(storyButton(`ซ่อมด้วยไม้ ${wood} ท่อน (มี ${state.home.wood})`, 'gate-repair', () => fixGate(0)))
+        }
+      }
+      body.append(actions)
+    })
+  }
+  const fixGate = (choice: 0 | 1) => {
+    const before = toGameState()
+    const r = repairGate(before, choice)
+    if (!r) return
+    if (!r.done) {
+      sound.sfx('cancel')
+      return hud.toast(before.home.wood < (GATE_PLAN[before.gate.repaired].wood ?? 0) ? 'ไม้ไม่พอ' : 'ยังไม่ใช่วิธีนี้ ลองใหม่ได้')
+    }
+    state.home = structuredClone(r.state.home)
+    state.gate = { ...r.state.gate }
+    state.life = structuredClone(r.state.life)
+    sound.sfx('confirm')
+    autosave()
+    openGate({ text: r.text, note: r.note })
+  }
+  /** ยื่นกุญแจคู่: ต้องอยู่กันสองคน เงื่อนไขอื่นตรวจใน sim/family */
+  const askPropose = (def: (typeof VILLAGER)[string], obj: THREE.Object3D) => {
+    storyPanel(`ยื่น${PAIR_KEY.name}ให้${def.name}?`, (body) => {
+      body.dataset.story = 'propose'
+      body.append(el('div', { className: 'gift-actions' }, [
+        storyButton(`ยื่น${PAIR_KEY.name}`, 'propose-yes', () => {
+          panel.close()
+          if (npcs.some((n) => n.id !== def.id && Math.hypot(n.obj.position.x - obj.position.x, n.obj.position.z - obj.position.z) < 5)) return hud.toast('ต้องอยู่กันสองคนก่อน')
+          const r = propose(toGameState(), def.id)
+          if (!r.ok) {
+            sound.sfx('cancel')
+            return hud.toast(PROPOSE_ERROR_TEXT[r.error])
+          }
+          setInventory(r.state.inventory)
+          state.life = structuredClone(r.state.life)
+          sound.sfx('confirm')
+          autosave()
+          hud.toast(`${def.name}รับ${PAIR_KEY.name}แล้ว · งานแต่งงาน ${formatDate(r.day)}`)
+        }),
+        storyButton('แค่คุย', 'propose-talk', () => {
+          panel.close()
+          talkTo(def, obj)
+        }),
+      ]))
+    })
+  }
+  const openWedding = (w: NonNullable<FamilyNight['wedding']>, then?: () => void) =>
+    storyPanel(w.title, (body) => {
+      body.dataset.story = 'wedding'
+      body.append(...storyText(w.text))
+      if (w.guests.length) body.append(el('p', { className: 'story-guests', textContent: `แขกในงาน: ${w.guests.map((id) => VILLAGER[id].name).join(' · ')}`, testid: 'wedding-guests' }))
+      if (then) body.append(el('div', { className: 'gift-actions' }, [storyButton('ต่อ', 'story-next', then)]))
+    })
+  /** ฉากประเมินเช้าวันแรกของปี 4: คะแนน 4 หมวด คำตัดสิน และเสียงของชาวบ้าน */
+  const openVerdict = () => {
+    const gs = toGameState()
+    const scene = verdictScene(CONTENT, gs)
+    const v = state.life.story.verdict
+    if (!scene || !v) return
+    storyPanel(scene.title, (body) => {
+      body.dataset.story = 'verdict'
+      body.dataset.pass = v.pass ? '1' : '0'
+      body.append(...storyText(scene.text))
+      renderFacts(body, [
+        ...(Object.keys(CATEGORY_NAME) as Category[]).map((c) => ({ label: CATEGORY_NAME[c], value: `${v.scores[c]}/25`, testid: `score-${c}` })),
+        { label: `รวม (ผ่านที่ ${EVALUATION.pass})`, value: `${totalScore(v)}/100`, testid: 'score-total' },
+      ])
+      for (const voice of scene.voices) body.append(el('p', { className: 'story-voice', testid: 'verdict-voice' }, [el('b', { textContent: VILLAGER[voice.id].name }), ` ${fill(voice.text, playerName())}`]))
+      if (!state.life.story.finished && epilogue(CONTENT, gs)) body.append(el('div', { className: 'gift-actions' }, [storyButton('บทส่งท้าย', 'story-epilogue', openEpilogue)]))
+    })
+  }
+  const openEpilogue = () => {
+    const e = epilogue(CONTENT, toGameState())
+    if (!e) return
+    state.life = structuredClone(e.state.life)
+    autosave()
+    storyPanel(e.title, (body) => {
+      body.dataset.story = 'epilogue'
+      body.dataset.ending = String(e.index + 1)
+      body.append(...storyText(e.text))
+    })
+  }
   const talkTo = (def: (typeof VILLAGER)[string], obj: THREE.Object3D) => {
     const today = state.clock.dayIndex
     const seen = state.talk[def.id]
+    // คนเปิดเรื่องของประตูบานที่ทำอยู่: คุยทักทายของวันแล้ว คุยซ้ำ = เปิดหน้าประตูน้ำ
+    const gate = currentGate(toGameState())
+    if (gate?.who === def.id && state.life.story.step > 0 && seen?.day === today) return openGate()
     const first = seen?.day !== today
     let line = first ? '' : seen!.line
     let face: Face = first ? 'normal' : (seen!.face ?? 'normal')
@@ -792,8 +922,11 @@ export async function createGame(opts: GameOptions = {}) {
       }
       state.talk[def.id] = { day: today, line, face }
     }
+    // คุยกับคนเปิดเรื่องครั้งแรก: บทเปิดเรื่องของประตูบานนั้นต่อท้าย (บานแรกไม่มีบท)
+    const opened = talkGate(toGameState(), def.id)
+    if (opened) state.life = structuredClone(opened.state.life)
     setFace(obj, face)
-    dialogue.open(def.name, def.role, [fill(line, playerName())], lookOf(def, face))
+    dialogue.open(def.name, def.role, [line, opened?.text].filter((t): t is string => !!t).map((t) => fill(t, playerName())), lookOf(def, face))
     hud.setModal(true)
     if (def.id === 'saeng' && !ownsTool('rod')) giveRod()
   }
@@ -850,7 +983,8 @@ export async function createGame(opts: GameOptions = {}) {
         // มือถือของที่ให้เป็นของขวัญได้ (ผลผลิต ดอกไม้) → ถามก่อนว่าจะให้ไหม กันกดพลาด
         const h = inv().handItem
         const kind = h ? ITEMS[h.id]?.kind : undefined
-        if (h && (kind === 'crop' || kind === 'flower' || kind === 'product' || kind === 'food' || kind === 'forage' || kind === 'fish' || kind === 'ore' || kind === 'gift')) askGift(def, npc.obj, h.id)
+        if (h?.id === PAIR_KEY.id && CANDIDATES.includes(def.id)) askPropose(def, npc.obj)
+        else if (h && (kind === 'crop' || kind === 'flower' || kind === 'product' || kind === 'food' || kind === 'forage' || kind === 'fish' || kind === 'ore' || kind === 'gift')) askGift(def, npc.obj, h.id)
         else talkTo(def, npc.obj)
         refreshTarget()
         return
@@ -1483,7 +1617,7 @@ export async function createGame(opts: GameOptions = {}) {
     if (action === 'mineUp') return leaveBuilding()
     if (action === 'mineDown') return digDown()
     if (action === 'storage') return openStorage()
-    if (action === 'gate') return hud.toast(`ประตูน้ำ · ซ่อมแล้ว ${state.gate.repaired}/${GATES} บาน`)
+    if (action === 'gate') return openGate()
     if (action === 'ship') {
       const h = inv().handItem
       if (h?.id === BASKET.id && basketCount(inv()) > 0) {
@@ -2624,6 +2758,10 @@ export async function createGame(opts: GameOptions = {}) {
         ? `หมดสติ… ตื่นที่คลินิก เสียค่ารักษา ${report.fee} ฿`
         : `${formatDate(report.dayIndex)} · ${WEATHER_NAME[report.weather]}${grew}${wilt}${lost}${sold}${forged}${work}${parcel}${herdNews}`,
     )
+    // ฉากของเช้านี้: งานแต่ง แล้วตามด้วยผลประเมิน (ถ้าตรงวัน)
+    const wedding = report.family.wedding
+    if (wedding) openWedding(wedding, report.verdict ? openVerdict : undefined)
+    else if (report.verdict) openVerdict()
   }
   const passOut = () => {
     pendingCollapse = false
@@ -3242,6 +3380,12 @@ export async function createGame(opts: GameOptions = {}) {
     holdShow(on: boolean) {
       showHeld = on
     },
+    /** ดีบัก/เทสต์: แก้สถานะเกมบางส่วนแล้วโหลดกลับ และเปิดหน้าจอเนื้อเรื่อง */
+    patchState(patch: Partial<GameState>) {
+      applyGameState({ ...toGameState(), ...structuredClone(patch) }, false)
+      refreshStatus()
+    },
+    story: { gate: () => openGate(), verdict: openVerdict, epilogue: openEpilogue, propose: (id: string) => askPropose(VILLAGER[id], npcs.find((n) => n.id === id)?.obj ?? player) },
     setDay(dayIndex: number) {
       state.clock = { ...state.clock, dayIndex }
       refreshStatus()
