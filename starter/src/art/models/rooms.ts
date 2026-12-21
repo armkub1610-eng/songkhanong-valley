@@ -571,6 +571,125 @@ const ROOMS: Record<string, Room> = {
       lamps(put)
     },
   },
+  grandpa: {
+    name: 'บ้านปู่', floor: 0xc98a4c, wall: 0xe9d2a0, band: 0x8a5a36,
+    build(put) {
+      put(0, -3.94, 0, (b) => windowPane(b, 2.0, 0x9fd65a))
+      put(-3.7, -2.7, 0, (b) => bed(b, 0x6f9a5a), [0.9, 1.1])
+      put(3.4, -3.6, 0, (b) => shelf(b, 2.4, BOOKS, C.wood), [1.2, 0.3])
+      put(3.6, -0.6, -90, (b) => { sofa(b, 0x8a5a36, 1.2) }, [0.6, 0.45]) // เก้าอี้โยก
+      put(0.6, 0.4, 0, (b) => { rug(b, 2.6, 2, 0xc8623e, 0xe9c98a); table(b, 1.0, 0.7, C.wood, 0.5); b.box(0xc23a2a, 0, 0.5, 0, 0.3, 0.06, 0.4) }, [0.5, 0.35]) // สมุดแดงบนโต๊ะ
+      put(-4.4, 1.6, 90, (b) => { cabinet(b, 1.6, C.wood); b.rb(0xc9793f, 0, 0.9, 0, 0.6, 0.36, 0.24, 0.08) }, [0.8, 0.35]) // วิทยุเก่า
+      put(-2.6, 2.9, 0, (b) => crate(b, C.wood, 0xe9c96a), [0.5, 0.4])
+      plantAt(put, 4.5, 3.2)
+      lamps(put)
+    },
+  },
+  barn: {
+    name: 'โรงนา', floor: 0xd9b98a, wall: 0xc8553d, band: C.white,
+    build(put) {
+      // คอกสัตว์ 4 ช่องชิดผนังหลัง + รางอาหารยาว
+      for (const x of [-3.6, -1.2, 1.2, 3.6]) put(x, -2.9, 0, (b) => { for (const s of [-1, 1]) b.box(C.wood, s * 1.1, 0, 0, 0.12, 1.1, 2.0); b.box(0xf2c84b, 0, 0, 0, 2.0, 0.08, 1.8) }, [1.15, 0.1])
+      put(0, -1.3, 0, (b) => { b.box(C.wood, 0, 0, 0, 8.6, 0.4, 0.6); b.box(0xe9c96a, 0, 0.4, 0, 8.4, 0.05, 0.46) }, [4.3, 0.3])
+      put(-4.0, 1.4, 0, hay, [0.7, 0.45])
+      put(-4.0, 2.8, 0, hay, [0.7, 0.45])
+      put(4.0, 2.6, 0, sacks, [0.8, 0.3])
+      put(4.2, 0.8, -90, (b) => { b.box(C.steel, 0, 0, 0, 1.6, 0.4, 0.7); b.box(0x4fb8e0, 0, 0.4, 0, 1.4, 0.04, 0.5) }, [0.8, 0.35])
+      put(2.4, 3.0, 0, (b) => barrel(b, C.wood, C.white), [0.4, 0.4])
+      lamps(put)
+    },
+  },
+  stable: {
+    name: 'คอกม้า', floor: 0xc9a26b, wall: 0xb5743c, band: 0x6b4a2c,
+    build(put) {
+      for (const x of [-2.6, 2.6]) put(x, -2.6, 0, (b) => { for (const s of [-1, 1]) b.box(C.wood, s * 2.1, 0, 0, 0.14, 1.4, 2.6); b.box(C.wood, 0, 0.9, 1.3, 4.2, 0.14, 0.12); b.box(0xf2c84b, 0, 0, 0, 4.0, 0.08, 2.4) }, [2.1, 0.1])
+      put(-4.3, 1.2, 90, (b) => { b.box(C.wood, 0, 0, 0, 2.0, 0.4, 0.6); b.box(0xe9c96a, 0, 0.4, 0, 1.8, 0.05, 0.46) }, [1.0, 0.3])
+      put(4.3, 1.0, -90, (b) => { b.box(C.woodLight, 0, 0.9, 0, 1.6, 0.1, 0.4); b.rb(0x8a5a36, 0, 1.0, 0, 0.6, 0.3, 0.5, 0.12); for (const k of [-1, 1]) b.box(C.wood, k * 0.7, 0, 0, 0.1, 0.9, 0.3) }, [0.8, 0.25]) // ราวอาน
+      put(-3.6, 2.9, 0, hay, [0.7, 0.45])
+      put(3.4, 2.9, 0, (b) => barrel(b, C.wood, 0x4fb8e0), [0.4, 0.4])
+      lamps(put)
+    },
+  },
+  greenhouse: {
+    name: 'เรือนกระจก', floor: 0xcfc8b8, wall: 0xbfeee6, band: C.white,
+    build(put) {
+      for (const x of [-3.2, 0, 3.2]) put(x, -3.94, 0, (b) => windowPane(b, 2.4, 0xdff8f4))
+      for (const [x, c] of [[-3, 0xe5483b], [0, 0xffd43b], [3, 0x8e5bd0]] as const) {
+        put(x, -2.2, 0, (b) => planterBed(b, c), [1.0, 0.5])
+        put(x, 0.4, 0, (b) => planterBed(b, c), [1.0, 0.5])
+      }
+      put(-4.3, 2.6, 90, (b) => { table(b, 1.6, 0.6, C.woodLight, 0.8); for (const k of [-0.5, 0, 0.5]) pot(b, k, 0) }, [0.8, 0.3])
+      put(4.2, 2.6, 0, (b) => barrel(b, 0x3f8fd8, 0x4fb8e0), [0.4, 0.4])
+      put(2.6, 2.9, 0, sacks, [0.8, 0.3])
+    },
+  },
+  sound: {
+    name: 'ห้องเสียง', floor: 0x8a5a36, wall: 0x6a5a8a, band: C.gold, counter: [0x4a3a6a, C.woodLight, C.gold],
+    build(put) {
+      backIcon(put, C.gold, BLADE, 0x4a3a6a)
+      for (const s of [-1, 1]) put(s * 3.4, -3.5, 0, (b) => { b.rb(0x2e2a2a, 0, 0, 0, 1.2, 1.8, 0.7, 0.1); for (const y of [0.5, 1.2]) b.q(0x565b63, 0, y, 0.36, 0.7, 0.7, 0.06, BALL_LOW) }, [0.6, 0.35]) // ลำโพง
+      put(-4.3, 0.2, 90, (b) => shelf(b, 2.4, [0x2e2a2a, 0xe5483b, 0xffd43b, 0x2f8fd8], C.wood), [1.2, 0.3]) // ชั้นเทป
+      put(4.3, 0.2, -90, (b) => sofa(b, 0xc8553d, 2.0), [1.0, 0.45])
+      put(0, 1.4, 0, (b) => rug(b, 3.4, 2.4, 0x4a3a6a, C.gold))
+      put(-3.4, 2.8, 0, (b) => { b.box(0xc23a2a, 0, 0.2, 0, 0.9, 0.7, 0.9, POST); b.box(0xf7ecd0, 0, 0.9, 0, 0.66, 0.04, 0.66, POST) }, [0.45, 0.45]) // กลอง
+      lamps(put)
+    },
+  },
+  merchant: {
+    name: 'เรือพ่อค้าเร่', floor: 0xb5743c, wall: 0xd7a468, band: 0xe5483b, counter: [0xb5743c, C.cream, 0xe5483b],
+    build(put) {
+      backIcon(put, 0xe5483b, BLADE)
+      put(-3.2, -3.6, 0, (b) => shelf(b, 2.6, [0xe5483b, 0xffd43b, 0x4fc3e8, 0xb48cf0], C.woodLight), [1.3, 0.3])
+      put(3.2, -3.6, 0, (b) => shelf(b, 2.6, BASKETS, C.woodLight), [1.3, 0.3])
+      for (const [x, z, c] of [[-3.8, 0.4, 0xe5483b], [3.8, 0.4, 0x8fd04a], [-3.6, 2.6, 0xffd43b], [3.6, 2.6, 0x4fc3e8]] as const) put(x, z, 0, (b) => crate(b, C.wood, c), [0.5, 0.4])
+      put(0, 1.6, 0, (b) => rug(b, 3, 2.2, 0xe5483b, 0xf7e9c9))
+      put(-2.2, 2.9, 0, (b) => barrel(b), [0.4, 0.4])
+      lamps(put)
+    },
+  },
+  // บ้านชาวบ้าน 10 หลัง + บ้านผู้เล่นขยาย 4 ระดับ: ผังร่วมชุดเดียว เปลี่ยนสีผนัง/ผ้าปู/ของประจำตัว
+  homemaprang: home('บ้านมะปราง', 0xf7d8e0, C.pink, 0xf07ba8, 'flowers'),
+  homenatee: home('บ้านนที', 0xd8e8f0, 0x3fa9e0, 0x4fa8c8, 'boat'),
+  homebusaba: home('บ้านบุษบา', 0xf2e6c8, 0xb48cf0, 0xb48cf0, 'flowers'),
+  homephakin: home('บ้านภาคิน', 0xe0e6d8, 0x5a8a4a, 0x6f9a5a, 'books'),
+  homeploy: home('บ้านพลอย', 0xfbe6ee, 0xf46aa8, 0xff9ab8, 'desk'),
+  hometham: home('บ้านธรรม', 0xe9d2a0, 0x8a5a36, 0xc8623e, 'books'),
+  homeing: home('บ้านอิง', 0xe6f4e0, 0x6fc23e, 0x8fd04a, 'kitchen'),
+  homeit: home('บ้านอิฐ', 0xe0d8d0, 0xc8553d, 0xd9793f, 'tools'),
+  homejune: home('บ้านจูน', 0xfff3c4, 0xffc93c, 0xffd43b, 'desk'),
+  homejet: home('บ้านเจ็ท', 0xd8e0f0, 0x3a4fb8, 0x4f6ad8, 'tools'),
+  housea: home('บ้านผู้เล่น ระดับ 1', 0xd7a468, 0x8a5a36, 0xf07ba8, 'none'),
+  houseb: home('บ้านผู้เล่น ระดับ 2', 0xe9d2a0, 0x8a5a36, 0xf07ba8, 'kitchen'),
+  housec: home('บ้านผู้เล่น ระดับ 3', 0xf2e6c8, 0x3fa9a0, 0xf07ba8, 'kitchen', true),
+  housed: home('บ้านผู้เล่น ระดับ 4', 0xf7ecd8, C.gold, 0xf07ba8, 'kitchen', true, true),
+}
+
+type Hobby = 'flowers' | 'boat' | 'books' | 'desk' | 'kitchen' | 'tools' | 'none'
+function home(name: string, wall: number, band: number, cover: number, hobby: Hobby, living = true, big = false): Room {
+  return {
+    name, floor: 0xe0b070, wall, band,
+    build(put) {
+      put(1.2, -3.94, 0, (b) => windowPane(b, 2.2))
+      put(-3.7, -2.7, 0, (b) => bed(b, cover), [big ? 1.3 : 0.9, 1.1])
+      if (big) put(-2.3, -2.7, 0, (b) => bed(b, cover), [0.9, 1.1])
+      put(big ? -0.9 : -1.9, -3.5, 0, (b) => { table(b, 0.6, 0.5, C.wood, 0.5); b.q(0xffe6a8, 0, 0.75, 0, 0.3, 0.4, 0.3, BLADE) }, [0.3, 0.25])
+      if (hobby === 'kitchen') put(3.6, -3.5, 0, stove, [1.2, 0.35])
+      if (hobby === 'books') put(3.4, -3.6, 0, (b) => shelf(b, 2.4, BOOKS, C.wood), [1.2, 0.3])
+      if (hobby === 'flowers') put(3.4, -3.4, 0, (b) => flowerStand(b, FLOWERS), [1.0, 0.4])
+      if (hobby === 'tools') put(3.4, -3.6, 0, (b) => shelf(b, 2.4, TOOLS, C.woodLight), [1.2, 0.3])
+      if (hobby === 'desk') put(3.4, -3.3, 0, (b) => desk(b), [0.8, 0.4])
+      if (hobby === 'boat') put(3.4, -3.4, 0, (b) => { b.q(C.wood, 0, 0.5, 0, 2.4, 0.5, 0.7, BALL_LOW); b.box(C.woodLight, 0, 0.7, 0, 1.8, 0.05, 0.5); for (const k of [-1, 1]) b.box(C.wood, k * 0.8, 0, 0, 0.1, 0.4, 0.6) }, [1.2, 0.4])
+      put(1.4, -1.0, 0, (b) => { rug(b, 2.4, 2, band, 0xf7ecd8); diningSet(b, C.woodLight, big ? 4 : 2) }, [0.7, 0.5])
+      if (living) {
+        put(-2.8, 1.6, 0, (b) => sofa(b, cover, big ? 2.4 : 1.8), [big ? 1.2 : 0.9, 0.45])
+        put(-2.8, 2.9, 0, (b) => table(b, 1.0, 0.5, C.woodLight, 0.4), [0.5, 0.25])
+      }
+      put(4.5, 1.4, -90, (b) => cabinet(b, 1.8, C.wood), [0.9, 0.35])
+      if (big) put(-4.6, -0.2, 90, (b) => shelf(b, 1.6, BOOKS, C.wood), [0.8, 0.3])
+      plantAt(put, 4.5, 3.2)
+      lamps(put)
+    },
+  }
 }
 
 export const names: Record<string, string> = Object.fromEntries(Object.entries(ROOMS).map(([id, r]) => [id, r.name]))

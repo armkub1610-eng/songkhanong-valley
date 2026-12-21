@@ -425,11 +425,11 @@
 | zones | z08-mudflat | หาดเลน | 4 ฤดู | world/zones/z08-mudflat.mjs | ยังไม่ทำ |
 | zones | z09-radio-roof | บ่อน้ำอุ่นและยอดเนินไผ่ (id เดิม) | 4 ฤดู | world/zones/z09-radio-roof.mjs | ยังไม่ทำ |
 | zones | z10-low-tide-mine | สระบัวบนเนิน + เหมืองน้ำลดหน้าหนาว (id เดิม) | 4 ฤดู | world/zones/z10-low-tide-mine.mjs | ยังไม่ทำ |
-| rooms | grandpa | บ้านปู่ | level 1–3 | world/interiors/grandpa.mjs | ยังไม่ทำ |
+| rooms | grandpa | บ้านปู่ | level 1–3 | world/interiors/grandpa.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
 | rooms | coop | เล้าไก่ | level 1–2 | world/interiors/coop.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
-| rooms | barn | โรงนา | level 1–2 | world/interiors/barn.mjs | ยังไม่ทำ |
-| rooms | stable | คอกม้า | — | world/interiors/stable.mjs | ยังไม่ทำ |
-| rooms | greenhouse | เรือนกระจก | — | world/interiors/greenhouse.mjs | ยังไม่ทำ |
+| rooms | barn | โรงนา | level 1–2 | world/interiors/barn.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | stable | คอกม้า | — | world/interiors/stable.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | greenhouse | เรือนกระจก | — | world/interiors/greenhouse.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
 | rooms | grocery | ร้านของชำ | — | world/interiors/grocery.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
 | rooms | clinic | คลินิก | — | world/interiors/clinic.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
 | rooms | library | ห้องสมุด | — | world/interiors/library.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
@@ -444,23 +444,23 @@
 | rooms | pierhouse | เรือนริมท่า | — | world/interiors/pierhouse.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
 | rooms | chief | บ้านผู้ใหญ่ | — | world/interiors/chief.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
 | rooms | florist | เรือนดอกไม้ | — | world/interiors/florist.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
-| rooms | sound | บ้านช่างเสียง | — | world/interiors/sound.mjs | ยังไม่ทำ |
+| rooms | sound | บ้านช่างเสียง | — | world/interiors/sound.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
 | rooms | radio | หอวิทยุ | — | world/interiors/radio.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
-| rooms | homemaprang | บ้านมะปราง | — | world/interiors/homemaprang.mjs | ยังไม่ทำ |
-| rooms | homenatee | บ้านนที | — | world/interiors/homenatee.mjs | ยังไม่ทำ |
-| rooms | homebusaba | บ้านบุษบา | — | world/interiors/homebusaba.mjs | ยังไม่ทำ |
-| rooms | homephakin | บ้านภาคิน | — | world/interiors/homephakin.mjs | ยังไม่ทำ |
-| rooms | homeploy | บ้านพลอย | — | world/interiors/homeploy.mjs | ยังไม่ทำ |
-| rooms | hometham | บ้านหมอธาม | — | world/interiors/hometham.mjs | ยังไม่ทำ |
-| rooms | homeing | บ้านอิง | — | world/interiors/homeing.mjs | ยังไม่ทำ |
-| rooms | homeit | บ้านอิฐ | — | world/interiors/homeit.mjs | ยังไม่ทำ |
-| rooms | homejune | บ้านจูน | — | world/interiors/homejune.mjs | ยังไม่ทำ |
-| rooms | homejet | บ้านเจตน์ | — | world/interiors/homejet.mjs | ยังไม่ทำ |
-| rooms | housea | บ้านแบบa | — | world/interiors/housea.mjs | ยังไม่ทำ |
-| rooms | houseb | บ้านแบบb | — | world/interiors/houseb.mjs | ยังไม่ทำ |
-| rooms | housec | บ้านแบบc | — | world/interiors/housec.mjs | ยังไม่ทำ |
-| rooms | housed | บ้านแบบd | — | world/interiors/housed.mjs | ยังไม่ทำ |
-| rooms | merchant | เรือเร่ | — | world/interiors/merchant.mjs | ยังไม่ทำ |
+| rooms | homemaprang | บ้านมะปราง | — | world/interiors/homemaprang.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | homenatee | บ้านนที | — | world/interiors/homenatee.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | homebusaba | บ้านบุษบา | — | world/interiors/homebusaba.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | homephakin | บ้านภาคิน | — | world/interiors/homephakin.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | homeploy | บ้านพลอย | — | world/interiors/homeploy.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | hometham | บ้านหมอธาม | — | world/interiors/hometham.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | homeing | บ้านอิง | — | world/interiors/homeing.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | homeit | บ้านอิฐ | — | world/interiors/homeit.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | homejune | บ้านจูน | — | world/interiors/homejune.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | homejet | บ้านเจตน์ | — | world/interiors/homejet.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | housea | บ้านแบบa | — | world/interiors/housea.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | houseb | บ้านแบบb | — | world/interiors/houseb.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | housec | บ้านแบบc | — | world/interiors/housec.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | housed | บ้านแบบd | — | world/interiors/housed.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | merchant | เรือเร่ | — | world/interiors/merchant.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
 | mines | yard | เหมืองท้ายอู่ | seed / 1–30 | world/mines.mjs | ยังไม่ทำ |
 | mines | tide | เหมืองน้ำลด | seed / 1–30 | world/mines.mjs | ยังไม่ทำ |
 | festivals | newyear | เช้าปีใหม่ริมคลอง | ผลิ 1 | world/festivals/newyear.mjs | ยังไม่ทำ |
