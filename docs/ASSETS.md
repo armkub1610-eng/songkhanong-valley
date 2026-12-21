@@ -35,21 +35,21 @@
 | flowers | jasmine | มะลิ | stage 1–4 · เก็บซ้ำ | starter/src/art/models/flowers.ts | เสร็จ (พอใช้) · starter/src/art/models/trees.ts |
 | flowers | cassia-bloom | ดอกคูน (ช่อร่วงใต้ต้นคูนใหญ่) | — | starter/src/art/models/flowers.ts | เสร็จ (พอใช้) · starter/src/art/models/trees.ts |
 | flowers | bouquet | ช่อดอกไม้ | ผสม 3 ดอก | starter/src/art/models/flowers.ts | เสร็จ (พอใช้) · starter/src/art/models/trees.ts |
-| animals | hen | ไก่ | color | models/animals.mjs | เสร็จ |
-| animals | chick | ลูกเจี๊ยบ | color | models/animals.mjs | เสร็จ |
-| animals | cow | วัว | color | models/animals.mjs | เสร็จ |
-| animals | calf | ลูกวัว | color | models/animals.mjs | เสร็จ |
-| animals | sheep | แกะ | stage=wool/shorn | models/animals.mjs | เสร็จ |
-| animals | lamb | ลูกแกะ | color | models/animals.mjs | เสร็จ |
-| animals | horse | ลมใต้ | color | models/animals.mjs | เสร็จ |
-| animals | foal | ลูกม้า | color | models/animals.mjs | เสร็จ |
-| animals | dog | ข้าวตัง | color | models/animals.mjs | เสร็จ |
-| animals | barb | ปลาตะเพียน | color | models/animals.mjs | เสร็จ |
-| animals | seabass | ปลากะพง | color | models/animals.mjs | เสร็จ |
-| animals | snakehead | ปลาช่อน | color | models/animals.mjs | เสร็จ |
-| animals | koi | ปลาคาร์ป | color | models/animals.mjs | เสร็จ |
-| animals | catfish | ปลาดุก | color | models/animals.mjs | เสร็จ |
-| animals | gourami | ปลากระดี่ | color | models/animals.mjs | เสร็จ |
+| animals | hen | ไก่ | color | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| animals | chick | ลูกเจี๊ยบ | color | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| animals | cow | วัว | color | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| animals | calf | ลูกวัว | color | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| animals | sheep | แกะ | stage=wool/shorn | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| animals | lamb | ลูกแกะ | color | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| animals | horse | ลมใต้ | color | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| animals | foal | ลูกม้า | color | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| animals | dog | ข้าวตัง | color | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| animals | barb | ปลาตะเพียน | color | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| animals | seabass | ปลากะพง | color | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| animals | snakehead | ปลาช่อน | color | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| animals | koi | ปลาคาร์ป | color | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| animals | catfish | ปลาดุก | color | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| animals | gourami | ปลากระดี่ | color | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
 | animals | rain | หยดฝน | color | models/animals.mjs | เสร็จ |
 | animals | leaf | ใบอ่อน | color | models/animals.mjs | เสร็จ |
 | animals | stem | สายบัว | color | models/animals.mjs | เสร็จ |
@@ -57,7 +57,7 @@
 | animals | pollen | เกสร | color | models/animals.mjs | เสร็จ |
 | animals | mist | หมอกเช้า | color | models/animals.mjs | เสร็จ |
 | animals | root | รากแก้ว | color | models/animals.mjs | เสร็จ |
-| animals | turtle | เต่าเฒ่า | color | models/animals.mjs | เสร็จ |
+| animals | turtle | เต่าเฒ่า | color | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
 | buildings | grandpa | บ้านปู่ | level=1/2/3 | models/buildings.mjs | เสร็จ |
 | buildings | coop | เล้าไก่ | level=1/2 | models/buildings.mjs | เสร็จ |
 | buildings | barn | โรงนา | level=1/2 | models/buildings.mjs | เสร็จ |
@@ -132,30 +132,30 @@
 | harvest | spinach | ผักโขม | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
 | harvest | fodder | หญ้าเลี้ยงสัตว์ | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
 | harvest | kumquat | ส้มจี๊ด | โมเดลถือในมือ ≤300 | crops/harvest.mjs | เสร็จ |
-| fish | tilapia | ปลานิล | color / ทั่วไป | models/animals.mjs | เสร็จ |
-| fish | carp | ปลาไน | color / ทั่วไป | models/animals.mjs | เสร็จ |
-| fish | catla | ปลากระโห้ | color / ทั่วไป | models/animals.mjs | เสร็จ |
-| fish | climbingperch | ปลาหมอ | color / ทั่วไป | models/animals.mjs | เสร็จ |
-| fish | mullet | ปลากระบอก | color / ทั่วไป | models/animals.mjs | เสร็จ |
-| fish | needlefish | ปลาเข็ม | color / ทั่วไป | models/animals.mjs | เสร็จ |
-| fish | goby | ปลาบู่ | color / ทั่วไป | models/animals.mjs | เสร็จ |
-| fish | eel | ปลาไหล | color / ทั่วไป | models/animals.mjs | เสร็จ |
-| fish | pangasius | ปลาสวาย | color / ทั่วไป | models/animals.mjs | เสร็จ |
-| fish | trevally | ปลากะมง | color / ทั่วไป | models/animals.mjs | เสร็จ |
-| fish | pomfret | ปลาจาระเม็ด | color / ทั่วไป | models/animals.mjs | เสร็จ |
-| fish | snapper | ปลากะพงแดง | color / ทั่วไป | models/animals.mjs | เสร็จ |
-| fish | mackerel | ปลาทู | color / ทั่วไป | models/animals.mjs | เสร็จ |
-| fish | archer | ปลาเสือพ่นน้ำ | color / ทั่วไป | models/animals.mjs | เสร็จ |
-| fish | featherback | ปลากราย | color / ทั่วไป | models/animals.mjs | เสร็จ |
-| fish | loach | ปลาหมู | color / ทั่วไป | models/animals.mjs | เสร็จ |
-| fish | ray | ปลากระเบน | color / ทั่วไป | models/animals.mjs | เสร็จ |
-| fish | betta | ปลากัด | color / ทั่วไป | models/animals.mjs | เสร็จ |
-| fish | moonfin | ครีบจันทร์ | color / ตำนาน | models/animals.mjs | เสร็จ |
-| fish | sunscale | เกล็ดตะวัน | color / ตำนาน | models/animals.mjs | เสร็จ |
-| fish | reedking | ราชากอจาก | color / ตำนาน | models/animals.mjs | เสร็จ |
-| fish | fogcarp | ไนหมอก | color / ตำนาน | models/animals.mjs | เสร็จ |
-| fish | pearlray | กระเบนมุก | color / ตำนาน | models/animals.mjs | เสร็จ |
-| fish | thunderbarb | ตะเพียนสายฟ้า | color / ตำนาน | models/animals.mjs | เสร็จ |
+| fish | tilapia | ปลานิล | color / ทั่วไป | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| fish | carp | ปลาไน | color / ทั่วไป | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| fish | catla | ปลากระโห้ | color / ทั่วไป | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| fish | climbingperch | ปลาหมอ | color / ทั่วไป | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| fish | mullet | ปลากระบอก | color / ทั่วไป | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| fish | needlefish | ปลาเข็ม | color / ทั่วไป | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| fish | goby | ปลาบู่ | color / ทั่วไป | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| fish | eel | ปลาไหล | color / ทั่วไป | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| fish | pangasius | ปลาสวาย | color / ทั่วไป | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| fish | trevally | ปลากะมง | color / ทั่วไป | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| fish | pomfret | ปลาจาระเม็ด | color / ทั่วไป | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| fish | snapper | ปลากะพงแดง | color / ทั่วไป | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| fish | mackerel | ปลาทู | color / ทั่วไป | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| fish | archer | ปลาเสือพ่นน้ำ | color / ทั่วไป | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| fish | featherback | ปลากราย | color / ทั่วไป | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| fish | loach | ปลาหมู | color / ทั่วไป | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| fish | ray | ปลากระเบน | color / ทั่วไป | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| fish | betta | ปลากัด | color / ทั่วไป | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| fish | moonfin | ครีบจันทร์ | color / ตำนาน | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| fish | sunscale | เกล็ดตะวัน | color / ตำนาน | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| fish | reedking | ราชากอจาก | color / ตำนาน | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| fish | fogcarp | ไนหมอก | color / ตำนาน | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| fish | pearlray | กระเบนมุก | color / ตำนาน | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
+| fish | thunderbarb | ตะเพียนสายฟ้า | color / ตำนาน | models/animals.mjs | เสร็จ (จิบิรุ่นใหม่ 21 ธ.ค.) · starter/src/art/models/creatures.ts |
 | characters | natee | นที | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | เสร็จ |
 | characters | maprang | มะปราง | spring/summer/autumn/winter/wedding · คู่จีบ | models/characters.mjs | เสร็จ |
 | characters | saeng | แสง | hair/skin/color/accessory | models/characters.mjs | เสร็จ |
