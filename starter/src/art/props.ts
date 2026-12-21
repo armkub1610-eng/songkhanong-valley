@@ -180,13 +180,13 @@ export function cassiaTree(b: Builder): void {
 }
 
 /** เรือหางยาวหลังคาผ้าใบ ผูกริบบิ้นหัวเรือ */
-export function longtailBoat(b: Builder): void {
+export function longtailBoat(b: Builder, canopy = 0xf46aa8): void {
   b.q(0xb5743c, 0, 0.02, 0, 1.4, 0.8, 4.6, BALL_MID)
   b.box(0xd9a25a, 0, 0.26, 0, 1.0, 0.06, 3.2)
   b.beam(0xb5743c, 0, 0.2, 2.0, 0, 1.0, 2.9, 0.22)
   for (const [c, dy] of [[0xe5483b, 0], [0xffd43b, 0.12], [0x2f8fd8, 0.24]] as const) b.box(c, 0, 0.6 + dy, 2.62 + dy * 0.9, 0.3, 0.1, 0.12)
   for (const sx of [-1, 1]) for (const sz of [-0.9, 0.7]) b.box(C.woodLight, sx * 0.42, 0.3, sz, 0.06, 1.0, 0.06)
-  b.rb(0xf46aa8, 0, 1.3, -0.1, 1.2, 0.1, 2.1, 0.3)
+  b.rb(canopy, 0, 1.3, -0.1, 1.2, 0.1, 2.1, 0.3)
   b.box(0xffb3d2, 0, 1.2, -0.1, 1.26, 0.12, 2.16)
   for (const sz of [-0.5, 0.3]) b.box(0xe59a3c, 0, 0.32, sz, 0.9, 0.12, 0.3)
 }
@@ -197,5 +197,111 @@ export function lotusPads(b: Builder): void {
   for (const [x, z] of [[0.1, 0.1], [0.85, 0.5]] as const) {
     for (let i = 0; i < 5; i++) b.q(0xf79ac0, x + Math.cos(i * 1.26) * 0.1, 0.16, z + Math.sin(i * 1.26) * 0.1, 0.16, 0.3, 0.16, BLADE).rotation.set(Math.sin(i * 1.26) * 0.5, 0, -Math.cos(i * 1.26) * 0.5)
     b.q(0xffe14d, x, 0.12, z, 0.1, 0.1, 0.1, BALL_TINY)
+  }
+}
+
+// ---------- ของประกอบโซนธรรมชาติ (รอบ blockout) ----------
+
+/** น้ำตกสามชั้นบนผาหิน หน้าหัน +Z (กว้างราว 12 ม. สูง 7 ม.) */
+export function waterfall(b: Builder): void {
+  b.q(0x8f9499, 0, 2.6, -2.5, 13, 9, 7, BALL_MID)
+  b.q(0x7d8388, -5.4, 1.2, 0.2, 4.4, 4.6, 4, BALL_LOW)
+  b.q(0xa4a9ad, 5.6, 1.0, 0.4, 4.2, 4.2, 3.8, BALL_LOW)
+  b.q(0x5cb536, -3.6, 6.4, -2.6, 4.6, 2.2, 4, BALL_LOW)
+  b.q(0x3f9a2e, 4.0, 6.2, -2.8, 4.4, 2.2, 4, BALL_LOW)
+  for (const [y, z, w] of [[4.6, -0.6, 2.6], [2.5, 0.5, 3.4], [0.2, 1.6, 4.4]] as const) {
+    b.box(0x8fe3f2, 0, y, z, w, 2.4, 0.5)
+    b.box(0xe9fbff, 0, y + 2.2, z + 0.1, w + 0.3, 0.4, 0.9)
+    b.q(0x8f9499, -w / 2 - 0.5, y + 0.4, z + 0.3, 1.4, 1.4, 1.4, BALL_LOW)
+    b.q(0x8f9499, w / 2 + 0.5, y + 0.4, z + 0.3, 1.4, 1.4, 1.4, BALL_LOW)
+  }
+  for (let i = 0; i < 5; i++) b.q(0xffffff, -2 + i, 0.1, 2.6 + (i % 2) * 0.4, 1.1, 0.5, 0.9, BALL_LOW)
+}
+
+/** บ่อน้ำอุ่นวงหิน มีรางไม้ไผ่และไอน้ำ (รัศมีราว 2.6 ม.) */
+export function hotSpring(b: Builder): void {
+  b.box(0x7fe0d8, 0, 0.02, 0, 4.6, 0.1, 4.6, POST)
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2
+    b.q(i % 2 ? 0x8f9499 : 0xa4a9ad, Math.cos(a) * 2.5, 0.25, Math.sin(a) * 2.5, 1.3, 0.8, 1.0, BALL_LOW).rotation.y = -a
+  }
+  b.box(0xb5743c, -1.6, 0, -2.6, 0.2, 1.7, 0.2)
+  b.beam(0xd9a25a, -1.7, 1.6, -2.7, -0.6, 1.2, -1.4, 0.24)
+  for (const [x, z, s] of [[-0.6, -0.4, 0.8], [0.7, 0.3, 0.6], [-0.2, 0.2, 0.5]] as const) b.q(0xffffff, x, 1.2 + s, z, s, s, s, BALL_LOW)
+}
+
+/** ศาลพระภูมิสีแดงทองบนแท่นหิน */
+export function shrine(b: Builder): void {
+  b.rb(0xb9b2a6, 0, 0, 0, 1.4, 0.4, 1.4, 0.2)
+  b.box(0xb9b2a6, 0, 0.4, 0, 0.3, 0.7, 0.3)
+  b.box(0xd9342b, 0, 1.1, 0, 0.9, 0.7, 0.8)
+  b.roof(0xf6c431, 0, 1.8, 0, 1.3, 0.6, 1.2, 0)
+  b.q(0xf6c431, 0, 2.6, 0, 0.12, 0.5, 0.12, BLADE)
+}
+
+/** กอไผ่ (ลำสูง 5 ต้น + พุ่มใบ) */
+export function bamboo(b: Builder): void {
+  for (let i = 0; i < 5; i++) {
+    const a = i * 1.3
+    const x = Math.cos(a) * 0.5
+    const z = Math.sin(a) * 0.5
+    b.beam(0x9ccc3c, x, 0, z, x * 2.2, 6 + (i % 2), z * 2.2, 0.22)
+    b.q(i % 2 ? 0x6fc23e : 0x8fd84a, x * 2.4, 5.6 + (i % 2), z * 2.4, 2.0, 1.6, 2.0, BALL_LOW)
+  }
+}
+
+/** ต้นโกงกาง รากค้ำ */
+export function mangrove(b: Builder): void {
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2
+    b.beam(0x8a5a34, Math.cos(a) * 1.3, -0.3, Math.sin(a) * 1.3, 0, 1.5, 0, 0.16)
+  }
+  b.box(0x8a5a34, 0, 1.3, 0, 0.4, 1.4, 0.4, POST)
+  b.q(0x4fae3a, 0, 3.4, 0, 3.2, 2.2, 3.2, BALL_MID)
+  b.q(0x6fc23e, 0.9, 3.0, 0.5, 2.0, 1.5, 2.0, BALL_MID)
+  b.q(0x3f9a2e, -0.9, 3.1, -0.4, 2.0, 1.5, 2.0, BALL_MID)
+}
+
+/** ก้อนหินใหญ่ */
+export function boulder(b: Builder): void {
+  b.q(0x8f9499, 0, 0.6, 0, 2.2, 1.7, 1.9, BALL_LOW)
+  b.q(0xa4a9ad, 0.9, 0.3, 0.5, 1.2, 0.9, 1.0, BALL_LOW)
+}
+
+/** แผงรั้วไม้ยาว 2 ม. ตามแกน x (เสา 1 ต้น + ราว 2 เส้น) */
+export function fencePanel(b: Builder, color = 0xb5743c): void {
+  b.box(color, -1, 0, 0, 0.2, 1.15, 0.2)
+  b.box(color, 0, 0.45, 0, 2, 0.12, 0.08)
+  b.box(color, 0, 0.85, 0, 2, 0.12, 0.08)
+}
+
+/** เสาธงสามสี */
+export function flagPole(b: Builder): void {
+  b.box(0xf5f2ec, 0, 0, 0, 0.12, 3.6, 0.12)
+  ;[0xe5483b, 0xffd43b, 0x2f8fd8].forEach((c, i) => b.box(c, 0.3 + i * 0.5, 2.4, 0, 0.45, 1.1, 0.05))
+  b.q(0xf6c431, 0, 3.7, 0, 0.24, 0.24, 0.24, BALL_TINY)
+}
+
+/** เรือเร็วสีขาวคาดแดง */
+export function speedboat(b: Builder): void {
+  b.q(0xf5f2ec, 0, 0.1, 0, 2.0, 1.0, 5.2, BALL_MID)
+  b.box(0xd9342b, 0, 0.2, 0, 2.06, 0.14, 4.4)
+  b.q(0x76cfd8, 0, 0.75, 0.3, 1.4, 0.7, 1.6, BALL_LOW)
+}
+
+/** แพตกปลาลอยน้ำ */
+export function raft(b: Builder): void {
+  b.box(0xc98a4c, 0, 0.1, 0, 3, 0.2, 2.4)
+  for (const s of [-1, 1]) b.q(0x2f6fe0, s * 1.0, -0.05, 0, 0.6, 2.2, 0.6, POST).rotation.x = Math.PI / 2
+  b.box(0xb5743c, 0.6, 0.3, 0.3, 0.4, 0.4, 0.4, POST)
+  b.beam(0xd9a25a, -0.6, 0.3, 0, -1.6, 2.0, 0.6, 0.05)
+}
+
+/** ท่าเรือไม้ยาวตามแกน z (จุดกำเนิดที่ปลายฝั่ง ยื่นไป +Z ยาว len) */
+export function pier(b: Builder, len: number, w = 2.4): void {
+  b.box(0xc98a4c, 0, -0.3, len / 2, w, 0.315, len)
+  for (let z = 0.4; z < len; z += 2.4) for (const s of [-1, 1]) {
+    b.box(0x8a5a34, (s * w) / 2, -1.2, z, 0.28, 1.9, 0.28, POST)
+    b.box(0xf5f2ec, (s * w) / 2, 0.68, z, 0.3, 0.14, 0.3, POST)
   }
 }

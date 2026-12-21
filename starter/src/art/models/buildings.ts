@@ -89,6 +89,48 @@ function goods(b: Builder, x: number, y0: number, z: number, w: number, colors: 
   for (let i = 0; i < n; i++) b.box(colors[i % colors.length], x - w / 2 + ((i + 0.5) * w) / n, y0, z, s, s, s, BALL_TINY)
 }
 
+// ---------- ชิ้นส่วนร่วมของอาคารรอบ blockout ----------
+
+/** ป้ายสัญลักษณ์: แผ่นไม้ + รูปทรงสีเดียว (ไม่มีตัวอักษร) */
+function signIcon(b: Builder, x: number, y0: number, z: number, color: number, shape: import('../kit').Shape = BALL_LOW): void {
+  b.box(C.woodLight, x, y0, z, 1.0, 1.0, 0.12)
+  b.q(color, x, y0 + 0.5, z + 0.1, 0.6, 0.6, 0.16, shape)
+}
+
+/** โรงเรือนเปิดโล่ง: เสา 4–6 ต้น หลังคาจั่วสังกะสี (พื้นถ้าระบุสี) */
+function shed(b: Builder, x: number, z: number, w: number, d: number, h: number, roof: number, post: number, floor?: number): void {
+  if (floor !== undefined) b.box(floor, x, 0, z, w, 0.1, d)
+  const xs = w > 7 ? [-1, 0, 1] : [-1, 1]
+  for (const sx of xs) for (const sz of [-1, 1]) b.box(post, x + sx * (w / 2 - 0.2), 0, z + sz * (d / 2 - 0.2), 0.22, h, 0.22)
+  b.roof(roof, x, h, z, w + 0.9, Math.min(1.5, d * 0.22), d + 0.9, w + 0.9)
+}
+
+/** กระท่อมไม้ทรงมน: ผนัง ประตู หน้าต่างอุ่น 2 บาน หลังคาจั่ว (lift = ยกพื้นบนเสา) */
+function cabin(b: Builder, x: number, w: number, d: number, h: number, wall: number, roof: number, lift = 0): void {
+  const fz = d / 2 - 0.1
+  if (lift) {
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(C.woodDark, x + sx * (w / 2 - 0.3), 0, sz * (d / 2 - 0.4) - 0.1, 0.26, lift, 0.26)
+    b.box(C.wood, x, lift - 0.14, 0.3, w + 0.4, 0.16, d + 0.9)
+    b.steps(C.wood, x, d / 2 + 0.4, 1.3, Math.round(lift / 0.2), 0.2, 0.2)
+  }
+  b.rb(wall, x, lift, -0.1, w, h, d, 0.25)
+  b.box(0x7a4a28, x, lift, fz, 1.0, 1.7, 0.1)
+  for (const s of [-1, 1]) b.box(C.warm, x + s * (w / 2 - 1.0), lift + 0.8, fz, 0.9, 0.8, 0.08)
+  b.roof(roof, x, lift + h, -0.1, w + 0.9, 1.3, d + 0.9, w + 0.9)
+}
+
+/** ศาลาไม้หลังคาทรงปิรามิดสองชั้น ยอดทอง (onWater = ยืนบนเสาในน้ำ) */
+function gazeboParts(b: Builder, w: number, roof: number, onWater: boolean): void {
+  if (onWater) for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(C.woodDark, sx * (w / 2 - 0.3), -1.4, sz * (w / 2 - 0.3), 0.26, 1.5, 0.26)
+  b.rb(C.wood, 0, 0, 0, w, 0.2, w, 0.3)
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(C.woodDark, sx * (w / 2 - 0.3), 0.2, sz * (w / 2 - 0.3), 0.22, 2.2, 0.22)
+  for (const s of [-1, 1]) b.box(C.woodLight, s * (w / 2 - 0.3), 0.8, 0, 0.1, 0.1, w - 0.6)
+  b.box(C.woodLight, 0, 0.8, -(w / 2 - 0.3), w - 0.6, 0.1, 0.1)
+  b.roof(roof, 0, 2.4, 0, w + 1.0, 0.8, w + 1.0, 0)
+  b.roof(roof, 0, 3.0, 0, w * 0.6, 0.9, w * 0.6, 0)
+  b.q(C.gold, 0, 4.2, 0, 0.2, 0.7, 0.2, BLADE)
+}
+
 // ---------- อาคาร ----------
 
 interface Spec {
@@ -642,6 +684,150 @@ const SPECS: Record<string, Spec> = {
       b.box(0x7c452c, 0, 4.6, 0, 7.3, 0.12, 0.2)
       sideGableTrim(b, 3.62, 2.96, 0, 6.0, 1.7, 0xf2e6d2, false)
       b.q(C.warm, -0.9, 2.75, 1.5, 0.26, 0.3, 0.26, BALL_LOW)
+    },
+  },
+  // ---------- รอบ blockout ของโซน B, C, E: ทรงมนง่าย ๆ สีและหลังคาถูก มีประตูและป้ายสัญลักษณ์ 1 ป้าย ----------
+  carpenter: {
+    name: 'บ้านช่างไม้',
+    size: [10.4, 4.4, 5.2],
+    build(b) {
+      cabin(b, -2.4, 5.4, 4.0, 2.3, 0xd9953f, 0xc9ced6, 0.8)
+      shed(b, 2.9, 0, 5.0, 4.6, 2.6, 0xc9ced6, C.wood, 0xd8d2c8)
+      b.box(C.woodLight, 2.2, 0, 0.6, 2.2, 0.9, 0.9) // โต๊ะงาน
+      for (let i = 0; i < 3; i++) b.q(0xe0b070, 4.3, 0.3 + i * 0.5, 0.2, 0.5, 2.2, 0.5, POST).rotation.x = Math.PI / 2
+      signIcon(b, -2.4, 3.0, 1.75, 0xe0b070, POST)
+    },
+  },
+  mine: {
+    name: 'ปากเหมือง',
+    size: [7, 4.4, 5],
+    build(b) {
+      b.q(0x8f9499, 0, 1.3, -0.6, 7.2, 5.2, 5.2, BALL_MID)
+      b.q(0x7d8388, -2.6, 0.6, 0.6, 2.6, 2.6, 2.4, BALL_LOW)
+      b.q(0xa4a9ad, 2.7, 0.5, 0.5, 2.4, 2.2, 2.2, BALL_LOW)
+      b.box(0x2e2a2a, 0, 0, 1.55, 2.4, 2.5, 0.5)
+      for (const s of [-1, 1]) {
+        b.box(C.wood, s * 1.35, 0, 1.9, 0.36, 2.8, 0.36)
+        b.q(C.warm, s * 1.75, 2.0, 2.05, 0.3, 0.4, 0.3, BALL_LOW)
+      }
+      b.box(C.wood, 0, 2.7, 1.9, 3.4, 0.4, 0.4)
+      b.box(0x6b5a4a, 0, 0, 3.0, 1.4, 0.06, 2.2) // ราง
+      b.box(C.wood, 1.2, 0.15, 3.2, 1.0, 0.6, 0.8) // รถแร่
+      b.q(0x6f757b, 1.2, 0.95, 3.2, 0.8, 0.5, 0.6, BALL_LOW)
+      signIcon(b, 0, 3.15, 2.0, 0x7d8388)
+    },
+  },
+  icecave: {
+    name: 'ถ้ำน้ำแข็ง',
+    size: [4.4, 3, 3.2],
+    build(b) {
+      b.q(0x9aa0a8, 0, 0.9, -0.3, 4.6, 3.6, 3.4, BALL_MID)
+      b.q(0x6b4a2c, 0, 0.95, 1.2, 2.0, 2.3, 0.4, BALL_LOW)
+      b.box(0x5a3a22, 0, 0, 1.3, 0.08, 1.9, 0.14)
+      for (const x of [-0.6, 0, 0.7]) b.q(0xdff4ff, x, 2.0, 1.4, 0.2, 0.6, 0.2, BLADE).rotation.x = Math.PI
+    },
+  },
+  lotus: {
+    name: 'ศาลาบัว',
+    size: [4, 4.8, 4],
+    build(b) {
+      gazeboParts(b, 3.6, 0xe8742c, true)
+      signIcon(b, 0, 2.2, 1.7, C.pink)
+    },
+  },
+  gazebo: {
+    name: 'ศาลายอดเนิน',
+    size: [3.4, 4.2, 3.4],
+    build(b) {
+      gazeboParts(b, 3.0, 0xe8742c, false)
+    },
+  },
+  beach: {
+    name: 'ร้านริมหาด',
+    size: [8.4, 3.6, 5.2],
+    build(b) {
+      b.rb(0xd9cdbd, 0, 0, 0, 8.4, 0.2, 5.2, 0.3)
+      b.box(0xc48a52, 0, 0.2, -2.2, 7.6, 2.7, 0.4)
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(C.wood, sx * 3.7, 0.2, sz * 2.2, 0.24, 2.7, 0.24)
+      b.rb(C.white, 0, 2.9, 0, 8.6, 0.3, 5.4, 0.3)
+      b.box(0xd9953f, 0.8, 0.2, -1.2, 4.6, 1.0, 0.7) // เคาน์เตอร์
+      for (let i = 0; i < 4; i++) b.q(0x8fd04a, -0.7 + i * 1.0, 1.4, -1.2, 0.36, 0.36, 0.36, BALL_LOW)
+      for (const x of [-2.6, -1.2]) {
+        b.box(C.woodLight, x, 0.2, 1.1, 0.9, 0.7, 0.9, POST)
+        b.q(0xf7ecd0, x, 2.3, 1.1, 1.8, 0.4, 1.8, BLADE)
+        b.box(C.dark, x, 0.2, 1.1, 0.06, 2.2, 0.06)
+      }
+      signIcon(b, 0, 3.2, 2.6, 0x8fd04a)
+    },
+  },
+  dock: {
+    name: 'ศาลาท่าเรือ',
+    size: [3.4, 3.8, 3.4],
+    build(b) {
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(C.wood, sx * 1.3, 0, sz * 1.3, 0.24, 2.4, 0.24)
+      b.roof(C.tile, 0, 2.4, 0, 3.8, 1.3, 3.8, 0)
+      for (const s of [-1, 1]) b.box(C.woodLight, s * 1.2, 0.4, 0, 0.5, 0.1, 2.2)
+      signIcon(b, 0, 2.5, 1.9, 0x3fa9e0)
+    },
+  },
+  ranch: {
+    name: 'ร้านปศุสัตว์',
+    size: [7, 4.6, 5.2],
+    build(b) {
+      cabin(b, 0, 6.4, 4.2, 2.6, 0xc98a4c, 0xc9ced6, 0.2)
+      b.roof(0xb9c0c7, 1.2, 2.5, 2.4, 3.6, 0.5, 1.6, 3.6) // กันสาดหน้าร้าน
+      for (const s of [-1, 1]) b.box(C.wood, 1.2 + s * 1.6, 0, 3.0, 0.2, 2.5, 0.2)
+      for (let i = 0; i < 3; i++) b.rb(0xe9dcc0, 1.0 + (i % 2) * 0.5, 0.2 + i * 0.3, 2.6, 0.9, 0.3, 0.6, 0.12) // กระสอบ
+      signIcon(b, 0, 3.2, 2.05, C.gold, BLADE)
+    },
+  },
+  barn: {
+    name: 'โรงวัว',
+    size: [12, 5, 6.6],
+    build(b) {
+      b.box(0xd8d2c8, 0, 0, 0, 12, 0.1, 6.6)
+      b.box(C.white, 0, 0.1, -3.0, 11.6, 3.2, 0.3)
+      shed(b, 0, 0, 12, 6.6, 3.3, 0xb9c0c7, C.iron)
+      for (const x of [-4, 0, 4]) b.box(C.wood, x, 0.1, -0.6, 0.14, 1.1, 4.4)
+      for (let i = 0; i < 3; i++) b.rb(0xf2c84b, 4.4 + (i % 2) * 0.3, 0.1 + Math.floor(i / 2) * 0.7, 2.2 - (i % 2) * 1.1, 1.2, 0.7, 0.9, 0.1)
+      signIcon(b, 0, 3.5, 3.4, 0x3a3d42)
+    },
+  },
+  silo: {
+    name: 'ไซโล',
+    size: [3, 6.4, 3],
+    build(b) {
+      b.rb(0xb9c0c7, 0, 0, 0, 2.8, 5, 2.8, 1.39)
+      for (const y of [1.2, 2.5, 3.8]) b.rb(0x9ea3ab, 0, y, 0, 2.9, 0.1, 2.9, 1.44)
+      b.roof(0xc9ced6, 0, 5, 0, 3.1, 1.3, 3.1, 0)
+    },
+  },
+  stable: {
+    name: 'คอกม้า',
+    size: [6.4, 3.4, 4.2],
+    build(b) {
+      shed(b, 0, 0, 6.4, 4.2, 2.6, 0xb9c0c7, C.iron, 0xcdb89a)
+      b.box(0xb5743c, 0, 0.1, -1.9, 6.0, 1.3, 0.16)
+      b.rb(0xf2c84b, 2.0, 0.1, 0.4, 1.3, 0.8, 1.0, 0.1)
+      signIcon(b, 0, 2.8, 2.2, 0xb5743c)
+    },
+  },
+  coop: {
+    name: 'เล้าไก่',
+    size: [5.4, 3.4, 4.2],
+    build(b) {
+      shed(b, 0, 0, 5.4, 4.2, 2.5, 0xb9c0c7, C.iron, 0xd9b98a)
+      b.box(0xb5743c, 0, 0.1, -1.9, 5.0, 1.6, 0.16)
+      b.rb(0xf2c84b, -1.4, 0.1, 0.2, 1.3, 0.8, 1.0, 0.1)
+      signIcon(b, 0, 2.7, 2.2, C.white)
+    },
+  },
+  stand: {
+    name: 'อัฒจันทร์ลานประกวด',
+    size: [6.4, 3.2, 2.8],
+    build(b) {
+      shed(b, 0, 0, 6.4, 2.8, 2.4, 0xb9c0c7, C.wood)
+      for (let i = 0; i < 3; i++) b.box(C.woodLight, 0, i * 0.35, 0.8 - i * 0.7, 5.6, 0.35, 0.7)
     },
   },
   chedi: {
