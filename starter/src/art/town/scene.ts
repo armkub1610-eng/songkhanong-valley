@@ -4,11 +4,11 @@
 import * as THREE from 'three'
 import { createWater } from '../../render/water'
 import { Builder, mergeTree } from '../build'
-import { BALL_MID, BALL_TINY, POST } from '../kit'
+import { BALL_TINY, POST } from '../kit'
 import * as buildings from '../models/buildings'
 import { C } from '../models/buildings'
 import * as props from '../props'
-import { Flat, grassLand, hash01, instanced, placed, tileTexture, triangleCountOf, type Placement, type XZ } from '../scenekit'
+import { Flat, grassLand, hash01, instanced, placed, softHills, tileTexture, triangleCountOf, type Hill, type Placement, type XZ } from '../scenekit'
 import * as L from './layout'
 
 export interface TownScenery {
@@ -158,8 +158,10 @@ export function buildTownScenery(root: THREE.Group): TownScenery {
   wall(cn.eastX, cn.eastFromZ, cn.eastX, cn.southZ)
   wall(cn.eastX, cn.eastFromZ, cn.farEastX, cn.eastFromZ)
   // เนินเขาฉากหลัง (ไกลนอกเขตเดิน)
-  const hills: [number, number, number, number, number][] = [[-70, -78, 60, 26, 0x4f9f58], [-22, -92, 70, 30, 0x5fae8a], [30, -84, 64, 24, 0x4f9f58], [82, -80, 58, 28, 0x5fae8a], [-96, -30, 50, 22, 0x5aa860], [100, -24, 52, 22, 0x5aa860], [-98, 34, 48, 18, 0x4f9f58], [100, 40, 50, 18, 0x4f9f58]]
-  for (const [x, z, w, h, c] of hills) b.q(c, x, 0, z, w, h, w * 0.7, BALL_MID)
+  const hills: Hill[] = [[-70, -78, 60, 26, 0x4f9f58], [-22, -92, 70, 30, 0x5fae8a], [30, -84, 64, 24, 0x4f9f58], [82, -80, 58, 28, 0x5fae8a], [-96, -30, 50, 22, 0x5aa860], [100, -24, 52, 22, 0x5aa860], [-98, 34, 48, 18, 0x4f9f58], [100, 40, 50, 18, 0x4f9f58]]
+  const hillMesh = softHills(hills)
+  root.add(hillMesh)
+  disposables.push(hillMesh.geometry, hillMesh.material as THREE.Material)
   // เสาไฟสาย สายไฟ และหลอดไฟประดับ
   const poleTop = 3.5
   const bulbColors = [0xffe08a, 0xffb347, 0xfff3c4, 0xff9ec4]

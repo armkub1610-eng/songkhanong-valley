@@ -3,10 +3,9 @@
 import * as THREE from 'three'
 import { createWater } from '../render/water'
 import { Builder, mergeTree } from './build'
-import { BALL_MID } from './kit'
 import * as buildings from './models/buildings'
 import * as props from './props'
-import { Flat, grassLand, hash01, instanced, triangleCountOf, type Placement, type XZ } from './scenekit'
+import { Flat, grassLand, hash01, instanced, softHills, triangleCountOf, type Hill, type Placement, type XZ } from './scenekit'
 import type { Box, Lot, Rect } from './town/layout'
 
 export type Area = readonly [x0: number, z0: number, x1: number, z1: number]
@@ -194,11 +193,16 @@ export class Stage {
     }
     this.many('forest', (t) => props.streetTree(t, false, null), forest, false)
     this.many('palms', props.palm, palms, false)
-    const hill = (x: number, z: number, w: number, h: number, c: number) => this.b.q(c, x, 0, z, w, h, w * 0.7, BALL_MID)
-    if (hillSides.includes('n')) for (const [x, w, h, c] of [[-70, 60, 26, 0x4f9f58], [-22, 70, 30, 0x5fae8a], [30, 64, 24, 0x4f9f58], [82, 58, 28, 0x5fae8a]]) hill(x, -hd - 60, w, h, c)
-    if (hillSides.includes('s')) for (const [x, w, h, c] of [[-60, 60, 22, 0x4f9f58], [10, 70, 26, 0x5fae8a], [70, 58, 22, 0x4f9f58]]) hill(x, hd + 62, w, h, c)
-    if (hillSides.includes('w')) for (const [z, w, h] of [[-30, 50, 22], [34, 48, 18]]) hill(-hw - 62, z, w, h, 0x5aa860)
-    if (hillSides.includes('e')) for (const [z, w, h] of [[-24, 52, 22], [40, 50, 18]]) hill(hw + 62, z, w, h, 0x5aa860)
+    const hills: Hill[] = []
+    if (hillSides.includes('n')) for (const [x, w, h, c] of [[-70, 60, 26, 0x4f9f58], [-22, 70, 30, 0x5fae8a], [30, 64, 24, 0x4f9f58], [82, 58, 28, 0x5fae8a]]) hills.push([x, -hd - 60, w, h, c])
+    if (hillSides.includes('s')) for (const [x, w, h, c] of [[-60, 60, 22, 0x4f9f58], [10, 70, 26, 0x5fae8a], [70, 58, 22, 0x4f9f58]]) hills.push([x, hd + 62, w, h, c])
+    if (hillSides.includes('w')) for (const [z, w, h] of [[-30, 50, 22], [34, 48, 18]]) hills.push([-hw - 62, z, w, h, 0x5aa860])
+    if (hillSides.includes('e')) for (const [z, w, h] of [[-24, 52, 22], [40, 50, 18]]) hills.push([hw + 62, z, w, h, 0x5aa860])
+    if (hills.length) {
+      const mesh = softHills(hills)
+      this.root.add(mesh)
+      this.disposables.push(mesh.geometry, mesh.material as THREE.Material)
+    }
   }
 
   finish(): { update(time: number, tide: number): void; waterTime(): number; waterLevel(): number; dispose(): void; triangles(): number } {

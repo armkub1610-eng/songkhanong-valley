@@ -195,3 +195,51 @@ export function triangleCountOf(o: THREE.Object3D): number {
   })
   return n
 }
+
+/** เนินฉากหลัง 1 ลูก: [x, z, กว้าง, สูง, สี] */
+export type Hill = readonly [x: number, z: number, width: number, height: number, color: number]
+
+/**
+ * เนินเขาฉากหลังแบบมน: แต่ละลูกเป็นโดมครึ่งทรงกลมละเอียด 3 ก้อนซ้อนเหลื่อมกัน (ยอดหลัก + ไหล่ซ้ายขวา)
+ * ใช้ normal แบบเรียบของทรงกลม (ไม่มีหน้าตัดเหลี่ยม) ไล่สีจากตีนเนินเข้มไปยอดอ่อน รวมเป็น mesh เดียว (1 draw call ไม่ทอด/รับเงา)
+ */
+export function softHills(hills: readonly Hill[]): THREE.Mesh {
+  const dome = new THREE.SphereGeometry(0.5, 28, 10, 0, Math.PI * 2, 0, Math.PI / 2)
+  const parts: THREE.BufferGeometry[] = []
+  const m = new THREE.Matrix4()
+  const base = new THREE.Color()
+  const top = new THREE.Color()
+  const c = new THREE.Color()
+  hills.forEach(([x, z, w, h, color], i) => {
+    const lobes: [number, number, number, number][] = [
+      [0, 0, 1, 1],
+      [-0.36, 0.12, 0.72, 0.62 + hash01(i * 7) * 0.14],
+      [0.38, -0.08, 0.66, 0.5 + hash01(i * 7 + 3) * 0.18],
+    ]
+    for (const [dx, dz, sw, sh] of lobes) {
+      const g = dome.clone()
+      // สูง = h (โดมรัศมี 0.5 จึงคูณ 2) · ลึก 0.8 ของกว้างให้ดูเป็นเนินยาว
+      m.makeScale(w * sw, h * sh * 2, w * sw * 0.8).setPosition(x + dx * w, -0.5, z + dz * w)
+      g.applyMatrix4(m)
+      // scale ไม่เท่ากันทุกแกน: คำนวณ normal ใหม่ให้เรียบตามผิวจริง
+      g.computeVertexNormals()
+      const pos = g.attributes.position
+      const colors = new Float32Array(pos.count * 3)
+      base.setHex(color).multiplyScalar(0.86)
+      top.setHex(color).lerp(c.setHex(0xe8f6c8), 0.34)
+      for (let v = 0; v < pos.count; v++) {
+        const k = Math.min(1, Math.max(0, pos.getY(v) / (h * sh)))
+        c.copy(base).lerp(top, k * k).toArray(colors, v * 3)
+      }
+      g.setAttribute('color', new THREE.BufferAttribute(colors, 3))
+      g.deleteAttribute('uv')
+      parts.push(g)
+    }
+  })
+  dome.dispose()
+  const merged = mergeGeometries(parts)
+  parts.forEach((g) => g.dispose())
+  const mesh = new THREE.Mesh(merged, new THREE.MeshLambertMaterial({ vertexColors: true }))
+  mesh.name = 'hills'
+  return mesh
+}
