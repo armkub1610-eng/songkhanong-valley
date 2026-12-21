@@ -8,7 +8,8 @@ import * as assets from '../../assets/registry'
 import { VISUAL } from '../../data/visual'
 import { createEngine } from '../../engine/renderer'
 import { createSky } from '../../render/sky'
-import { ZONE_SCENES } from '../zones'
+import { FX, applySkyLook, createFx, createVeil, skyLook, type Fx, type FxKind, type SkyPhase, type SkySeason, type SkyWeather } from '../fx'
+import { ZONE_SCENES, type ZoneScene } from '../zones'
 
 declare global {
   interface Window {
@@ -18,10 +19,45 @@ declare global {
 
 const numbers = (text: string | null): number[] | null => (text ? text.split(',').map(Number) : null)
 
+/** ห้องภายใน (หมวด rooms) ห่อเป็นฉากโซนชั่วคราวเพื่อใช้หน้าตรวจเดียวกัน: ?review=zone&room=grocery */
+function roomScene(roomId: string): ZoneScene {
+  let solids: { at: [number, number]; half: [number, number]; rot: number }[] = []
+  return {
+    id: `in:${roomId}`,
+    name: `ห้อง ${assets.nameOf('rooms', roomId) ?? roomId}`,
+    size: [10, 8],
+    spawn: [0, 2.2],
+    lots: [],
+    doors: {},
+    water: [],
+    get colliders() {
+      return solids.map((s) => ({ at: [s.at[0], 0.6, s.at[1]] as [number, number, number], half: [s.half[0], 0.6, s.half[1]] as [number, number, number], rot: s.rot }))
+    },
+    ground: { at: [0, -0.5, 0], half: [5, 0.5, 4] },
+    exits: [],
+    markers: [],
+    hangouts: {},
+    plaza: [0, 0],
+    build(root) {
+      const room = assets.make('rooms', roomId)
+      solids = room.userData.solids
+      root.add(room)
+      let triangles = 0
+      room.traverse((o) => {
+        const m = o as THREE.Mesh
+        if (m.isMesh) triangles += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3
+      })
+      return { update() {}, waterTime: () => 0, waterLevel: () => 0, dispose: () => assets.dispose(room), triangles: () => triangles }
+    },
+    conceptCamera: { at: [0, 8.5, 9.5], look: [0, 0.6, -1] },
+  }
+}
+
 export function startZoneReview(): void {
   const q = new URLSearchParams(location.search)
   const id = (q.get('id') ?? 'D').toUpperCase()
-  const def = ZONE_SCENES[id]
+  const roomId = q.get('room')
+  const def = roomId ? roomScene(roomId) : ZONE_SCENES[id]
   if (!def) throw new RangeError(`ไม่พบฉากโซน ${id}`)
   const view = q.get('view') ?? 'concept'
   const hour = Number(q.get('time') ?? 10)
@@ -125,6 +161,19 @@ export function startZoneReview(): void {
   banner.style.transform = 'translate(8px, 8px)'
   if (q.get('banner') !== '0') document.querySelector<HTMLElement>('#labels')!.append(banner)
 
+  // เอฟเฟกต์อากาศ/ท้องฟ้า: ?weather=rain&season=autumn&phase=dusk และ ?fx=hearts,smoke (วางข้างผู้เล่น) · ?ft= เวลาคงที่ของเอฟเฟกต์
+  const weather = q.get('weather') as SkyWeather | null
+  const skyState = weather ? skyLook((q.get('season') ?? 'summer') as SkySeason, (q.get('phase') ?? 'noon') as SkyPhase, weather) : null
+  const wanted = [...(skyState?.fx ?? []), ...((q.get('fx') ?? '').split(',').filter((k) => (FX as readonly string[]).includes(k)) as FxKind[])]
+  const effects: Fx[] = wanted.map((k) => createFx(k))
+  for (const e of effects) scene.add(e.object)
+  const veil = createVeil()
+  if (skyState) scene.add(veil.object)
+  const fxTime = q.has('ft') ? Number(q.get('ft')) : null
+  const fxAt = new THREE.Vector3()
+  const sunBase = sky.sun.intensity
+  const AREA = ['rain', 'storm', 'fog', 'leaves', 'fireflies']
+
   let frames = 0
   const wide = view !== 'player' || !!cam
   const frame = (ms: number) => {
@@ -135,6 +184,11 @@ export function startZoneReview(): void {
     sky.sun.position.set(focus.x + VISUAL.sun.position[0] * k, VISUAL.sun.position[1] * k, focus.z + VISUAL.sun.position[2] * k)
     sky.sun.target.position.copy(focus)
     sky.sun.target.updateMatrixWorld()
+    if (skyState) {
+      applySkyLook(scene, sky.sun, skyState, sunBase)
+      veil.apply(skyState, camera.position)
+    }
+    for (const e of effects) e.update(fxTime ?? ms / 1000, AREA.includes(e.kind) ? focus : fxAt.set(px + 1.2, e.kind === 'fireworks' ? 0 : 1, pz))
     renderer.render(scene, camera)
     if (++frames === 3) {
       const stats = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, scenery: scenery.triangles(), buildings: buildingTriangles }
