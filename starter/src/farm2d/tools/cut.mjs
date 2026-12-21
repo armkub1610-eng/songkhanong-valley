@@ -5,7 +5,7 @@ import { chromium } from '@playwright/test'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { art, dataUrl } from './art-source.mjs'
 import { CUTS as BASE, SOURCES } from './cut-manifest.mjs'
-import { CUTS_V3, RETIRED, SHEETS_V3, SLOT_HEIGHT, SLOTS_V3, SOURCES_V3, SWAP_DIRS } from './cut-v3.mjs'
+import { CUTS_V3, RETIRED, SHEETS_V3, SLOT_HEIGHT, SLOTS_V3, SOURCES_V3, SWAP_DIRS, ZONE_OF } from './cut-v3.mjs'
 
 /** ชิ้นจาก 2d/ วัดเทียบผู้เล่น 56 px; ผู้เล่น v3 สูง 64 px */
 const GROW = 64 / 56
@@ -23,11 +23,13 @@ for (const [k, p] of Object.entries({ ...SOURCES, ...SOURCES_V3 })) {
 const v3 = CUTS_V3.filter((c) => images[c.src])
 const taken = new Set([...v3.map((c) => c.name), ...RETIRED])
 const CUTS = [...v3.filter((c) => !RETIRED.includes(c.name)), ...BASE.filter((c) => !taken.has(c.name)).map((c) => ({ ...c, scale: c.scale * GROW, placeholder: true }))]
+// อาคารโปร่งที่มีช่องทะลุจริง: ลบก้อนขาวเฉพาะที่อยู่ห่างขอบซ้าย/ขวาไม่เกินสัดส่วนนี้ (อาคารอื่นมีของสีขาวจริง เช่น ธง ผนัง สิงห์)
+const OPEN = { 'b-library': 0.5, 'b-smith': 0.5, 'b-niam': 0.5, 'b-market': 0.09 }
 for (const [name, slot] of Object.entries(SLOTS_V3)) {
   const b = art('2d-v3/' + slot.file)
   if (!b) { console.log('ไม่พบ', slot.file); continue }
   images[name] = dataUrl(b)
-  const cut = { name, src: name, whole: true, width: slot.width, holes: slot.holes, bg: ['white', 'paper'], minIsland: 400 }
+  const cut = { name, src: name, whole: true, width: slot.width, holes: slot.holes, gaps: OPEN[name] && 220, gapSide: OPEN[name], bg: ['white', 'paper'], minIsland: 400 }
   const i = CUTS.findIndex((c) => c.name === name)
   if (i < 0) CUTS.push(cut)
   else CUTS[i] = cut
@@ -55,11 +57,8 @@ for (const [i, c] of CUTS.entries()) {
 }
 
 const browser = await chromium.launch({ channel: 'msedge' })
-const page = await browser.newPage({ viewport: { width: 2048, height: 1200 } })
-page.on('pageerror', (e) => console.log('pageerror', String(e)))
-await page.setContent('<body style="margin:0;background:#9ecf47"></body>')
-
-const result = await page.evaluate(async ({ cuts, images }) => {
+/** ตัดชิ้นงานชุดหนึ่งในหน้าของตัวเอง (หลายหน้าทำงานขนานกัน) */
+const slice = async ({ cuts, images }) => {
   const load = (url) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.src = url })
   const src = {}
   for (const [k, url] of Object.entries(images)) {
@@ -84,6 +83,7 @@ const result = await page.evaluate(async ({ cuts, images }) => {
     sand: (r, g, b) => r > 205 && g > 150 && g < 218 && b > 80 && b < 175 && r - b > 60,
     teal: (r, g, b) => g > r + 14 && b > r + 8 && L(r, g, b) < 110,
     v3sand: (r, g, b) => r > 196 && g > 138 && r - g > 24 && b < 118,
+    v3paving: (r, g, b) => r > 120 && r - g > 24 && r - g < 92 && g - b > -6 && g - b < 52 && b > 58,
     v3grass: (r, g, b) => g > b + 60 && r < 235 && g > 90 && Math.abs(r - g) < 45,
     v3water: (r, g, b) => (b > r + 24 && g > r + 20) || (r > 170 && g > 215 && b > 215),
     v3plaster: (r, g, b) => r > 195 && g > 165 && b > 130 && r - b < 80,
@@ -275,7 +275,8 @@ const result = await page.evaluate(async ({ cuts, images }) => {
           const comp = [s]
           done[s] = 1
           for (let k = 0; k < comp.length; k++) for (const j of [comp[k] - 1, comp[k] + 1, comp[k] - W, comp[k] + W]) if (j >= 0 && j < W * H && mask[j] && !done[j] && pure(j)) { done[j] = 1; comp.push(j) }
-          if (comp.length >= cut.gaps) for (const i of comp) { mask[i] = 0; queue.push(i) }
+          const cx = comp.reduce((a, i) => a + (i % W), 0) / comp.length / W
+          if (comp.length >= cut.gaps && Math.min(cx, 1 - cx) <= (cut.gapSide ?? 0.5)) for (const i of comp) { mask[i] = 0; queue.push(i) }
         }
       }
       while (queue.length) {
@@ -386,6 +387,34 @@ const result = await page.evaluate(async ({ cuts, images }) => {
       push(`${cut.name}.base`, sy, th)
     } else push(cut.name, 0, th)
   }
+  for (const sp of sprites) {
+    const c = Object.assign(document.createElement('canvas'), { width: sp.w, height: sp.h })
+    c.getContext('2d').putImageData(new ImageData(sp.data, sp.w, sp.h), 0, 0)
+    sp.url = c.toDataURL('image/png')
+    delete sp.data
+  }
+  return sprites
+}
+const wanted = only ? CUTS.filter((c) => only.includes(c.name)) : CUTS
+// ชิ้นจากภาพเดียวกันอยู่หน้าเดียวกัน จะได้ถอดรหัสภาพครั้งเดียว
+const JOBS = 4
+const groups = Array.from({ length: JOBS }, () => [])
+;[...new Set(wanted.map((c) => c.src))].forEach((s, i) => groups[i % JOBS].push(...wanted.filter((c) => c.src === s)))
+const parts = await Promise.all(groups.filter((g) => g.length).map(async (cuts) => {
+  const p = await browser.newPage()
+  const r = await p.evaluate(slice, { cuts, images: Object.fromEntries([...new Set(cuts.map((c) => c.src))].map((k) => [k, images[k]])) })
+  await p.close()
+  return r
+}))
+const rank = new Map(wanted.map((c, i) => [c.name, i]))
+const baseOf = (n) => (rank.has(n) ? n : n.replace(/\.(top|base)$/, ''))
+const placeholders = wanted.filter((c) => c.placeholder).map((c) => c.name)
+const page = await browser.newPage({ viewport: { width: 2048, height: 1200 } })
+await page.setContent('<body style="margin:0"></body>')
+const zoneOf = (n) => Object.entries(ZONE_OF).find(([, list]) => list.some((x) => n === x || n.startsWith(x + '@') || n.startsWith(x + '.')))?.[0] ?? 'atlas'
+const pack = (sprites) => page.evaluate(async ({ sprites, placeholders }) => {
+  document.body.replaceChildren()
+  for (const sp of sprites) { sp.img = new Image(); sp.img.src = sp.url; await sp.img.decode() }
   // จัดลง atlas แบบชั้นวาง
   const AW = 2048
   const order = [...sprites].sort((a, b) => b.h - a.h)
@@ -402,7 +431,7 @@ const result = await page.evaluate(async ({ cuts, images }) => {
   atlas.width = AW
   atlas.height = AH
   const ag = atlas.getContext('2d')
-  for (const sp of sprites) ag.putImageData(new ImageData(sp.data, sp.w, sp.h), sp.x, sp.y)
+  for (const sp of sprites) ag.drawImage(sp.img, sp.x, sp.y)
   // แผ่นตรวจ: ขยาย 2 เท่าบนพื้นหญ้า
   const sheet = document.createElement('canvas')
   sheet.width = AW
@@ -421,14 +450,20 @@ const result = await page.evaluate(async ({ cuts, images }) => {
     sg.fillRect(sp.x + sp.ax - 1, sp.y + sp.ay - 1, 3, 3)
   }
   document.body.append(sheet)
-  return { png: atlas.toDataURL('image/png'), size: [AW, AH], frames: Object.fromEntries(sprites.map((sp) => [sp.name, { x: sp.x, y: sp.y, w: sp.w, h: sp.h, ax: sp.ax, ay: sp.ay, ...(cuts.find((c) => sp.name === c.name || sp.name.startsWith(c.name + '.'))?.placeholder ? { placeholder: true } : {}) }])) }
-}, { cuts: only ? CUTS.filter((c) => only.includes(c.name)) : CUTS, images })
-
-if (!only) {
-  writeFileSync(new URL('atlas.png', outDir), Buffer.from(result.png.split(',')[1], 'base64'))
-  writeFileSync(new URL('atlas.json', outDir), JSON.stringify({ size: result.size, frames: result.frames }, null, 1) + '\n')
+  return { png: atlas.toDataURL('image/webp', 1), size: [AW, AH], frames: Object.fromEntries(sprites.map((sp) => [sp.name, { x: sp.x, y: sp.y, w: sp.w, h: sp.h, ax: sp.ax, ay: sp.ay, ...(placeholders.some((c) => sp.name === c || sp.name.startsWith(c + '.')) ? { placeholder: true } : {}) }])) }
+}, { sprites, placeholders })
+const all = parts.flat().sort((a, b) => rank.get(baseOf(a.name)) - rank.get(baseOf(b.name)))
+for (const zone of ['atlas', ...Object.keys(ZONE_OF)]) {
+  const mine = all.filter((s) => zoneOf(s.name) === zone)
+  if (!mine.length) continue
+  const result = await pack(mine)
+  const file = zone === 'atlas' ? 'atlas' : `atlas-${zone}`
+  if (!only) {
+    writeFileSync(new URL(`${file}.webp`, outDir), Buffer.from(result.png.split(',')[1], 'base64'))
+    writeFileSync(new URL(`${file}.json`, outDir), JSON.stringify({ size: result.size, frames: result.frames }) + '\n')
+  }
+  console.log(`${file} ${result.size.join('x')} · ${mine.length} ชิ้น`)
+  for (const [n, f] of Object.entries(result.frames)) console.log(' ', n, `${f.w}x${f.h}`)
+  if (sheetPath && zone === 'atlas') await page.locator('#sheet').screenshot({ path: sheetPath })
 }
-console.log(`atlas ${result.size.join('x')} · ${Object.keys(result.frames).length} ชิ้น`)
-for (const [n, f] of Object.entries(result.frames)) console.log(' ', n, `${f.w}x${f.h}`)
-if (sheetPath) await page.locator('#sheet').screenshot({ path: sheetPath })
 await browser.close()

@@ -6,13 +6,15 @@ import { writeFileSync } from 'node:fs'
 import { art, dataUrl } from './art-source.mjs'
 
 /** [ไฟล์, แถวในไฟล์] ตามลำดับช่อง (แต่ละรายการได้ 4 ช่อง) — ลำดับต้องตรงกับ GROUND ใน terrain.ts */
-const GROUND = [['seasons-grass', 0], ['seasons-grass', 1], ['seasons-grass', 2], ['seasons-grass', 3], ['ground-dirt-path', 0], ['ground-farm-soil', 0], ['ground-farm-soil', 1], ['ground-farm-soil', 2], ['water-canal', 0]]
+const GROUND = [['seasons-grass', 0], ['seasons-grass', 1], ['seasons-grass', 2], ['seasons-grass', 3], ['ground-dirt-path', 0], ['ground-farm-soil', 0], ['ground-farm-soil', 1], ['ground-farm-soil', 2], ['water-canal', 0], ['ground-sand', 0], ['ground-town-paving', 0]]
 /** [แผ่นรอยต่อ, พื้นแรก, พื้นที่สอง] */
-const EDGES = [['edge-grass-dirt', 'ground-grass', 'ground-dirt-path'], ['edge-grass-soil', 'ground-grass', 'ground-farm-soil'], ['edge-grass-water', 'ground-grass', 'water-canal'], ['edge-dirt-water', 'ground-dirt-path', 'water-canal']]
+const EDGES = [['edge-grass-dirt', 'ground-grass', 'ground-dirt-path'], ['edge-grass-soil', 'ground-grass', 'ground-farm-soil'], ['edge-grass-water', 'ground-grass', 'water-canal'], ['edge-dirt-water', 'ground-dirt-path', 'water-canal'], ['edge-grass-sand', 'ground-grass', 'ground-sand'], ['edge-paving-grass', 'ground-grass', 'ground-town-paving'], ['edge-sand-water', 'ground-sand', 'water-canal']]
+/** มุมที่เป็นพื้นชนิดที่สองของรูปรอยต่อแต่ละช่อง (บิต: 1 ซ้ายบน 2 ขวาบน 4 ขวาล่าง 8 ซ้ายล่าง) — ลำดับเดียวกับ SHAPE ใน terrain.ts */
+const SLOTS = [12, 9, 3, 6, 13, 11, 7, 14, 2, 4, 8, 1]
 const images = Object.fromEntries([...new Set([...GROUND.map((g) => g[0]), ...EDGES.flat()])].map((n) => [n, dataUrl(art(`2d-v3/tiles/${n}.png`))]))
 const browser = await chromium.launch({ channel: 'msedge' })
 const page = await browser.newPage()
-const out = await page.evaluate(async ({ images, GROUND, EDGES }) => {
+const out = await page.evaluate(async ({ images, GROUND, EDGES, SLOTS }) => {
   const src = {}
   for (const [k, url] of Object.entries(images)) {
     const img = new Image()
@@ -44,9 +46,9 @@ const out = await page.evaluate(async ({ images, GROUND, EDGES }) => {
     return v.map((q) => q / n / n)
   }
   const mean = (k) => block(src[k], src[k].xs[0] + 4, src[k].ys[0] + 4, 180)
-  const c = Object.assign(document.createElement('canvas'), { width: 1024, height: 320 })
+  const c = Object.assign(document.createElement('canvas'), { width: 1024, height: 448 })
   const g = c.getContext('2d')
-  const im = g.createImageData(1024, 320)
+  const im = g.createImageData(1024, 448)
   const set = (x, y, v) => im.data.set([...v, 255], (y * 1024 + x) * 4)
   GROUND.forEach(([k, row], n) => {
     for (let v = 0; v < 4; v++) {
@@ -58,6 +60,7 @@ const out = await page.evaluate(async ({ images, GROUND, EDGES }) => {
     const [a, b, s] = [mean(ka), mean(kb), src[k]]
     const far = (v, m) => (v[0] - m[0]) ** 2 + (v[1] - m[1]) ** 2 + (v[2] - m[2]) ** 2
     const rim = []
+    const done = new Set()
     for (let t = 0; t < 12; t++) {
       const [tx, ty] = [s.xs[t % 4], s.ys[Math.floor(t / 4)]]
       const m = new Uint8Array(1024)
@@ -65,8 +68,12 @@ const out = await page.evaluate(async ({ images, GROUND, EDGES }) => {
         let q = 0
         for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) { const o = ((ty + y * 6 + j) * s.W + tx + x * 6 + i) * 4; const v = [s.d[o], s.d[o + 1], s.d[o + 2]]; if (far(v, b) < far(v, a)) q++ }
         m[y * 32 + x] = q > 17 ? 1 : 0
-        set(t * 32 + x, 192 + n * 32 + y, q > 17 ? [255, 255, 255] : [0, 0, 0])
       }
+      // แผ่นบางแผ่นสลับพื้นแรกกับพื้นที่สอง: หาช่องจากมุมจริงของรูป
+      const slot = SLOTS.indexOf(m[2 * 32 + 2] | (m[2 * 32 + 29] << 1) | (m[29 * 32 + 29] << 2) | (m[29 * 32 + 2] << 3))
+      if (slot < 0 || done.has(slot)) throw new Error(`${k} รูปที่ ${t} ช่อง ${slot}`)
+      done.add(slot)
+      for (let i = 0; i < 1024; i++) set(slot * 32 + (i % 32), 192 + n * 32 + (i >> 5), m[i] ? [255, 255, 255] : [0, 0, 0])
       for (let y = 1; y < 31; y++) for (let x = 1; x < 31; x++) {
         const i = y * 32 + x
         if (!m[i] || (m[i - 1] && m[i + 1] && m[i - 32] && m[i + 32])) continue
@@ -83,7 +90,7 @@ const out = await page.evaluate(async ({ images, GROUND, EDGES }) => {
   g.putImageData(im, 0, 0)
   const ratio = mean('ground-farm-soil').map((v, i) => +(block(src['ground-farm-soil'], src['ground-farm-soil'].xs[0] + 4, src['ground-farm-soil'].ys[1] + 4, 180)[i] / v).toFixed(3))
   return { png: c.toDataURL('image/png'), rims, wet: ratio }
-}, { images, GROUND, EDGES })
+}, { images, GROUND, EDGES, SLOTS })
 const dir = new URL('../assets/', import.meta.url)
 writeFileSync(new URL('tiles.png', dir), Buffer.from(out.png.split(',')[1], 'base64'))
 writeFileSync(new URL('tiles.json', dir), JSON.stringify({ rims: out.rims, wet: out.wet }) + '\n')

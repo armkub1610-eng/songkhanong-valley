@@ -1,0 +1,133 @@
+// โซน D เมืองทรงคนอง: ลานอิฐกลางเมืองมีน้ำพุ อาคาร 14 หลังสามแถวหันหน้าเข้าจอ ถนนอิฐเชื่อมทุกประตู คลองและท่าเรือด้านใต้ (แบบจัดวาง 2d-v3/scenes/zone-d-town.png)
+import type { ZoneData, ZoneMarker } from '../../world/types'
+import { box, type Prop } from '../layout'
+import { bush, flatOne, house, Land, lily, makeScene, rock, sceneColliders, thing, tree, type DoorSpot, type Lamp } from '../scene'
+
+const BOUNDS = box(-42, -22, 42, 36)
+const CANAL = box(-60, 25, 60, 30)
+/** อาคาร: ภาพ จุดยึด ความกว้าง ความลึกตัวชน · ช่องประตู px [ซ้าย ขวา บน ล่าง] · ป้ายประตูเลื่อนจากกลาง (ม.) */
+const LOTS: [building: string, sprite: string, label: string, x: number, z: number, w: number, deep: number, hole: [number, number, number, number], dx?: number][] = [
+  ['radio', 'b-radio', 'สถานีวิทยุและห้องเสียง', -34, -8, 12.5, 6, [-30, 24, -70, -14]],
+  ['clinic', 'b-clinic', 'คลินิก', -20, -8, 12.5, 6, [-18, 44, -92, -36], 0.4],
+  ['hall', 'b-hall', 'เทศบาล', -1, -8, 16.9, 7, [-44, 46, -122, -56]],
+  ['lab', 'b-lab', 'เรือนทดลองดิน', 15, -8, 10.6, 4, [4, 40, -102, -20], 0.7],
+  ['temple', 'b-temple', 'ศาลาวัด', 31, -8, 13.1, 6, [-60, -14, -122, -62], -1.1],
+  ['library', 'b-library', 'ห้องสมุดใต้ต้นคูน', -33, 6.5, 13.8, 6, [-20, 34, -92, -32], 0.3],
+  ['kitchen', 'b-kitchen', 'เรือนครัวเพ็ญ', -18.5, 6.5, 11.2, 5.5, [-56, -6, -72, -14], -0.8],
+  ['florist', 'b-florist', 'เรือนดอกไม้', 15.5, 6.5, 10, 5, [-26, 24, -104, -16]],
+  ['grocery', 'b-grocery', 'ร้านของชำ', 29, 6.5, 10.6, 5.5, [-30, 30, -76, -14]],
+  ['chief', 'b-chief', 'บ้านผู้ใหญ่สมบัติ', -33, 20.5, 13.8, 5.5, [-22, 32, -78, -8]],
+  ['smith', 'b-smith', 'อู่ช่างบูรณ์', -18, 20.5, 11.2, 5, [-46, 0, -88, -14], -0.6],
+  ['market', 'b-market', 'แผงตลาดลานกลาง', 15.5, 20.5, 11.2, 4.4, [-20, 20, -70, -14]],
+  ['niam', 'b-niam', 'บ้านยายเนียม', 30, 20.5, 12.5, 4, [-54, -10, -150, -90], -0.4],
+]
+const STREETS: [number, number][][] = [[[-46, -5.5], [46, -5.5]], [[-46, 9.5], [46, 9.5]], [[-41, 23.4], [41, 23.4]]]
+const pots = (x: number, z: number): Prop[] => [thing('pot-pink', x, z, 0.7, 0.4)]
+const props: Prop[] = [
+  ...LOTS.map(([, sprite, , x, z, w, deep]) => house(sprite, x, z, w, deep)),
+  // ท่าเรือเมืองยื่นลงคลอง: เดินขึ้นจากทางเลียบคลอง
+  { sprite: 'b-pier', at: [15, 31], sort: 28.6, fade: true, shadow: 'none' },
+  { sprite: 'dock', at: [31, 27.7], flat: true, shadow: 'none' },
+  { sprite: 'boat', at: [25, 28.4], bob: 1, shadow: 'none' }, { sprite: 'boat', at: [-22, 28.8], bob: 1, shadow: 'none' },
+  // ลานกลางเมือง
+  { sprite: 'fountain', at: [-1, 4.2], solid: box(-5.7, 1.2, 3.7, 4), sort: 4, fade: true, shadow: 'none' },
+  { sprite: 'busstop', at: [-7.4, 20.6], solid: box(-9.5, 19.4, -5.3, 20.4), sort: 20.4, fade: true, shadow: 'none' },
+  thing('bike-a', -4, 20.6, 1.6, 0.3), thing('bike-a', -10.6, 20.7, 1.6, 0.3),
+  { sprite: 'koon', at: [4.6, 17.2], foot: [1.05, 0.6], fade: true, sway: 1, shadow: 'tree' },
+  thing('umbrella', 7.2, 4.6, 2.1, 0.7), thing('umbrella', -8.4, 14.4, 2.1, 0.7),
+  // แปลงดอกไม้มุมลาน
+  ...[[-10.4, 1.6], [-9.2, 2], [-10.2, 13.4], [8.2, 0.8], [7, 1.2], [-6.2, 17], [-9.6, 17.2]].map(([x, z], i) => bush(i % 2 ? 'bush-yellow' : 'bush-flower', x, z)),
+  ...([[-9.4, -1.6], [7.6, -1.6], [-9.4, 7.2], [8.2, 8.2], [8.6, 20], [-26.2, 10.8], [-13, 11.4], [10.4, 11.4], [22.2, 11.4], [-26.9, -3.6], [-11.4, -3.6], [23, -3.6], [-24.9, 22], [22.4, 22]] as [number, number][]).map(([x, z]) => thing('lamp-post', x, z, 0.4, 0.25)),
+  ...([[-6.6, 9], [4.2, 9.2], [-36, 24.6], [-14, 24.6], [6, 24.6], [24, 24.6]] as [number, number][]).map(([x, z]) => thing('bench-v3', x, z, 1.6, 0.4)),
+  // กระถางและพุ่มไม้ล้อมอาคาร
+  ...[[-8.8, -7.4], [6.8, -7.4], [9.4, 7], [21.2, 7], [23.2, 7], [34.8, 7], [-12.4, 7], [-24.6, 7], [9.6, 21], [21.6, 21]].flatMap(([x, z]) => pots(x, z)),
+  ...([[-26.9, -8], [-12.6, -8.2], [8.8, -8.4], [21.6, -8.4], [23, -8.8], [38.4, -8.2], [-40.6, -8.2], [-40.8, 6], [-25.4, 3.2], [-11.6, 3.6], [9, 3.8], [21.8, 3.4], [35.6, 5.8], [38.4, 6.4], [-40.8, 20.2], [-25.6, 17], [-11.4, 20.4], [22.6, 17.4], [37.4, 20], [39.4, 21]] as [number, number][]).map(([x, z], i) => bush(i % 3 ? 'bush-flower' : 'bush-yellow', x, z)),
+  ...([[-39.6, 4.4], [37, 4.4], [39.8, 3.6], [-40.4, 17.6], [38.8, 17.4], [22.2, 1.4], [-25.2, 0.6], [-25, 15.6], [22.4, 15.4], [40, -9.6], [-41, -10]] as [number, number][]).map(([x, z], i) => tree(['mango', 'coconut', 'mango', 'bamboo'][i % 4], x, z)),
+  ...([[-5.6, 21.4], [1.8, 21.2]] as [number, number][]).map(([x, z]) => bush('bush-flower', x, z)),
+  rock('rock-a', -39.4, 31.4), bush('bush-flower', -10, 31.6), bush('bush-gold', 8, 32), bush('bush-flower', 22.4, 31.6), bush('bush-flower', -28, 31.4), bush('bush-yellow', 35.6, 31.4),
+  lily(-34, 27.4), lily(-30, 28.6, true), lily(-12, 27.6), lily(-9.4, 28.6, true), lily(6, 28.2), lily(35.4, 28.4), lily(-17, 26.8, true), lily(38, 27, true),
+  ...([[3.2, 18.4], [6.4, 18.2], [2.2, 17.4], [7.6, 17.2], [5, 19]] as [number, number][]).map(([x, z], i) => flatOne(`fallen-${'ab'[i % 2]}`, x, z)),
+]
+/** พื้นไม้ที่เดินได้เหนือน้ำ: สะพานไปสวน ท่าเรือ และท่าตกปลา */
+const DECKS = [box(-2.3, 25, 0.3, 28.8), box(10, 25, 19, 28), box(29.2, 25, 32.8, 27)]
+
+const doors: DoorSpot[] = LOTS.map(([building, , , x, z, , , hole]) => ({ building, at: [x, z], hole }))
+const lamps: Lamp[] = [
+  ...LOTS.flatMap(([, , , x, z, w]): Lamp[] => [[x, z, 70, w * 11, 0xffa63d, 0.5], [x, z, -6, w * 8, 0xff9a3a, 0.35]]),
+  ...props.filter((p) => p.sprite === 'lamp-post').map((p): Lamp => [p.at[0], p.at[1], 84, 78, 0xffd27a, 0.85]),
+  [-6, 4.2, 84, 90, 0xffd27a, 0.8], [4, 4.2, 84, 90, 0xffd27a, 0.8], [15, 31, 120, 120, 0xffa63d, 0.6],
+]
+export const townScene = makeScene({
+  id: 'z02-riverside',
+  atlas: 'town',
+  bounds: BOUNDS,
+  water: [{ box: CANAL }],
+  ground: [
+    {
+      kind: Land.paving,
+      areas: [
+        { line: STREETS[0], half: 2.6 }, { line: STREETS[1], half: 2 }, { line: STREETS[2], half: 1.7 },
+        { box: box(-11.6, -7, 9.4, 25), radius: 2 },
+        { line: [[-24.9, -5], [-24.9, 23]], half: 0.9 }, { line: [[22.2, -5], [22.2, 23]], half: 1 },
+        // หน้าอาคาร: ลานอิฐถึงบันได
+        ...LOTS.map(([, , , x, z, w]) => ({ box: box(x - w / 2 + 0.6, z - 1, x + w / 2 - 0.6, z + 2) })),
+      ],
+    },
+    { kind: Land.path, areas: [{ line: [[-1, 30], [-1, 37]], half: 1.2 }] },
+  ],
+  woods: (x, z) => Math.max(-12 - z, z - 35, Math.abs(x) > 41 ? 0.2 : -9),
+  forest: ['mango', 'coconut', 'mango', 'bamboo', 'mango', 'bush-flower', 'nipa', 'coconut'],
+  props,
+  bridges: [{ sprite: 'bridge-v', at: [-1, 30.6] }],
+  lamps,
+  doors,
+  roamers: [['dog', [-6, 10.6, 3, 13], 0.8, 0.8]],
+  petals: [4.6, 17.2],
+  smoke: [[-14.6, -0.4], [-13.2, 13.4]],
+  seed: 4242,
+})
+
+const { water, blocks } = sceneColliders(townScene, DECKS)
+export const townZone: ZoneData = {
+  id: 'z02-riverside',
+  name: 'เมืองทรงคนอง',
+  flat: true,
+  center: [(BOUNDS.x0 + BOUNDS.x1) / 2, (BOUNDS.z0 + BOUNDS.z1) / 2],
+  size: [BOUNDS.x1 - BOUNDS.x0, BOUNDS.z1 - BOUNDS.z0],
+  spawn: { at: [-1, 22.6], facing: 180 },
+  water,
+  blocks,
+  objects: [],
+  plots: [],
+  plaza: [-1, 7.4],
+  plazaSpread: [1.6, 0.7],
+  hangouts: {
+    // ลานกลาง
+    chan: [6, -3.4], nueng: [3.4, 11.4], sombat: [-5, 11.6], niam: [-8.4, 11.8],
+    // ริมคลองและป้ายรถเมล์
+    pen: [-13, 23], phanadet: [8.4, 23], ploy: [-30, 23.2],
+    // หน้าเรือนครัวเพ็ญและถนนเหนือ
+    boon: [-22.6, 9.6], arunee: [-6.4, -4.8], tong: [-14.6, 9.2],
+    it: [-14.4, 22.4], dao: [11.8, -5], waew: [35.6, -4.8],
+    // ลานวัด
+    busaba: [19.4, 9.4], phakin: [-29.6, -5], lamiet: [10.8, 22],
+    piak: [26.4, -4.8], hin: [-22, 23.2],
+    // ท่าเรือเมือง
+    saeng: [12.4, 26.4], rin: [-15, -5], chit: [27, 23.2],
+  },
+  markers: [
+    ...LOTS.map(([building, , label, x, z, , , , dx = 0]): ZoneMarker => ({ key: `door:${building}`, label, at: [x + dx, z + 0.35], action: 'enter', building, range: 4 })),
+    { key: 'door:pier', label: 'ท่าเรือเมือง', at: [15, 27.2], action: 'enter', building: 'pier', range: 4 },
+    { key: 'plaza', label: 'ลานกลางเมือง', at: [-1, 5.4], range: 3 },
+    { key: 'bus', label: 'ป้ายรถเมล์', at: [-7.4, 21.4] },
+    { key: 'jetty', label: 'ท่าตกปลา', at: [31, 26.3], action: 'fish' },
+    { key: 'to-farm', label: 'ไปสวนกลาง', at: [-1, 25], range: 4 },
+    { key: 'to-beach', label: 'ไปหาดเลน', at: [39.6, -5.5], range: 5 },
+    { key: 'to-ranch', label: 'ไปทุ่งลมใต้', at: [39.6, 9.5], range: 5 },
+  ],
+  exits: [
+    { to: 'z01-farm', edge: 'south', line: 28, span: [-2.3, 0.3] },
+    { to: 'z08-mudflat', edge: 'east', span: [-7.6, -3.4] },
+    { to: 'z07-ranch', edge: 'east', span: [7.6, 11.4] },
+  ],
+}
