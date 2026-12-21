@@ -51,6 +51,7 @@ const zone: ZoneData = {
     { key: 'home', label: 'บ้าน · นอน', at: [3.5, -5.5], action: 'sleep' },
     { key: 'sluice', label: 'ประตูน้ำ', at: [4.7, -3.35], action: 'gate' },
     { key: 'chest', label: 'หีบเครื่องมือ', at: [1.9, -6.6], action: 'chest' },
+    { key: 'tap', label: 'ก๊อกน้ำ', at: [0.2, -6.8], action: 'tap' },
     { key: 'pond', label: 'บ่อปลา', at: [0.6, 9.65], action: 'fish' },
     { key: 'pier', label: 'ท่าตกปลา', at: [2.1, 1.2], action: 'fish' },
     { key: 'coop', label: 'คอกริมสวน', at: [-8.4, -5.5], action: 'ranch' }, // สัตว์ของผู้เล่นวาดโดย render/herd.ts

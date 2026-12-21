@@ -10,6 +10,7 @@ import { createGates, type Gates } from './gates'
 import { createPathMap } from './pathMap'
 import { buildScenery, type Scenery } from './scenery'
 import { contactShadowMaterial, grassTexture } from './textures'
+import { createStandIns } from './standIns'
 import { createWater } from './water'
 
 export interface ZoneLabel {
@@ -214,6 +215,8 @@ export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics):
 
   const gates = createGates(zone, root)
   disposers.push(() => gates.dispose())
+  const standIns = createStandIns(zone, root)
+  disposers.push(() => standIns.dispose())
   const onPath = createPathMap(zone, root)
 
   scene.add(root)

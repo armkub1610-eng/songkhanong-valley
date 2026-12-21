@@ -1,6 +1,6 @@
 // เสียงของเกม: โหลดตัวเล่นเสียงหลังแตะจอครั้งแรก (ข้อกำหนดเบราว์เซอร์มือถือ) แล้วเลือกเพลง/เสียงฝนตามสถานการณ์
 import type { GameAudio, MusicId, SfxId } from '../audio'
-import { SOUND } from '../data/sound'
+import { CUES, SOUND, type CueId } from '../data/sound'
 import { voiceOf } from '../data/voices'
 import type { Season } from '../data/calendar'
 import type { Weather } from '../data/weather'
@@ -26,6 +26,7 @@ export function musicFor(s: Scene): MusicId | null {
 
 export function createSound(settings: () => Settings) {
   let audio: GameAudio | null = null
+  let known = new Set<string>()
   let loading = false
   let rainAt = 0
   let duck = 1
@@ -39,6 +40,7 @@ export function createSound(settings: () => Settings) {
     import('../audio')
       .then((m) => {
         audio = m.createAudio()
+        known = new Set<string>(m.SFX)
         void audio.resume()
         applyVolume()
       })
@@ -50,6 +52,12 @@ export function createSound(settings: () => Settings) {
   }
   return {
     sfx,
+    /** เสียงเหตุการณ์ (data/sound CUES): ของจริงก่อน ไม่มีใช้ตัวแทน */
+    cue(id: CueId) {
+      const c = CUES[id]
+      const use = c.ids.find((x) => known.has(x))
+      if (use) sfx(use as SfxId, c.volume)
+    },
     applyVolume,
     /** เรียกทุกเฟรม: เพลงและเสียงฝน */
     update(scene: Scene) {

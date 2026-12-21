@@ -45,6 +45,8 @@ export interface Hud {
   /** ภาพเรนเดอร์ของชิ้นจริงบนปุ่ม (null = ใช้ไอคอนเส้น) + ชื่อสั้นใต้ภาพของปุ่มสลับ */
   setThumb(button: 'use' | 'tool' | 'item', url: string | null, caption?: string): void
   setTool(tool: ToolId | null): void
+  /** แถบน้ำเล็กบนปุ่มเครื่องมือ (0–1) — null = ไม่ได้ถือบัว */
+  setWater(ratio: number | null): void
   /** ของในมือ: ชื่อ รูป สี และจำนวน (0 = ไม่แสดงตัวเลข) */
   setItem(label: string, iconName: IconName, color: string, count: number): void
   setToolOptions(options: WheelOption[]): void
@@ -151,6 +153,10 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
     tap: cb.onToolNext,
     hold: (on) => on && wheel(tool, toolOptions, cb.onToolPick),
   })
+  const waterFill = el('i')
+  const waterBar = el('span', { className: 'hud-water', testid: 'can-water' }, [waterFill])
+  waterBar.hidden = true
+  tool.append(waterBar)
   const itemIcon = icon('seed')
   let itemOptions: WheelOption[] = []
   const itemBadge = el('span', { className: 'hud-badge', testid: 'item-count' })
@@ -277,6 +283,11 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
       setIcon(toolIcon, t ? TOOL_ICON[t] : 'hand')
       tool.dataset.tool = t ?? ''
       tool.setAttribute('aria-label', `สลับเครื่องมือ (ตอนนี้: ${t ? TOOLS.find((x) => x.id === t)!.label : 'ไม่มี'})`)
+    },
+    setWater(ratio) {
+      waterBar.hidden = ratio === null
+      waterFill.style.width = `${Math.round((ratio ?? 0) * 100)}%`
+      waterBar.dataset.empty = ratio === 0 ? '1' : '0'
     },
     setToolOptions(options) {
       toolOptions = options

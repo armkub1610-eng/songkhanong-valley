@@ -96,6 +96,10 @@ import { INTERIOR_PREFIX, mineZoneId } from './world/town'
 import { arrivalPoint, exitAt, standPoints, zoneKeyOf } from './world/travel'
 import type { ZoneData, ZoneExit, ZoneMarker } from './world/types'
 import { getZone, zoneSource } from './world/zones'
+import { BUMP, DOOR_KIND, REFILL_SECONDS, TRANSITION, ZONE_BANNER, type DoorKind } from './data/transition'
+import { createSequence, type Step } from './engine/sequence'
+import { createDoorway, type Doorway } from './render/doorway'
+import { createCurtain, type Shade } from './ui/curtain'
 
 export interface GameOptions {
   zone?: string
@@ -337,10 +341,12 @@ export async function createGame(opts: GameOptions = {}) {
   const toolObjs = new Map<string, THREE.Object3D>()
   const hand = { scale: 0, lastUse: -1e9 }
   /** ท่าใช้เครื่องมือที่กำลังเล่น: rem นับถอยหลังจาก TOOL_USE.duration, apply ถูกเรียกครั้งเดียวที่ applyAt */
-  let useAnim: { tool: ToolId | 'sow'; rem: number; start: number; apply: (() => void) | null } | null = null
+  let useAnim: { tool: ToolId | 'sow'; rem: number; start: number; apply: (() => void) | null; clip?: string } | null = null
   let auto: { x: number; z: number; stop: number; then: () => void; t: number } | null = null
   let simTime = 0
 
+  /** ท่าใหม่ของฝั่งกราฟิก: ใช้เมื่อโมเดลประกาศชื่อท่าไว้ใน userData.clips ไม่งั้นใช้ท่าสำรอง */
+  const clipOf = (want: string | undefined, fallback: string) => (want && (player.userData.clips as string[] | undefined)?.includes(want) ? want : fallback)
   const follow = createFollowCamera(camera)
   const raycaster = new THREE.Raycaster()
   const ndc = new THREE.Vector2()
@@ -374,6 +380,7 @@ export async function createGame(opts: GameOptions = {}) {
   const showToolThumb = () => {
     const tool = inv().handTool
     hud.setThumb('tool', tool ? toolThumb(tool) : null, tool ? `${TOOLS.find((x) => x.id === tool)?.short ?? ''}${tool === 'can' ? ` ${state.gather.water}` : ''}` : 'ไม่มี')
+    hud.setWater(tool === 'can' ? state.gather.water / canCapacity(state.gather) : null)
   }
   const pic = (src: string) => el('img', { src, alt: '', className: 'hud-pic' })
   const shortName = (itemId: string) => (ITEMS[itemId]?.kind === 'seed' ? 'เมล็ด' : itemName(itemId))
@@ -577,7 +584,7 @@ export async function createGame(opts: GameOptions = {}) {
     return need === 'sow' ? 'seed' : (need ?? (inv().handTool as ToolId | null) ?? 'hand')
   }
   const refreshTarget = () => {
-    const t = modal() ? null : (charge?.target ?? findTarget())
+    const t = modal() || seq.busy() ? null : (charge?.target ?? findTarget())
     state.target = t
     ring.visible = arrow.visible = !!t
     if (t) {
@@ -603,6 +610,11 @@ export async function createGame(opts: GameOptions = {}) {
   // ---------- การกระทำ ----------
   let title: { close(): void } | null = null
   const modal = () => !!title || dialogue.isOpen() || panel.isOpen()
+  /** กำลังเปลี่ยนโซน/เข้าประตู: ปุ่มไม่ทำงาน เวลาในเกมหยุด */
+  const seq = createSequence()
+  const curtain = createCurtain()
+  /** ทิศที่ตัวละครเดินเองระหว่างเปลี่ยนฉาก */
+  let walkDir: [number, number] | null = null
   const startUse = (tool: ToolId | 'sow', apply: () => void) => {
     useAnim = {
       tool,
@@ -824,7 +836,7 @@ export async function createGame(opts: GameOptions = {}) {
       return
     }
     if (inv().handTool !== need) return hud.toast(needHint(need))
-    if (need === 'can' && state.gather.water <= 0) return hud.toast('น้ำในบัวหมด ไปริมคูน้ำ บ่อ หรือท่าน้ำแล้วกดใช้เพื่อเติม')
+    if (need === 'can' && state.gather.water <= 0) return canIsEmpty()
     const level = levelOf(state.gather, need)
     const early = useToolOnPlot(p, need, level)
     if (!early.ok) return hud.toast(early.message)
@@ -1114,22 +1126,47 @@ export async function createGame(opts: GameOptions = {}) {
       state.ground[state.ground.length - 1].forage = f.key
     }
   }
-  /** ยืนริมน้ำพอจะตักใส่บัวได้ไหม */
-  const nearWater = () => {
-    const close = (r: { at: readonly number[]; size: readonly number[] }) => Math.hypot(Math.max(0, Math.abs(curr.x - r.at[0]) - r.size[0] / 2), Math.max(0, Math.abs(curr.z - r.at[1]) - r.size[1] / 2)) <= 1.4
-    const bank = (zone.markers ?? []).some((m) => (m.action === 'fish' || m.action === 'gate' || m.action === 'soak') && Math.hypot(m.at[0] - curr.x, m.at[1] - curr.z) < 2.6)
-    return zone.building === 'greenhouse' || bank || zone.water.some(close) || (!!field && moatRects().some(close))
+  /** น้ำที่ตักใส่บัวได้จากตรงนี้: จุดบนผิวน้ำที่ใกล้ที่สุด (null = ไม่มีน้ำใกล้) */
+  const nearWater = (): [number, number] | null => {
+    for (const r of [...zone.water, ...(field ? moatRects() : [])]) {
+      const x = Math.min(r.at[0] + r.size[0] / 2, Math.max(r.at[0] - r.size[0] / 2, curr.x))
+      const z = Math.min(r.at[1] + r.size[1] / 2, Math.max(r.at[1] - r.size[1] / 2, curr.z))
+      if (Math.hypot(x - curr.x, z - curr.z) <= 1.4) return [x, z]
+    }
+    const bank = (zone.markers ?? []).find((m) => (m.action === 'fish' || m.action === 'gate' || m.action === 'soak' || m.action === 'tap') && Math.hypot(m.at[0] - curr.x, m.at[1] - curr.z) < (m.action === 'tap' ? RANGE.spot : 2.6))
+    if (bank) return bank.action === 'tap' ? [bank.at[0], bank.at[1] - 0.4] : [bank.at[0], bank.at[1]]
+    return zone.building === 'greenhouse' ? [curr.x + Math.sin(heading), curr.z + Math.cos(heading)] : null
+  }
+  /** บัวไม่มีน้ำ: เสียงหยด ไม่ใช้พลัง */
+  const canIsEmpty = () => {
+    sound.cue('canEmpty')
+    useAnim = { tool: 'can', rem: TOOL_USE.duration, start: simTime, apply: null, clip: 'canEmpty' }
+    vel.set(0, 0)
+    hud.toast('บัวรดน้ำว่าง')
   }
   /** ถือบัวริมน้ำแล้วกดใช้ = เติมน้ำ (ถ้าไม่ได้เล็งช่องที่ต้องรดอยู่) */
   const tryRefill = (t: Target | null): boolean => {
     const g = state.gather
-    if (inv().handTool !== 'can' || g.water >= canCapacity(g) || !nearWater()) return false
+    if (inv().handTool !== 'can' || g.water >= canCapacity(g)) return false
+    const water = nearWater()
+    if (!water) return false
     if (t && t.kind !== 'plot' && t.kind !== 'spot') return false
     if (g.water > 0 && (zone.indoor || (t?.kind === 'plot' && plotNeed(state.plots.get(t.id)!) === 'can'))) return false
-    state.gather = refill(g)
-    showToolThumb()
-    sound.sfx('water')
-    hud.toast(`เติมน้ำเต็มบัว ${state.gather.water}`)
+    if (Math.hypot(water[0] - curr.x, water[1] - curr.z) > 0.05) faceTo(...water)
+    vel.set(0, 0)
+    useAnim = {
+      tool: 'can',
+      rem: REFILL_SECONDS,
+      start: simTime,
+      clip: 'refill',
+      apply: () => {
+        state.gather = refill(state.gather)
+        showToolThumb()
+        sound.cue('refill')
+        air.burst('splash', curr.x + Math.sin(heading) * FIELD_REACH, 0.25, curr.z + Math.cos(heading) * FIELD_REACH)
+        hud.toast(`เติมน้ำเต็มบัว ${state.gather.water}`)
+      },
+    }
     return true
   }
   // ---------- สัตว์เลี้ยง ----------
@@ -1323,6 +1360,7 @@ export async function createGame(opts: GameOptions = {}) {
     if (action === 'cook') return openKitchen()
     if (action === 'fish') return fishAt(key)
     if (action === 'soak') return soak()
+    if (action === 'tap') return hud.toast(inv().handTool === 'can' ? 'น้ำเต็มบัวแล้ว' : 'ถือบัวรดน้ำมาเติมที่ก๊อกนี้ได้')
     if (action === 'tideMine') return openMineGate('tide')
     if (action === 'mineUp') return leaveBuilding()
     if (action === 'mineDown') return digDown()
@@ -1357,6 +1395,7 @@ export async function createGame(opts: GameOptions = {}) {
     const t = findTarget()
     if (tryRefill(t)) return
     const tool = inv().handTool
+    if (tool === 'can' && state.gather.water <= 0 && !zone.indoor && (!t || (t.kind === 'plot' && plotNeed(state.plots.get(t.id)!) === 'can'))) return canIsEmpty()
     // เครื่องมือระดับทองแดงขึ้นไป: กดค้างเพื่อชาร์จ ปล่อยแล้วค่อยลงมือ
     if (t?.kind === 'plot' && tool && tool in PATTERN && levelOf(state.gather, tool) > 1 && cellOf(t.id) && plotNeed(state.plots.get(t.id)!) === tool) {
       faceTo(t.x, t.z)
@@ -1509,12 +1548,17 @@ export async function createGame(opts: GameOptions = {}) {
   // ---------- บ้าน: เข้าออก ครัว ตู้เก็บของ ต่อเติม ----------
   const homeDoor = () => {
     const m = (getZone(FARM_ZONE).markers ?? []).find((x) => x.key === 'home')!
-    return { zone: FARM_ZONE, x: m.at[0], z: m.at[1] }
+    return { zone: FARM_ZONE, x: m.at[0], z: m.at[1], facing: 0 }
+  }
+  const enterHomeNow = (room: 'home' | 'greenhouse', quiet = false) => {
+    panel.close()
+    if (!zone.indoor) state.returnTo = homeDoor()
+    loadZone(`${INTERIOR_PREFIX}${room === 'home' ? `home${houseLevel(state.home)}` : room}`, undefined, quiet)
   }
   const enterHome = (room: 'home' | 'greenhouse') => {
     panel.close()
-    if (!zone.indoor) state.returnTo = homeDoor()
-    loadZone(`${INTERIOR_PREFIX}${room === 'home' ? `home${houseLevel(state.home)}` : room}`)
+    if (zone.indoor) return enterHomeNow(room)
+    throughDoor('home', [0, -1], 'wood', () => enterHomeNow(room, true))
   }
   const ingredientName = (id: string) => (id === 'fish' ? 'ปลา' : itemName(id))
   const doCook = (picked: string[], after: () => void) => {
@@ -1767,9 +1811,10 @@ export async function createGame(opts: GameOptions = {}) {
   const fade = el('div', { className: 'zone-fade' })
   fade.style.transitionDuration = `${TRAVEL.fadeMs}ms`
   document.body.append(fade)
-  const loadZone = (id: string, at?: { x: number; z: number; facing?: number }) => {
+  /** quiet = มีม่านปิดจออยู่แล้ว; view = มุมกล้อง (เรเดียน) ถ้าไม่ใช่ด้านหลังตัวละคร */
+  const loadZone = (id: string, at?: { x: number; z: number; facing?: number; view?: number }, quiet = false) => {
     const next = getZone(id) // โยน error ถ้าไม่มีโซนนี้ ก่อนจะรื้อฉากเดิม
-    fade.dataset.on = '1'
+    if (!quiet) fade.dataset.on = '1'
     // ของที่วางบนพื้นอยู่กับโซนเดิม
     for (const g of state.ground.splice(0)) {
       if (!g.forage) state.groundElsewhere.push({ zone: zone.id, stack: g.stack, x: g.x, z: g.z })
@@ -1799,12 +1844,151 @@ export async function createGame(opts: GameOptions = {}) {
     teleport(p.x, p.z)
     drawn.copy(curr)
     if (p.facing !== undefined) heading = (p.facing * Math.PI) / 180
-    follow.yaw = heading + Math.PI // กล้องอยู่หลังตัวละคร
+    follow.yaw = at?.view ?? heading + Math.PI // กล้องอยู่หลังตัวละคร
     useAnim = null
+    auto = null
+    bumped = true // จอยที่ยังค้างอยู่ไม่พาเดินกลับเข้าประตูเดิม
     hud.setZone(zone.name)
     refreshTarget()
     // ปล่อยจอมืดในเฟรมถัดไป (ให้ฉากใหม่วาดก่อน)
     requestAnimationFrame(() => requestAnimationFrame(() => delete fade.dataset.on))
+  }
+  // ---- ม่านเปลี่ยนฉาก (data/transition) ----
+  /** ตำแหน่งตัวละครบนจอ = จุดศูนย์กลางของวงกลม */
+  const onScreen = (): [number, number] => {
+    const p = new THREE.Vector3(drawn.x, drawn.y + playerHeight * 0.5, drawn.z).project(camera)
+    return [((p.x + 1) / 2) * engine.width, ((1 - p.y) / 2) * engine.height]
+  }
+  const shade = (kind: Shade, k: number) => curtain.set(kind, k, ...onScreen())
+  const play = (steps: Step[]) => {
+    auto = null
+    charge = null
+    vel.set(0, 0)
+    curtain.lock(true)
+    seq.play([
+      ...steps,
+      {
+        seconds: 0,
+        start: () => {
+          walkDir = null
+          curtain.lock(false)
+        },
+      },
+    ])
+    refreshTarget()
+  }
+  /** โหมดลดการเคลื่อนไหว: จางออก โหลด จางเข้า */
+  const plainFade = (kind: Shade, load: () => void, after?: () => void) =>
+    play([
+      { seconds: TRANSITION.plain, tick: (k) => shade(kind, k), end: load },
+      { seconds: TRANSITION.settle },
+      { seconds: TRANSITION.plain, tick: (k) => shade(kind, 1 - k), end: after },
+    ])
+  /** บานประตูในแนว dir จากตัวผู้เล่น */
+  const doorway = (name: string, dir: [number, number], kind: DoorKind): Doorway =>
+    createDoorway(view.root, name, curr.x, curr.z, dir[0], dir[1], kind, [...crowd.members, ...herd.members].map((m) => m.obj))
+  /** เดินผ่านประตู: หันเข้า → บานเปิด → ก้าว → จางดำ → โหลด → บานปิดตามหลัง */
+  const throughDoor = (name: string, dir: [number, number], kind: DoorKind, load: () => void, after?: () => void) => {
+    if (seq.busy()) return
+    const cue = () => sound.cue(kind === 'glass' ? 'doorGlass' : kind === 'slide' ? 'doorSlide' : 'doorWood')
+    if (settings.reduceMotion) {
+      cue()
+      return plainFade('dark', load, after)
+    }
+    let door: Doorway | null = null
+    const T = TRANSITION
+    play([
+      {
+        seconds: T.turn,
+        start: () => {
+          heading = Math.atan2(dir[0], dir[1])
+          door = doorway(name, dir, kind)
+          door.set(0)
+        },
+      },
+      { seconds: T.doorOpen, start: cue, tick: (k) => door!.set(k) },
+      { seconds: T.step, start: () => (walkDir = dir) },
+      {
+        seconds: T.dark,
+        tick: (k) => shade('dark', k),
+        end: () => {
+          walkDir = null
+          door!.dispose()
+          load()
+          door = doorway(name, [-Math.sin(heading), -Math.cos(heading)], kind)
+          door.set(1)
+        },
+      },
+      { seconds: T.settle },
+      {
+        seconds: T.doorClose,
+        start: () => sound.cue('doorClose'),
+        tick: (k) => {
+          door!.set(1 - k)
+          shade('dark', 1 - k)
+        },
+        end: () => {
+          door!.dispose()
+          after?.()
+        },
+      },
+    ])
+  }
+  /** ประตูล็อก: ลูกบิดสั่น 2 ครั้ง แล้วบอกเวลาเปิด */
+  const lockedDoor = (name: string, dir: [number, number], kind: DoorKind, reason: string) => {
+    sound.cue('locked')
+    if (settings.reduceMotion) return hud.toast(reason)
+    heading = Math.atan2(dir[0], dir[1])
+    const door = doorway(name, dir, kind)
+    let second = false
+    play([
+      {
+        seconds: TRANSITION.rattle,
+        tick: (k) => {
+          door.rattle(k)
+          if (k > 0.5 && !second) {
+            second = true
+            sound.cue('locked')
+          }
+        },
+        end: () => {
+          door.dispose()
+          hud.toast(reason)
+        },
+      },
+    ])
+  }
+  /** ทิศเข้าประตูของจุด (null = ไม่รู้ตำแหน่งบาน) */
+  const doorDir = (key: string): [number, number] | null => {
+    const spot = spots.find((s) => s.key === key)
+    if (!spot) return null
+    if (spot.action === 'exit') return [0, 1]
+    const o = zone.objects.find((x) => x.building === spot.building && x.door)
+    if (!o) return null
+    const d = Math.hypot(o.at[0] - spot.at[0], o.at[1] - spot.at[1]) || 1
+    return [(o.at[0] - spot.at[0]) / d, (o.at[1] - spot.at[1]) / d]
+  }
+  let bumped = false
+  let bumpTime = 0
+  /** เดินชนประตูค้างไว้ = เข้า/ออกเลย ไม่ต้องกดใช้ (ปล่อยจอยก่อนถึงจะชนซ้ำได้) */
+  const bumpDoor = (dt: number, tx: number, tz: number) => {
+    const want = Math.hypot(tx, tz)
+    if (strength < CONTROLS.walkFrom || want === 0) {
+      bumped = false
+      bumpTime = 0
+      return
+    }
+    if (bumped || seq.busy()) return
+    const hit = spots.find((s) => {
+      if ((s.action !== 'enter' && s.action !== 'exit') || Math.hypot(s.at[0] - curr.x, s.at[1] - curr.z) > BUMP.range) return false
+      const d = doorDir(s.key)
+      return !!d && (d[0] * tx + d[1] * tz) / want > BUMP.facing
+    })
+    bumpTime = hit && speed < want * BUMP.slowed ? bumpTime + dt : 0
+    if (!hit || bumpTime < BUMP.seconds) return
+    bumped = true
+    bumpTime = 0
+    useSpot(hit.key)
   }
   /** เดินชนขอบโซนตรงช่องทางออก */
   const travel = (exit: ZoneExit) => {
@@ -1815,7 +1999,33 @@ export async function createGame(opts: GameOptions = {}) {
     } catch {
       return hud.toast('ทางนี้ยังไปไม่ได้')
     }
-    loadZone(dest.id, arrivalPoint(dest, from))
+    const at = arrivalPoint(dest, from)
+    const load = () => loadZone(dest.id, at, true)
+    const key = zoneKeyOf(dest.id)
+    const sign = () => curtain.banner(key ? ZONE_BANNER[key] : dest.name, settings.reduceMotion)
+    if (settings.reduceMotion) return plainFade('cream', load, sign)
+    const out: [number, number] = exit.edge === 'west' ? [-1, 0] : exit.edge === 'east' ? [1, 0] : exit.edge === 'north' ? [0, -1] : [0, 1]
+    const T = TRANSITION
+    play([
+      { seconds: T.walkOut, start: () => (walkDir = out) },
+      {
+        seconds: T.close,
+        tick: (k) => shade('circle', k),
+        end: () => {
+          walkDir = null
+          load()
+        },
+      },
+      { seconds: T.settle, tick: () => shade('circle', 1) },
+      {
+        seconds: T.open,
+        start: () => {
+          walkDir = [Math.sin(heading), Math.cos(heading)]
+          sign()
+        },
+        tick: (k) => shade('circle', 1 - k),
+      },
+    ])
   }
   /** จุดหน้าประตูของอาคารในโซนกลางแจ้ง */
   const doorOf = (buildingId: string): { zone: string; x: number; z: number; facing?: number } => {
@@ -1825,20 +2035,39 @@ export async function createGame(opts: GameOptions = {}) {
     const m = (z.markers ?? []).find((x) => x.building === buildingId)
     return m ? { zone: z.id, x: m.at[0], z: m.at[1] } : { zone: z.id, x: z.spawn.at[0], z: z.spawn.at[1] }
   }
+  /** เข้าอาคารทันที ไม่เล่นลำดับประตู (ล้มแล้วตื่นที่คลินิก / ดีบัก) */
+  const enterNow = (buildingId: string, quiet = false) => {
+    if (!BUILDING[buildingId]) return
+    state.returnTo = doorOf(buildingId)
+    loadZone(`${INTERIOR_PREFIX}${buildingId}`, undefined, quiet)
+  }
   const enterBuilding = (buildingId: string, force = false) => {
     const b = BUILDING[buildingId]
     if (!b) return
+    if (force) return enterNow(buildingId)
+    const dir = doorDir(`door:${buildingId}`) ?? [Math.sin(heading), Math.cos(heading)]
+    const kind = DOOR_KIND[b.kind]
     const check = canEnter(b, state.clock.dayIndex, state.clock.minute, weatherToday())
-    if (!force && !check.ok) return hud.toast(check.reason) // ป้ายหน้าประตูบอกเวลาเปิด
-    state.returnTo = doorOf(buildingId)
-    loadZone(`${INTERIOR_PREFIX}${buildingId}`)
+    if (!check.ok) return lockedDoor(buildingId, dir, kind, check.reason) // ป้ายหน้าประตูบอกเวลาเปิด
+    throughDoor(buildingId, dir, kind, () => enterNow(buildingId, true), () => {
+      // เจ้าของ/คนขายที่อยู่ข้างในหันมาทักด้วยฟองอารมณ์ (บทพูดรอฝั่งบท)
+      const host = crowd.members.find((m) => b.residents.includes(m.id))
+      if (host) showEmote(host.obj, 'note')
+    })
   }
+  /** เดินออกจากอาคารพร้อมลำดับประตู (เหมืองขึ้นปากถ้ำเลย ไม่มีบานประตู) */
   const leaveBuilding = () => {
+    if (!zone.indoor) return
+    if (zone.mine) return leaveNow()
+    const b = zone.building ? BUILDING[zone.building] : undefined
+    throughDoor(zone.building ?? 'home', [0, 1], b ? DOOR_KIND[b.kind] : 'wood', () => leaveNow(true))
+  }
+  const leaveNow = (quiet = false) => {
     if (!zone.indoor) return
     const r = state.returnTo ?? (zone.building && BUILDING[zone.building] ? doorOf(zone.building) : homeDoor())
     state.returnTo = null
-    // หันเข้าหาอาคาร กล้องจะได้อยู่ฝั่งที่โล่ง ไม่ติดผนังจนเห็นแต่หมวก
-    loadZone(r.zone, 'facing' in r && typeof r.facing === 'number' ? { ...r, facing: r.facing + 180 } : r)
+    // ยืนหันออกจากประตู กล้องอยู่ฝั่งที่โล่ง (มองเข้าหาอาคาร) ไม่ติดผนังจนเห็นแต่หมวก
+    loadZone(r.zone, 'facing' in r && typeof r.facing === 'number' ? { ...r, view: (r.facing * Math.PI) / 180 } : r, quiet)
   }
   /** เคาน์เตอร์ในอาคาร: ร้านเปิดหน้าซื้อของ ที่อื่นบอกบริการของที่นี่ */
   const useCounter = () => {
@@ -1989,7 +2218,7 @@ export async function createGame(opts: GameOptions = {}) {
   const openSettings = () => {
     panel.open('ตั้งค่า', (body) => {
       body.append(backButton(openMenu))
-      const check = (label: string, testid: string, key: 'leftHanded' | 'vibrate' | 'voice' | 'hardAnimals') => {
+      const check = (label: string, testid: string, key: 'leftHanded' | 'vibrate' | 'voice' | 'hardAnimals' | 'reduceMotion') => {
         const input = el('input', { type: 'checkbox', checked: settings[key], testid })
         input.addEventListener('change', () => {
           settings = { ...settings, [key]: input.checked }
@@ -2022,6 +2251,7 @@ export async function createGame(opts: GameOptions = {}) {
         range('ขนาดปุ่ม', 'set-scale', 'buttonScale', B.scaleMin * 100, B.scaleMax * 100),
         range('ความชัดของปุ่ม', 'set-opacity', 'buttonOpacity', 40, 100),
         check('สั่นเบา ๆ เมื่อกดปุ่ม', 'set-vibrate', 'vibrate'),
+        check('ลดการเคลื่อนไหว (เปลี่ยนฉากแบบจางธรรมดา)', 'set-motion', 'reduceMotion'),
         check('โหมดยาก: สัตว์ป่วยเกิน 4 วันแล้วตาย', 'set-hard', 'hardAnimals'),
       )
     })
@@ -2274,10 +2504,14 @@ export async function createGame(opts: GameOptions = {}) {
   hudRoot.addEventListener('click', (e) => (e.target as Element).closest?.('.hud-panel button') && sound.sfx('click'))
   const panel = createPanel(hudRoot, onModalChange)
   const stickRing = createStickRing(hudRoot)
+  /** ระหว่างเปลี่ยนฉากปุ่มไม่ทำงาน */
+  const guard = <A extends unknown[]>(fn: (...a: A) => void) => (...a: A) => {
+    if (!seq.busy()) fn(...a)
+  }
   const hud = createHud(
     hudRoot,
     {
-      onUse: use,
+      onUse: guard(use),
       onUseEnd: useEnd,
       onStow: () => {
         if (modal()) cancel()
@@ -2285,19 +2519,19 @@ export async function createGame(opts: GameOptions = {}) {
       },
       onStowHold(active) {
         if (inv().handItem) {
-          if (!active) place() // กดค้างแล้วปล่อย = วางลงพื้น
+          if (!active && !seq.busy()) place() // กดค้างแล้วปล่อย = วางลงพื้น
         } else state.running = active
       },
-      onToolNext: nextTool,
+      onToolNext: guard(nextTool),
       onToolPick: (i) => {
         setInventory(holdTool(inv(), toolWheel[i]))
         showTool()
       },
-      onItemNext: nextItem,
+      onItemNext: guard(nextItem),
       onItemPick: (i) => pickItemSlot(itemWheel[i]),
-      onBag: openBag,
-      onMap: () => openMap(),
-      onMenu: openMenu,
+      onBag: guard(openBag),
+      onMap: guard(() => openMap()),
+      onMenu: guard(openMenu),
       onHour: setHour,
       onQuality: setQuality,
     },
@@ -2305,20 +2539,20 @@ export async function createGame(opts: GameOptions = {}) {
   )
 
   const actions = createActions(canvas, {
-    use,
+    use: guard(use),
     useEnd,
-    tapScene,
-    stow: () => {
+    tapScene: guard(tapScene),
+    stow: guard(() => {
       if (modal()) cancel()
       else stow()
-    },
+    }),
     run: (on) => (state.running = on),
-    toolNext: nextTool,
-    toolSelect: (i) => TOOLS[i] && setTool(TOOLS[i].id),
-    itemNext: nextItem,
-    openBag: () => (panel.isOpen() ? panel.close() : openBag()),
-    openMap: () => (panel.isOpen() ? panel.close() : openMap()),
-    openMenu: () => (modal() ? cancel() : openMenu()),
+    toolNext: guard(nextTool),
+    toolSelect: guard((i: number) => TOOLS[i] && setTool(TOOLS[i].id)),
+    itemNext: guard(nextItem),
+    openBag: guard(() => (panel.isOpen() ? panel.close() : openBag())),
+    openMap: guard(() => (panel.isOpen() ? panel.close() : openMap())),
+    openMenu: guard(() => (modal() ? cancel() : openMenu())),
     orbit: (dx, dy) => {
       counts.orbit++
       follow.rotate(-dx * CONTROLS.orbitPerPx, dy * CONTROLS.orbitPerPx)
@@ -2380,7 +2614,7 @@ export async function createGame(opts: GameOptions = {}) {
           }
         }
       }
-      if (!modal() && !zone.indoor) {
+      if (!modal() && !zone.indoor && !seq.busy()) {
         const before = state.clock.minute
         const tick = advanceClock(state.clock, dt, opts.fast ? CALENDAR.fastMultiplier : 1)
         state.clock = tick.clock
@@ -2403,7 +2637,7 @@ export async function createGame(opts: GameOptions = {}) {
       // ทิศเดินตามมุมกล้อง; ระหว่างคุย/เปิดเมนู/เล่นท่าใช้เครื่องมือ ห้ามเดิน
       let mx = actions.state.moveX
       let my = actions.state.moveY
-      const blocked = modal() || !!useAnim || !!charge
+      const blocked = modal() || !!useAnim || !!charge || seq.busy()
       strength = blocked ? 0 : Math.min(1, Math.hypot(mx, my))
       let tx = 0
       let tz = 0
@@ -2432,6 +2666,10 @@ export async function createGame(opts: GameOptions = {}) {
           tz = (dz / dist) * PLAYER.walkSpeed
         }
       }
+      if (walkDir) {
+        tx = walkDir[0] * PLAYER.walkSpeed
+        tz = walkDir[1] * PLAYER.walkSpeed
+      }
       if (!zone.indoor && view.onPath(curr.x, curr.z)) {
         tx *= PLAYER.pathBoost
         tz *= PLAYER.pathBoost
@@ -2443,11 +2681,12 @@ export async function createGame(opts: GameOptions = {}) {
       prev.copy(curr)
       const p = physics.movePlayer(vel.x, vel.y)
       curr.set(p.x, p.y, p.z)
-      if (!zone.indoor && zone.exits.length) {
+      if (!zone.indoor && zone.exits.length && !seq.busy()) {
         const exit = exitAt(zone, curr.x, curr.z, vel.x, vel.y)
         if (exit) travel(exit)
       }
       speed = prev.distanceTo(curr) / dt
+      bumpDoor(dt, tx, tz)
       walked += speed * dt
       if (walked > SOUND.stride) {
         walked = 0
@@ -2482,9 +2721,11 @@ export async function createGame(opts: GameOptions = {}) {
       player.rotation.y = heading
       const running = speed > (PLAYER.walkSpeed + PLAYER.runSpeed) / 2
       const clip = useAnim
-        ? TOOL_CLIP[useAnim.tool]
+        ? clipOf(useAnim.clip, TOOL_CLIP[useAnim.tool])
         : lifted
           ? 'hold'
+          : walkDir
+            ? 'walk'
           : running
             ? 'run'
             : speed > 0.25
@@ -2543,6 +2784,7 @@ export async function createGame(opts: GameOptions = {}) {
       arrow.rotation.y = time * 2
 
       follow.update(dt, drawn, physics)
+      seq.update(dt)
       refreshStatus()
       sky.update(hour(), camera.position)
       sky.sun.target.position.copy(drawn)
@@ -2704,7 +2946,7 @@ export async function createGame(opts: GameOptions = {}) {
       loadZone(id, x !== undefined && z !== undefined ? { x, z } : undefined)
     },
     enterBuilding: (id: string, force = true) => enterBuilding(id, force),
-    leaveBuilding,
+    leaveBuilding: () => leaveNow(),
     /** หมดสติทันที (ทางเดียวกับล้าถึง 100) */
     collapseNow: () => passOut(),
     /** ตั้งแต้มมิตรภาพตรง ๆ (เฉพาะเทสต์/ดีบัก) */
@@ -2737,7 +2979,13 @@ export async function createGame(opts: GameOptions = {}) {
       state.home = { ...state.home, ...structuredClone(patch) }
     },
     openKitchen: () => openKitchen(),
-    enterHome,
+    enterHome: (room: 'home' | 'greenhouse') => enterHomeNow(room),
+    inTransition: () => seq.busy(),
+    useSpot: (key: string) => useSpot(key),
+    setCan: (water: number) => {
+      state.gather = { ...state.gather, water }
+      showToolThumb()
+    },
     /** ตั้งเครื่องมือ/เหมือง/สมุดปลา (เฉพาะเทสต์/ดีบัก) */
     setGather(patch: Partial<GameState['gather']>) {
       state.gather = { ...state.gather, ...structuredClone(patch) }

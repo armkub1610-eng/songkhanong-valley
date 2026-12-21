@@ -22,7 +22,7 @@ export const PATTERN: Record<'hoe' | 'can' | 'sickle', readonly [across: number,
   can: [[1, 1], [3, 1], [3, 2], [3, 3], [3, 5]],
   sickle: [[1, 1], [3, 1], [3, 3], [5, 3], [5, 5]],
 }
-export const CAN_CAPACITY = [0, 20, 30, 40, 60, 100] as const
+export const CAN_CAPACITY = [0, 20, 30, 40, 55, 70] as const
 /** จำนวนครั้งที่ต้องฟัน/ทุบ ตามระดับเครื่องมือ (0 = ยังทำไม่ได้) */
 export const HITS = { stump: [0, 0, 6, 3, 2, 1], boulder: [0, 0, 9, 5, 3, 2], rock: [0, 3, 2, 2, 1, 1] } as const
 /** กดค้างเท่านี้วินาทีต่อการชาร์จ 1 ระดับ */
