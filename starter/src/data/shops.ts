@@ -1,4 +1,5 @@
 // ร้านค้า (CAST_AND_TOWN หัวข้อ 3, HARVEST_PLAN 8.3) — เวลาเปิดปิดมาจากตารางอาคารใน data/town.ts ที่เดียว
+import type { AnimalKind, RanchGear, Supply } from './animals'
 import type { CropSource } from './crops'
 import { BUILDINGS, VILLAGER } from './town'
 
@@ -28,6 +29,9 @@ export type StockDef =
   | { kind: 'bag' }
   | { kind: 'basket' }
   | { kind: 'item'; item: string; price: number }
+  | { kind: 'animal'; animal: AnimalKind }
+  | { kind: 'supply'; supply: Supply }
+  | { kind: 'gear'; gear: RanchGear }
   /** ของกินที่ร้าน: กินทันที ฟื้นพลัง ลดความล้า */
   | { kind: 'meal'; id: string; name: string; price: number; energy: number; fatigue: number }
 
@@ -35,7 +39,17 @@ export const SHOP_STOCK: Record<string, StockDef[]> = {
   grocery: [{ kind: 'seeds', sources: ['grocery', 'unlock'] }, { kind: 'bag' }, { kind: 'basket' }],
   florist: [{ kind: 'seeds', sources: ['florist'] }],
   boat: [{ kind: 'seeds', sources: ['boat'] }],
-  ranch: [{ kind: 'seeds', sources: ['ranch'] }],
+  ranch: [
+    { kind: 'animal', animal: 'horse' },
+    { kind: 'animal', animal: 'cow' },
+    { kind: 'animal', animal: 'sheep' },
+    { kind: 'supply', supply: 'hay' },
+    { kind: 'supply', supply: 'medicine' },
+    { kind: 'supply', supply: 'breeding' },
+    { kind: 'seeds', sources: ['ranch'] },
+  ],
+  coop: [{ kind: 'animal', animal: 'hen' }, { kind: 'supply', supply: 'chickenfeed' }, { kind: 'supply', supply: 'medicine' }],
+  smith: [{ kind: 'gear', gear: 'brush' }, { kind: 'gear', gear: 'pail' }, { kind: 'gear', gear: 'shears' }],
   carpenter: [{ kind: 'item', item: 'wood', price: 50 }],
   kitchen: [
     { kind: 'meal', id: 'meal:curry-rice', name: 'ข้าวราดแกง', price: 80, energy: 40, fatigue: 10 },

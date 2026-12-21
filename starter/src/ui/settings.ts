@@ -15,10 +15,12 @@ export interface Settings {
   /** เสียงติ๊ดตอนตัวอักษรไหล */
   voice: boolean
   textSpeed: TextSpeed
+  /** โหมดยาก: สัตว์ป่วยเกิน 4 วันตาย (ค่าเริ่มต้นปิด: ถูกรับไปรักษาแทน) */
+  hardAnimals: boolean
 }
 
 const KEY = 'songkhanong.settings.v2'
-const DEFAULTS: Settings = { leftHanded: false, buttonScale: 1, buttonOpacity: 0.7, vibrate: true, music: 0.6, sfx: 0.8, voice: true, textSpeed: 'mid' }
+const DEFAULTS: Settings = { leftHanded: false, buttonScale: 1, buttonOpacity: 0.7, vibrate: true, music: 0.6, sfx: 0.8, voice: true, textSpeed: 'mid', hardAnimals: false }
 
 export function loadSettings(): Settings {
   try {

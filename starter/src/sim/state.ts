@@ -1,6 +1,7 @@
 // สถานะเกมฝั่งกติกา (serializable ทั้งก้อน = เนื้อของไฟล์เซฟ) — ไม่มี three.js / DOM
 import type { GiftLevel } from '../data/gifts'
 import { MONEY } from '../data/energy'
+import { createRanch, type Ranch } from './animals'
 import { createClock, type Clock } from './clock'
 import { START_KIT } from '../data/items'
 import { createVitals, type Vitals } from './energy'
@@ -25,6 +26,8 @@ export interface GameState {
   chest: string[]
   /** ไซโล: จำนวนหญ้าแห้ง */
   hay: number
+  /** สัตว์เลี้ยง ตู้ข้างคอก บ่อปลา ข้าวตัง (HARVEST_PLAN 7) */
+  ranch: Ranch
   plots: PlotState[]
   player: { zone: string; x: number; z: number }
   /** หัวใจคู่จีบ 0–700 (ย้ายจากเซฟเดิม ×7 — ระบบจริงมาในเฟส 9) */
@@ -48,6 +51,7 @@ export function createNewGame(plots: PlotState[], zone: string, x: number, z: nu
     gate: createGate(),
     chest: [...START_KIT.chest],
     hay: 0,
+    ranch: createRanch(),
     plots: plots.map((p) => ({ ...p })),
     player: { zone, x, z },
     hearts: {},

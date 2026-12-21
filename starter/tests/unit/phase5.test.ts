@@ -245,7 +245,7 @@ describe('ร้านทั้งหมด (HARVEST_PLAN 8.3)', () => {
     expect(florist.every((o) => o.id.startsWith('seed:'))).toBe(true)
     expect(florist.some((o) => grocery.some((g) => g.id === o.id))).toBe(false) // ไม่ซ้ำกับร้านของชำ
     expect(shopOffers('carpenter', 'spring', inv)).toEqual([{ id: 'wood', name: 'ไม้', price: 50, give: { item: 'wood', count: 1 } }])
-    expect(shopOffers('smith', 'spring', inv)).toEqual([]) // อัปเกรดเครื่องมือมาในเฟส 8
+    expect(shopOffers('smith', 'spring', inv).map((o) => o.id)).toEqual(['gear:brush', 'gear:pail', 'gear:shears']) // อัปเกรดเครื่องมือมาในเฟส 8
     for (const season of ['spring', 'summer', 'autumn', 'winter'] as const)
       for (const id of Object.keys(SHOP_STOCK)) for (const o of shopOffers(id, season, inv)) expect(o.price, `${id}/${o.id}`).toBeGreaterThan(0)
   })

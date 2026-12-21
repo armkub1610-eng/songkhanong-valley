@@ -41,8 +41,6 @@ const zone: ZoneData = {
   paths: [rect(-7.4, NORTH, -3.6, -5)], // ทางดินไปเมือง
   objects: [
     { key: 'dog', category: 'animals', id: 'dog', at: [0.4, 7.1], rot: 150, label: 'ข้าวตัง' },
-    { key: 'horse', category: 'animals', id: 'horse', at: [-7.4, -4.6], rot: 80, facePlayer: true },
-    { key: 'hen', category: 'animals', id: 'hen', at: [-6, -3.2], rot: 100, facePlayer: true },
   ],
   // ชาวบ้านมาตามตารางประจำวัน (sim/schedule): ลุงเข่งเฝ้าประตูน้ำทั้งวัน มะปรางมาดูแปลงหลังเลิกงาน
   hangouts: { kheng: [4.3, -4], maprang: [-6, 0.6], natee: [1.85, 0.4] },
@@ -55,7 +53,7 @@ const zone: ZoneData = {
     { key: 'chest', label: 'หีบเครื่องมือ', at: [1.9, -6.6], action: 'chest' },
     { key: 'pond', label: 'บ่อปลา', at: [0.6, 9.65] },
     { key: 'pier', label: 'ท่าตกปลา', at: [2.1, 1.2] },
-    { key: 'coop', label: 'คอกริมสวน', at: [-8.4, -5.5] },
+    { key: 'coop', label: 'คอกริมสวน', at: [-8.4, -5.5], action: 'ranch' }, // สัตว์ของผู้เล่นวาดโดย render/herd.ts
     { key: 'exit-west', label: 'ไปเนินไผ่', at: [-8.6, 1], range: 4 },
     { key: 'exit-north', label: 'ไปเมืองทรงคนอง', at: [-5.5, -11.4], range: 4 },
     { key: 'exit-east', label: 'ไปทุ่งลมใต้', at: [4.6, -5.4], range: 4 },

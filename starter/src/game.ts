@@ -3,12 +3,13 @@ import * as THREE from 'three'
 import * as assets from './assets/registry'
 import { createFollowCamera } from './camera/followCamera'
 import { CALENDAR, SEASONS } from './data/calendar'
+import { RANCH_ENERGY, RANCH_GEAR, SPECIES, SUPPLIES, type House } from './data/animals'
 import { CONTROLS, SWITCH_SHOW, TOOL_USE, TRAVEL } from './data/controls'
 import { ENERGY, MONEY } from './data/energy'
 import { CROP } from './data/crops'
 import { LEGACY_PLOTS } from './data/farm'
 import { TOOLS, type ToolId } from './data/hud'
-import { BAG_SIZES, BASKET, ITEMS, START_KIT, itemName } from './data/items'
+import { BAG_SIZES, BASKET, ITEMS, START_KIT, baseItem, itemName } from './data/items'
 import { FIXED_DT, PLAYER } from './data/player'
 import { CONTENT } from './data/content'
 import { FESTIVALS } from './data/festivals'
@@ -23,6 +24,7 @@ import { createEngine } from './engine/renderer'
 import { createActions } from './input/actions'
 import { createPhysics } from './physics/physics'
 import { createCrowd } from './render/crowd'
+import { createHerd } from './render/herd'
 import { createFieldRender, type FieldRender } from './render/fieldView'
 import { createPlotView, type PlotView } from './render/plotView'
 import { createSky } from './render/sky'
@@ -33,11 +35,13 @@ import { SOUND } from './data/sound'
 import { TEXT_SPEED_NAME, type TextSpeed } from './data/voices'
 import { createSound } from './ui/sound'
 import { backButton, createTitle, renderCalendar, renderFacts, renderItemGrid, renderMenu, renderPeople, renderPerson, type PersonInfo } from './ui/screens'
+import { actionRow, ageText, animalStatus, heartText, renderAnimals } from './ui/ranch'
 import { createThumbs } from './render/thumbs'
 import { buildZone } from './render/zoneView'
+import { brushAnimal, capacity, collect, createRanch, feedHouse, incubate, isAdult, isAway, missingGear, occupancy, petAnimal, playWithDog, renameAnimal, resalePrice, sellAnimal, setOutside, useBreeding, useMedicine, type Animal, type Ranch } from './sim/animals'
 import { advanceClock, dateOf, dayIndexOf, formatDate, formatTime, hourOf, type Clock } from './sim/clock'
 import { tide } from './sim/daylight'
-import { addFatigue, collapse, condition, createVitals, sleep, spendForTool, type Wake } from './sim/energy'
+import { addEffort, addFatigue, collapse, condition, createVitals, sleep, spendForTool, type Wake } from './sim/energy'
 import { FACE_BY_HEART, festivalLine, fill, giftLine, romanceLines } from './sim/content'
 import { pickFrom, pickLine } from './sim/dialogue'
 import { cellAt, cellCenter, cellId, cellOf, cellsAround, createField, migratePlotsToField, packField } from './sim/field'
@@ -68,7 +72,7 @@ import { hashSeed } from './sim/rng'
 import { createGate, salinity, toggleGate } from './sim/salinity'
 import { canEnter, villagersInside, villagersOutside, whereIs } from './sim/schedule'
 import { boxValue, canShip, createShipping, pickupIfDue, putInBox } from './sim/shipping'
-import { BUY_ERROR_TEXT, buy, eat, isOpen, shopOffers, shopSign } from './sim/shop'
+import { BUY_ERROR_TEXT, buy, buyForRanch, eat, isOpen, shopOffers, shopSign } from './sim/shop'
 import { mapZones } from './sim/townMap'
 import type { SaveV3 } from './sim/save'
 import type { GameState } from './sim/state'
@@ -106,6 +110,8 @@ type Target =
   | { kind: 'plot'; id: string; x: number; z: number }
   | { kind: 'npc'; id: string; x: number; z: number }
   | { kind: 'item'; id: string; x: number; z: number }
+  /** สัตว์ในคอก (id ใน state.ranch) หรือ 'dog' = ข้าวตัง */
+  | { kind: 'animal'; id: string; x: number; z: number }
   | { kind: 'spot'; id: string; x: number; z: number }
 
 interface GroundItem {
@@ -118,7 +124,7 @@ interface GroundItem {
 
 const FARM_ZONE = ZONES.A.id
 const NPC_LABEL_RANGE = 4
-const RANGE = { plot: PLAYER.interactRange, npc: 1.85, item: 1.2, spot: 1.6 } as const
+const RANGE = { plot: PLAYER.interactRange, npc: 1.85, item: 1.2, animal: 1.4, spot: 1.6 } as const
 const TOOL_CLIP: Record<ToolId | 'sow', string> = { hoe: 'hoe', sow: 'sow', can: 'can', sickle: 'sickle', axe: 'axe', hammer: 'hammer', rod: 'rod' }
 /** แปลงเดี่ยวนอกไร่ตาราง (ฉากทดลอง): หว่านรอบช่องเป้าที่ห่างไม่เกินนี้ */
 const SOW_REACH = 1.6
@@ -162,6 +168,7 @@ export async function createGame(opts: GameOptions = {}) {
     chest: [...START_KIT.chest] as string[],
     /** หญ้าแห้งในไซโล */
     hay: 0,
+    ranch: createRanch(),
     ground: [] as GroundItem[],
     /** ของที่วางทิ้งไว้ในโซนอื่น (กลับไปโซนนั้นแล้วยังอยู่จนถึงเช้า) */
     groundElsewhere: [] as { zone: string; stack: Stack; x: number; z: number }[],
@@ -256,6 +263,21 @@ export async function createGame(opts: GameOptions = {}) {
     npcs = [...staticNpcs(), ...crowd.members]
   }
 
+  // สัตว์ของผู้เล่น: อยู่ในคอกริมสวน (โซนที่มีไร่)
+  const herd = createHerd(() => view.root)
+  const syncHerd = () => {
+    for (const m of herd.members) labels.remove(`animal:${m.id}`)
+    herd.sync(zone.field ? state.ranch.animals : [])
+    for (const m of herd.members) {
+      const a = state.ranch.animals.find((x) => x.id === m.id)!
+      labels.add(`animal:${m.id}`, `${a.name} · ${animalStatus(a)}`, new THREE.Vector3(m.obj.position.x, m.height + 0.3, m.obj.position.z), RANGE.animal)
+    }
+  }
+  const setRanch = (next: Ranch) => {
+    state.ranch = next
+    syncHerd()
+  }
+
   // จุดที่กดใช้ได้: markers ที่มี action + ประตูของอาคารที่เข้าได้
   type Spot = { key: string; at: [number, number]; action: NonNullable<ZoneMarker['action']>; building?: string }
   const spotsOf = (z: ZoneData): Spot[] => [
@@ -322,7 +344,7 @@ export async function createGame(opts: GameOptions = {}) {
   const thumbs = { get: (category: string, id: string) => assets.icon(category, id) || (category === 'seeds' && assets.icon('harvest', id)) || ownThumbs.get(category, id) }
   /** หมวดและ id ใน registry ของของชิ้นหนึ่ง */
   const assetOf = (itemId: string): [string, string] =>
-    ITEMS[itemId]?.kind === 'crop' ? ['harvest', itemId] : itemId === BASKET.id ? ['gear', itemId] : ITEMS[itemId]?.kind === 'seed' ? ['seeds', itemId.replace('seed:', '')] : ['props', itemId]
+    ITEMS[itemId]?.kind === 'crop' ? ['harvest', itemId] : ITEMS[itemId]?.kind === 'product' ? ['products', baseItem(itemId)] : itemId === BASKET.id ? ['gear', itemId] : ITEMS[itemId]?.kind === 'seed' ? ['seeds', itemId.replace('seed:', '')] : ['props', itemId]
   /** เบ็ดอยู่หมวด gear ใน registry เครื่องมืออื่นอยู่หมวด tools */
   const toolAsset = (id: string): [string, string] => (id === 'rod' ? ['gear', 'rod'] : ['tools', id])
   const pic = (src: string) => el('img', { src, alt: '', className: 'hud-pic' })
@@ -450,7 +472,7 @@ export async function createGame(opts: GameOptions = {}) {
     hud.toast(`วาง${itemName(h.id)}ลงพื้น`)
   }
   const dropOnGround = (stack: Stack, x: number, z: number) => {
-    const obj = ITEMS[stack.id]?.kind === 'crop' ? assets.make('harvest', stack.id) : assets.make(stack.id === BASKET.id ? 'gear' : 'seeds', stack.id.replace('seed:', ''))
+    const obj = ITEMS[stack.id]?.kind === 'product' ? assets.make(...assetOf(stack.id)) : ITEMS[stack.id]?.kind === 'crop' ? assets.make('harvest', stack.id) : assets.make(stack.id === BASKET.id ? 'gear' : 'seeds', stack.id.replace('seed:', ''))
     obj.position.set(x, 0.05, z)
     view.root.add(obj)
     state.ground.push({ id: `g${++groundSeq}`, stack, obj, x, z })
@@ -500,6 +522,9 @@ export async function createGame(opts: GameOptions = {}) {
     for (const g of state.ground) consider({ kind: 'item', id: g.id, x: g.x, z: g.z }, RANGE.item)
     if (best) return best
     for (const n of npcs) consider({ kind: 'npc', id: n.id, x: n.obj.position.x, z: n.obj.position.z }, RANGE.npc, 0.3) // คนยืนชิดประตู/ป้าย ให้คุยกับคนก่อน
+    for (const m of herd.members) consider({ kind: 'animal', id: m.id, x: m.obj.position.x, z: m.obj.position.z }, RANGE.animal)
+    const dog = view.objects.get('dog')
+    if (dog) consider({ kind: 'animal', id: 'dog', x: dog.position.x, z: dog.position.z }, RANGE.animal)
     for (const m of spots) consider({ kind: 'spot', id: m.key, x: m.at[0], z: m.at[1] }, RANGE.spot)
     if (best) return best
     for (const pv of plotViews.values()) consider({ kind: 'plot', id: pv.id, x: pv.position.x, z: pv.position.z }, RANGE.plot)
@@ -515,7 +540,7 @@ export async function createGame(opts: GameOptions = {}) {
   const useIconFor = (t: Target | null): IconName => {
     if (!t) return 'hand'
     if (t.kind === 'npc') return 'talk'
-    if (t.kind === 'item' || t.kind === 'spot') return 'hand'
+    if (t.kind === 'item' || t.kind === 'spot' || t.kind === 'animal') return 'hand'
     // แปลง: แสดงเครื่องมือที่แปลงต้องการ (ถ้าไม่ตรงกับที่ถือ ผู้เล่นจะเห็นว่าต้องสลับเป็นอะไร)
     const need = plotNeed(state.plots.get(t.id)!)
     return need === 'sow' ? 'seed' : (need ?? (inv().handTool as ToolId | null) ?? 'hand')
@@ -525,10 +550,10 @@ export async function createGame(opts: GameOptions = {}) {
     state.target = t
     ring.visible = arrow.visible = !!t
     if (t) {
-      const s = t.kind === 'plot' ? (field ? 0.72 : 1) : t.kind === 'spot' ? 1 : t.kind === 'npc' ? 0.75 : 0.5
+      const s = t.kind === 'plot' ? (field ? 0.72 : 1) : t.kind === 'spot' ? 1 : t.kind === 'npc' || t.kind === 'animal' ? 0.75 : 0.5
       ring.scale.setScalar(s)
       ring.position.set(t.x, 0.15, t.z)
-      arrow.position.set(t.x, t.kind === 'npc' ? playerHeight + 0.45 : t.kind === 'plot' ? 1.5 : 0.9, t.z)
+      arrow.position.set(t.x, t.kind === 'npc' ? playerHeight + 0.45 : t.kind === 'plot' || t.kind === 'animal' ? 1.5 : 0.9, t.z)
     }
     const useIcon = useIconFor(t)
     hud.setUseIcon(useIcon)
@@ -651,11 +676,11 @@ export async function createGame(opts: GameOptions = {}) {
     hud.setModal(true)
   }
   const doGift = (def: (typeof VILLAGER)[string], obj: THREE.Object3D, itemId: string) => {
-    const r = giveGift({ points: state.hearts, gifted: state.gifted }, def.id, itemId, state.clock.dayIndex)
+    const r = giveGift({ points: state.hearts, gifted: state.gifted }, def.id, baseItem(itemId), state.clock.dayIndex)
     state.hearts = r.friendship.points
     state.gifted = r.friendship.gifted
     if (r.taken) setInventory(consumeHand(inv()))
-    if (r.taken && r.level) state.giftLog[def.id] = { ...state.giftLog[def.id], [itemId]: r.level }
+    if (r.taken && r.level) state.giftLog[def.id] = { ...state.giftLog[def.id], [baseItem(itemId)]: r.level }
     setFace(obj, r.face)
     showEmote(obj, r.bubble)
     if (r.pose) assets.animate(obj, r.pose, 0)
@@ -679,7 +704,7 @@ export async function createGame(opts: GameOptions = {}) {
         // มือถือของที่ให้เป็นของขวัญได้ (ผลผลิต ดอกไม้) → ถามก่อนว่าจะให้ไหม กันกดพลาด
         const h = inv().handItem
         const kind = h ? ITEMS[h.id]?.kind : undefined
-        if (h && (kind === 'crop' || kind === 'flower')) askGift(def, npc.obj, h.id)
+        if (h && (kind === 'crop' || kind === 'flower' || kind === 'product')) askGift(def, npc.obj, h.id)
         else talkTo(def, npc.obj)
         refreshTarget()
         return
@@ -704,6 +729,10 @@ export async function createGame(opts: GameOptions = {}) {
       setInventory(r.inv)
       sound.sfx('click')
       return
+    }
+    if (t.kind === 'animal') {
+      faceTo(t.x, t.z)
+      return t.id === 'dog' ? playDog() : tendAnimal(t.id)
     }
     if (t.kind === 'spot') return useSpot(t.id)
     const p = state.plots.get(t.id)!
@@ -783,6 +812,170 @@ export async function createGame(opts: GameOptions = {}) {
       refreshTarget()
     })
   }
+  // ---------- สัตว์เลี้ยง ----------
+  const animalIcon = (a: Animal) => thumbs.get('animals', SPECIES[a.kind].asset[isAdult(a) ? 'adult' : 'baby'])
+  const playDog = () => {
+    if (state.ranch.dog.played) return hud.toast('วันนี้เล่นกับข้าวตังแล้ว')
+    setRanch(playWithDog(state.ranch))
+    sound.sfx('confirm')
+    hud.toast(`เล่นกับข้าวตัง · ${heartText(state.ranch.dog.heart)}`)
+  }
+  /** งานที่ใช้แรง (รีดนม ตัดขน แปรง) */
+  const ranchEffort = () => {
+    const s = addEffort(state.vitals, RANCH_ENERGY)
+    state.vitals = s.vitals
+    if (s.collapsed) pendingCollapse = true
+    refreshStatus()
+  }
+  /** กดใช้กับสัตว์: ทำสิ่งที่ควรทำที่สุดให้เลย (เก็บผลผลิต → ลูบ → แปรง) ไม่มีอะไรทำแล้วหรือป่วย = เปิดการ์ด */
+  const tendAnimal = (id: string) => {
+    const a = state.ranch.animals.find((x) => x.id === id)
+    if (!a) return
+    if (a.sickDays > 0) return openAnimal(id)
+    if (a.ready) {
+      const gear = missingGear(state.ranch, a)
+      if (!gear) {
+        const got = collect(state.ranch, id)!
+        const r = pickUp(inv(), got.item, 1)
+        if (r.left) return hud.toast('มือและกระเป๋าเต็ม')
+        setRanch(got.ranch)
+        setInventory(r.inv)
+        if (a.kind !== 'hen') ranchEffort()
+        sound.sfx('confirm')
+        return hud.toast(`ได้${itemName(got.item)}จาก${a.name}`)
+      }
+      if (a.petted) return hud.toast(`ต้องมี${RANCH_GEAR[gear].name}ก่อน ซื้อได้ที่อู่ช่างบูรณ์`)
+    }
+    if (!a.petted) {
+      setRanch(petAnimal(state.ranch, id))
+      sound.sfx('confirm')
+      return hud.toast(`ลูบ${a.name} · ${heartText(state.ranch.animals.find((x) => x.id === id)!.heart)}`)
+    }
+    if (state.ranch.gear.brush && !a.brushed && a.kind !== 'hen') {
+      setRanch(brushAnimal(state.ranch, id))
+      ranchEffort()
+      sound.sfx('confirm')
+      return hud.toast(`แปรงขนให้${a.name} · ${heartText(state.ranch.animals.find((x) => x.id === id)!.heart)}`)
+    }
+    openAnimal(id)
+  }
+  /** การ์ดรายตัว; atPen = เปิดจากคอก (ทำงานได้) ไม่ใช่จากเมนู (ดูอย่างเดียว) */
+  const openAnimal = (id: string, atPen = true, confirmSell = false) => {
+    const a = state.ranch.animals.find((x) => x.id === id)
+    if (!a) return openRanch(atPen)
+    panel.open(a.name, (body) => {
+      body.append(backButton(() => openRanch(atPen), '‹ คอก'))
+      renderFacts(body, [
+        { icon: animalIcon(a), label: SPECIES[a.kind].name, value: ageText(a) },
+        { icon: iconUrl('happy'), label: 'หัวใจ', value: heartText(a.heart), testid: 'animal-heart' },
+        { icon: iconUrl('hay') || iconUrl('farm'), label: 'วันนี้', value: animalStatus(a), testid: 'animal-status' },
+      ])
+      if (!atPen || isAway(a)) return
+      const act = (next: Ranch | null, ok: string, no: string) => {
+        if (!next) return hud.toast(no)
+        setRanch(next)
+        sound.sfx('confirm')
+        hud.toast(ok)
+        openAnimal(id)
+      }
+      const name = el('input', { type: 'text', maxLength: 16, value: a.name, testid: 'animal-name' })
+      name.setAttribute('aria-label', 'ชื่อสัตว์')
+      name.addEventListener('change', () => {
+        setRanch(renameAnimal(state.ranch, id, name.value))
+        openAnimal(id)
+      })
+      body.append(el('label', {}, ['ชื่อ', name]))
+      const s = state.ranch.supplies
+      const buttons = []
+      if (a.sickDays > 0) buttons.push({ id: 'animal-cure', label: `ใช้ยา (มี ${s.medicine})`, run: () => act(useMedicine(state.ranch, id), `${a.name}หายป่วยแล้ว`, 'ไม่มียาสัตว์ ซื้อได้ที่ร้านในทุ่งลมใต้') })
+      if ((a.kind === 'cow' || a.kind === 'sheep') && isAdult(a) && a.pregnant === null)
+        buttons.push({ id: 'animal-breed', label: `ผสมพันธุ์ (ยา ${s.breeding})`, run: () => act(useBreeding(state.ranch, id), `${a.name}ตั้งท้องแล้ว`, s.breeding ? 'ยังผสมไม่ได้: ป่วยอยู่หรือคอกเต็ม' : 'ไม่มียาบำรุงแม่พันธุ์ ซื้อได้ที่คอกบัวผัน') })
+      if (resalePrice(a) > 0)
+        buttons.push({
+          id: 'animal-sell',
+          label: confirmSell ? `ยืนยันขาย${a.name}` : `ขายคืน ${resalePrice(a)} ฿`,
+          run: () => {
+            if (!confirmSell) return openAnimal(id, true, true)
+            const r = sellAnimal(state.ranch, id)
+            if (!r) return hud.toast('ตัวที่ป่วยหรือตั้งท้องขายไม่ได้')
+            state.money += r.paid
+            setRanch(r.ranch)
+            refreshStatus()
+            hud.toast(`ขาย${a.name}แล้ว ได้ ${r.paid} ฿`)
+            openRanch()
+          },
+        })
+      body.append(actionRow(buttons))
+    })
+    hud.setModal(true)
+  }
+  /** สมุดคอก: ให้อาหาร ปล่อย/ต้อนกลับ ตู้ฟัก และรายชื่อสัตว์ */
+  const openRanch = (atPen = true) => {
+    const r = state.ranch
+    panel.open('คอกสัตว์', (body) => {
+      if (!atPen) body.append(backButton(openMenu))
+      const of = (h: House) => r.animals.filter((a) => SPECIES[a.kind].house === h && !isAway(a))
+      const barn = [...of('barn'), ...of('stable')]
+      renderFacts(body, [
+        { icon: thumbs.get('gear', SUPPLIES.chickenfeed.icon), label: SUPPLIES.chickenfeed.name, value: String(r.supplies.chickenfeed), testid: 'stock-chickenfeed' },
+        { icon: thumbs.get('gear', SUPPLIES.hay.icon), label: SUPPLIES.hay.name, value: String(state.hay), testid: 'stock-hay' },
+      ])
+      body.append(el('p', { textContent: `เล้า ${occupancy(r, 'coop')}/${capacity(r, 'coop')} · โรงนา ${occupancy(r, 'barn')}/${capacity(r, 'barn')}${r.incubator.length ? ` · ฟักไข่อยู่ ${r.incubator.length} ฟอง` : ''}`, testid: 'ranch-room' }))
+      if (atPen) {
+        const buttons = []
+        if (r.animals.length)
+          buttons.push({
+            id: 'ranch-feed',
+            label: 'ให้อาหารทุกตัว',
+            run: () => {
+              const hens = feedHouse(state.ranch, 'coop', state.ranch.supplies.chickenfeed)
+              const cows = feedHouse(hens.ranch, 'barn', state.hay)
+              const horse = feedHouse(cows.ranch, 'stable', state.hay - cows.used)
+              state.hay -= cows.used + horse.used
+              const next = { ...horse.ranch, supplies: { ...horse.ranch.supplies, chickenfeed: horse.ranch.supplies.chickenfeed - hens.used } }
+              setRanch(next)
+              const fed = hens.used + cows.used + horse.used
+              const hungry = next.animals.filter((a) => !a.fed && !isAway(a)).length
+              hud.toast(hungry ? `ให้อาหาร ${fed} ตัว · อาหารไม่พออีก ${hungry} ตัว` : fed ? `ให้อาหารครบ ${fed} ตัว` : 'กินกันครบแล้ว')
+              if (fed) sound.sfx('confirm')
+              openRanch()
+            },
+          })
+        const flock = (house: House, list: Animal[], label: string) => {
+          if (!list.length) return
+          const out = list.some((a) => a.outside)
+          buttons.push({
+            id: `ranch-out-${house}`,
+            label: out ? `ต้อน${label}เข้าคอก` : `ปล่อย${label}กินหญ้า`,
+            run: () => {
+              if (!out && isWet(weatherToday())) return hud.toast('ฝนตก ปล่อยออกไปจะป่วย')
+              const next = setOutside(state.ranch, house, !out)
+              setRanch(house === 'barn' ? setOutside(next, 'stable', !out) : next)
+              openRanch()
+            },
+          })
+        }
+        flock('coop', of('coop'), 'ไก่')
+        flock('barn', barn, barn.every((a) => a.kind === 'horse') ? 'ม้า' : 'วัว แกะ ม้า')
+        if (inv().handItem && baseItem(inv().handItem!.id) === 'egg')
+          buttons.push({
+            id: 'ranch-incubate',
+            label: 'ฟักไข่ในมือ',
+            run: () => {
+              const next = incubate(state.ranch)
+              if (!next) return hud.toast('เล้าเต็ม ฟักเพิ่มไม่ได้')
+              setInventory(consumeHand(inv()))
+              setRanch(next)
+              hud.toast('วางไข่ในตู้ฟักแล้ว อีก 3 วันเป็นลูกเจี๊ยบ')
+              openRanch()
+            },
+          })
+        body.append(actionRow(buttons))
+      }
+      renderAnimals(body, r.animals, animalIcon, (id) => openAnimal(id, atPen))
+    })
+    hud.setModal(true)
+  }
   /** จุดที่กดใช้ได้ในโซน: ที่นอน กล่องส่งของ ร้าน */
   const useSpot = (key: string) => {
     const spot = spots.find((m) => m.key === key)
@@ -793,6 +986,7 @@ export async function createGame(opts: GameOptions = {}) {
     if (action === 'sleep') return openBed()
     if (action === 'shop') return openShop('grocery')
     if (action === 'chest') return openChest()
+    if (action === 'ranch') return openRanch()
     if (action === 'gate') {
       // ประตูน้ำ: เปิดให้น้ำไหลตามน้ำขึ้นลง / ปิดเพื่อกักน้ำที่มีอยู่
       state.gate = toggleGate(state.gate)
@@ -850,6 +1044,9 @@ export async function createGame(opts: GameOptions = {}) {
       }
     }
     for (const n of npcs) test(n.obj, { kind: 'npc', id: n.id, x: n.obj.position.x, z: n.obj.position.z })
+    for (const m of herd.members) test(m.obj, { kind: 'animal', id: m.id, x: m.obj.position.x, z: m.obj.position.z })
+    const dog = view.objects.get('dog')
+    if (dog) test(dog, { kind: 'animal', id: 'dog', x: dog.position.x, z: dog.position.z })
     for (const g of state.ground) test(g.obj, { kind: 'item', id: g.id, x: g.x, z: g.z })
     for (const pv of plotViews.values()) test(pv.group, { kind: 'plot', id: pv.id, x: pv.position.x, z: pv.position.z })
     // ไร่ตาราง: จุดที่แตะบนพื้นตรงกับช่องไหน (ของที่อยู่ใกล้กล้องกว่ามาก่อน)
@@ -988,14 +1185,37 @@ export async function createGame(opts: GameOptions = {}) {
     if (!isOpen(shop, state.clock.dayIndex, state.clock.minute)) return hud.toast(shopSign(shop))
     panel.open(`${shop.name} · ${shop.owner}`, (body) => {
       body.append(el('p', { textContent: `เงินของคุณ ${state.money} ฿ · ${shopSign(shop)}`, testid: 'shop-money' }))
-      for (const offer of shopOffers(shopId, dateOf(state.clock.dayIndex).season, inv(), state.shipping.shipped)) {
+      for (const offer of shopOffers(shopId, dateOf(state.clock.dayIndex).season, inv(), state.shipping.shipped, state.ranch)) {
         const qty = offer.single ? 1 : (shopQty.get(offer.id) ?? 1)
         const total = offer.price * qty
-        const have = 'item' in offer.give ? countOfItem(offer.give.item) : 0
+        const give = offer.give
+        const have = 'item' in give ? countOfItem(give.item) : 'supply' in give ? (give.supply === 'hay' ? state.hay : state.ranch.supplies[give.supply]) : 'animal' in give ? state.ranch.animals.filter((a) => a.kind === give.animal).length : null
+        const picture =
+          'item' in give
+            ? thumbs.get(...assetOf(give.item))
+            : 'animal' in give
+              ? thumbs.get('animals', SPECIES[give.animal].asset[SPECIES[give.animal].price === undefined ? 'baby' : 'adult'])
+              : 'supply' in give
+                ? thumbs.get('gear', SUPPLIES[give.supply].icon)
+                : 'gear' in give
+                  ? thumbs.get('gear', give.gear)
+                  : iconUrl(MEAL_ICON[offer.id] ?? 'shop')
         const afford = state.money >= total
-        const buyBtn = el('button', { type: 'button', testid: `buy-${offer.id}`, textContent: afford ? `ซื้อ ${total} ฿` : `เงินไม่พอ (${total} ฿)` })
+        const buyBtn = el('button', { type: 'button', testid: `buy-${offer.id}`, textContent: total === 0 ? 'รับเลี้ยง' : afford ? `ซื้อ ${total} ฿` : `เงินไม่พอ (${total} ฿)` })
         buyBtn.dataset.afford = afford ? '1' : '0' // ปุ่มจางเมื่อเงินไม่พอ แต่ยังกดได้เพื่อบอกเหตุผล
         buyBtn.addEventListener('click', () => {
+          const mine = buyForRanch(offer, qty, state.ranch, state.hay, state.money)
+          if (mine) {
+            if (!mine.ok) return hud.toast(BUY_ERROR_TEXT[mine.error])
+            state.money = mine.money
+            state.hay = mine.hay
+            setRanch(mine.ranch)
+            refreshStatus()
+            sound.sfx('confirm')
+            shopQty.delete(offer.id)
+            hud.toast('animal' in offer.give ? `${SPECIES[offer.give.animal].name}ไปรอที่คอกริมสวนแล้ว` : `ซื้อ${offer.name}${qty > 1 ? ` ×${qty}` : ''} แล้ว · ส่งไปที่คอกริมสวน`)
+            return openShop(shopId)
+          }
           const r = buy(offer, qty, inv(), state.money)
           if (!r.ok) return hud.toast(BUY_ERROR_TEXT[r.error!])
           state.money = r.money
@@ -1026,8 +1246,8 @@ export async function createGame(opts: GameOptions = {}) {
         controls.append(buyBtn)
         body.append(
           el('div', { className: 'hud-card', testid: `offer-${offer.id}` }, [
-            pic('item' in offer.give ? thumbs.get(...assetOf(offer.give.item)) : iconUrl(MEAL_ICON[offer.id] ?? 'shop')),
-            el('div', {}, [el('b', { textContent: offer.name }), el('br'), el('small', { textContent: `${offer.price} ฿${'item' in offer.give ? ` · มีอยู่ ${have}` : ''}` })]),
+            pic(picture),
+            el('div', {}, [el('b', { textContent: offer.name }), el('br'), el('small', { textContent: `${offer.price} ฿${have === null ? '' : ` · มีอยู่ ${have}`}` })]),
             controls,
           ]),
         )
@@ -1048,6 +1268,7 @@ export async function createGame(opts: GameOptions = {}) {
       assets.dispose(g.obj)
     }
     crowd.clear()
+    herd.clear()
     npcLabels.clear()
     labels.clear()
     physics.clear()
@@ -1058,6 +1279,7 @@ export async function createGame(opts: GameOptions = {}) {
     buildPlotViews()
     spots = spotsOf(zone)
     syncCrowd()
+    syncHerd()
     const mine = state.groundElsewhere.filter((g) => g.zone === zone.id)
     state.groundElsewhere = state.groundElsewhere.filter((g) => g.zone !== zone.id)
     for (const g of mine) dropOnGround(g.stack, g.x, g.z)
@@ -1142,6 +1364,7 @@ export async function createGame(opts: GameOptions = {}) {
       renderMenu(body, [
         { id: 'people', label: 'ชาวบ้าน', icon: iconUrl('person'), open: () => openPeople() },
         { id: 'farm', label: 'สรุปฟาร์ม', icon: iconUrl('farm'), open: openFarm },
+        { id: 'animals', label: 'สัตว์เลี้ยง', icon: thumbs.get('animals', 'hen'), open: () => openRanch(false) },
         { id: 'shipped', label: 'ของที่ส่ง', icon: iconUrl('shop'), open: openShipped },
         { id: 'calendar', label: 'ปฏิทิน', icon: iconUrl(dateOf(today).season), open: () => openCalendar() },
         { id: 'forecast', label: 'พยากรณ์อากาศ', icon: iconUrl(weatherOn(state.weatherSeed, today + 1)), open: openForecast },
@@ -1240,7 +1463,7 @@ export async function createGame(opts: GameOptions = {}) {
   const openSettings = () => {
     panel.open('ตั้งค่า', (body) => {
       body.append(backButton(openMenu))
-      const check = (label: string, testid: string, key: 'leftHanded' | 'vibrate' | 'voice') => {
+      const check = (label: string, testid: string, key: 'leftHanded' | 'vibrate' | 'voice' | 'hardAnimals') => {
         const input = el('input', { type: 'checkbox', checked: settings[key], testid })
         input.addEventListener('change', () => {
           settings = { ...settings, [key]: input.checked }
@@ -1273,6 +1496,7 @@ export async function createGame(opts: GameOptions = {}) {
         range('ขนาดปุ่ม', 'set-scale', 'buttonScale', B.scaleMin * 100, B.scaleMax * 100),
         range('ความชัดของปุ่ม', 'set-opacity', 'buttonOpacity', 40, 100),
         check('สั่นเบา ๆ เมื่อกดปุ่ม', 'set-vibrate', 'vibrate'),
+        check('โหมดยาก: สัตว์ป่วยเกิน 4 วันแล้วตาย', 'set-hard', 'hardAnimals'),
       )
     })
   }
@@ -1302,6 +1526,7 @@ export async function createGame(opts: GameOptions = {}) {
     gate: { ...state.gate },
     chest: [...state.chest],
     hay: state.hay,
+    ranch: structuredClone(state.ranch),
     plots: [...state.plots.values()].map((p) => ({ ...p })),
     // เซฟระหว่างอยู่ในอาคาร: จำตำแหน่งหน้าประตู
     player: zone.indoor && state.returnTo ? { zone: state.returnTo.zone, x: state.returnTo.x, z: state.returnTo.z } : { zone: zone.id, x: curr.x, z: curr.z },
@@ -1328,6 +1553,7 @@ export async function createGame(opts: GameOptions = {}) {
     state.gate = { ...g.gate }
     state.chest = [...g.chest]
     state.hay = g.hay
+    state.ranch = structuredClone(g.ranch)
     state.hearts = { ...g.hearts }
     // ไร่ตาราง: เซฟเก็บเฉพาะช่องที่เปลี่ยน ช่องอื่นสร้างจาก seed; เซฟรุ่นแปลงตายตัว (p1–p18) ถูกย้ายเข้าผืนข้างบ้าน
     const moved = migratePlotsToField(g.plots.filter((p) => cellOf(p.id) || LEGACY_PLOTS.some((l) => l.id === p.id)), LEGACY_PLOTS, g.weatherSeed)
@@ -1352,6 +1578,7 @@ export async function createGame(opts: GameOptions = {}) {
     auto = null
     hand.scale = 0
     setInventory(structuredClone(g.inventory))
+    syncHerd()
     refreshStatus()
   }
   /** สถานะสำหรับเขียนไฟล์เซฟ: ไร่เก็บเฉพาะช่องที่ต่างจากวันแรก */
@@ -1366,7 +1593,8 @@ export async function createGame(opts: GameOptions = {}) {
   // ---------- จบวัน: นอน / หมดสติ ----------
   let pendingCollapse = false
   const endDay = (wake: Wake, reason: 'sleep' | 'collapse') => {
-    const { state: next, report } = nextMorning(toGameState(), wake, state.forcedWeather)
+    const { state: next, report } = nextMorning(toGameState(), wake, state.forcedWeather, settings.hardAnimals)
+    const names = new Map([...state.ranch.animals, ...next.ranch.animals].map((a) => [a.id, a.name]))
     applyGameState(next, false)
     lastReport = report
     sound.sfx('bell', 0.6) // ระฆังวัด 06:00
@@ -1376,10 +1604,14 @@ export async function createGame(opts: GameOptions = {}) {
     const lost = report.damaged.length ? ` · พายุทำพืชเสียหาย ${report.damaged.length} แปลง` : ''
     const wilt = report.wilted.length ? ` · พืชเหี่ยว ${report.wilted.length} ช่อง (ตัดทิ้งด้วยเคียว)` : ''
     const sold = report.shipped ? ` · ${SHIPPING.collector}เก็บของไปแล้ว ได้ ${report.shipped} ฿` : ''
+    const n = report.animals
+    const who = (ids: string[], text: string) => (ids.length ? ` · ${ids.map((id) => names.get(id)).join(', ')} ${text}` : '')
+    const herdNews =
+      who(n.born, 'เกิดใหม่') + who(n.grown, 'โตเต็มวัยแล้ว') + who(n.sick, 'ป่วย') + who(n.taken, 'ถูกรับไปรักษา 3 วัน') + who(n.returned, 'กลับมาจากคอกรักษา') + who(n.died, 'ตายแล้ว') + (n.horseReturned ? ' · บัวผันมารับลมใต้คืน เพราะหิวหลายวัน' : '')
     hud.toast(
       reason === 'collapse'
         ? `หมดสติ… ตื่นที่คลินิก เสียค่ารักษา ${report.fee} ฿`
-        : `${formatDate(report.dayIndex)} · ${WEATHER_NAME[report.weather]}${grew}${wilt}${lost}${sold}`,
+        : `${formatDate(report.dayIndex)} · ${WEATHER_NAME[report.weather]}${grew}${wilt}${lost}${sold}${herdNews}`,
     )
   }
   const passOut = () => {
@@ -1729,6 +1961,7 @@ export async function createGame(opts: GameOptions = {}) {
       }
       if (crowdStamp !== crowdKey()) syncCrowd() // ชาวบ้านมา/ไปตามตารางเวลา
       crowd.update(time, drawn.x, drawn.z)
+      herd.update(time, drawn.x, drawn.z)
       view.gates.update(dt, drawn.x, drawn.z)
       for (const pv of plotViews.values()) pv.sway(time)
       field?.update(drawn.x, drawn.z)
@@ -1805,6 +2038,8 @@ export async function createGame(opts: GameOptions = {}) {
         gate: { ...state.gate },
         chest: [...state.chest],
         hay: state.hay,
+        ranch: structuredClone(state.ranch),
+        herd: herd.members.map((m) => ({ id: m.id, x: m.obj.position.x, z: m.obj.position.z })),
         lastReport,
         player: { x: curr.x, y: curr.y, z: curr.z, speed, heading, strength, running: state.running },
         camera: {
@@ -1925,6 +2160,9 @@ export async function createGame(opts: GameOptions = {}) {
     setVitals(energy: number, fatigue: number) {
       state.vitals = { ...state.vitals, energy, fatigue }
     },
+    /** ตั้งคอกตรง ๆ (เฉพาะเทสต์/ดีบัก) */
+    setRanch: (next: Ranch) => setRanch(structuredClone(next)),
+    openShop: (id: string) => openShop(id),
     setMoney(amount: number) {
       state.money = amount
     },

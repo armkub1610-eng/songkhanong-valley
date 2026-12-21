@@ -1,6 +1,7 @@
 // ประมวลผลข้ามคืน (HARVEST_PLAN 4.4): พืชโต อากาศวันใหม่ ความเสียหายจากพายุ ค่ารักษา
 import { WEATHER_RULES, type Weather } from '../data/weather'
 import { CALENDAR } from '../data/calendar'
+import { ranchOvernight, type AnimalNight } from './animals'
 import { dateOf } from './clock'
 import { clearPlot, growOvernight } from './crops'
 import type { Wake } from './energy'
@@ -20,10 +21,12 @@ export interface MorningReport {
   fee: number
   /** เงินจากกล่องส่งของ ถ้าเข้านอนก่อน 17:00 (ชิดยังมาเก็บตามเวลา) */
   shipped: number
+  /** เหตุการณ์ของสัตว์เลี้ยงเมื่อคืน */
+  animals: AnimalNight
 }
 
 /** จบวันนี้แล้วเริ่มเช้าวันใหม่ตามผลการนอน/หมดสติ (wake) */
-export function nextMorning(state: GameState, wake: Wake, forcedToday: Weather | null = null): { state: GameState; report: MorningReport } {
+export function nextMorning(state: GameState, wake: Wake, forcedToday: Weather | null = null, hardAnimals = false): { state: GameState; report: MorningReport } {
   const today = state.clock.dayIndex
   const todayWeather = forcedToday ?? weatherOn(state.weatherSeed, today) // forcedToday = อากาศที่บังคับไว้ (ดีบัก)
   const tomorrow = today + 1
@@ -55,15 +58,18 @@ export function nextMorning(state: GameState, wake: Wake, forcedToday: Weather |
   // นอนก่อน 17:00: รอบเก็บของของวันนี้ยังเกิดขึ้นตามปกติ
   const pickup = pickupIfDue(state.shipping, today, state.clock.minute, CALENDAR.midnight)
 
+  const herd = ranchOvernight(state.ranch, { weather: todayWeather, tomorrow, hard: hardAnimals })
+
   return {
     state: {
       ...state,
+      ranch: herd.ranch,
       clock: { dayIndex: tomorrow, minute: wake.wakeMinute },
       vitals: wake.vitals,
       money: state.money - wake.fee + pickup.paid,
       plots,
       shipping: pickup.shipping,
     },
-    report: { dayIndex: tomorrow, weather, grown, damaged, wilted, fee: wake.fee, shipped: pickup.paid },
+    report: { dayIndex: tomorrow, weather, grown, damaged, wilted, fee: wake.fee, shipped: pickup.paid, animals: herd.night },
   }
 }

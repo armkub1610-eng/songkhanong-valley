@@ -28,6 +28,12 @@ export function spendForTool(v: Vitals, tool: ToolId | 'sow', weatherMultiplier 
   return addFatigue({ ...v, energy: 0 }, ENERGY.exhaustedFatigue, true)
 }
 
+/** งานที่ไม่ใช่เครื่องมือในมือ (รีดนม ตัดขน แปรง): ใช้พลังตามจำนวน พลังหมดแล้วล้าแทน */
+export function addEffort(v: Vitals, cost: number): Spend {
+  if (v.energy >= cost) return { vitals: { ...v, energy: v.energy - cost }, collapsed: false, strained: false }
+  return addFatigue({ ...v, energy: 0 }, ENERGY.exhaustedFatigue, true)
+}
+
 export function addFatigue(v: Vitals, amount: number, strained = false): Spend {
   const fatigue = Math.min(ENERGY.fatigueMax, v.fatigue + amount)
   return { vitals: { ...v, fatigue }, collapsed: fatigue >= ENERGY.fatigueMax, strained }
