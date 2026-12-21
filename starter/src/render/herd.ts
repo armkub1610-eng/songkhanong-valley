@@ -7,6 +7,8 @@ import { animalNeed, isAdult, isAway, type Animal } from '../sim/animals'
 
 export interface HerdMember {
   id: string
+  /** id ของชิ้นงานในหมวด animals */
+  asset: string
   obj: THREE.Object3D
   height: number
   rest: number
@@ -29,14 +31,15 @@ export function shownAnimals(animals: Animal[]): Animal[] {
   return here.filter((a) => keep.has(a))
 }
 
-export function penSlot(i: number): [x: number, z: number] {
+type PenLayout = { origin: readonly [number, number]; gap: readonly [number, number] }
+export function penSlot(i: number, pen: PenLayout = PEN): [x: number, z: number] {
   const col = i % PEN.cols
   const row = Math.floor(i / PEN.cols)
-  return [PEN.origin[0] + (col + (row % 2) * 0.5) * PEN.gap[0], PEN.origin[1] + row * PEN.gap[1]]
+  return [pen.origin[0] + (col + (row % 2) * 0.5) * pen.gap[0], pen.origin[1] + row * pen.gap[1]]
 }
 
-export function createHerd(parent: () => THREE.Object3D): Herd {
-  const members: (HerdMember & { asset: string })[] = []
+export function createHerd(parent: () => THREE.Object3D, pen: () => PenLayout | undefined = () => undefined): Herd {
+  const members: HerdMember[] = []
   const remove = (m: HerdMember) => {
     m.obj.removeFromParent()
     assets.dispose(m.obj)
@@ -62,7 +65,7 @@ export function createHerd(parent: () => THREE.Object3D): Herd {
           obj.rotation.y = m.rest
           members.push(m)
         }
-        const [x, z] = penSlot(i)
+        const [x, z] = penSlot(i, pen())
         m.obj.position.set(x, 0, z)
       })
     },

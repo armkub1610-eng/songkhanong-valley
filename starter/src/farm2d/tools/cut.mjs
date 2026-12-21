@@ -2,15 +2,44 @@
 // ใช้: node src/farm2d/tools/cut.mjs [contact-sheet.png] [only=name,name]
 // ไม่แก้ไฟล์ใน 2d/ — อ่านอย่างเดียว แล้วตัด ลบพื้นหลัง ย่อ และเติมเส้นขอบเข้ม 1 พิกเซลให้อ่านเป็นพิกเซลอาร์ตชัด
 import { chromium } from '@playwright/test'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { CUTS, SOURCES } from './cut-manifest.mjs'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { art, dataUrl } from './art-source.mjs'
+import { CUTS as BASE, SOURCES } from './cut-manifest.mjs'
+import { CUTS_V3, RETIRED, SLOT_HEIGHT, SLOTS_V3, SOURCES_V3, SWAP_DIRS } from './cut-v3.mjs'
 
-const repo = new URL('../../../../', import.meta.url)
+/** ชิ้นจาก 2d/ วัดเทียบผู้เล่น 56 px; ผู้เล่น v3 สูง 64 px */
+const GROW = 64 / 56
 const outDir = new URL('../assets/', import.meta.url)
 mkdirSync(outDir, { recursive: true })
 const sheetPath = process.argv[2]
 const only = process.argv[3]?.replace('only=', '').split(',')
-const images = Object.fromEntries(Object.entries(SOURCES).map(([k, p]) => [k, 'data:image/png;base64,' + readFileSync(new URL(p, repo)).toString('base64')]))
+const images = {}
+for (const [k, p] of Object.entries({ ...SOURCES, ...SOURCES_V3 })) {
+  const b = art(p)
+  if (b) images[k] = dataUrl(b)
+  else console.log('ไม่พบ', p)
+}
+// ลำดับความสำคัญ: ภาพเดี่ยวใน 2d-v3/ → ตัดจากฉาก v3 → ตัดจาก 2d/ (ของชั่วคราว)
+const v3 = CUTS_V3.filter((c) => images[c.src])
+const taken = new Set([...v3.map((c) => c.name), ...RETIRED])
+const CUTS = [...v3, ...BASE.filter((c) => !taken.has(c.name)).map((c) => ({ ...c, scale: c.scale * GROW, placeholder: true }))]
+for (const [name, slot] of Object.entries(SLOTS_V3)) {
+  const b = art('2d-v3/' + slot.file)
+  if (!b) { console.log('ไม่พบ', slot.file); continue }
+  images[name] = dataUrl(b)
+  const cut = { name, src: name, whole: true, width: slot.width, holes: slot.holes, bg: ['white', 'paper'], minIsland: 400 }
+  const i = CUTS.findIndex((c) => c.name === name)
+  if (i < 0) CUTS.push(cut)
+  else CUTS[i] = cut
+}
+for (const [i, c] of CUTS.entries()) {
+  if (c.whole) continue
+  const file = SWAP_DIRS.map((d) => `${d}${c.name}.png`).map((p) => [p, art(p)]).find(([, b]) => b)
+  if (!file) continue
+  images[c.name] = dataUrl(file[1])
+  CUTS[i] = { name: c.name, src: c.name, whole: true, height: SLOT_HEIGHT[c.name], like: c, bg: ['white'] }
+  console.log('ใช้ภาพใหม่', file[0])
+}
 
 const browser = await chromium.launch({ channel: 'msedge' })
 const page = await browser.newPage({ viewport: { width: 1500, height: 1200 } })
@@ -32,6 +61,7 @@ const result = await page.evaluate(async ({ cuts, images }) => {
   const L = (r, g, b) => r * 0.3 + g * 0.59 + b * 0.11
   const PRED = {
     white: (r, g, b) => r > 226 && g > 226 && b > 226,
+    paper: (r, g, b) => Math.max(r, g, b) - Math.min(r, g, b) < 34 && L(r, g, b) > 138,
     shadow: (r, g, b) => b >= r + 10 && g >= r + 6 && L(r, g, b) < 200 && L(r, g, b) > 60 && Math.abs(g - b) < 45 && r < 190,
     water: (r, g, b) => (b > r + 38 && g > r + 25) || (r > 185 && g > 222 && b > 222 && b >= r),
     stone: (r, g, b) => Math.abs(r - g) < 48 && Math.abs(g - b) < 30 && r >= g - 6 && L(r, g, b) > 55 && L(r, g, b) < 215,
@@ -39,6 +69,12 @@ const result = await page.evaluate(async ({ cuts, images }) => {
     navy: (r, g, b) => b > g && b > r && L(r, g, b) < 100,
     grass: (r, g, b) => g > r * 1.02 && g > b * 1.6 && L(r, g, b) > 95,
     sand: (r, g, b) => r > 205 && g > 150 && g < 218 && b > 80 && b < 175 && r - b > 60,
+    teal: (r, g, b) => g > r + 14 && b > r + 8 && L(r, g, b) < 110,
+    v3sand: (r, g, b) => r > 196 && g > 138 && r - g > 24 && b < 118,
+    v3grass: (r, g, b) => g > b + 60 && r < 235 && g > 90 && Math.abs(r - g) < 45,
+    v3water: (r, g, b) => (b > r + 24 && g > r + 20) || (r > 170 && g > 215 && b > 215),
+    v3plaster: (r, g, b) => r > 195 && g > 165 && b > 130 && r - b < 80,
+    v3soil: (r, g, b) => r > g + 18 && g >= b && r < 210 && L(r, g, b) < 150,
     plaster: (r, g, b) => r > 210 && g > 198 && b > 168 && r - b < 52,
     soil: (r, g, b) => r > g && g >= b && L(r, g, b) < 108 && r - b > 22 && r < 175,
   }
@@ -54,6 +90,28 @@ const result = await page.evaluate(async ({ cuts, images }) => {
   const sprites = []
   for (const cut of cuts) {
     const S = src[cut.src]
+    if (cut.whole) {
+      // ภาพเดี่ยว: ใช้ทั้งภาพ เท้าอยู่กลางล่าง สูงเท่าช่องเดิม
+      cut.poly = [[0, 0], [S.w, 0], [S.w, S.h], [0, S.h]]
+      const d = S.g.getImageData(0, 0, S.w, S.h).data
+      let [l, r, t, b] = [S.w, 0, S.h, 0]
+      const cols = new Uint16Array(S.w)
+      const rows = new Uint16Array(S.h)
+      for (let y = 0; y < S.h; y++) for (let x = 0; x < S.w; x++) {
+        const i = (y * S.w + x) * 4
+        if (d[i + 3] < 128 || L(d[i], d[i + 1], d[i + 2]) > 150) continue
+        cols[x]++; rows[y]++
+      }
+      for (let x = 0; x < S.w; x++) if (cols[x] > 5) { l = Math.min(l, x); r = Math.max(r, x) }
+      for (let y = 0; y < S.h; y++) if (rows[y] > 5) { t = Math.min(t, y); b = Math.max(b, y) }
+      const like = cut.like
+      if (!like) { cut.scale = cut.width / (r - l + 1); cut.anchor = [(l + r) / 2, b] } else {
+      const old = Math.max(...like.poly.map((p) => p[1])) - Math.min(...like.poly.map((p) => p[1]))
+      cut.scale = (cut.height ?? old * like.scale) / (b - t + 1)
+      cut.anchor = [(l + r) / 2, b]
+      if (like.split !== undefined) cut.split = t + ((like.split - Math.min(...like.poly.map((p) => p[1]))) / old) * (b - t)
+      }
+    }
     const xs = cut.poly.map((p) => p[0])
     const ys = cut.poly.map((p) => p[1])
     const x0 = Math.max(0, Math.floor(Math.min(...xs)))
@@ -76,8 +134,81 @@ const result = await page.evaluate(async ({ cuts, images }) => {
           px[o] = f[s]; px[o + 1] = f[s + 1]; px[o + 2] = f[s + 2]
         }
     }
+    if (cut.planks) {
+      // ผนังไม้มืดด้านในอาคาร (แทนสัตว์ที่วาดติดมากับภาพ)
+      const [bx0, by0, bx1, by1] = cut.planks
+      for (let y = by0; y < by1; y++)
+        for (let x = bx0; x < bx1; x++) {
+          const u = (x - bx0) % 14
+          const t = (y - by0) / (by1 - by0)
+          const base = t > 0.82 ? [120, 78, 34] : u < 1 ? [30, 14, 12] : u < 3 ? [104, 60, 34] : [78, 43, 27]
+          const k = t > 0.82 ? 0.75 + 0.35 * (((x * 7 + y * 13) % 11) / 11) : 0.55 + 0.4 * t
+          const o = ((y - y0) * W + (x - x0)) * 4
+          for (let c = 0; c < 3; c++) px[o + c] = base[c] * k
+        }
+    }
     let mask = new Uint8Array(W * H)
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) mask[y * W + x] = inPoly(cut.poly, x0 + x + 0.5, y0 + y + 0.5) && !(cut.erase ?? []).some((e) => inPoly(e, x0 + x + 0.5, y0 + y + 0.5)) ? 1 : 0
+    // เก็บเฉพาะเนื้อไม้สว่าง (รั้ว) พร้อมเส้นขอบเข้มที่ติดกัน 1 พิกเซล
+    if (cut.keep === 'wood') {
+      const wood = new Uint8Array(W * H)
+      for (let i = 0; i < W * H; i++) wood[i] = mask[i] && px[i * 4] > 150 && px[i * 4] - px[i * 4 + 2] > 85 && px[i * 4 + 1] < 215 && px[i * 4 + 1] > 85 ? 1 : 0
+      for (let i = 0; i < W * H; i++) mask[i] = wood[i]
+    }
+    if (cut.whole) for (let i = 0; i < W * H; i++) if (px[i * 4 + 3] < 128) mask[i] = 0
+    if (cut.keep === 'yellow') for (let i = 0; i < W * H; i++) if (!(px[i * 4] > 215 && px[i * 4 + 1] > 165 && px[i * 4 + 2] < 70 && px[i * 4] - px[i * 4 + 1] < 62)) mask[i] = 0
+    if (cut.keep === 'blossom') {
+      // ช่อดอกเหลือง + ปิดช่องว่างแคบระหว่างช่อ (ได้เงาใบเข้มจากภาพจริงมาด้วย) + ลำต้นตามเส้นรอบรูป
+      const yel = new Uint8Array(W * H)
+      for (let i = 0; i < W * H; i++) yel[i] = mask[i] && px[i * 4] > 200 && px[i * 4 + 1] > 130 && px[i * 4 + 2] < 110 ? 1 : 0
+      for (let y = 262 - y0; y < H; y++) yel.fill(0, y * W, (y + 1) * W)
+      const grow = (m, r, v) => {
+        // ขยาย (v=1) หรือหด (v=0) แบบสี่เหลี่ยมสองรอบ
+        const a = new Uint8Array(m)
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let hit = 0; for (let k = -r; k <= r && !hit; k++) { const q = x + k; if (q >= 0 && q < W && m[y * W + q] === v) hit = 1 } a[y * W + x] = hit ? v : 1 - v }
+        const b = new Uint8Array(m)
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let hit = 0; for (let k = -r; k <= r && !hit; k++) { const q = y + k; if (q >= 0 && q < H && a[q * W + x] === v) hit = 1 } b[y * W + x] = hit ? v : 1 - v }
+        return b
+      }
+      const closed = grow(grow(yel, cut.close, 1), cut.close, 0)
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; mask[i] = mask[i] && (yel[i] || closed[i] || inPoly(cut.trunk, x0 + x + 0.5, y0 + y + 0.5)) ? 1 : 0 }
+    }
+    if (cut.crown) {
+      // ต่อยอดพุ่ม: ซ้อนสำเนาพุ่มเดิมที่ย่อความกว้าง เลื่อนขึ้น วาดจากไกลมาใกล้
+      const add = -Math.min(...cut.crown.map((c) => c.dy))
+      const NH = H + add
+      const npx = new Uint8ClampedArray(W * NH * 4)
+      const nm = new Uint8Array(W * NH)
+      const mid = cut.anchor[0] - x0
+      const canopy = cut.split - y0
+      const lay = (dx, dy, sx, shade, all) => {
+        for (let y = 0; y < (all ? H : canopy); y++)
+          for (let x = 0; x < W; x++) {
+            const ux = Math.round((x - mid - dx) / sx + mid)
+            if (ux < 0 || ux >= W || !mask[y * W + ux]) continue
+            const s = y * W + ux
+            if (!all && inPoly(cut.trunk, x0 + ux + 0.5, y0 + y + 0.5) && !(px[s * 4] > 200 && px[s * 4 + 1] > 130 && px[s * 4 + 2] < 110)) continue
+            // ยอดมน: ตัดมุมบนของสำเนาบนสุดให้โค้ง
+            const o = (y + add + dy) * W + x
+            if (o < 0) continue
+            npx[o * 4] = px[s * 4] * shade; npx[o * 4 + 1] = px[s * 4 + 1] * shade; npx[o * 4 + 2] = px[s * 4 + 2] * shade; npx[o * 4 + 3] = 255
+            nm[o] = 1
+          }
+      }
+      for (const c of [...cut.crown].reverse()) lay(c.dx, c.dy, c.sx, 1, false)
+      lay(0, 0, 1, 1, true)
+      // ลบมุมให้ทรงพุ่มเป็นโดมหยัก
+      const half = W / 2
+      for (let y = 0; y < add + 70; y++) for (let x = 0; x < W; x++) {
+        const t = (y + 4) / (add + 70)
+        const edge = half * Math.sqrt(Math.max(0, 1 - (1 - t) ** 2)) * 1.02 + 9 * Math.sin(y * 0.21) + 7 * Math.sin(x * 0.17)
+        if (Math.abs(x - half) > edge) nm[y * W + x] = 0
+      }
+      px = npx
+      mask = nm
+      H = NH
+      cut.lift = add
+    }
     // ไหลลบสีพื้นหลังจากขอบเข้ามา
     const preds = (cut.bg ?? []).map((n) => PRED[n])
     if (preds.length) {
@@ -90,6 +221,11 @@ const result = await page.evaluate(async ({ cuts, images }) => {
           const edge = x === 0 || y === 0 || x === W - 1 || y === H - 1 || !mask[i - 1] || !mask[i + 1] || !mask[i - W] || !mask[i + W]
           if (edge && isBg(i)) { mask[i] = 0; queue.push(i) }
         }
+      for (const [sx, sy] of cut.seeds ?? []) {
+        const i = (sy - y0) * W + sx - x0
+        if (mask[i] && isBg(i)) { mask[i] = 0; queue.push(i) }
+      }
+      if (cut.holes) for (let i = 0; i < W * H; i++) if (mask[i] && isBg(i)) { mask[i] = 0; queue.push(i) }
       while (queue.length) {
         const i = queue.pop()
         const x = i % W
@@ -115,6 +251,7 @@ const result = await page.evaluate(async ({ cuts, images }) => {
     }
     let [ax, ay] = [cut.anchor[0] - x0, cut.anchor[1] - y0]
     let split = cut.split !== undefined ? cut.split - y0 : undefined
+    if (cut.lift) { ay += cut.lift; split += cut.lift }
     if (cut.repeatRow) {
       const r = cut.repeatRow.y - y0
       const n = cut.repeatRow.n
@@ -211,7 +348,7 @@ const result = await page.evaluate(async ({ cuts, images }) => {
   sheet.id = 'sheet'
   const sg = sheet.getContext('2d')
   sg.imageSmoothingEnabled = false
-  sg.fillStyle = '#9ecf47'
+  sg.fillStyle = '#fdca57'
   sg.fillRect(0, 0, sheet.width, sheet.height)
   sg.drawImage(atlas, 0, 0, AW * 2, AH * 2)
   sg.font = '11px sans-serif'
@@ -222,7 +359,7 @@ const result = await page.evaluate(async ({ cuts, images }) => {
     sg.fillRect((sp.x + sp.ax) * 2 - 2, (sp.y + sp.ay) * 2 - 2, 4, 4)
   }
   document.body.append(sheet)
-  return { png: atlas.toDataURL('image/png'), size: [AW, AH], frames: Object.fromEntries(sprites.map((sp) => [sp.name, { x: sp.x, y: sp.y, w: sp.w, h: sp.h, ax: sp.ax, ay: sp.ay }])) }
+  return { png: atlas.toDataURL('image/png'), size: [AW, AH], frames: Object.fromEntries(sprites.map((sp) => [sp.name, { x: sp.x, y: sp.y, w: sp.w, h: sp.h, ax: sp.ax, ay: sp.ay, ...(cuts.find((c) => sp.name === c.name || sp.name.startsWith(c.name + '.'))?.placeholder ? { placeholder: true } : {}) }])) }
 }, { cuts: only ? CUTS.filter((c) => only.includes(c.name)) : CUTS, images })
 
 if (!only) {

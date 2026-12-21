@@ -85,6 +85,10 @@ export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics):
       })
     }
     scenery = { update() {}, waterTime: () => 0, waterLevel: () => -1, dispose() {} }
+  } else if (zone.flat) {
+    // ฉาก 2D: ภาพทั้งหมดอยู่ใน farm2d/view ที่นี่มีแค่พื้นให้ยืนกับตัวชน
+    physics.addBox({ x: cx, y: -0.5, z: cz }, { x: w / 2 + 1, y: 0.5, z: d / 2 + 1 }, 0, 'solid')
+    scenery = { update() {}, waterTime: () => 0, waterLevel: () => -1, dispose() {} }
   } else if (zone.scene) {
     // ฉากโซนจริง: พื้น น้ำ สะพาน ของประกอบ จากฝั่งกราฟิก
     const art = assets.zones[zone.scene]

@@ -28,6 +28,9 @@ import { createPhysics } from './physics/physics'
 import { createCrowd } from './render/crowd'
 import { createHerd } from './render/herd'
 import { createFieldRender, type FieldRender } from './render/fieldView'
+import { createFarm2d, type Actor, type Farm2d } from './farm2d/view'
+import type { Burst } from './farm2d/view/life'
+import { LOOK2D } from './data/look2d'
 import { createPlotView, type PlotView } from './render/plotView'
 import { createSky } from './render/sky'
 import { createAtmosphere } from './render/atmosphere'
@@ -95,7 +98,7 @@ import { loadSettings, saveSettings } from './ui/settings'
 import { INTERIOR_PREFIX, mineZoneId } from './world/town'
 import { arrivalPoint, exitAt, standPoints, zoneKeyOf } from './world/travel'
 import type { ZoneData, ZoneExit, ZoneMarker } from './world/types'
-import { getZone, zoneSource } from './world/zones'
+import { getZone, zoneSource, useFlatFarm } from './world/zones'
 import { BUMP, DOOR_KIND, REFILL_SECONDS, TRANSITION, ZONE_BANNER, type DoorKind } from './data/transition'
 import { createSequence, type Step } from './engine/sequence'
 import { LIGHT } from './data/light'
@@ -169,6 +172,16 @@ export async function createGame(opts: GameOptions = {}) {
   pixelateImages(hudRoot)
   const { scene, camera, renderer } = engine
   const physics = await createPhysics() // รอ Rapier ก่อนเริ่มลูป
+  // ตัววาด 2D ของฟาร์ม: โซนที่มี flat ใช้ตัวนี้แทนฉาก 3D (เปิดไม่ได้ = กลับไปฉากเดิม)
+  let flat: Farm2d | null = null
+  if (getZone(FARM_ZONE).flat)
+    try {
+      flat = await createFarm2d(canvas.parentElement!, document.querySelector('#labels'))
+      flat.resize(engine.width, engine.height)
+    } catch (e) {
+      console.warn('ตัววาด 2D เปิดไม่ได้ ใช้ฉากเดิม', e)
+      useFlatFarm(false)
+    }
   let zone = getZone(opts.zone ?? FARM_ZONE)
 
   const sky = createSky(scene)
@@ -245,6 +258,7 @@ export async function createGame(opts: GameOptions = {}) {
   for (const p of zone.plots.filter((x) => !isGreenhousePlot(x.id))) state.plots.set(p.id, { ...createPlot(p.id, p.crop ?? null, p.stage ?? 0, p.tilled, p.wet), debris: p.debris ?? null })
   /** ภาพของช่องหนึ่งช่องตรงกับสถานะล่าสุด */
   const drawPlot = (p: PlotState) => {
+    flat?.plot(p)
     if (cellOf(p.id)) field?.sync(p)
     else plotViews.get(p.id)?.sync(p)
   }
@@ -260,7 +274,7 @@ export async function createGame(opts: GameOptions = {}) {
     field?.dispose()
     field = null
     if (zone.field) {
-      field = createFieldRender(view.root)
+      field = zone.flat ? { sync: (p) => flat!.plot(p), update() {}, stats: () => ({ ...flat!.stats() }) as unknown as ReturnType<FieldRender['stats']>, dispose() {} } : createFieldRender(view.root)
       for (const p of state.plots.values()) field.sync(p)
     }
     plotViews.clear()
@@ -305,7 +319,7 @@ export async function createGame(opts: GameOptions = {}) {
   }
 
   // สัตว์ของผู้เล่น: อยู่ในคอกริมสวน (โซนที่มีไร่)
-  const herd = createHerd(() => view.root)
+  const herd = createHerd(() => view.root, () => zone.pen)
   const syncHerd = () => {
     for (const m of herd.members) labels.remove(`animal:${m.id}`)
     herd.sync(zone.field ? state.ranch.animals : [])
@@ -370,6 +384,16 @@ export async function createGame(opts: GameOptions = {}) {
   const follow = createFollowCamera(camera, () => engine.grid.h)
   /** โซนหน้าตาใหม่ใช้กล้องล็อกมุมเฉียง โซนอื่นกล้องเดิม */
   const applyLook = () => {
+    flat?.setActive(!!zone.flat)
+    if (zone.flat) {
+      engine.setPixel(false)
+      sky.showDome(true)
+      air.setVeilScale(1)
+      follow.setLock(null)
+      follow.yaw = 0 // กล้อง 2D ไม่หมุน: ขึ้นบนจอ = ทิศเหนือเสมอ
+      return
+    }
+    camera.updateProjectionMatrix()
     engine.setPixel(!!zone.look)
     sky.showDome(!zone.look)
     air.setVeilScale(zone.look ? 12 : 1)
@@ -393,6 +417,9 @@ export async function createGame(opts: GameOptions = {}) {
   const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
 
   function teleport(x: number, z: number) {
+    // เซฟจากผังเดิมอาจอยู่ในบ้านหรือน้ำของผังใหม่: ย้ายไปจุดเริ่มของโซน
+    if (zone.flat && [...zone.water, ...(zone.blocks ?? [])].some((r) => Math.abs(x - r.at[0]) < r.size[0] / 2 + 0.2 && Math.abs(z - r.at[1]) < r.size[1] / 2 + 0.2)) [x, z] = zone.spawn.at
+    flat?.snap()
     physics.teleportPlayer(x, z)
     curr.set(x, 0, z)
     prev.copy(curr)
@@ -404,6 +431,19 @@ export async function createGame(opts: GameOptions = {}) {
   const inv = () => state.inventory
   /** ของที่ชูเหนือหัว: เฉพาะผลผลิตในมือ (เมล็ดและตะกร้าไม่ชู) */
   let lifted: { id: string; obj: THREE.Object3D } | null = null
+  /** ท่าสั้นที่ไม่ใช่เครื่องมือ (ยกของ ยื่นของขวัญ ลูบสัตว์) — ภาพอย่างเดียว ไม่ล็อกการเดิน */
+  let gesture: { clip: string; start: number; until: number } | null = null
+  const act = (clip: string, seconds: number) => {
+    gesture = { clip, start: simTime, until: simTime + seconds }
+  }
+  const fx = (kind: Burst, x: number, y: number, z: number) => (zone.flat ? flat!.burst(kind, x, z) : air.burst(kind, x, y, z))
+  /** ความเร็วของโซน 2D (เฟส 7): เดิน 2.2 วิ่ง 4.6 ม./วิ — โซนอื่นเท่าเดิม */
+  const pace = (v: number) => {
+    const P = LOOK2D.pace
+    return !zone.flat ? v : v <= PLAYER.walkSpeed ? (v * P.walk) / PLAYER.walkSpeed : P.walk + ((v - PLAYER.walkSpeed) * (P.run - P.walk)) / (PLAYER.runSpeed - PLAYER.walkSpeed)
+  }
+  let turning = 0
+  let moving = false
   let itemWheel: number[] = []
   let toolWheel: number[] = []
   // ---- สลับแล้วต้องรู้ทันทีว่าถืออะไร (HARVEST_PLAN 3.0): ชูชิ้นใหม่เหนือหัว + ป้ายชื่อ และภาพจริงบนปุ่ม ----
@@ -492,6 +532,7 @@ export async function createGame(opts: GameOptions = {}) {
         obj.position.set(0, playerHeight + 0.2, 0)
         player.add(obj)
         lifted = { id: want, obj }
+        act('lift', 0.34)
       }
     }
     if (!h) hud.setItem('มือเปล่า', 'hand', '#9aa39c', 0)
@@ -664,8 +705,8 @@ export async function createGame(opts: GameOptions = {}) {
         sound.sfx(tool === 'sow' ? 'brush' : tool)
         const x = curr.x + Math.sin(heading) * FIELD_REACH
         const z = curr.z + Math.cos(heading) * FIELD_REACH
-        if (tool === 'can') air.burst('splash', x, 0.3, z)
-        else if (tool === 'hoe' || tool === 'hammer' || tool === 'axe') air.burst('dust', x, 0.2, z)
+        if (tool === 'can') fx('splash', x, 0.3, z)
+        else if (tool === 'hoe' || tool === 'hammer' || tool === 'axe') fx('dust', x, 0.2, z)
         apply()
       },
     }
@@ -703,7 +744,7 @@ export async function createGame(opts: GameOptions = {}) {
       heart: heartColor((state.hearts[def.id] ?? 0) * (def.candidate ? 1 : FRIENDSHIP.maxCandidate / FRIENDSHIP.max)),
     }
   }
-  let emote: { bubble: Bubble; t: number; group: THREE.Group } | null = null
+  let emote: { bubble: Bubble; t: number; group: THREE.Group; obj: THREE.Object3D } | null = null
   const clearEmote = () => {
     if (emote) assets.disposeEmote(emote.group)
     emote = null
@@ -711,7 +752,7 @@ export async function createGame(opts: GameOptions = {}) {
   /** ฟองอารมณ์ 3D เหนือหัวจาก registry (burst = หัวใจลอยตอนชอบมาก) */
   const showEmote = (obj: THREE.Object3D, bubble: Bubble) => {
     clearEmote()
-    emote = { bubble, t: 0, group: assets.emote(obj, bubble === 'surprise' ? 'exclaim' : bubble, bubble === 'heart') }
+    emote = { bubble, t: 0, obj, group: assets.emote(obj, bubble === 'surprise' ? 'exclaim' : bubble, bubble === 'heart') }
   }
   const festivalToday = () => {
     const d = dateOf(state.clock.dayIndex)
@@ -786,6 +827,7 @@ export async function createGame(opts: GameOptions = {}) {
     showEmote(obj, r.bubble)
     if (r.pose) assets.animate(obj, r.pose, 0)
     if (r.taken) sound.sfx(r.delta < 0 ? 'cancel' : 'confirm')
+    act('gift', 0.9)
     lastGift = { to: def.id, item: itemId, level: r.level, delta: r.delta, face: r.face, bubble: r.bubble, birthday: r.birthday }
     // บทตอบรับ: ให้ซ้ำ = บทตามเอกสาร; คู่จีบ = docs/content/romance, คนอื่น = docs/content/gifts.json; ไม่มีบท → แจ้งผลสั้น ๆ ไม่แต่งบทแทน
     const text = !r.taken ? GIFT_REPEAT.line : (giftLine(CONTENT, def.id, r.level!) ?? '')
@@ -831,7 +873,7 @@ export async function createGame(opts: GameOptions = {}) {
       sound.sfx('click')
       if (g.forage) {
         state.gather = takeForage(state.gather, state.clock.dayIndex, g.forage)
-        air.burst('sparkle', g.x, 0.5, g.z)
+        fx('sparkle', g.x, 0.5, g.z)
         hud.toast(`เก็บ${itemName(g.stack.id)}`)
       }
       return
@@ -938,7 +980,7 @@ export async function createGame(opts: GameOptions = {}) {
         state.home = { ...state.home, wood: state.home.wood + (r.itemCount ?? 1) }
         message += ` · กองไม้ ${state.home.wood}`
       } else if (r.item) {
-        air.burst('sparkle', px, 0.6, pz)
+        fx('sparkle', px, 0.6, pz)
         const got = pickUp(inv(), r.item, r.itemCount ?? 1)
         setInventory(got.inv)
         if (got.where === 'bag') message += ' · เก็บเข้ากระเป๋า'
@@ -980,7 +1022,7 @@ export async function createGame(opts: GameOptions = {}) {
       view.breakRock(rock.x, rock.z)
       if (drop) {
         setInventory(pickUp(inv(), drop, 1).inv)
-        air.burst('sparkle', rock.x, 0.6, rock.z)
+        fx('sparkle', rock.x, 0.6, rock.z)
       }
       hud.toast(drop ? `ได้${itemName(drop)}` : 'ไม่มีแร่ในหินก้อนนี้')
       refreshTarget()
@@ -1213,7 +1255,7 @@ export async function createGame(opts: GameOptions = {}) {
         state.gather = refill(state.gather)
         showToolThumb()
         sound.cue('refill')
-        air.burst('splash', curr.x + Math.sin(heading) * FIELD_REACH, 0.25, curr.z + Math.cos(heading) * FIELD_REACH)
+        fx('splash', curr.x + Math.sin(heading) * FIELD_REACH, 0.25, curr.z + Math.cos(heading) * FIELD_REACH)
         hud.toast(`เติมน้ำเต็มบัว ${state.gather.water}`)
       },
     }
@@ -1224,6 +1266,7 @@ export async function createGame(opts: GameOptions = {}) {
   const playDog = () => {
     if (state.ranch.dog.played) return hud.toast(`วันนี้เล่นกับ${dogName()}แล้ว`)
     setRanch(playWithDog(state.ranch))
+    act('pet', 1.3)
     sound.sfx('confirm')
     hud.toast(`เล่นกับ${dogName()} · ${heartText(state.ranch.dog.heart)}`)
   }
@@ -1255,6 +1298,7 @@ export async function createGame(opts: GameOptions = {}) {
     }
     if (!a.petted) {
       setRanch(petAnimal(state.ranch, id))
+      act('pet', 1.1)
       sound.sfx('confirm')
       return hud.toast(`ลูบ${a.name} · ${heartText(state.ranch.animals.find((x) => x.id === id)!.heart)}`)
     }
@@ -1461,6 +1505,58 @@ export async function createGame(opts: GameOptions = {}) {
     charge = null
     if (!modal()) actOn(c.target, c.level)
   }
+  // ---------- ส่งสถานะให้ตัววาด 2D ----------
+  const CLIP_2D: Record<string, string> = { sow: 'harvest', hold: 'harvest', rod: 'fish', canEmpty: 'can', refill: 'can' }
+  /** ระยะที่เดินสะสม: จังหวะก้าวตามระยะจริง เท้าไม่ไถล */
+  let stride = 0
+  const flatFrame = (dt: number, time: number) => {
+    const run = speed > (pace(PLAYER.walkSpeed) + pace(PLAYER.runSpeed)) / 2
+    const walk = speed > 0.25 && !useAnim
+    stride = walk ? stride + (speed * dt) / (run ? LOOK2D.pace.run : LOOK2D.pace.walk) : 0
+    if (gesture && simTime >= gesture.until) gesture = null
+    const shown = show?.obj ? show : null
+    const held = lifted
+      ? { key: `item:${lifted.id}`, url: () => String(thumbs.get(...assetOf(lifted!.id))), grow: gesture?.clip === 'lift' ? Math.min(1, (simTime - gesture.start) / 0.3) : 1 }
+      : shown
+        ? { key: `${shown.kind}:${shown.id}`, url: () => String(shown.kind === 'tool' ? toolThumb(shown.id) : thumbs.get(...assetOf(shown.id))), grow: Math.min(1, shown.t / SWITCH_SHOW.up) }
+        : null
+    let clip = 'idle'
+    let t = time
+    if (useAnim) {
+      const c = useAnim.clip ?? TOOL_CLIP[useAnim.tool]
+      clip = CLIP_2D[c] ?? c
+      t = simTime - useAnim.start
+    } else if (gesture && !walk) {
+      clip = gesture.clip
+      t = simTime - gesture.start
+    } else if (walk) {
+      clip = held ? 'carrywalk' : run ? 'run' : 'walk'
+      t = stride
+    } else if (held) clip = 'carry'
+    else if (condition(state.vitals) === 'spent') clip = 'tired'
+    const night = hour() >= 20 || hour() < 5
+    const others: Actor[] = npcs.map((n) => ({ key: `npc:${n.id}`, asset: n.id, x: n.obj.position.x, z: n.obj.position.z, heading: n.obj.rotation.y, clip: (n.obj.userData.clip as string) ?? 'idle', t: (n.obj.userData.clipT as number) ?? time }))
+    herd.members.forEach((m, i) => others.push({ key: `herd:${m.id}`, asset: m.asset, x: m.obj.position.x, z: m.obj.position.z, heading: m.obj.rotation.y, clip: night ? 'sleep' : Math.sin(time * 0.31 + i * 1.9) > 0.25 ? 'eat' : 'idle', t: time + i * 1.3 }))
+    const dog = view.objects.get('dog')
+    if (dog) others.push({ key: 'dog', asset: 'dog', x: dog.position.x, z: dog.position.z, heading: Math.hypot(drawn.x - dog.position.x, drawn.z - dog.position.z) < 4 ? Math.atan2(drawn.x - dog.position.x, drawn.z - dog.position.z) : 0.5, clip: night ? 'sleep' : 'idle', t: time * 2.4 })
+    const tg = state.target
+    const bag = inv().size
+    flat!.update({
+      time,
+      dt,
+      hour: hour(),
+      season: SEASONS.indexOf(dateOf(state.clock.dayIndex).season),
+      weather: weatherToday(),
+      house: houseLevel(state.home),
+      player: { key: 'player', asset: bag === 'small' ? 'player' : `player-${bag}`, x: drawn.x, z: drawn.z, heading, clip, t, held },
+      others,
+      items: state.ground.map((g) => ({ key: `item:${g.stack.id}|${g.id}`, url: () => String(thumbs.get(...assetOf(g.stack.id))), x: g.x, z: g.z })),
+      target: tg && ring.visible ? { x: ring.position.x, z: ring.position.z, kind: tg.kind, size: charge ? Math.max(...patternOf(charge.tool, charge.level)) : 1, lift: tg.kind === 'npc' ? 74 : tg.kind === 'animal' ? 46 : tg.kind === 'spot' ? 40 : 28 } : null,
+      bubble: emote ? { name: emote.bubble, x: emote.obj.position.x, z: emote.obj.position.z, t: emote.t } : null,
+      talking: dialogue.isOpen(),
+    })
+    flat!.project(camera)
+  }
   /** แตะสิ่งในฉากโดยตรง: ถ้าอยู่ไกลให้เดินไปหาก่อนแล้วใช้ */
   const tapScene = (x: number, y: number) => {
     counts.tapScene++
@@ -1469,6 +1565,7 @@ export async function createGame(opts: GameOptions = {}) {
       return
     }
     if (panel.isOpen() || useAnim) return
+    if (zone.flat) return tapFlat(x, y)
     ndc.set((x / engine.width) * 2 - 1, -(y / engine.height) * 2 + 1)
     raycaster.setFromCamera(ndc, camera)
     let hit: Target | null = null
@@ -1494,11 +1591,29 @@ export async function createGame(opts: GameOptions = {}) {
       const c = p && p.distanceTo(camera.position) < hitD ? cellAt(p.x, p.z) : null
       if (c) hit = cellTarget(c.col, c.row)
     }
-    const t = hit as Target | null
+    goUse(hit as Target | null)
+  }
+  const goUse = (t: Target | null) => {
     if (!t) return
     const range = RANGE[t.kind]
     if (Math.hypot(t.x - curr.x, t.z - curr.z) <= range) return actOn(t)
     auto = { x: t.x, z: t.z, stop: range * 0.8, then: () => actOn(t), t: 0 }
+  }
+  /** แตะในฉาก 2D: ตัวที่อยู่หน้าสุดใต้จุดแตะก่อน แล้วค่อยช่องในไร่ */
+  const tapFlat = (x: number, y: number) => {
+    const p = flat!.ground(x, y)
+    let hit: Target | null = null
+    const test = (t: Target, half: number, tall: number) => {
+      if (Math.abs(p.x - t.x) > half || p.z > t.z + 0.3 || p.z < t.z - tall) return
+      if (!hit || t.z > hit.z) hit = t
+    }
+    for (const n of npcs) test({ kind: 'npc', id: n.id, x: n.obj.position.x, z: n.obj.position.z }, 0.55, 2)
+    for (const m of herd.members) test({ kind: 'animal', id: m.id, x: m.obj.position.x, z: m.obj.position.z }, 0.8, 1.4)
+    const dog = view.objects.get('dog')
+    if (dog) test({ kind: 'animal', id: 'dog', x: dog.position.x, z: dog.position.z }, 0.6, 1)
+    for (const g of state.ground) test({ kind: 'item', id: g.id, x: g.x, z: g.z }, 0.45, 0.7)
+    const c = hit ? null : cellAt(p.x, p.z)
+    goUse(hit ?? (c ? cellTarget(c.col, c.row) : null))
   }
   const cancel = () => {
     if (dialogue.isOpen()) dialogue.close()
@@ -1937,7 +2052,7 @@ export async function createGame(opts: GameOptions = {}) {
     ])
   /** บานประตูในแนว dir จากตัวผู้เล่น */
   const doorway = (name: string, dir: [number, number], kind: DoorKind): Doorway =>
-    createDoorway(view.root, name, curr.x, curr.z, dir[0], dir[1], kind, [...crowd.members, ...herd.members].map((m) => m.obj))
+    zone.flat ? flat!.door(name) : createDoorway(view.root, name, curr.x, curr.z, dir[0], dir[1], kind, [...crowd.members, ...herd.members].map((m) => m.obj))
   /** เดินผ่านประตู: หันเข้า → บานเปิด → ก้าว → จางดำ → โหลด → บานปิดตามหลัง */
   const throughDoor = (name: string, dir: [number, number], kind: DoorKind, load: () => void, after?: () => void) => {
     if (seq.busy()) return
@@ -2768,7 +2883,7 @@ export async function createGame(opts: GameOptions = {}) {
         auto = null
         const fx = -Math.sin(follow.yaw)
         const fz = -Math.cos(follow.yaw)
-        const top = speedForStrength(state.running ? 1 : strength)
+        const top = pace(speedForStrength(state.running ? 1 : strength))
         mx /= strength
         my /= strength
         tx = (fx * my - fz * mx) * top
@@ -2785,19 +2900,34 @@ export async function createGame(opts: GameOptions = {}) {
           then()
         } else if (auto.t > CONTROLS.autoWalkTimeout) auto = null
         else {
-          tx = (dx / dist) * PLAYER.walkSpeed
-          tz = (dz / dist) * PLAYER.walkSpeed
+          tx = (dx / dist) * pace(PLAYER.walkSpeed)
+          tz = (dz / dist) * pace(PLAYER.walkSpeed)
         }
       }
       if (walkDir) {
-        tx = walkDir[0] * PLAYER.walkSpeed
-        tz = walkDir[1] * PLAYER.walkSpeed
+        tx = walkDir[0] * pace(PLAYER.walkSpeed)
+        tz = walkDir[1] * pace(PLAYER.walkSpeed)
       }
-      if (!zone.indoor && view.onPath(curr.x, curr.z)) {
+      const wants = Math.hypot(tx, tz) > 0.01
+      if (zone.flat && wants && !moving && !walkDir) {
+        // เริ่มจากยืนนิ่ง: หันก่อนก้าว แตะสั้น ๆ = หันอย่างเดียว
+        const to = Math.atan2(tx, tz)
+        const off = Math.abs(Math.atan2(Math.sin(to - heading), Math.cos(to - heading)))
+        if (off > 0.4) {
+          heading = to
+          turning = LOOK2D.turnHold
+        }
+      }
+      moving = wants
+      if (turning > 0) {
+        turning -= dt
+        tx = tz = 0
+      }
+      if (!zone.indoor && !zone.flat && view.onPath(curr.x, curr.z)) {
         tx *= PLAYER.pathBoost
         tz *= PLAYER.pathBoost
       }
-      const k = 1 - Math.exp(-dt / PLAYER.accelTime)
+      const k = 1 - Math.exp(-dt / (zone.flat && !tx && !tz ? LOOK2D.stopTime : PLAYER.accelTime))
       vel.x += (tx - vel.x) * k
       vel.y += (tz - vel.y) * k
       if (vel.lengthSq() < 1e-5) vel.set(0, 0)
@@ -2842,7 +2972,7 @@ export async function createGame(opts: GameOptions = {}) {
       drawn.lerpVectors(prev, curr, alpha)
       player.position.copy(drawn)
       player.rotation.y = heading
-      const running = speed > (PLAYER.walkSpeed + PLAYER.runSpeed) / 2
+      const running = speed > (pace(PLAYER.walkSpeed) + pace(PLAYER.runSpeed)) / 2
       const clip = useAnim
         ? clipOf(useAnim.clip, TOOL_CLIP[useAnim.tool])
         : lifted
@@ -2907,7 +3037,8 @@ export async function createGame(opts: GameOptions = {}) {
       arrow.rotation.y = time * 2
 
       follow.talking = dialogue.isOpen()
-      follow.update(dt, drawn, physics)
+      if (zone.flat) flatFrame(dt, time)
+      else follow.update(dt, drawn, physics)
       // แสงรวมของแผ่นภาพ: เที่ยงวัน = ขาว กลางคืนหม่นและอมสีฟ้าตามแดดกับฟ้าของฉาก
       actorTint.copy(sky.sun.color).multiplyScalar(sky.sun.intensity / LIGHT.sunMax).lerp(WHITE, 0.45).multiplyScalar(0.35 + 0.65 * Math.min(1, sky.hemi.intensity / (LIGHT.hemiBase + LIGHT.hemiRange)))
       updateActors(!!zone.look, follow.yaw, actorTint)
@@ -2927,7 +3058,7 @@ export async function createGame(opts: GameOptions = {}) {
       }
       sound.update({ ...now, shop: !!zone.building && !!SHOP_STOCK[zone.building], festival: !!festivalToday() })
       view.scenery.update(time, tide(hour()))
-      engine.render()
+      if (!zone.flat) engine.render()
       labels.update(camera, engine.width, engine.height, drawn)
       frames++
       if (opts.debug && time - statsAt > 0.5) {
@@ -2938,7 +3069,10 @@ export async function createGame(opts: GameOptions = {}) {
       }
     },
   })
-  engine.onResize(() => labels.update(camera, engine.width, engine.height, drawn))
+  engine.onResize(() => {
+    flat?.resize(engine.width, engine.height)
+    labels.update(camera, engine.width, engine.height, drawn)
+  })
 
   // หยุดเกมและปล่อยปุ่มที่ค้างเมื่อสลับแท็บ/หมุนจอ/มีสายเข้า
   const releaseAll = () => {
@@ -3074,6 +3208,8 @@ export async function createGame(opts: GameOptions = {}) {
     zoneData: () => zone,
     plotAt,
     fieldStats: () => field?.stats() ?? null,
+    /** ตัววาด 2D (ตรวจภาพ/วัดความเร็ว) */
+    flat: () => (zone.flat ? flat : null),
     /** ---- ดีบัก/เทสต์เฟส 5 ---- */
     gotoZone(id: string, x?: number, z?: number) {
       state.returnTo = null

@@ -1,4 +1,4 @@
-// ถ่าย sprite sheet ตัวละคร/สัตว์ของฟาร์ม 2D แล้วบันทึกลง src/farm2d/assets/actors/<id>.png + <id>.json
+// ถ่าย sprite sheet ตัวละคร/สัตว์ของฟาร์ม 2D แล้วบันทึกลง src/farm2d/assets/actors/<id>.webp (ไม่เสียรายละเอียด) + <id>.json
 // ใช้: node src/farm2d/tools/bake.mjs [all | id,id,...] [port=5180] [preview.png]   (ต้องเปิด dev server ไว้ก่อน)
 import { chromium } from '@playwright/test'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -17,7 +17,7 @@ await page.waitForFunction(() => document.documentElement.dataset.ready === '1',
 const sheets = await page.evaluate(() => window.__bake2d)
 for (const s of sheets) {
   const bytes = Buffer.from(s.dataUrl.split(',')[1], 'base64')
-  writeFileSync(new URL(`${s.id}.png`, outDir), bytes)
+  writeFileSync(new URL(`${s.id}.webp`, outDir), bytes)
   writeFileSync(new URL(`${s.id}.json`, outDir), JSON.stringify(s.meta) + '\n')
   console.log(s.id, `${s.meta.cols}x${s.meta.rows}`, `สูง ${s.meta.height}px`, `${(bytes.length / 1024).toFixed(0)} KB`)
 }

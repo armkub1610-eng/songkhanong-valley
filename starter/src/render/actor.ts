@@ -111,6 +111,9 @@ export const isSprite = (obj: THREE.Object3D): boolean => active && skins.has(ob
 
 /** เล่นท่า: sprite เลือกเฟรม / โมเดล 3D ขยับกระดูก */
 export function animate(obj: THREE.Object3D, clip: string, t: number): void {
+  // ตัววาด 2D อ่านท่าปัจจุบันจากตรงนี้
+  obj.userData.clip = clip
+  obj.userData.clipT = t
   const s = active ? skins.get(obj) : undefined
   if (!s) return assets.animate(obj, clip, t)
   s.clip = clip

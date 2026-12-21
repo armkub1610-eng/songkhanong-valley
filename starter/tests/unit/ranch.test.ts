@@ -118,7 +118,7 @@ describe('สัตว์เข้าเกม (เฟส 6)', () => {
 
   it('คอกในฉาก: ทุกช่องอยู่ในที่ที่เดินถึง และตัวที่ป่วยแสดงก่อนเมื่อเกินจำนวน', () => {
     const zone = getZone('z01-farm')
-    for (let i = 0; i < PEN.shown; i++) expect(isWalkable(zone, ...penSlot(i)), `ช่อง ${i}`).toBe(true)
+    for (let i = 0; i < PEN.shown; i++) expect(isWalkable(zone, ...penSlot(i, zone.pen)), `ช่อง ${i}`).toBe(true)
     let r: Ranch = { ...createRanch(), level: { coop: 2, barn: 2 } }
     for (let i = 0; i < 10; i++) r = bought(r, 'hen')
     for (let i = 0; i < 5; i++) r = bought(r, 'cow')

@@ -1,5 +1,5 @@
 // ชุด sprite ของฟาร์ม 2D (remodel-2d-farm เฟส 3) — ใช้เฉพาะตอนถ่าย (?review=bake2d + farm2d/tools/bake.mjs)
-// ผู้เล่นสูง 56 px (ถึงยอดหมวก) บนช่อง 32 px · สัตว์ตามสัดส่วนของผู้เล่น: ไก่ 0.35 หมา 0.50 แกะ 0.75 วัว 1.10 ม้า 1.25
+// ผู้เล่นสูง 64 px (ถึงยอดหมวก) บนช่อง 32 px · สัตว์ตามสัดส่วนของผู้เล่น: ไก่ 0.35 หมา 0.50 แกะ 0.75 วัว 1.10 ม้า 1.25
 import type * as THREE from 'three'
 import * as assets from '../../assets/registry'
 import { CROPS } from '../../data/crops'
@@ -9,7 +9,7 @@ const TAU = Math.PI * 2
 const WALK = TAU / 8
 const RUN = TAU / 13
 const SWING = 0.58
-export const PLAYER_PX = 56
+export const PLAYER_PX = 64
 
 type Rig = { arms: THREE.Object3D[]; legs: THREE.Object3D[]; head: THREE.Object3D }
 const rigOf = (o: THREE.Object3D) => o.userData.legacyRig as Rig | undefined
@@ -89,7 +89,7 @@ const person = (id: string, bag?: 'medium' | 'large'): Fitted => ({
 const villager = (id: string): Fitted => ({
   // ชาวบ้านใช้อัตราส่วนเดียวกับผู้เล่น (โมเดลสูงต่างกันเล็กน้อยตามคน): ปรับภายหลังใน bake ด้วย density เดียวกัน
   fit: 0,
-  spec: { id, cell: 72, feet: 0.2, elevation: 30, actor: { make: () => assets.make('characters', id), dispose: assets.dispose, frames: villagerFrames() } },
+  spec: { id, cell: 84, feet: 0.2, elevation: 30, actor: { make: () => assets.make('characters', id), dispose: assets.dispose, frames: villagerFrames() } },
 })
 
 function animal(id: string, ratio: number, cell: number, step: number): Fitted {

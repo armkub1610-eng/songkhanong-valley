@@ -2,6 +2,7 @@
 import { Rectangle, Texture, type TextureSource } from 'pixi.js'
 import atlasMeta from '../assets/atlas.json'
 import atlasUrl from '../assets/atlas.png?url'
+import tilesUrl from '../assets/tiles.png?url'
 
 export interface Frame { texture: Texture; ax: number; ay: number }
 interface Clip { col: number; frames: number; fps: number; loop: boolean; row?: number }
@@ -24,6 +25,19 @@ export function fromCanvas(canvas: HTMLCanvasElement): Texture {
   const t = Texture.from(canvas, true)
   t.source.scaleMode = 'nearest'
   return t
+}
+
+/** ลายพื้น 128×128 เรียงลงล่าง (tools/tiles.mjs) เป็นพิกเซล RGBA — ใช้ทั้งใน worker และดินพรวน */
+export async function loadTiles(): Promise<Uint8ClampedArray> {
+  const img = new Image()
+  img.src = tilesUrl
+  await img.decode()
+  const c = document.createElement('canvas')
+  c.width = img.naturalWidth
+  c.height = img.naturalHeight
+  const g = c.getContext('2d', { willReadFrequently: true })!
+  g.drawImage(img, 0, 0)
+  return g.getImageData(0, 0, c.width, c.height).data
 }
 
 const frames = new Map<string, Frame>()
@@ -80,6 +94,33 @@ function fromRows([rows, colors]: Rows, scale = 1): HTMLCanvasElement {
   }))
   return canvas
 }
+/** เงาพุ่มไม้: กลุ่มใบมนซ้อนกัน มีรูแดดลอด ขอบไม่เรียบ (ตามเงาใต้ต้นคูนในภาพมาตรฐาน) */
+function dapple(w: number, h: number): HTMLCanvasElement {
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  const g = canvas.getContext('2d')!
+  const r = (i: number, k: number) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v) }
+  const leaf = (x: number, y: number, rx: number, ry: number, erase: boolean) => {
+    for (let j = -ry; j <= ry; j++) {
+      const half = Math.round(rx * Math.sqrt(1 - (j / (ry + 0.5)) ** 2))
+      if (erase) g.clearRect(Math.round(x) - half, Math.round(y) + j, half * 2 + 1, 1)
+      else g.fillRect(Math.round(x) - half, Math.round(y) + j, half * 2 + 1, 1)
+    }
+  }
+  g.fillStyle = '#fff'
+  for (let i = 0; i < 74; i++) {
+    const a = r(i, 1) * Math.PI * 2
+    const d = Math.sqrt(r(i, 2))
+    leaf(w / 2 + Math.cos(a) * d * (w / 2 - 9), h / 2 + Math.sin(a) * d * (h / 2 - 4), 4 + Math.round(r(i, 3) * 5), 2 + Math.round(r(i, 4) * 1.5), false)
+  }
+  for (let i = 0; i < 26; i++) {
+    const a = r(i, 5) * Math.PI * 2
+    const d = Math.sqrt(r(i, 6)) * 0.9
+    leaf(w / 2 + Math.cos(a) * d * (w / 2 - 8), h / 2 + Math.sin(a) * d * (h / 2 - 4), 1 + Math.round(r(i, 7) * 2), 1, true)
+  }
+  return canvas
+}
 type Draw = (rect: (x: number, y: number, w: number, h: number, color: string) => void) => void
 function draw(w: number, h: number, fn: Draw): HTMLCanvasElement {
   const canvas = document.createElement('canvas')
@@ -108,7 +149,8 @@ const rail = (rect: Parameters<Draw>[0], x: number, y: number, w: number) => {
   rect(x, y + 3, w, 2, '#a86437')
 }
 
-const add = (name: string, canvas: HTMLCanvasElement, ax: number, ay: number) => frames.set(name, { texture: fromCanvas(canvas), ax, ay })
+/** ชิ้นที่วาดด้วยโค้ดเป็นของสำรอง: ถ้า atlas มีชื่อเดียวกันแล้วใช้ของ atlas */
+const add = (name: string, canvas: HTMLCanvasElement, ax: number, ay: number) => void (frames.has(name) || frames.set(name, { texture: fromCanvas(canvas), ax, ay }))
 
 function drawSmall(): void {
   add('fence-post', draw(9, 31, (r) => post(r, 0, 0)), 4, 29)
@@ -129,13 +171,6 @@ function drawSmall(): void {
     r(8, 1, 8, 4, INK); r(9, 2, 6, 2, '#d8503c')
     r(11, 21, 13, 13, INK); r(12, 22, 11, 11, '#4f8fd0'); r(12, 22, 11, 3, '#8fd6ee'); r(12, 30, 11, 3, '#3a6ba3')
   }), 9, 32)
-  add('dock', draw(74, 56, (r) => {
-    for (const x of [6, 62]) for (const y of [20, 40]) { r(x, y, 8, 16, INK); r(x + 1, y, 6, 15, '#633d2b') }
-    r(0, 0, 74, 42, INK)
-    for (let i = 0; i < 6; i++) { r(1 + i * 12, 1, 11, 38, i % 2 ? '#c47f45' : '#d08c50'); r(1 + i * 12, 1, 2, 38, '#e8ac6c'); r(10 + i * 12, 1, 2, 38, '#a86437'); r(4 + i * 12, 5, 2, 2, '#7c4a2b'); r(4 + i * 12, 33, 2, 2, '#7c4a2b') }
-    r(1, 38, 72, 3, '#7c4a2b')
-  }), 28, 42)
-  // สะพานไม้ข้ามคูกลางไร่ 2×2 ม. (แผ่นไม้ตั้งขวางทิศเดิน)
   for (const [name, across] of [['plank-h', true], ['plank-v', false]] as const)
     add(name, draw(across ? 76 : 64, across ? 64 : 76, (r) => {
       const [w, h] = across ? [76, 64] : [64, 76]
@@ -166,6 +201,11 @@ function drawSmall(): void {
   add('b-sweat', fromRows([['..k..', '.klk.', '.kbk.', 'klbbk', 'kbbbk', '.kkk.'], ink], 2), 5, 13)
   add('b-anger', fromRows([['r.r.r', '.r.r.', 'r...r', '.r.r.', 'r.r.r'], ink], 2), 5, 12)
   add('b-surprise', fromRows([['.rr.', '.rr.', '.rr.', '.rr.', '....', '.rr.'], ink], 2), 4, 13)
+  add('puff', ellipse(12, 10), 6, 5)
+  const plant: Record<string, string> = { d: '#578b39', g: '#8fc043', l: '#c4e65a', w: '#fff6e0', p: '#f6a5c0', y: '#ffd94a', o: '#ff9f6e', k: '#e08a2a', i: '#3f6e2e' }
+  add('tuft', fromRows([['...l....', '.l.g..l.', '.g.g.lg.', '.gdg.gd.', '..dgdgd.', '..ddddi.'], plant]), 4, 6)
+  add('reed', fromRows([['..l....', '..g..l.', 'l.g..g.', 'g.g.lg.', 'gdg.gd.', '.dg.gd.', '.dgdgd.', '.dddgi.', '..idd..'], plant]), 3, 9)
+  for (const [n, c] of [['w', 'w'], ['p', 'p'], ['y', 'y'], ['o', 'o']]) add(`flower-${n}`, fromRows([['..1....', '.1k1.1.', '..1.1k1', '..d..1.', '.gd.gd.', '..dgd..', '..idi..'].map((r) => r.replace(/1/g, c)), plant]), 3, 7)
   add('petal', fromRows([['yy', '.y'], { y: '#ffd94a' }]), 1, 1)
   add('arrow', fromRows([['kkkkkkkkk', 'kwwwwwwwk', '.kyyyyyk.', '..kyyyk..', '...kyk...', '....k....'], { k: INK, w: '#fff6dc', y: '#ffd35a' }]), 4, 6)
   // กรอบช่องเป้า: มุมสี่ด้าน
@@ -177,7 +217,8 @@ function drawSmall(): void {
   }), 17, 17)
   // กล่องทึบ 1 px และเงารี
   add('dot', draw(1, 1, (r) => r(0, 0, 1, 1, '#ffffff')), 0, 0)
-  for (const [n, w, h] of [['s', 20, 7], ['m', 34, 11], ['l', 64, 20], ['xl', 128, 40]] as const) add(`shadow-${n}`, ellipse(w, h), w / 2, h / 2)
+  for (const [n, w, h] of [['s', 20, 7], ['m', 34, 11], ['l', 64, 20]] as const) add(`shadow-${n}`, ellipse(w, h), w / 2, h / 2)
+  add('shadow-xl', dapple(128, 48), 64, 24)
   add('glow', glow(96), 48, 48)
 }
 function ellipse(w: number, h: number): HTMLCanvasElement {
@@ -213,7 +254,7 @@ export function loadArt(): Promise<void> {
     for (const [name, f] of Object.entries(atlasMeta.frames as Record<string, { x: number; y: number; w: number; h: number; ax: number; ay: number }>))
       frames.set(name, { texture: new Texture({ source: atlas.source, frame: new Rectangle(f.x, f.y, f.w, f.h) }), ax: f.ax, ay: f.ay })
     drawSmall()
-    await Promise.all(['playerb', 'crops', 'dog', 'hen', 'cow'].map(loadSheet))
+    await Promise.all(['player', 'crops', 'dog', 'hen', 'chick', 'cow'].map(loadSheet))
   })())
 }
 

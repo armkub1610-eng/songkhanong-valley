@@ -25,7 +25,7 @@ export function startBake2d(): void {
     const { canvas, meta } = id === 'crops' ? (({ canvas, meta }) => ({ canvas, meta: { ...meta, height: 0 } }))(bakeSheet(cropSheet())) : bakeFitted(s.spec, s.fit ? (id.startsWith(PLAYER_ID) ? person : fitDensity(s.spec, s.fit)) : person)
     canvas.style.cssText = `zoom:${q.get('zoom') ?? 2};flex:none;image-rendering:pixelated`
     page.append(canvas)
-    out.push({ id, dataUrl: canvas.toDataURL('image/png'), meta })
+    out.push({ id, dataUrl: canvas.toDataURL('image/webp', id === 'crops' ? 1 : 0.86), meta })
   }
   window.__bake2d = out
   document.documentElement.dataset.ready = '1'

@@ -164,13 +164,17 @@ describe('โลก 5 โซนและทางเชื่อม (HARVEST_PLA
   })
   it('เดินชนขอบตรงช่องทางออกเท่านั้นจึงเปลี่ยนโซน', () => {
     const farm = WORLD[0]
-    const b = zoneBounds(farm)
-    expect(exitAt(farm, -5.5, b.z0 + 0.3, 0, -3)?.to).toBe('z02-riverside') // เหนือ → เมือง
-    expect(exitAt(farm, -8.7, 2, -3, 0)?.to).toBe('z05-nipa-forest') // ตะวันตก (ซ้าย) → เนินไผ่
-    expect(exitAt(farm, b.x1 - 0.3, -5.5, 3, 0)?.to).toBe('z07-ranch')
-    expect(exitAt(farm, -5.5, b.z0 + 0.3, 0, 3)).toBeNull() // เดินกลับเข้าสวน
-    expect(exitAt(farm, -5.5, b.z0 + 2, 0, -3)).toBeNull() // ยังไม่ถึงขอบ
-    expect(exitAt(farm, 4.62, -3.6, 3, 0)).toBeNull() // หน้าประตูน้ำไม่ใช่ทางออก
+    // แนวและช่วงของช่องทางออกมาจากข้อมูลโซน (ผัง 2D ใช้แนวกลางสะพาน)
+    const by = (edge: string) => farm.exits.find((e) => e.edge === edge)!
+    const mid = (e: { span: [number, number] }) => (e.span[0] + e.span[1]) / 2
+    const [n, w, e] = [by('north'), by('west'), by('east')]
+    expect([n.to, w.to, e.to]).toEqual(['z02-riverside', 'z05-nipa-forest', 'z07-ranch'])
+    expect(exitAt(farm, mid(n), n.line! - 0.1, 0, -3)?.to).toBe('z02-riverside') // เหนือ → เมือง
+    expect(exitAt(farm, w.line! - 0.1, mid(w), -3, 0)?.to).toBe('z05-nipa-forest') // ตะวันตก (ซ้าย) → เนินไผ่
+    expect(exitAt(farm, e.line! + 0.1, mid(e), 3, 0)?.to).toBe('z07-ranch')
+    expect(exitAt(farm, mid(n), n.line! - 0.1, 0, 3)).toBeNull() // เดินกลับเข้าสวน
+    expect(exitAt(farm, mid(n), n.line! + 2, 0, -3)).toBeNull() // ยังไม่ถึงขอบ
+    expect(exitAt(farm, 6.6, 11.3, 3, 0)).toBeNull() // หน้าประตูน้ำไม่ใช่ทางออก
   })
   it('เดินจากบ้านถึงร้านของชำ ≤ 40 วินาที (เดินธรรมดา)', () => {
     const farm = WORLD[0]

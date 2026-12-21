@@ -8,7 +8,9 @@ export const shotsRoot = path.resolve(here, '../../../docs/shots')
 
 export type Snapshot = ReturnType<Game['snapshot']>
 
-export async function openGame(page: Page, query = ''): Promise<string[]> {
+/** ชุดเทสต์เดิม (phase0–5) ผูกกับพิกัดของฟาร์ม 3D จึงเปิดด้วย ?render=3d; ฟาร์ม 2D มีชุดของตัวเองใน farm2d.spec.ts (render = '') */
+export async function openGame(page: Page, query = '', render = 'render=3d'): Promise<string[]> {
+  if (render) query = query ? `${query}&${render}` : `?${render}`
   const errors: string[] = []
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text())
