@@ -3,6 +3,7 @@
 // แถว = ทิศ (0 = หันหน้าเข้ากล้อง แล้วหมุนทีละ 45° ตามเข็มนาฬิกาเมื่อมองจากบน) · คอลัมน์ = เฟรมของท่า เรียงต่อกันทุกท่า
 // ชุดของนิ่ง (พืช เศษซาก) ใช้ 1 แถวต่อชิ้น คอลัมน์ = ระยะโต/แบบ
 import * as THREE from 'three'
+import { OUTLINE as OUTLINE_COLOR, PX_PER_METRE, quantizePixels } from '../pixel'
 
 export interface SheetClip {
   /** คอลัมน์แรกของท่านี้ */
@@ -41,21 +42,29 @@ export interface FrameSpec {
   pose(obj: THREE.Object3D, i: number): void
 }
 
+/** แต้มพิกเซลด้วยมือในช่อง (หลังถ่ายและเติมเส้นขอบแล้ว) — พิกัดเป็นพิกเซลของช่อง */
+export interface PixelArt {
+  size: number
+  set(x: number, y: number, color: number): void
+  filled(x: number, y: number): boolean
+  clear(): void
+}
+
 export interface SheetSpec {
   id: string
-  cell?: number
-  span: number
+  /** ขนาดช่อง (px) — ความสูงในโลก span = cell / PX_PER_METRE เสมอ เพื่อให้ 1 พิกเซล sprite = 1 พิกเซลจอ */
+  cell: number
   elevation?: number
   /** จุดเท้าสูงจากขอบล่างของช่อง (สัดส่วน; ค่าตั้งต้น 0.16) */
   feet?: number
   /** ชุดตัวละคร: โมเดลเดียว หลายท่า 8 ทิศ */
   actor?: { make(): THREE.Object3D; dispose?(obj: THREE.Object3D): void; frames: FrameSpec[]; directions?: number }
   /** ชุดของนิ่ง: หนึ่งแถวต่อรายการ แต่ละแถวมีหลายช่อง (ระยะโต/แบบ) */
-  rows?: { clip: string; cells: (() => THREE.Object3D)[]; dispose?(obj: THREE.Object3D): void }[]
+  rows?: { clip: string; cells: (() => THREE.Object3D)[]; touch?(col: number, art: PixelArt): void; dispose?(obj: THREE.Object3D): void }[]
 }
 
-const SUPER = 3
-const OUTLINE = '#3b2a25'
+const SUPER = 4
+const OUT = [(OUTLINE_COLOR >> 16) & 255, (OUTLINE_COLOR >> 8) & 255, OUTLINE_COLOR & 255]
 
 let gradient: THREE.DataTexture | null = null
 function toonGradient(): THREE.DataTexture {
@@ -95,7 +104,8 @@ function toonify(root: THREE.Object3D): () => void {
 
 /** ถ่าย sprite sheet ตาม spec — ต้องมี DOM (WebGL) */
 export function bakeSheet(spec: SheetSpec): { canvas: HTMLCanvasElement; meta: SheetMeta } {
-  const cell = spec.cell ?? 96
+  const cell = spec.cell
+  const span = cell / PX_PER_METRE
   const elevation = spec.elevation ?? 35
   const directions = spec.actor ? (spec.actor.directions ?? 8) : 1
   const clips: Record<string, SheetClip> = {}
@@ -111,7 +121,7 @@ export function bakeSheet(spec: SheetSpec): { canvas: HTMLCanvasElement; meta: S
   })
   const rows = spec.actor ? directions : rowSpecs.length
 
-  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true })
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, preserveDrawingBuffer: true })
   renderer.setPixelRatio(1)
   renderer.setSize(cell * SUPER, cell * SUPER)
   renderer.setClearColor(0x000000, 0)
@@ -121,12 +131,12 @@ export function bakeSheet(spec: SheetSpec): { canvas: HTMLCanvasElement; meta: S
   const sun = new THREE.DirectionalLight(0xfff1d6, 2.1)
   sun.position.set(-3, 6, 4)
   scene.add(sun)
-  const half = spec.span / 2
+  const half = span / 2
   const camera = new THREE.OrthographicCamera(-half, half, half, -half, 0.1, 100)
   const el = THREE.MathUtils.degToRad(elevation)
   // จุดเท้าอยู่ต่ำกว่ากลางช่อง: เล็งกล้องไปที่ความสูง lookY เหนือพื้น
   const feet = spec.feet ?? 0.16
-  const lookY = (0.5 - feet) * spec.span / Math.cos(el)
+  const lookY = (0.5 - feet) * span / Math.cos(el)
   camera.position.set(0, lookY + Math.sin(el) * 20, Math.cos(el) * 20)
   camera.lookAt(0, lookY, 0)
 
@@ -134,38 +144,55 @@ export function bakeSheet(spec: SheetSpec): { canvas: HTMLCanvasElement; meta: S
   canvas.width = cols * cell
   canvas.height = rows * cell
   const ctx = canvas.getContext('2d')!
-  const small = document.createElement('canvas')
-  small.width = small.height = cell
-  const sctx = small.getContext('2d')!
-  const dark = document.createElement('canvas')
-  dark.width = dark.height = cell
-  const dctx = dark.getContext('2d')!
+  const big = document.createElement('canvas')
+  big.width = big.height = cell * SUPER
+  const bctx = big.getContext('2d', { willReadFrequently: true })!
   const holder = new THREE.Group()
   scene.add(holder)
 
-  const shoot = (col: number, row: number) => {
+  // ถ่ายใหญ่ 4 เท่า → ย่อเองทีละพิกเซล (ทึบเมื่อจุดย่อยทึบเกินครึ่ง สี = เฉลี่ยของจุดย่อยที่ทึบ) → ปัดสีเข้าพาเลต → เส้นขอบเข้ม 1 พิกเซล
+  const shoot = (col: number, row: number, touch?: (col: number, art: PixelArt) => void) => {
     renderer.render(scene, camera)
-    sctx.clearRect(0, 0, cell, cell)
-    sctx.imageSmoothingQuality = 'high'
-    sctx.drawImage(renderer.domElement, 0, 0, cell, cell)
-    // เงาดำทั้งรูป → วาดเลื่อน 8 ทิศเป็นเส้นขอบ แล้วทับด้วยรูปจริง
-    dctx.globalCompositeOperation = 'source-over'
-    dctx.clearRect(0, 0, cell, cell)
-    dctx.drawImage(small, 0, 0)
-    dctx.globalCompositeOperation = 'source-in'
-    dctx.fillStyle = OUTLINE
-    dctx.fillRect(0, 0, cell, cell)
-    const x = col * cell
-    const y = row * cell
-    ctx.save()
-    ctx.beginPath()
-    ctx.rect(x, y, cell, cell)
-    ctx.clip()
-    for (let i = 0; i < 8; i++) ctx.drawImage(dark, x + Math.cos((i * Math.PI) / 4) * 1.4, y + Math.sin((i * Math.PI) / 4) * 1.4)
-    ctx.drawImage(small, x, y)
-    ctx.restore()
+    bctx.clearRect(0, 0, big.width, big.height)
+    bctx.drawImage(renderer.domElement, 0, 0)
+    const src = bctx.getImageData(0, 0, big.width, big.height).data
+    const out = ctx.createImageData(cell, cell)
+    const px = out.data
+    for (let y = 0; y < cell; y++)
+      for (let x = 0; x < cell; x++) {
+        let r = 0, g = 0, b = 0, n = 0
+        for (let sy = 0; sy < SUPER; sy++)
+          for (let sx = 0; sx < SUPER; sx++) {
+            const i = ((y * SUPER + sy) * big.width + x * SUPER + sx) * 4
+            if (src[i + 3] > 127) { r += src[i]; g += src[i + 1]; b += src[i + 2]; n++ }
+          }
+        if (n * 2 < SUPER * SUPER) continue
+        const o = (y * cell + x) * 4
+        px[o] = r / n; px[o + 1] = g / n; px[o + 2] = b / n; px[o + 3] = 255
+      }
+    quantizePixels(px)
+    const solid = new Uint8Array(cell * cell)
+    for (let p = 0; p < solid.length; p++) solid[p] = px[p * 4 + 3] ? 1 : 0
+    for (let y = 0; y < cell; y++)
+      for (let x = 0; x < cell; x++) {
+        const p = y * cell + x
+        if (solid[p]) continue
+        if ((x > 0 && solid[p - 1]) || (x < cell - 1 && solid[p + 1]) || (y > 0 && solid[p - cell]) || (y < cell - 1 && solid[p + cell])) {
+          px[p * 4] = OUT[0]; px[p * 4 + 1] = OUT[1]; px[p * 4 + 2] = OUT[2]; px[p * 4 + 3] = 255
+        }
+      }
+    touch?.(col, {
+      size: cell,
+      set(x, y, color) {
+        if (x < 0 || y < 0 || x >= cell || y >= cell) return
+        const o = (y * cell + x) * 4
+        px[o] = (color >> 16) & 255; px[o + 1] = (color >> 8) & 255; px[o + 2] = color & 255; px[o + 3] = 255
+      },
+      filled: (x, y) => x >= 0 && y >= 0 && x < cell && y < cell && px[(y * cell + x) * 4 + 3] > 0,
+      clear: () => { px.fill(0) },
+    })
+    ctx.putImageData(out, col * cell, row * cell)
   }
-
   if (spec.actor) {
     const obj = spec.actor.make()
     const restore = toonify(obj)
@@ -192,7 +219,7 @@ export function bakeSheet(spec: SheetSpec): { canvas: HTMLCanvasElement; meta: S
       const obj = make()
       const restore = toonify(obj)
       holder.add(obj)
-      shoot(col, row)
+      shoot(col, row, r.touch)
       holder.remove(obj)
       restore()
       r.dispose?.(obj)
@@ -200,5 +227,5 @@ export function bakeSheet(spec: SheetSpec): { canvas: HTMLCanvasElement; meta: S
   })
   renderer.dispose()
   renderer.forceContextLoss()
-  return { canvas, meta: { id: spec.id, cell, cols, rows, directions, span: spec.span, feet, elevation, clips } }
+  return { canvas, meta: { id: spec.id, cell, cols, rows, directions, span, feet, elevation, clips } }
 }

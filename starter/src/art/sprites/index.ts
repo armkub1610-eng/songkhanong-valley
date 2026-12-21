@@ -29,8 +29,9 @@ export function sheetTexture(id: string): THREE.Texture | undefined {
   if (!t) {
     t = new THREE.TextureLoader().load(s.url)
     t.colorSpace = THREE.SRGBColorSpace
-    t.magFilter = THREE.LinearFilter
-    t.minFilter = THREE.LinearFilter
+    // sprite พิกเซล: ห้ามเกลี่ยสี
+    t.magFilter = THREE.NearestFilter
+    t.minFilter = THREE.NearestFilter
     t.generateMipmaps = false
     textures.set(id, t)
   }
@@ -63,6 +64,9 @@ export function directionRow(faceX: number, faceZ: number, camX: number, camZ: n
   return ((Math.round((angle / (Math.PI * 2)) * directions) % directions) + directions) % directions
 }
 
+/** ระยะ (ม.) ที่ดันความลึกของแผ่นภาพเข้าหากล้อง */
+const DEPTH_BIAS = 0.45
+
 export interface Billboard {
   object: THREE.Sprite
   meta: SheetMeta
@@ -78,7 +82,15 @@ export function createBillboard(id: string): Billboard | undefined {
   if (!s || !shared) return undefined
   const map = shared.clone()
   map.repeat.set(1 / s.meta.cols, 1 / s.meta.rows)
-  const material = new THREE.SpriteMaterial({ map, alphaTest: 0.35, transparent: false })
+  const material = new THREE.SpriteMaterial({ map, alphaTest: 0.5, transparent: false })
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace(
+      'gl_Position = projectionMatrix * mvPosition;',
+      `gl_Position = projectionMatrix * mvPosition;
+       vec4 lifted = projectionMatrix * (mvPosition + vec4(0.0, 0.0, ${DEPTH_BIAS.toFixed(2)}, 0.0));
+       gl_Position.z = lifted.z / lifted.w * gl_Position.w;`,
+    )
+  }
   const object = new THREE.Sprite(material)
   object.center.set(0.5, s.meta.feet)
   object.scale.set(s.meta.span, s.meta.span, 1)
@@ -124,6 +136,9 @@ export function billboardMaterial(map: THREE.Texture, span: number): THREE.Shade
         vec4 mvPosition = modelViewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
         mvPosition.xy += position.xy * uSpan * length(instanceMatrix[0].xyz);
         gl_Position = projectionMatrix * mvPosition;
+        // ส่วนล่างของรูปอยู่ใต้ระดับเท้า: ดันเฉพาะความลึกเข้าหากล้อง ไม่ให้พื้นตัดรูป
+        vec4 lifted = projectionMatrix * (mvPosition + vec4(0.0, 0.0, ${DEPTH_BIAS.toFixed(2)}, 0.0));
+        gl_Position.z = lifted.z / lifted.w * gl_Position.w;
         #include <fog_vertex>
       }`,
     fragmentShader: /* glsl */ `
@@ -131,7 +146,7 @@ export function billboardMaterial(map: THREE.Texture, span: number): THREE.Shade
       #include <fog_pars_fragment>
       void main() {
         vec4 c = texture2D(uMap, vUv);
-        if (c.a < 0.35) discard;
+        if (c.a < 0.5) discard;
         gl_FragColor = vec4(c.rgb * uLight, 1.0);
         #include <colorspace_fragment>
         #include <fog_fragment>

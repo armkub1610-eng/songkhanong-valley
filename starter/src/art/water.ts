@@ -19,6 +19,8 @@ export interface WaterStyle {
 
 export const WATER_STYLE = {
   canal: { shallow: 0x5ed6d0, deep: 0x2a8fb0, foam: 0xffffff, flow: [0.35, 0], milky: 0 },
+  /** คลองฟาร์มแบบพิกเซล: เขียวน้ำทะเลเข้มตามภาพ 2d/maps/E-zone-A ฟองเป็นฟ้าอ่อน ไม่ขาว */
+  pixelCanal: { shallow: 0x1fb0b4, deep: 0x077488, foam: 0x5fcfd6, flow: [0.35, 0], milky: 0 },
   river: { shallow: 0x5ed6d0, deep: 0x2a8fb0, foam: 0xffffff, flow: [0, 0.4], milky: 0 },
   pond: { shallow: 0x6fdcc8, deep: 0x2f96a8, foam: 0xf4fffb, flow: [0.04, 0.03], milky: 0 },
   sea: { shallow: 0x62d8d6, deep: 0x257fae, foam: 0xffffff, flow: [0.1, -0.22], milky: 0 },

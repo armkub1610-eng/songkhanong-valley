@@ -5,6 +5,7 @@
 import * as THREE from 'three'
 import { Builder, mergeTree } from '../build'
 import { BALL_LOW, BALL_MID, BALL_TINY, BLADE, POST } from '../kit'
+import { plankTexture } from '../paint'
 import { C, pot } from './buildings'
 
 const W = 10
@@ -696,6 +697,32 @@ export const names: Record<string, string> = Object.fromEntries(Object.entries(R
 
 const material = new THREE.MeshLambertMaterial({ vertexColors: true })
 
+/** ห้องในโซนฟาร์มที่ปูลายไม้กระดานพิกเซล (พื้น, ผนัง) */
+const PLANKS: Record<string, readonly [floor: string, wall: string]> = { playerhouse: ['#d9a05c', '#dab268'], grandpa: ['#b0743e', '#dab268'] }
+const plankMaterials = new Map<string, THREE.MeshLambertMaterial>()
+function plankMaterial(color: string, width: number, height: number): THREE.MeshLambertMaterial {
+  const key = `${color}/${width}x${height}`
+  let m = plankMaterials.get(key)
+  if (!m) {
+    const map = plankTexture(color)
+    map.repeat.set(width / 2, height / 2)
+    plankMaterials.set(key, (m = new THREE.MeshLambertMaterial({ map })))
+  }
+  return m
+}
+/** แผ่นลายไม้บาง ๆ ทับพื้นและผนังในของห้อง */
+function plankSkin(root: THREE.Group, floor: string, wall: string): void {
+  const add = (w: number, h: number, color: string, place: (m: THREE.Mesh) => void) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), plankMaterial(color, w, h))
+    m.receiveShadow = true
+    place(m)
+    root.add(m)
+  }
+  add(W, D, floor, (m) => { m.rotation.x = -Math.PI / 2; m.position.y = 0.012 })
+  add(W, 1.5, wall, (m) => m.position.set(0, 0.75, -D / 2 + 0.01))
+  for (const s of [-1, 1]) add(D, 1.5, wall, (m) => { m.rotation.y = (-s * Math.PI) / 2; m.position.set(s * (W / 2 - 0.01), 0.75, 0) })
+}
+
 export function make(id: string, _options: Record<string, string | number | boolean> = {}): THREE.Group {
   const room = ROOMS[id]
   if (!room) throw new RangeError(`rooms/${id}`)
@@ -721,6 +748,8 @@ export function make(id: string, _options: Record<string, string | number | bool
   const root = new THREE.Group()
   root.name = `rooms/${id}`
   root.add(mesh)
+  const planks = PLANKS[id]
+  if (planks && typeof document !== 'undefined') plankSkin(root, planks[0], planks[1])
   root.userData = { id, options: {}, size: { width: W, depth: D, height: H }, anchors: { exit: [0, 0, 3.2], counter: [0, 0, -1.6] }, solids, kind: 'room' }
   return root
 }

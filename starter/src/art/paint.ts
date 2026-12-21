@@ -1,7 +1,20 @@
-// พื้นผิว "วาดมือ" ของทิศทางภาพ v2 (docs/ART_DIRECTION_V2.md ข้อ 2) — วาดด้วย canvas ตอนเริ่มฉาก ไม่มีไฟล์ภาพ ไม่ลอกของใคร
-// ดินไร่เหลืองอมน้ำตาล · หญ้าเขียวสดมีลายใบ · ช่องไถสี่เหลี่ยมเข้มขอบนุ่ม · พื้นไร่ทั้งผืนที่ขอบหญ้าโค้งไม่สม่ำเสมอ · ลายไม้กระดาน
+// ลายพื้นแบบพิกเซล (ART_DIRECTION_V2 กล่องอัปเดตสุดท้าย ข้อ 4) — วาดทีละพิกเซลด้วยโค้ด สีจากพาเลตของเกม ไม่มีไฟล์ภาพ ไม่ลอกของใคร
+// ความละเอียด 16 พิกเซลต่อเมตร (1 ช่องไร่ = 16×16 px) ขยายแบบ nearest ไม่เกลี่ยสี
+// ดินไร่เหลือง · หญ้าเขียวสดมีกอใบ · ช่องไถสี่เหลี่ยมเข้มมีร่อง · พื้นไร่ทั้งผืนที่ขอบหญ้าโค้งไม่สม่ำเสมอ · ลายไม้กระดาน
 // ทุกฟังก์ชันต้องมี DOM (เรียกจากฉากเท่านั้น)
 import * as THREE from 'three'
+
+/** พิกเซลของลายพื้นต่อเมตร */
+export const GROUND_PX = 16
+
+type RGB = readonly [number, number, number]
+const rgb = (hex: number): RGB => [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255]
+// สีจากพาเลต (art/palette.ts)
+const C = {
+  soil: rgb(0xdab268), soilLight: rgb(0xfcc988), soilDark: rgb(0xbe924e), soilSpeck: rgb(0xb0743e), pebble: rgb(0xb8b4ac),
+  grass: rgb(0x7ab222), grassLight: rgb(0x94c30e), grassDark: rgb(0x5ea317), grassEdge: rgb(0x2d6b0c), flower: rgb(0xfbf4e1), flowerPink: rgb(0xf9b69a), flowerGold: rgb(0xfae836),
+  tilled: rgb(0x813f18), tilledDark: rgb(0x672a16), tilledLight: rgb(0xbd4924), tilledEdge: rgb(0x34110b),
+}
 
 /** ตัวสุ่มคงที่ (ภาพเหมือนเดิมทุกครั้ง) */
 function rng(seed: number): () => number {
@@ -11,108 +24,122 @@ function rng(seed: number): () => number {
     return n / 4294967296
   }
 }
-
-function canvasOf(w: number, h = w): [HTMLCanvasElement, CanvasRenderingContext2D] {
-  const c = document.createElement('canvas')
-  c.width = w
-  c.height = h
-  return [c, c.getContext('2d')!]
+const hash2 = (x: number, y: number) => ((Math.imul(Math.imul(x, 374761393) + Math.imul(y, 668265263), 1274126177) >>> 0) % 65536) / 65536
+/** value noise เรียบ (0…1) */
+function noise(x: number, y: number): number {
+  const xi = Math.floor(x), yi = Math.floor(y)
+  const fx = x - xi, fy = y - yi
+  const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy)
+  const a = hash2(xi, yi), b = hash2(xi + 1, yi), c = hash2(xi, yi + 1), d = hash2(xi + 1, yi + 1)
+  return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy
 }
 
-/** วาดซ้ำที่ขอบให้ปูต่อกันได้ */
-function wrapped(size: number, x: number, y: number, r: number, draw: (x: number, y: number) => void): void {
-  for (const dx of [-size, 0, size]) for (const dy of [-size, 0, size]) if (x + dx > -r && x + dx < size + r && y + dy > -r && y + dy < size + r) draw(x + dx, y + dy)
-}
-
-/** ดินไร่: เหลืองอมน้ำตาล มีรอยพู่กันและเม็ดดิน (ปูซ้ำได้) */
-export function soilCanvas(size = 256): HTMLCanvasElement {
-  const [c, g] = canvasOf(size)
-  const r = rng(11)
-  g.fillStyle = '#d8b068'
-  g.fillRect(0, 0, size, size)
-  for (let i = 0; i < 90; i++) {
-    const x = r() * size, y = r() * size, w = 14 + r() * 30, h = 4 + r() * 7
-    g.fillStyle = ['rgba(196,150,84,0.5)', 'rgba(232,198,128,0.5)', 'rgba(206,164,96,0.55)'][i % 3]
-    wrapped(size, x, y, w, (px, py) => { g.beginPath(); g.ellipse(px, py, w, h, (r() - 0.5) * 0.5, 0, Math.PI * 2); g.fill() })
+/** แผ่นพิกเซล: เขียนทีละจุด (wrap = ปูซ้ำได้) */
+class Pixels {
+  readonly data: Uint8ClampedArray
+  constructor(readonly w: number, readonly h: number, readonly wrap = true) {
+    this.data = new Uint8ClampedArray(w * h * 4)
   }
-  for (let i = 0; i < 160; i++) {
-    const x = r() * size, y = r() * size, s = 1 + r() * 2.2
-    g.fillStyle = i % 4 ? 'rgba(150,104,56,0.55)' : 'rgba(246,222,160,0.7)'
-    wrapped(size, x, y, s, (px, py) => { g.beginPath(); g.arc(px, py, s, 0, Math.PI * 2); g.fill() })
+  set(x: number, y: number, c: RGB): void {
+    if (this.wrap) {
+      x = ((x % this.w) + this.w) % this.w
+      y = ((y % this.h) + this.h) % this.h
+    } else if (x < 0 || y < 0 || x >= this.w || y >= this.h) return
+    const i = (y * this.w + x) * 4
+    this.data[i] = c[0]
+    this.data[i + 1] = c[1]
+    this.data[i + 2] = c[2]
+    this.data[i + 3] = 255
   }
-  return c
+  fill(c: RGB): void {
+    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) this.set(x, y, c)
+  }
+  canvas(): HTMLCanvasElement {
+    const canvas = document.createElement('canvas')
+    canvas.width = this.w
+    canvas.height = this.h
+    const g = canvas.getContext('2d')!
+    const image = g.createImageData(this.w, this.h)
+    image.data.set(this.data)
+    g.putImageData(image, 0, 0)
+    return canvas
+  }
 }
 
-/** หญ้า: เขียวสด มีกอใบวาดเป็นขีดสั้น ๆ และดอกเล็กประปราย (ปูซ้ำได้) */
-export function grassCanvas(size = 256): HTMLCanvasElement {
-  const [c, g] = canvasOf(size)
+/** สีดินที่จุด (x, y) ของลายดิน — ใช้ทั้งลายปูซ้ำและพื้นไร่ทั้งผืน */
+function soilAt(x: number, y: number): RGB {
+  const h = hash2(x, y)
+  const band = noise(x / 9, y / 5)
+  if (h < 0.012) return C.pebble
+  if (h < 0.05) return C.soilSpeck
+  if (h < 0.12) return C.soilLight
+  // ริ้วดินแนวนอนสั้น ๆ
+  if (band > 0.66 && hash2(x >> 2, y) < 0.5) return C.soilDark
+  if (band < 0.3 && hash2(x >> 1, y + 7) < 0.35) return C.soilLight
+  return C.soil
+}
+
+/** วาดกอหญ้า 5 พิกเซลรูปตัว v */
+function tuft(p: Pixels, x: number, y: number, c: RGB): void {
+  p.set(x, y, c); p.set(x - 1, y - 1, c); p.set(x + 1, y - 1, c); p.set(x - 2, y - 2, c); p.set(x + 2, y - 2, c)
+}
+function flower(p: Pixels, x: number, y: number, petal: RGB): void {
+  p.set(x - 1, y, petal); p.set(x + 1, y, petal); p.set(x, y - 1, petal); p.set(x, y + 1, petal); p.set(x, y, C.flowerGold)
+}
+
+/** หญ้าปูซ้ำ 64×64 px (4 ม.): พื้นเขียวสด หย่อมอ่อน/เข้ม กอใบ ดอกเล็ก 3 ดอก */
+function grassPixels(size = 64): Pixels {
+  const p = new Pixels(size, size)
   const r = rng(23)
-  g.fillStyle = '#6fc043'
-  g.fillRect(0, 0, size, size)
-  for (let i = 0; i < 60; i++) {
-    const x = r() * size, y = r() * size, w = 16 + r() * 30
-    g.fillStyle = i % 2 ? 'rgba(98,178,56,0.5)' : 'rgba(134,208,84,0.5)'
-    wrapped(size, x, y, w, (px, py) => { g.beginPath(); g.ellipse(px, py, w, w * 0.6, 0, 0, Math.PI * 2); g.fill() })
-  }
-  g.lineCap = 'round'
-  for (let i = 0; i < 150; i++) {
-    const x = r() * size, y = r() * size
-    g.strokeStyle = i % 3 ? 'rgba(70,150,44,0.75)' : 'rgba(176,228,110,0.8)'
-    g.lineWidth = 2
-    wrapped(size, x, y, 10, (px, py) => {
-      for (const k of [-1, 0, 1]) { g.beginPath(); g.moveTo(px + k * 3, py); g.lineTo(px + k * 6, py - 7 - (k ? 0 : 3)); g.stroke() }
-    })
-  }
-  for (let i = 0; i < 9; i++) {
-    const x = r() * size, y = r() * size
-    wrapped(size, x, y, 5, (px, py) => {
-      g.fillStyle = i % 2 ? '#fff6d8' : '#ffd9e6'
-      for (let p = 0; p < 5; p++) { g.beginPath(); g.arc(px + Math.cos(p * 1.257) * 2.6, py + Math.sin(p * 1.257) * 2.6, 1.9, 0, Math.PI * 2); g.fill() }
-      g.fillStyle = '#f5b83a'
-      g.beginPath(); g.arc(px, py, 1.6, 0, Math.PI * 2); g.fill()
-    })
-  }
-  return c
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      // noise แบบปูซ้ำ: ผสมสองคาบ
+      const n = (Math.sin((x / size) * Math.PI * 2 * 2 + Math.sin((y / size) * Math.PI * 2) * 1.3) + Math.sin((y / size) * Math.PI * 2 * 3 + Math.cos((x / size) * Math.PI * 2) * 1.7)) / 4 + 0.5
+      const h = hash2(x, y)
+      p.set(x, y, n > 0.74 && (x + y) % 2 === 0 ? C.grassLight : n < 0.24 && (x + y) % 2 === 0 ? C.grassDark : h < 0.03 ? C.grassLight : C.grass)
+    }
+  for (let i = 0; i < 26; i++) tuft(p, Math.floor(r() * size), Math.floor(r() * size), i % 3 ? C.grassDark : C.grassLight)
+  for (let i = 0; i < 3; i++) flower(p, Math.floor(r() * size), Math.floor(r() * size), i % 2 ? C.flower : C.flowerPink)
+  return p
 }
+
+function soilPixels(size = 64): Pixels {
+  const p = new Pixels(size, size)
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) p.set(x, y, soilAt(x, y))
+  return p
+}
+
+export const soilCanvas = (): HTMLCanvasElement => soilPixels().canvas()
+export const grassCanvas = (): HTMLCanvasElement => grassPixels().canvas()
 
 function textureOf(canvas: HTMLCanvasElement, repeat = true): THREE.CanvasTexture {
   const t = new THREE.CanvasTexture(canvas)
   t.colorSpace = THREE.SRGBColorSpace
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping
-  t.anisotropy = 4
+  t.magFilter = THREE.NearestFilter
+  t.minFilter = THREE.NearestFilter
+  t.generateMipmaps = false
   return t
 }
 
-/** ลายหญ้าวาดมือ (ปูซ้ำ) */
+/** ลายหญ้าพิกเซล (ปูซ้ำ; 1 รอบ = 4 ม. → repeat = ความยาวเป็นเมตร / 4) */
 export const paintedGrass = (): THREE.CanvasTexture => textureOf(grassCanvas())
-/** ลายดินไร่วาดมือ (ปูซ้ำ) */
+/** ลายดินไร่พิกเซล (ปูซ้ำ; 1 รอบ = 4 ม.) */
 export const paintedSoil = (): THREE.CanvasTexture => textureOf(soilCanvas())
 
-/** ช่องที่ไถแล้ว: สี่เหลี่ยมมุมมนสีเข้มกว่าพื้น ขอบนุ่ม มีร่องไถ 4 แนว (ช่องรดน้ำแล้วใช้ภาพเดียวกันย้อมสีเข้มขึ้น) */
-export function tilledTexture(size = 128): THREE.CanvasTexture {
-  const [c, g] = canvasOf(size)
-  const pad = size * 0.06
-  const body = (inset: number, color: string) => {
-    g.fillStyle = color
-    g.beginPath()
-    g.roundRect(pad + inset, pad + inset, size - 2 * (pad + inset), size - 2 * (pad + inset), size * 0.14)
-    g.fill()
-  }
-  g.filter = `blur(${size * 0.02}px)`
-  body(0, '#8a5a30')
-  g.filter = 'none'
-  body(size * 0.035, '#a8713c')
-  g.lineCap = 'round'
-  for (let i = 0; i < 4; i++) {
-    const y = pad + size * 0.16 + (i * (size - 2 * pad - size * 0.3)) / 3
-    g.strokeStyle = '#7d4f2a'
-    g.lineWidth = size * 0.055
-    g.beginPath(); g.moveTo(pad + size * 0.12, y); g.lineTo(size - pad - size * 0.12, y); g.stroke()
-    g.strokeStyle = 'rgba(214,160,98,0.75)'
-    g.lineWidth = size * 0.022
-    g.beginPath(); g.moveTo(pad + size * 0.14, y + size * 0.05); g.lineTo(size - pad - size * 0.14, y + size * 0.05); g.stroke()
-  }
-  return textureOf(c, false)
+/** ช่องที่ไถแล้ว 16×16 px: สี่เหลี่ยมเข้มมุมตัด ขอบเข้ม 1 พิกเซล มีร่องไถ 3 แนว (ช่องรดน้ำแล้วใช้ภาพเดียวกันย้อมสีเข้มขึ้น) */
+export function tilledTexture(size = 16): THREE.CanvasTexture {
+  const p = new Pixels(size, size, false)
+  const last = size - 1
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const corner = (x === 0 || x === last) && (y === 0 || y === last)
+      if (corner) continue
+      const edge = x === 0 || y === 0 || x === last || y === last || ((x === 1 || x === last - 1) && (y === 1 || y === last - 1))
+      const ridge = y % 4
+      p.set(x, y, edge ? C.tilledEdge : ridge === 2 ? (hash2(x, y) < 0.8 ? C.tilledLight : C.tilled) : ridge === 3 ? C.tilledDark : hash2(x + 3, y) < 0.1 ? C.tilledDark : C.tilled)
+    }
+  return textureOf(p.canvas(), false)
 }
 
 export interface PlotRect {
@@ -123,79 +150,59 @@ export interface PlotRect {
 }
 
 /**
- * พื้นไร่ทั้งผืนเป็นภาพเดียว: ดินเหลืองเต็มแปลง ขอบแปลงเป็นหญ้าแนวโค้งไม่สม่ำเสมอ มีหย่อมหญ้าและหย่อมดินแทรก
+ * พื้นไร่ทั้งผืนเป็นภาพพิกเซลเดียว: ดินเหลืองเต็มแปลง ขอบแปลงเป็นหญ้าแนวโค้งไม่สม่ำเสมอ (ขอบเข้ม 1 พิกเซล) มีหย่อมหญ้าแทรก
  * คืน texture + ฟังก์ชันแปลงตำแหน่งโลกเป็น uv
  */
-export function farmGroundTexture(bounds: PlotRect, plots: readonly PlotRect[], pxPerMetre = 30): { texture: THREE.CanvasTexture; uv(x: number, z: number): [number, number] } {
+export function farmGroundTexture(bounds: PlotRect, plots: readonly PlotRect[], pxPerMetre = GROUND_PX): { texture: THREE.CanvasTexture; uv(x: number, z: number): [number, number] } {
   const W = bounds.maxX - bounds.minX
   const H = bounds.maxZ - bounds.minZ
-  const [c, g] = canvasOf(Math.round(W * pxPerMetre), Math.round(H * pxPerMetre))
-  const r = rng(47)
-  const soil = g.createPattern(soilCanvas(), 'repeat')!
-  const grass = g.createPattern(grassCanvas(), 'repeat')!
-  const X = (x: number) => (x - bounds.minX) * pxPerMetre
-  const Z = (z: number) => (z - bounds.minZ) * pxPerMetre
-  g.fillStyle = grass
-  g.fillRect(0, 0, c.width, c.height)
-  for (const p of plots) {
-    g.save()
-    g.beginPath()
-    g.rect(X(p.minX), Z(p.minZ), (p.maxX - p.minX) * pxPerMetre, (p.maxZ - p.minZ) * pxPerMetre)
-    g.clip()
-    g.fillStyle = soil
-    g.fillRect(X(p.minX), Z(p.minZ), (p.maxX - p.minX) * pxPerMetre, (p.maxZ - p.minZ) * pxPerMetre)
-    // ขอบหญ้าโค้ง: วงหญ้าขนาดไม่เท่ากันเรียงตามขอบแปลง
-    const blob = (x: number, z: number, radius: number) => {
-      g.fillStyle = 'rgba(86,160,50,0.9)'
-      g.beginPath(); g.arc(X(x), Z(z) + 2, radius * pxPerMetre + 2.5, 0, Math.PI * 2); g.fill()
-      g.fillStyle = grass
-      g.beginPath(); g.arc(X(x), Z(z), radius * pxPerMetre, 0, Math.PI * 2); g.fill()
+  const w = Math.round(W * pxPerMetre)
+  const h = Math.round(H * pxPerMetre)
+  const p = new Pixels(w, h, false)
+  const grass = grassPixels()
+  const isSoil = new Uint8Array(w * h)
+  for (let py = 0; py < h; py++)
+    for (let px = 0; px < w; px++) {
+      const x = bounds.minX + (px + 0.5) / pxPerMetre
+      const z = bounds.minZ + (py + 0.5) / pxPerMetre
+      let inside = -1
+      for (const plot of plots) if (x >= plot.minX && x <= plot.maxX && z >= plot.minZ && z <= plot.maxZ) inside = Math.min(x - plot.minX, plot.maxX - x, z - plot.minZ, plot.maxZ - z)
+      // ขอบหญ้ากว้าง 0.25–0.85 ม. โค้งตาม noise · หย่อมหญ้าเล็กแทรกกลางแปลง
+      const soil = inside > 0.25 + noise(x * 0.9, z * 0.9) * 0.6 && !(noise(x * 0.55 + 40, z * 0.55 + 9) > 0.8 && noise(x * 2.1, z * 2.1) > 0.35)
+      if (soil) isSoil[py * w + px] = 1
+      const i = (((py % grass.h) * grass.w + (px % grass.w)) * 4)
+      p.set(px, py, soil ? soilAt(px, py) : [grass.data[i], grass.data[i + 1], grass.data[i + 2]])
     }
-    for (let x = p.minX; x <= p.maxX; x += 0.55) {
-      blob(x + r() * 0.3, p.minZ - 0.1, 0.45 + r() * 0.55)
-      blob(x + r() * 0.3, p.maxZ + 0.1, 0.45 + r() * 0.55)
+  // ขอบเข้มของหญ้าตรงที่ติดดิน (เงาใต้หญ้า 2 พิกเซลทางล่าง 1 พิกเซลด้านข้าง)
+  for (let py = 0; py < h; py++)
+    for (let px = 0; px < w; px++) {
+      if (isSoil[py * w + px]) continue
+      const at = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && isSoil[y * w + x] === 1
+      if (at(px, py + 1) || at(px - 1, py) || at(px + 1, py) || at(px, py - 1)) p.set(px, py, C.grassEdge)
+      else if (at(px, py + 2)) p.set(px, py, C.grassDark)
     }
-    for (let z = p.minZ; z <= p.maxZ; z += 0.55) {
-      blob(p.minX - 0.1, z + r() * 0.3, 0.45 + r() * 0.55)
-      blob(p.maxX + 0.1, z + r() * 0.3, 0.45 + r() * 0.55)
-    }
-    // หย่อมหญ้าเล็กแทรกในดิน และรอยดินเข้ม
-    const area = (p.maxX - p.minX) * (p.maxZ - p.minZ)
-    for (let i = 0; i < area / 9; i++) blob(p.minX + r() * (p.maxX - p.minX), p.minZ + r() * (p.maxZ - p.minZ), 0.14 + r() * 0.22)
-    for (let i = 0; i < area / 5; i++) {
-      g.fillStyle = 'rgba(176,128,70,0.35)'
-      g.beginPath(); g.ellipse(X(p.minX + r() * (p.maxX - p.minX)), Z(p.minZ + r() * (p.maxZ - p.minZ)), (0.3 + r() * 0.5) * pxPerMetre, (0.12 + r() * 0.2) * pxPerMetre, 0, 0, Math.PI * 2); g.fill()
-    }
-    g.restore()
-  }
-  return { texture: textureOf(c, false), uv: (x, z) => [(x - bounds.minX) / W, 1 - (z - bounds.minZ) / H] }
+  return { texture: textureOf(p.canvas(), false), uv: (x, z) => [(x - bounds.minX) / W, 1 - (z - bounds.minZ) / H] }
 }
 
-/** ลายไม้กระดาน (ปูซ้ำ): แผ่นกระดานแนวนอน มีเสี้ยนและตาไม้ — ใช้กับผนัง/พื้นบ้าน */
-export function plankTexture(base = '#c98a4c', size = 256): THREE.CanvasTexture {
-  const [c, g] = canvasOf(size)
-  const r = rng(71)
-  g.fillStyle = base
-  g.fillRect(0, 0, size, size)
+/** ลายไม้กระดานพิกเซล 32×32 px (ปูซ้ำ): กระดานแนวนอน 4 แผ่น มีรอยต่อ เสี้ยน และตาไม้ — ย้อมสีด้วยสีวัสดุ ใช้กับผนัง/พื้นบ้าน */
+export function plankTexture(base = '#c98a4c', size = 32): THREE.CanvasTexture {
+  const n = parseInt(base.slice(1), 16)
+  const b = rgb(n)
+  const shade = (k: number): RGB => [Math.min(255, b[0] * k), Math.min(255, b[1] * k), Math.min(255, b[2] * k)]
+  const p = new Pixels(size, size)
   const rows = 4
-  const h = size / rows
+  const hgt = size / rows
   for (let row = 0; row < rows; row++) {
-    g.fillStyle = `rgba(${row % 2 ? '255,236,200' : '120,70,30'},0.10)`
-    g.fillRect(0, row * h, size, h)
-    g.strokeStyle = 'rgba(90,52,24,0.75)'
-    g.lineWidth = 3
-    g.beginPath(); g.moveTo(0, row * h + 1.5); g.lineTo(size, row * h + 1.5); g.stroke()
-    const joint = ((row * 0.37 + 0.2) % 1) * size
-    g.beginPath(); g.moveTo(joint, row * h); g.lineTo(joint, (row + 1) * h); g.stroke()
-    g.lineWidth = 1.2
-    for (let i = 0; i < 5; i++) {
-      const y = row * h + 8 + r() * (h - 16)
-      g.strokeStyle = i % 2 ? 'rgba(110,64,28,0.35)' : 'rgba(255,230,190,0.3)'
-      g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(size * 0.3, y + (r() - 0.5) * 8, size * 0.6, y + (r() - 0.5) * 8, size, y); g.stroke()
-    }
-    g.strokeStyle = 'rgba(96,54,24,0.55)'
-    const kx = r() * size, ky = row * h + h * (0.3 + r() * 0.4)
-    g.beginPath(); g.ellipse(kx, ky, 7, 4, 0, 0, Math.PI * 2); g.stroke()
+    const joint = Math.floor(((row * 0.37 + 0.2) % 1) * size)
+    for (let y = 0; y < hgt; y++)
+      for (let x = 0; x < size; x++) {
+        const gy = row * hgt + y
+        const grain = hash2(x >> 2, gy * 3 + row) < 0.16
+        p.set(x, gy, y === 0 || x === joint ? shade(0.62) : y === 1 ? shade(1.12) : y === hgt - 1 ? shade(0.86) : grain ? shade(0.9) : row % 2 ? shade(1.04) : b)
+      }
+    const kx = Math.floor(hash2(row, 5) * (size - 4)) + 2
+    const ky = row * hgt + 4
+    p.set(kx, ky, shade(0.7)); p.set(kx + 1, ky, shade(0.7)); p.set(kx - 1, ky, shade(0.86)); p.set(kx + 2, ky, shade(0.86))
   }
-  return textureOf(c)
+  return textureOf(p.canvas())
 }

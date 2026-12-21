@@ -10,6 +10,7 @@ import { buildFieldLand } from '../../art/farm/field'
 import { WATER_STYLE, shoreMask, waterMaterial } from '../../art/water'
 import { FARM_PLOTS, plotBounds } from '../../art/farm/layout'
 import { paintedGrass } from '../../art/paint'
+import { stoneBanks } from '../../art/farm/banks'
 
 // ลานไร่ 36×28 ช่อง (HARVEST_PLAN 6.1): ของประดับของฉากต้นฉบับที่ตกในลานถูกเคลียร์ออก (กอหญ้า ดอกหญ้า ใบกล้วยห้อย มะม่วงข้างคอก กอใบเตี้ย)
 // คอกริมสวนย้ายขึ้นไปทางเหนือ บ่อปลาและท่าตกปลาอยู่ที่เดิม
@@ -49,7 +50,8 @@ addStatic(8635979, 21, -0.56, 1, 9, 1, 28);
 const river = part(scene, 4110536, 0, -0.38, 0, 230, 0.1, 230);
 // แผ่นดินของสวนกลาง: สนามหญ้า 2 ผืนของฉากต้นฉบับ + แปลงยกร่อง 4 ผืน (ใช้คำนวณฟองตามตลิ่ง)
 const farmLand = [[-17, -12, 2.3, 14], [2.3, -12, 5, -3.4], ...FARM_PLOTS.map((p) => { const b = plotBounds(p); return [b.minX, b.minZ, b.maxX, b.maxZ]; })];
-const riverWater = waterMaterial(WATER_STYLE.canal, shoreMask((x, z) => farmLand.some(([x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1), [-70, -50, 40, 50], 640));
+const riverWater = waterMaterial(WATER_STYLE.pixelCanal, shoreMask((x, z) => farmLand.some(([x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1), [-70, -50, 40, 50], 640));
+scene.add(stoneBanks(farmLand));
 const riverTime = riverWater.uTime;
 river.material = riverWater.material;
 for (let g = 0; g < 75; g++)

@@ -82,7 +82,7 @@ async function cutInPage({ sheet, expressions, output, white }) {
           (x > 0 && background[p - 1]) || (x < cellW - 1 && background[p + 1]) || (y > 0 && background[p - cellW]) || (y < cellH - 1 && background[p + cellW])
         if (touches) {
           const darkest = Math.min(px[i], px[i + 1], px[i + 2])
-          if (darkest > white.softFrom) px[i + 3] = Math.round((255 * (255 - darkest)) / (255 - white.softFrom))
+          if (darkest > white.softFrom) px[i + 3] = 0
         }
         if (px[i + 3] > 40) {
           if (x < minX) minX = x
@@ -128,7 +128,7 @@ async function cutInPage({ sheet, expressions, output, white }) {
   for (const [index, cell] of cells.entries()) {
     const out = new OffscreenCanvas(output.size, output.size)
     const octx = out.getContext('2d')
-    octx.imageSmoothingQuality = 'high'
+    octx.imageSmoothingEnabled = false // ภาพต้นแบบเป็นพิกเซล (2d/portraits): ห้ามเกลี่ยสี
     // วางให้ยอดหัวอยู่ที่ headTop และกึ่งกลางหัวอยู่กลางภาพ
     octx.drawImage(cell.canvas, output.size / 2 - cell.headX * scale, output.headTop - cell.box.minY * scale, cell.canvas.width * scale, cell.canvas.height * scale)
     let quality = 0.86

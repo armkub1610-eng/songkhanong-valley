@@ -23,9 +23,9 @@ export function startSpriteReview(): void {
     const spec = SHEET_SPECS[id]
     if (!spec) continue
     const { canvas, meta } = bakeSheet(spec)
-    canvas.style.cssText = `zoom:${q.get('zoom') ?? 0.5};flex:none`
+    canvas.style.cssText = `zoom:${q.get('zoom') ?? 2};flex:none;image-rendering:pixelated`
     page.append(canvas)
-    sheets.push({ id, dataUrl: canvas.toDataURL('image/webp', 0.92), meta })
+    sheets.push({ id, dataUrl: canvas.toDataURL('image/webp', 1), meta })
   }
   window.__sprites = { sheets }
   document.documentElement.dataset.ready = '1'
