@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { paletteLut, pixelGrid } from '../../src/engine/pixelView'
-import { ViewCamera } from '../../src/engine/viewCamera'
+import * as THREE from 'three'
+import { createFollowCamera } from '../../src/camera/followCamera'
+import { LOOK_V3 } from '../../src/data/look'
+import type { Physics } from '../../src/physics/physics'
 import { cellOfClip, directionOf, type SpriteMeta } from '../../src/render/actor'
 import { cleanFarm, cleanName, readProfile } from '../../src/sim/profile'
 import { createNewGame } from '../../src/sim/state'
@@ -51,11 +54,35 @@ describe('ภาพพิกเซล', () => {
     expect([...lut.slice(12, 15)]).toEqual([255, 0, 0])
     expect([...lut.slice(-4, -1)]).toEqual([255, 255, 255])
   })
-  it('กล้องออร์โธ: ของไกลใกล้ขนาดเท่ากัน', () => {
-    const c = new ViewCamera(45, 2, 0.1, 100)
-    c.setSpan(10)
-    const at = (z: number) => c.position.clone().set(5, 0, z).applyMatrix4(c.projectionMatrix).x
-    expect(at(-5)).toBeCloseTo(0.5)
-    expect(at(-50)).toBeCloseTo(0.5)
+  it('ลดความอิ่มสีโดยความสว่างเท่าเดิม', () => {
+    const [r, g, b] = paletteLut([0xff0000], 2, 0.5)
+    expect(r - g).toBeCloseTo(128, -1)
+    expect(r * 0.299 + g * 0.587 + b * 0.114).toBeCloseTo(76, -1)
+  })
+})
+describe('กล้องตามด่านตรวจ LOOK_GATE ข้อ 1', () => {
+  const L = LOOK_V3.camera
+  it.each([['ฟาร์ม', L.outdoor, L.lead], ['ในบ้าน', L.indoor, 0]] as const)('%s: ก้ม 40–48° FOV 25–32° ผู้เล่น 15–18%% ของจอ', (_n, levels, lead) => {
+    for (const i of [0, 1] as const) {
+      const c = new THREE.PerspectiveCamera(48, 844 / 390, 0.08, 150)
+      const f = createFollowCamera(c, () => 260)
+      const b = { x0: -50, x1: 50, z0: -50, z1: 50 }
+      f.setLock({ levels, bounds: [b, b], start: i, lead })
+      f.update(0.016, new THREE.Vector3(), {} as Physics)
+      c.updateMatrixWorld()
+      const down = -c.getWorldDirection(new THREE.Vector3()).y
+      const deg = THREE.MathUtils.radToDeg(Math.asin(down))
+      expect(deg).toBeGreaterThanOrEqual(40)
+      expect(deg).toBeLessThanOrEqual(48)
+      expect(c.fov).toBeGreaterThanOrEqual(25)
+      expect(c.fov).toBeLessThanOrEqual(32)
+      // แผ่นภาพผู้เล่นขนานจอ สูง 51 px ที่ 22 px/ม.
+      const feet = new THREE.Vector3().applyMatrix4(c.matrixWorldInverse)
+      const head = feet.clone().setY(feet.y + 51 / 22)
+      const [y0, y1] = [feet, head].map((v) => v.applyMatrix4(c.projectionMatrix).y)
+      expect((y1 - y0) / 2).toBeGreaterThanOrEqual(0.15)
+      expect((y1 - y0) / 2).toBeLessThanOrEqual(0.18)
+      if (lead) expect((y0 + y1) / 2).toBeLessThan(0)
+    }
   })
 })

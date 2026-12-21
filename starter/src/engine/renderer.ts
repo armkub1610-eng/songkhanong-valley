@@ -2,13 +2,12 @@ import * as THREE from 'three'
 import { LOOK_V3 } from '../data/look'
 import { VISUAL, type Quality } from '../data/visual'
 import { createPixelView, pixelGrid, type PixelView } from './pixelView'
-import { ViewCamera } from './viewCamera'
 
 export interface Engine {
   renderer: THREE.WebGLRenderer
   scene: THREE.Scene
-  camera: ViewCamera
-  /** โหมดพิกเซล 2D (โซนหน้าตาใหม่) */
+  camera: THREE.PerspectiveCamera
+  /** โหมดพิกเซล 2D (โซนหน้าตาใหม่) — ไม่มีเงานุ่มแบบ 3D (LOOK_GATE ข้อ 0) */
   setPixel(on: boolean): void
   render(): void
   /** ขนาดภาพที่วาดจริง และจำนวนพิกเซลจอต่อ 1 เม็ด (1 = ไม่ใช่โหมดพิกเซล) */
@@ -29,7 +28,7 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
   scene.background = new THREE.Color(VISUAL.colors.sky)
   scene.fog = new THREE.Fog(VISUAL.fog.color, VISUAL.fog.near, VISUAL.fog.far)
   const c = VISUAL.camera
-  const camera = new ViewCamera(c.fov, 1, c.near, c.far)
+  const camera = new THREE.PerspectiveCamera(c.fov, 1, c.near, c.far)
   const listeners: (() => void)[] = []
   let pixel = false
   let view: PixelView | null = null
@@ -46,7 +45,7 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
     setPixel(on) {
       if (pixel === on) return
       pixel = on
-      engine.resize()
+      engine.setQuality(engine.quality)
     },
     render() {
       renderer.info.reset()
@@ -56,8 +55,9 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
     setQuality(q) {
       engine.quality = q
       const spec = VISUAL.quality[q]
-      if (renderer.shadowMap.enabled !== spec.shadows) {
-        renderer.shadowMap.enabled = spec.shadows
+      const shadows = spec.shadows && !pixel
+      if (renderer.shadowMap.enabled !== shadows) {
+        renderer.shadowMap.enabled = shadows
         renderer.shadowMap.needsUpdate = true
         scene.traverse((o) => {
           const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined

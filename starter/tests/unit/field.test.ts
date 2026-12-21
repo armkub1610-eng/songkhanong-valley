@@ -51,8 +51,11 @@ describe('ไร่ตาราง 36×28', () => {
     expect(s.clear).toBeGreaterThanOrEqual(36)
     expect(s.tilled + s.wet + s.planted).toBe(0)
     const wildCells = 884 - 36
-    // สัดส่วนใกล้เคียงค่าที่ตั้งไว้ (±5 จุด)
-    for (const [kind, p] of Object.entries(FIELD.debris)) expect(Math.abs((s.debris[kind] ?? 0) / wildCells - p), kind).toBeLessThan(0.05)
+    // สัดส่วนใกล้เคียงค่าที่ตั้งไว้ (±3 จุด)
+    for (const [kind, p] of Object.entries(FIELD.debris)) expect(Math.abs((s.debris[kind] ?? 0) / wildCells - p), kind).toBeLessThan(0.03)
+    expect(Object.values(s.debris).reduce((a, b) => a + b, 0) / wildCells).toBeLessThan(0.25)
+    // ไม่มีเศษซากสองชิ้นในช่องติดกัน
+    for (let r = 0; r < FIELD.rows; r++) for (let c = 1; c < FIELD.cols; c++) expect(!!initialDebris(SEED, c, r) && !!initialDebris(SEED, c - 1, r)).toBe(false)
     expect(Object.keys(s.debris).sort()).toEqual(['boulder', 'stone', 'stump', 'twig', 'weed'])
     expect(field.filter((p) => p.debris === 'stump').every((p) => p.debrisHp === FIELD.hits.stump)).toBe(true)
   })

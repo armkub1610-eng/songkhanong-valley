@@ -23,9 +23,14 @@ function oklab(r: number, g: number, b: number): [number, number, number] {
   return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s]
 }
 /** ตารางสี size³ (RGBA) → สีในพาเลตที่ใกล้ที่สุด ทำครั้งเดียวตอนเปิด */
-export function paletteLut(palette: readonly number[], size: number): Uint8Array<ArrayBuffer> {
+export function paletteLut(palette: readonly number[], size: number, saturation = 1): Uint8Array<ArrayBuffer> {
   const colors = palette.map((c) => [c >> 16, (c >> 8) & 255, c & 255])
   const labs = colors.map(([r, g, b]) => oklab(r / 255, g / 255, b / 255))
+  // เลือกสีจากพาเลตเดิม แล้วแสดงด้วยรุ่นที่หม่นลง
+  const shown = colors.map(([r, g, b]) => {
+    const grey = r * 0.299 + g * 0.587 + b * 0.114
+    return [r, g, b].map((v) => Math.round(grey + (v - grey) * saturation))
+  })
   const out = new Uint8Array(size ** 3 * 4)
   let i = 0
   for (let b = 0; b < size; b++)
@@ -42,7 +47,7 @@ export function paletteLut(palette: readonly number[], size: number): Uint8Array
             at = k
           }
         }
-        out.set(colors[at], i)
+        out.set(shown[at], i)
         out[i + 3] = 255
       }
   return out
@@ -61,7 +66,7 @@ export function createPixelView(renderer: THREE.WebGLRenderer): PixelView {
     depthTexture: new THREE.DepthTexture(1, 1),
   })
   const N = 32
-  const lut = new THREE.Data3DTexture(paletteLut(PIXEL_PALETTE, N), N, N, N)
+  const lut = new THREE.Data3DTexture(paletteLut(PIXEL_PALETTE, N, P.saturation), N, N, N)
   lut.needsUpdate = true
   const material = new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3,
@@ -72,7 +77,9 @@ export function createPixelView(renderer: THREE.WebGLRenderer): PixelView {
       tColor: { value: target.texture },
       tDepth: { value: target.depthTexture },
       tLut: { value: lut },
-      uStep: { value: 1 },
+      uNear: { value: 1 },
+      uFar: { value: 2 },
+      uStep: { value: P.edge },
       uInk: { value: P.ink },
       uDither: { value: P.dither },
     },
@@ -81,9 +88,11 @@ export function createPixelView(renderer: THREE.WebGLRenderer): PixelView {
       precision highp sampler3D;
       uniform sampler2D tColor, tDepth;
       uniform sampler3D tLut;
-      uniform float uStep, uInk, uDither;
+      uniform float uNear, uFar, uStep, uInk, uDither;
       out vec4 result;
       const float BAYER[16] = float[16](0., 8., 2., 10., 12., 4., 14., 6., 3., 11., 1., 9., 15., 7., 13., 5.);
+      // ความลึกเป็นเมตรจากกล้อง
+      float metres(float z) { return uNear * uFar / (uFar - z * (uFar - uNear)); }
       void main() {
         ivec2 p = ivec2(gl_FragCoord.xy), top = textureSize(tDepth, 0) - 1;
         vec3 c = clamp(texelFetch(tColor, p, 0).rgb, 0.0, 1.0);
@@ -93,7 +102,7 @@ export function createPixelView(renderer: THREE.WebGLRenderer): PixelView {
         far = max(far, texelFetch(tDepth, clamp(p - ivec2(1, 0), ivec2(0), top), 0).r);
         far = max(far, texelFetch(tDepth, clamp(p + ivec2(0, 1), ivec2(0), top), 0).r);
         far = max(far, texelFetch(tDepth, clamp(p - ivec2(0, 1), ivec2(0), top), 0).r);
-        if (far - d > uStep) c *= uInk;
+        if (metres(far) - metres(d) > uStep) c *= uInk;
         if (d < 1.0) c += (BAYER[(p.y & 3) * 4 + (p.x & 3)] / 15.0 - 0.5) * uDither;
         result = texelFetch(tLut, ivec3(clamp(c, 0.0, 1.0) * ${(N - 1).toFixed(1)} + 0.5), 0);
       }`,
@@ -104,8 +113,8 @@ export function createPixelView(renderer: THREE.WebGLRenderer): PixelView {
   return {
     resize: (w, h) => target.setSize(w, h),
     render(scene, camera) {
-      // ออร์โธ: ความลึกเป็นเส้นตรง จึงเทียบเป็นเมตรได้ตรง ๆ
-      material.uniforms.uStep.value = P.edge / (camera.far - camera.near)
+      material.uniforms.uNear.value = camera.near
+      material.uniforms.uFar.value = camera.far
       renderer.setRenderTarget(target)
       renderer.render(scene, camera)
       renderer.setRenderTarget(null)

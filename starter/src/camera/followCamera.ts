@@ -2,7 +2,6 @@
 import * as THREE from 'three'
 import { LOOK_V3 } from '../data/look'
 import { VISUAL } from '../data/visual'
-import type { ViewCamera } from '../engine/viewCamera'
 import type { Physics } from '../physics/physics'
 
 const C = VISUAL.camera
@@ -14,12 +13,14 @@ const smoothstep = (x: number, a: number, b: number) => {
 
 /** กล้องล็อกมุมเฉียงจากบน (ART_DIRECTION_V2 ข้อ 1) */
 export interface CameraLock {
-  /** ด้านสั้นของจอกว้างกี่เมตร 2 ระดับ [ใกล้, ไกล] */
+  /** ความสูงของภาพตรงจุดที่มอง (เมตร) 2 ระดับ [ใกล้, ไกล] */
   levels: readonly [number, number]
   /** ขอบเขตของจุดที่มอง ต่อระดับซูม */
   bounds: readonly [Bounds, Bounds]
   /** ระดับซูมตอนเข้า (ในห้องเริ่มที่ไกล = เห็นทั้งห้อง) */
   start?: 0 | 1
+  /** เลื่อนจุดที่มองขึ้นไปทางบนจอ (เมตร) */
+  lead: number
 }
 interface Bounds {
   x0: number
@@ -47,7 +48,7 @@ export interface FollowCamera {
   update(dt: number, target: THREE.Vector3, physics: Physics): void
 }
 
-export function createFollowCamera(camera: ViewCamera, lines: () => number): FollowCamera {
+export function createFollowCamera(camera: THREE.PerspectiveCamera, lines: () => number): FollowCamera {
   const focus = new THREE.Vector3()
   const dir = new THREE.Vector3()
   let smoothZoom: number = C.zoom
@@ -76,7 +77,8 @@ export function createFollowCamera(camera: ViewCamera, lines: () => number): Fol
       lock = next
       fresh = true
       level = next?.start ?? kept
-      camera.setSpan(next ? next.levels[level] : 0)
+      camera.fov = next ? L.fov : C.fov
+      camera.updateProjectionMatrix()
       if (next) {
         cam.yaw = L.yaw
         cam.tilt = 0
@@ -109,7 +111,7 @@ export function createFollowCamera(camera: ViewCamera, lines: () => number): Fol
     update(dt, target, physics) {
       if (lock) {
         const b = lock.bounds[level]
-        aim.set(inside(target.x, b.x0, b.x1), L.focusY, inside(target.z, b.z0, b.z1))
+        aim.set(inside(target.x - Math.sin(L.yaw) * lock.lead, b.x0, b.x1), L.focusY, inside(target.z - Math.cos(L.yaw) * lock.lead, b.z0, b.z1))
         if (fresh) focus.copy(aim)
         else focus.lerp(aim, 1 - Math.exp(-dt * L.follow))
         fresh = false
@@ -117,12 +119,12 @@ export function createFollowCamera(camera: ViewCamera, lines: () => number): Fol
         cam.pitch = L.pitch
         // เปลี่ยนระดับซูมทันที: ค่อย ๆ ซูมแล้วเม็ดพิกเซลไหล
         cam.zoom = smoothZoom = lock.levels[level]
-        cam.distance = L.distance
-        camera.setSpan(smoothZoom)
+        const tall = camera.aspect >= 1 ? smoothZoom : (smoothZoom * L.portrait) / camera.aspect
+        cam.distance = tall / 2 / Math.tan((L.fov * Math.PI) / 360)
         cam.occluded = false
         dir.set(Math.sin(L.yaw) * Math.cos(L.pitch), Math.sin(L.pitch), Math.cos(L.yaw) * Math.cos(L.pitch))
-        // ขยับกล้องทีละ 1 เม็ดพิกเซลพอดี ลายพื้นจึงไม่ระยิบเวลาเดิน
-        const texel = smoothZoom / Math.max(1, lines())
+        // ขยับกล้องทีละ 1 เม็ดพิกเซล (วัดที่จุดที่มอง) ลายพื้นจึงไม่ระยิบเวลาเดิน
+        const texel = tall / Math.max(1, lines())
         right.set(Math.cos(L.yaw), 0, -Math.sin(L.yaw))
         up.crossVectors(dir, right)
         const snap = (axis: THREE.Vector3) => {
@@ -132,7 +134,7 @@ export function createFollowCamera(camera: ViewCamera, lines: () => number): Fol
         at.copy(focus)
         snap(right)
         snap(up)
-        camera.position.copy(at).addScaledVector(dir, L.distance)
+        camera.position.copy(at).addScaledVector(dir, cam.distance)
         camera.lookAt(at)
         return
       }

@@ -89,9 +89,14 @@ export const isCleared = (col: number, row: number): boolean => {
 /** เศษซากของช่องตอนเริ่มเกม (สุ่มแบบ seeded ต่อช่อง: seed เดิมได้ไร่หน้าตาเดิมเสมอ) */
 export function initialDebris(seed: number, col: number, row: number): Debris | null {
   if (isCleared(col, row)) return null
-  const r = createRng(hashSeed('field', seed, col, row)).next()
+  // มีเศษซากเฉพาะช่องที่ได้เลขต่ำสุดเทียบกับ 4 ช่องติดกัน: ได้ 1 ใน 5 ของช่อง และไม่มีสองชิ้นติดกัน
+  const roll = (c: number, r: number) => createRng(hashSeed('debris-at', seed, c, r)).next()
+  const mine = roll(col, row)
+  if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([c, r]) => roll(col + c, row + r) <= mine)) return null
+  const kinds = Object.entries(FIELD.debris) as [Debris, number][]
+  const r = createRng(hashSeed('field', seed, col, row)).next() * kinds.reduce((sum, [, p]) => sum + p, 0)
   let acc = 0
-  for (const [kind, p] of Object.entries(FIELD.debris) as [Debris, number][]) {
+  for (const [kind, p] of kinds) {
     acc += p
     if (r < acc) return kind
   }

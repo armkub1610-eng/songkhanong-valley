@@ -367,7 +367,7 @@ export async function createGame(opts: GameOptions = {}) {
 
   /** ท่าใหม่ของฝั่งกราฟิก: ใช้เมื่อโมเดลประกาศชื่อท่าไว้ใน userData.clips ไม่งั้นใช้ท่าสำรอง */
   const clipOf = (want: string | undefined, fallback: string) => (want && (player.userData.clips as string[] | undefined)?.includes(want) ? want : fallback)
-  const follow = createFollowCamera(camera, () => Math.min(engine.grid.w, engine.grid.h))
+  const follow = createFollowCamera(camera, () => engine.grid.h)
   /** โซนหน้าตาใหม่ใช้กล้องล็อกมุมเฉียง โซนอื่นกล้องเดิม */
   const applyLook = () => {
     engine.setPixel(!!zone.look)
@@ -384,6 +384,7 @@ export async function createGame(opts: GameOptions = {}) {
       // ในห้อง: มองกลางห้องเสมอ จะได้เห็นทั้งห้อง
       bounds: zone.indoor ? [box(R.near), box(0)] : [out, out],
       start: zone.indoor ? 1 : undefined,
+      lead: zone.indoor ? 0 : LOOK_V3.camera.lead,
     })
   }
   applyLook()
@@ -2917,7 +2918,7 @@ export async function createGame(opts: GameOptions = {}) {
       const now = { hour: hour(), season: dateOf(state.clock.dayIndex).season, weather: weatherToday(), indoor: !!zone.indoor }
       air.update(now, time, camera.position, drawn)
       if (follow.locked()) {
-        // ภาพแบน 2D ไม่มีหมอกตามระยะ
+        // ภาพ 2D ไม่มีหมอกตามระยะ
         const fog = scene.fog as THREE.Fog
         fog.near = 900
         fog.far = 1000
