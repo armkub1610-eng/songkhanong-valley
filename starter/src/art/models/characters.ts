@@ -42,6 +42,8 @@ interface Look {
   /** ความสูงโดยรวม (1 = เท่าผู้เล่น) */
   scale: number
   outfit: (rig: CharacterRig, look: Look) => void
+  /** มีเป้สะพายหลัง เลือกขนาดด้วย options.bag (ผู้เล่น) */
+  backpack?: boolean
 }
 
 const ringGeometry = new Map<string, THREE.TorusGeometry>()
@@ -233,7 +235,7 @@ function soilScientist(rig: CharacterRig) {
   boots(rig, 0x5b4636)
 }
 
-/** ผู้เล่นของต้นฉบับ: หมวกสานปีกกว้างผูกโบว์ส้ม เสื้อเขียวน้ำทะเล เข็มขัดกระเป๋าเครื่องมือ (มือเปล่า) */
+/** ผู้เล่นของต้นฉบับ: หมวกสานปีกกว้างผูกโบว์ส้ม เสื้อเขียวน้ำทะเล เข็มขัด (มือเปล่า) — เป้หลังใส่แยกใน make ตามขนาดกระเป๋า */
 function farmer(rig: CharacterRig, look: Look) {
   rig.onHead(0xffc245, 0, 1.83, 0, 1.48, 0.11, 1.42, POST)
   rig.onHead(0xffbe44, 0, 1.98, 0, 0.94, 0.43, 0.93, BALL_MID)
@@ -246,16 +248,83 @@ function farmer(rig: CharacterRig, look: Look) {
     rig.body(0x389d96, side * 0.329, 0.894, 0, 0.223, 0.086, 0.26, POST) // ขลิบแขนเสื้อ
   }
   rig.body(0x99502d, 0, 0.62, 0, 0.64, 0.1, 0.51, POST) // เข็มขัด
-  rig.body(0xba6a30, 0.26, 0.57, -0.13, 0.25, 0.24, 0.22) // กระเป๋าเครื่องมือ
-  rig.body(0xa85826, 0.28, 0.59, -0.205, 0.27, 0.26, 0.13)
-  rig.body(0xe08a3c, 0.28, 0.65, -0.281, 0.28, 0.1, 0.044)
-  rig.body(0xf3c792, 0, 0.623, -0.26, 0.11, 0.077, 0.03)
   if (look.hairStyle === 'tied') {
     rig.onHead(0xf76a17, 0, 1.39, -0.51, 0.4, 0.08, 0.34, BALL_LOW) // ที่รัดผม
     for (let i = 0; i < 3; i++) rig.onHead(look.hair, (i - 1) * 0.105, 1.15, -0.55, 0.19, 0.48, 0.24, BALL_MID).rotation.z = (i - 1) * 0.18 // หางม้า
   }
 }
 
+/** ขนาดเป้ตามกระเป๋าที่ซื้อ (ART_DIRECTION_V2 ข้อ 3.7) — ชื่อตรงกับ BAG_SIZES ใน data/items.ts */
+export const BAGS = ['small', 'medium', 'large'] as const
+const PACK = { small: [0.44, 0.4, 0.24], medium: [0.54, 0.5, 0.3], large: [0.62, 0.58, 0.36] } as const
+
+/** เป้สีน้ำตาลสะพายหลัง: สายสองข้างพาดไหล่ ฝามีหัวเข็มขัด ใบใหญ่มีม้วนผ้าห่มผูกด้านบน */
+function backpack(rig: CharacterRig, size: (typeof BAGS)[number]) {
+  const [w, h, d] = PACK[size]
+  const LEATHER = 0xc48248
+  const FLAP = 0xa8683a
+  const STRAP = 0x6b3c20
+  const BRASS = 0xf0c060
+  const top = 1.06
+  const y = top - h / 2
+  const z = -0.24 - d / 2
+  const back = z - d / 2
+  rig.body(LEATHER, 0, y, z, w, h, d)
+  rig.body(FLAP, 0, top - h * 0.2, z - 0.015, w + 0.05, h * 0.46, d + 0.04) // ฝาเป้
+  rig.body(STRAP, 0, top - h * 0.45, back - 0.03, 0.09, h * 0.36, 0.05) // สายรัดฝา
+  rig.body(BRASS, 0, top - h * 0.48, back - 0.055, 0.14, 0.11, 0.04) // หัวเข็มขัด
+  if (size !== 'small') for (const side of [-1, 1]) rig.body(FLAP, side * (w / 2 + 0.05), y - h * 0.16, z, 0.12, h * 0.46, d * 0.7) // กระเป๋าข้าง
+  if (size === 'large') {
+    rig.body(0xc9a96e, 0, top + 0.1, z, w + 0.2, 0.2, 0.22) // ม้วนผ้าห่ม
+    for (const side of [-1, 1]) {
+      rig.body(0xe6d3a8, side * (w / 2 + 0.11), top + 0.1, z, 0.03, 0.12, 0.13)
+      rig.body(STRAP, side * 0.17, top + 0.1, z, 0.07, 0.23, 0.25)
+    }
+  }
+  for (const side of [-1, 1]) {
+    rig.body(STRAP, side * 0.19, 0.87, 0.27, 0.1, 0.44, 0.07) // สายด้านหน้า
+    rig.body(STRAP, side * 0.19, 1.1, 0.01, 0.1, 0.07, 0.54) // พาดไหล่
+  }
+}
+
+/** นที หนุ่มเรือ: เสื้อฟ้าแขนพับ ผ้าขนหนูพาดคอ เข็มขัดเชือก กระเป๋าคาดเอว หมวกแก๊ปหันหลัง */
+function boatman(rig: CharacterRig, look: Look) {
+  rig.onHead(0xf4f0e6, 0, 1.79, -0.06, 1.02, 0.46, 0.96, BALL_MID) // หมวกแก๊ปขาว
+  rig.onHead(0x3282cc, 0, 1.66, -0.5, 0.56, 0.07, 0.4, BALL_LOW) // ปีกหมวกหันหลัง
+  rig.onHead(0x3282cc, 0, 1.99, -0.06, 0.14, 0.08, 0.14, BALL_LOW)
+  rig.onHead(look.hair, 0, 1.66, 0.36, 0.5, 0.2, 0.22, BALL_MID) // ผมหน้าม้าโผล่ใต้หมวก
+  rig.body(0xfff7e8, 0, 1.09, 0.0, 0.56, 0.12, 0.48, POST) // ผ้าขนหนูพาดคอ
+  for (const side of [-1, 1]) {
+    rig.body(0xfff7e8, side * 0.15, 0.96, 0.23, 0.13, 0.3, 0.07, BALL_LOW)
+    rig.body(0x2f6fb5, side * 0.15, 0.83, 0.25, 0.13, 0.035, 0.05, BALL_LOW) // แถบปลายผ้า
+  }
+  rig.arms.forEach((arm) => part(arm, 0xfff7e8, 0, -0.25, 0.01, 0.25, 0.07, 0.28, POST)) // แขนเสื้อพับ
+  rig.body(0xd9b77a, 0, 0.62, 0, 0.67, 0.08, 0.52, POST) // เข็มขัดเชือก
+  rig.body(0xe8862a, -0.25, 0.58, 0.14, 0.24, 0.2, 0.2, BALL_MID) // กระเป๋าคาดเอวสีส้ม
+  rig.body(0xffd447, -0.27, 0.6, 0.24, 0.08, 0.06, 0.04, BALL_LOW)
+  rig.legs.forEach((leg) => part(leg, 0xf4f0e6, 0, -0.38, 0, 0.33, 0.07, 0.35, POST)) // ขากางเกงพับ
+}
+
+/** ลุงเข่ง คนเฝ้าประตูน้ำ: ผมและหนวดเทา เสื้อม่อฮ่อม ผ้าขาวม้าแดงพาดบ่าและคาดเอว งอบสะพายหลัง */
+function gatekeeper(rig: CharacterRig, look: Look) {
+  for (const side of [-1, 1]) {
+    rig.onHead(look.hair, side * 0.1, 1.31, 0.39, 0.24, 0.1, 0.1, BALL_LOW).rotation.z = -side * 0.25 // หนวด
+    rig.onHead(look.hair, side * 0.44, 1.42, 0.02, 0.16, 0.3, 0.36, BALL_LOW) // จอนผม
+  }
+  rig.onHead(SKIN, 0, 1.78, 0.1, 0.62, 0.3, 0.56, BALL_MID) // หน้าผากเถิก
+  const sash = rig.body(0xdc3736, 0.08, 0.92, 0.235, 0.15, 0.66, 0.09, BALL_MID) // ผ้าขาวม้าพาดบ่า
+  sash.rotation.z = 0.5
+  const back = rig.body(0xdc3736, 0.08, 0.92, -0.24, 0.15, 0.66, 0.09, BALL_MID)
+  back.rotation.z = -0.5
+  for (const y of [0.78, 0.94, 1.08]) rig.body(0xfff1dc, 0.08 + (y - 0.92) * 0.5, y, 0.275, 0.13, 0.03, 0.03, BALL_LOW).rotation.z = 0.5 // ลายตาราง
+  rig.body(0xdc3736, 0, 0.63, 0, 0.7, 0.13, 0.54, POST) // ผ้าคาดเอว
+  rig.body(0xfff1dc, 0, 0.63, 0, 0.71, 0.03, 0.55, POST)
+  rig.body(0xdc3736, -0.3, 0.5, 0.06, 0.13, 0.26, 0.12, BALL_LOW) // ชายผ้าห้อย
+  rig.body(0xdca142, 0, 0.98, -0.36, 0.86, 0.86, 0.1, POST).rotation.x = Math.PI / 2 - 0.2 // งอบสะพายหลัง
+  rig.body(0xeac65d, 0, 1.0, -0.43, 0.4, 0.4, 0.16, BALL_LOW)
+  for (const y of [0.9, 1.0]) rig.body(0x2c2a5c, 0, y, 0.25, 0.05, 0.05, 0.03, BALL_LOW) // กระดุมผ้า
+  rig.legs.forEach((leg) => part(leg, 0x6f4a2a, 0, -0.5, 0.08, 0.2, 0.05, 0.12, BALL_LOW)) // สายรองเท้าแตะ
+}
 // ---------- ชาวบ้านของเมือง (docs/CAST_AND_TOWN.md หัวข้อ 3) ----------
 // หน้าตาพื้นฐานคงตามเกมแรก: ต้นฉบับกำหนดร่าง สีเสื้อ เนกไท และหมวกจาก "ลำดับชาวบ้าน" (readable/game.mjs 25040–25063)
 //   ร่าง: ลำดับ%3=1 ชายผมสั้น · ลำดับ%5=0 ผู้สูงวัยผมเทามีหนวด · นอกนั้นหญิงผมยาว
@@ -448,8 +517,8 @@ function villagerLook(v: Villager): Look {
   }
 }
 const LOOKS: Record<string, Look> = {
-  playera: { name: 'ผู้เล่นหนึ่ง', hatted: true, hair: 0x45282a, hairStyle: 'tied', shirt: 0x168e90, scale: 1, outfit: farmer },
-  playerb: { name: 'ผู้เล่นสอง', hatted: true, hair: 0x45282a, hairStyle: 'short', shirt: 0x168e90, scale: 1, outfit: farmer },
+  playera: { name: 'ผู้เล่นหนึ่ง', hatted: true, hair: 0x45282a, hairStyle: 'tied', shirt: 0x168e90, scale: 1, outfit: farmer, backpack: true },
+  playerb: { name: 'ผู้เล่นสอง', hatted: true, hair: 0x45282a, hairStyle: 'short', shirt: 0x168e90, scale: 1, outfit: farmer, backpack: true },
   ploy: { name: 'พลอย', longSleeves: true, hair: 0x5b3a2e, hairStyle: 'long', shirt: 0xfaf3e3, scale: 0.96, outfit: librarian },
   ing: { name: 'อิง', hair: 0x2b2330, hairStyle: 'bob', shirt: 0xa9d8f0, scale: 0.94, outfit: nurse },
   rin: { name: 'หมอริน', longSleeves: true, hair: 0x3a2a3c, hairStyle: 'tied', shirt: 0x4b8f9c, trousers: 0x2f3f52, scale: 1.02, outfit: doctor },
@@ -459,21 +528,28 @@ const LOOKS: Record<string, Look> = {
 }
 
 for (const [id, v] of Object.entries(VILLAGERS)) LOOKS[id] = villagerLook(v)
+// ตัวละครหลักของเกมแรกอีก 2 คน (แทนตัวแทนต้นฉบับ ร่างฐาน 3 และ 4)
+LOOKS.natee = { name: 'นที', hair: 0x45282a, hairStyle: 'short', shirt: 0x3282cc, trousers: 0x2f3f6a, scale: 1.0, outfit: boatman }
+LOOKS.kheng = { name: 'ลุงเข่ง', hair: 0xdfdfef, hairStyle: 'short', shirt: 0x423a80, trousers: 0x2c2a5c, scale: 0.93, outfit: gatekeeper }
+
 
 export const names: Record<string, string> = Object.fromEntries(Object.entries(LOOKS).map(([id, l]) => [id, l.name]))
 
 const OUTFITS = ['work'] as const
 
-export function options(_id: string) {
-  return { outfit: [...OUTFITS] }
+export function options(id: string): Record<string, string[]> {
+  return LOOKS[id]?.backpack ? { outfit: [...OUTFITS], bag: [...BAGS] } : { outfit: [...OUTFITS] }
 }
 
 export function make(id: string, options: Record<string, string | number | boolean> = {}): THREE.Group {
   const look = LOOKS[id]
   const outfit = String(options.outfit ?? 'work')
   if (!look || !(OUTFITS as readonly string[]).includes(outfit)) throw new RangeError(`characters/${id} outfit=${outfit}`)
+  const bag = String(options.bag ?? 'small') as (typeof BAGS)[number]
+  if (look.backpack && !BAGS.includes(bag)) throw new RangeError(`characters/${id} bag=${bag}`)
   const rig = buildBase(look)
   look.outfit(rig, look)
+  if (look.backpack) backpack(rig, bag)
   bakeDeep(rig.root)
   const face = FACE_DECAL ? addFace(rig.head, HEAD_PIVOT, look.hair) : undefined
   rig.root.name = `characters/${id}`
@@ -482,7 +558,7 @@ export function make(id: string, options: Record<string, string | number | boole
   const hat = !!look.hatted
   rig.root.userData = {
     id,
-    options: { outfit },
+    options: look.backpack ? { outfit, bag } : { outfit },
     rig,
     face,
     expression: 'normal',

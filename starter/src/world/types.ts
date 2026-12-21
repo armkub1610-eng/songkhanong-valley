@@ -94,6 +94,10 @@ export interface ZoneData {
   /** สะพานไม้ที่ฝั่งเกมเพิ่มเอง (วาดแผ่นไม้ และตัดเขตน้ำใต้สะพานออกแล้วใน water) */
   /** หน้าตาแบบใหม่: กล้องล็อกมุมเฉียง + sprite (data/look) */
   look?: 'v3'
+  /** โซนที่วาดด้วยตัววาด 2D (farm2d/view) — ฉาก 3D สร้างเฉพาะตัวชนกับข้อมูลตำแหน่ง */
+  flat?: boolean
+  /** ตำแหน่งแถวสัตว์ในคอก (ค่าตั้งต้น data/animals PEN) */
+  pen?: { origin: readonly [x: number, z: number]; gap: readonly [x: number, z: number] }
   bridges?: ZoneRect[]
   /** ทางเดินที่เดินเร็วขึ้น สำหรับฉากที่ไม่มี mesh ทางเดินให้อ่าน */
   paths?: ZoneRect[]

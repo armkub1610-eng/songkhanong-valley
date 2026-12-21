@@ -13,6 +13,9 @@ const touch = { hasTouch: true, isMobile: true, deviceScaleFactor: 2 }
 // ตั้ง E2E_SLOW=3 เพื่อคูณเวลารอทั้งหมด 3 เท่า (ไม่ได้ปิดหรือข้ามเทสต์ใด)
 const slow = Math.max(1, Number(process.env.E2E_SLOW ?? 1))
 
+// ใช้เซิร์ฟเวอร์ dev ที่เปิดอยู่แล้วที่พอร์ตอื่น: E2E_URL=http://127.0.0.1:5180
+const url = process.env.E2E_URL ?? 'http://127.0.0.1:5173'
+
 export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 240_000 * slow, // เผื่อเครื่องที่มีงานอื่นใช้ GPU พร้อมกัน
@@ -20,7 +23,7 @@ export default defineConfig({
   workers: 1,
   reporter: [['list']],
   use: {
-    baseURL: 'http://127.0.0.1:5173',
+    baseURL: url,
     channel: 'msedge',
     launchOptions: { args: gl },
   },
@@ -31,7 +34,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'npm run dev',
-    url: 'http://127.0.0.1:5173',
+    url,
     reuseExistingServer: true,
     timeout: 60_000,
   },
