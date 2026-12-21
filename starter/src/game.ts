@@ -50,6 +50,7 @@ import { FACE_BY_HEART, festivalLine, fill, giftLine, romanceLines } from './sim
 import { pickFrom, pickLine } from './sim/dialogue'
 import { cellAt, cellCenter, cellId, cellOf, cellsAround, createField, migratePlotsToField, moatRects, packField } from './sim/field'
 import { friendPrices, giftLevel, giveGift, heartColor, isBirthday, talkBonus } from './sim/friendship'
+import { pairKeyOffers, spouseLine } from './sim/family'
 import { seedLuck } from './sim/lotus'
 import { needHint, plotNeed, sowPlot, useToolOnPlot } from './sim/farm'
 import {
@@ -740,6 +741,7 @@ export async function createGame(opts: GameOptions = {}) {
           face = FACE_BY_HEART[heartColor(state.hearts[def.id] ?? 0)]
         }
         else if (fest) line = festivalLine(CONTENT, fest.id, def.id) ?? ''
+        else if (state.life.family.spouse === def.id) line = spouseLine(CONTENT, toGameState()) ?? ''
         if (!line && romance) {
           const pick = pickFrom(romanceLines(CONTENT, def.id, dateOf(today).season, heartColor(state.hearts[def.id] ?? 0)), def.id, today, state.weatherSeed, seen.line)
           if (pick) {
@@ -1800,7 +1802,7 @@ export async function createGame(opts: GameOptions = {}) {
       body.append(el('p', { textContent: `เงินของคุณ ${state.money} ฿ · ${shopSign(shop)}`, testid: 'shop-money' }))
       if (shopId === 'smith') body.append(actionRow([{ id: 'shop-smith', label: 'อัปเกรดเครื่องมือ · เครื่องแปรรูป', run: openSmith }]))
       if (shopId === 'carpenter') body.append(actionRow([{ id: 'shop-build', label: 'ต่อเติมบ้านและฟาร์ม', run: openBuild }]))
-      for (const offer of friendPrices(shopOffers(shopId, dateOf(state.clock.dayIndex).season, inv(), state.shipping.shipped, state.ranch, state.home), shopId, state.hearts)) {
+      for (const offer of friendPrices(shopOffers(shopId, dateOf(state.clock.dayIndex).season, inv(), state.shipping.shipped, state.ranch, state.home), shopId, state.hearts).concat(pairKeyOffers(shopId, state.hearts, state.life.family))) {
         const qty = offer.single ? 1 : (shopQty.get(offer.id) ?? 1)
         const total = offer.price * qty
         const give = offer.give

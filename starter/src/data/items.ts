@@ -3,6 +3,7 @@
 import { PRODUCT_PRICE, type Grade, type Product } from './animals'
 import { CROPS } from './crops'
 import { GIFT_WRAP, JEWELRY } from './gifts'
+import { PAIR_KEY } from './story'
 import { FISH, FISH_SIZE, ORES } from './gather'
 import { BURNT, RECIPES } from './home'
 
@@ -78,6 +79,7 @@ export const ITEMS: Record<string, ItemDef> = Object.fromEntries([
   [BASKET.id, { id: BASKET.id, name: BASKET.name, kind: 'basket', color: '#c49a5a' } satisfies ItemDef],
   [GIFT_WRAP.id, { id: GIFT_WRAP.id, name: GIFT_WRAP.name, kind: 'material', color: '#f0a8b8' } satisfies ItemDef],
   [JEWELRY.id, { id: JEWELRY.id, name: JEWELRY.name, kind: 'gift', sell: 1200, color: '#c9a8f0' } satisfies ItemDef],
+  [PAIR_KEY.id, { id: PAIR_KEY.id, name: PAIR_KEY.name, kind: 'material', color: '#e9b84a' } satisfies ItemDef],
   ['wood', { id: 'wood', name: 'ไม้', kind: 'material', color: '#a9825a' } satisfies ItemDef],
 ])
 

@@ -13,6 +13,7 @@ import type { PlotState } from './plot'
 import { hashSeed } from './rng'
 import { createShipping, putInBox } from './shipping'
 import { createGate, type GameState } from './state'
+import { storyFromV2 } from './story'
 
 import { readProfile } from './profile'
 
@@ -195,7 +196,7 @@ export function migrateV2(raw: unknown, savedAt = new Date().toISOString()): Sav
     ranch: createRanch(),
     home: createHome(),
     gather: createGather(),
-    life: createLife(),
+    life: { ...createLife(), story: storyFromV2(old.legacy) },
     plots,
     player: { zone: 'z01-farm', x: num(old.x ?? 0, 'x'), z: num(old.z ?? 6, 'z') },
     hearts,

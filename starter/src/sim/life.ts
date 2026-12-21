@@ -3,8 +3,10 @@ import { ITEMS } from '../data/items'
 import { createDaily, readDaily, type Daily } from './daily'
 import { createFestivalLog, readFestivalLog, type FestivalLog } from './festival'
 import { addToBag, type Inventory, type Stack } from './inventory'
+import { createFamily, readFamily, type Family } from './family'
 import { createLotus, readLotus, type Lotus } from './lotus'
 import { createRomance, readRomance, type Romance } from './romance'
+import { createStory, readStory, type Story } from './story'
 import { createSpring, readSpring, type Spring } from './spring'
 
 export interface Life {
@@ -17,12 +19,14 @@ export interface Life {
   lotus: Lotus
   /** วิทยุ จดหมาย เหตุการณ์สุ่ม */
   daily: Daily
+  story: Story
+  family: Family
 }
-export const createLife = (): Life => ({ romance: createRomance(), spring: createSpring(), festival: createFestivalLog(), porch: [], lotus: createLotus(), daily: createDaily() })
+export const createLife = (): Life => ({ romance: createRomance(), spring: createSpring(), festival: createFestivalLog(), porch: [], lotus: createLotus(), daily: createDaily(), story: createStory(), family: createFamily() })
 export function readLife(raw: unknown): Life {
   const r = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>
   const porch = (Array.isArray(r.porch) ? r.porch : []).filter((s): s is Stack => !!s && typeof s === 'object' && !!ITEMS[(s as Stack).id] && Number.isInteger((s as Stack).count) && (s as Stack).count > 0)
-  return { romance: readRomance(r.romance), spring: readSpring(r.spring), festival: readFestivalLog(r.festival), porch, lotus: readLotus(r.lotus), daily: readDaily(r.daily) }
+  return { romance: readRomance(r.romance), spring: readSpring(r.spring), festival: readFestivalLog(r.festival), porch, lotus: readLotus(r.lotus), daily: readDaily(r.daily), story: readStory(r.story), family: readFamily(r.family) }
 }
 
 /** หยิบของหน้าประตูเข้ากระเป๋าเท่าที่ใส่ได้ ที่เหลือยังวางอยู่ */

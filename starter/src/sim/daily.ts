@@ -137,7 +137,7 @@ export function orderRadio(s: GameState, id: string): GameState | null {
 
 // ---------- ตู้จดหมาย ----------
 /**
- * เงื่อนไขของจดหมายในบท (ทุกข้อที่เขียนต้องจริง): { year, season, day, afterDay, friend: {id: 0–1}, gates, built, festival }
+ * เงื่อนไขของจดหมายในบท (ทุกข้อที่เขียนต้องจริง): { year, season, day, afterDay, friend: {id: 0–1}, gates, built, festival, married }
  * เงื่อนไขที่ไม่รู้จักหรือว่างเปล่า = ไม่ส่ง (กันจดหมายโผล่ผิดเวลา)
  */
 export function letterDue(s: GameState, l: Letter): boolean {
@@ -152,6 +152,7 @@ export function letterDue(s: GameState, l: Letter): boolean {
     gates: (v) => nat(v) && s.gate.repaired >= v,
     built: (v) => s.home.built.some((b) => b === v),
     festival: (v) => festivalOn(s.clock.dayIndex + 1)?.id === v,
+    married: (v) => (s.life.family.spouse !== null) === v,
   }
   const keys = Object.keys(t)
   return keys.length > 0 && keys.every((k) => Object.hasOwn(checks, k) && checks[k](t[k]))
