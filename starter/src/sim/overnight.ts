@@ -5,6 +5,7 @@ import { ranchOvernight, type AnimalNight } from './animals'
 import { dateOf } from './clock'
 import { clearPlot, growOvernight } from './crops'
 import type { Wake } from './energy'
+import { festivalMorning } from './festival'
 import { homeOvernight, type HomeNight } from './home'
 import { isGreenhousePlot, type PlotState } from './plot'
 import { createRng, hashSeed } from './rng'
@@ -32,6 +33,8 @@ export interface MorningReport {
   /** เครื่องมือที่ช่างบูรณ์อัปเกรดเสร็จ */
   tool: { tool: LevelTool; level: number } | null
   social: SocialNight
+  /** วันขอบคุณ: คนที่เอาขนมมาแขวนหน้าประตู */
+  thanks: string[]
 }
 
 /** จบวันนี้แล้วเริ่มเช้าวันใหม่ตามผลการนอน/หมดสติ (wake) */
@@ -94,8 +97,9 @@ export function nextMorning(state: GameState, wake: Wake, forcedToday: Weather |
   }
   // ผู้คน: คิดหลังขึ้นวันใหม่แล้ว
   const social = socialMorning(next)
+  const fest = festivalMorning(social.state)
   return {
-    state: social.state,
-    report: { dayIndex: tomorrow, weather, grown, damaged, wilted, fee: wake.fee, shipped: pickup.paid, animals: herd.night, home: house.night, tool: smith.done, social: social.night },
+    state: fest.state,
+    report: { dayIndex: tomorrow, weather, grown, damaged, wilted, fee: wake.fee, shipped: pickup.paid, animals: herd.night, home: house.night, tool: smith.done, social: social.night, thanks: fest.thanks },
   }
 }
