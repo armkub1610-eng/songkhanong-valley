@@ -1,0 +1,42 @@
+{
+ "id": "dog",
+ "cell": 96,
+ "cols": 13,
+ "rows": 8,
+ "directions": 8,
+ "span": 1.45,
+ "feet": 0.16,
+ "elevation": 35,
+ "clips": {
+  "idle": {
+   "col": 0,
+   "frames": 2,
+   "fps": 1.5,
+   "loop": true
+  },
+  "walk": {
+   "col": 2,
+   "frames": 4,
+   "fps": 8,
+   "loop": true
+  },
+  "run": {
+   "col": 6,
+   "frames": 4,
+   "fps": 11,
+   "loop": true
+  },
+  "eat": {
+   "col": 10,
+   "frames": 2,
+   "fps": 3,
+   "loop": true
+  },
+  "sleep": {
+   "col": 12,
+   "frames": 1,
+   "fps": 0,
+   "loop": false
+  }
+ }
+}

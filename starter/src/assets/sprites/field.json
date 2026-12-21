@@ -1,0 +1,47 @@
+{
+ "id": "field",
+ "cell": 96,
+ "cols": 6,
+ "rows": 5,
+ "directions": 1,
+ "span": 1.9,
+ "feet": 0.3,
+ "elevation": 48,
+ "clips": {
+  "crop:radish": {
+   "col": 0,
+   "frames": 6,
+   "fps": 0,
+   "loop": false,
+   "row": 0
+  },
+  "crop:morningglory": {
+   "col": 0,
+   "frames": 6,
+   "fps": 0,
+   "loop": false,
+   "row": 1
+  },
+  "crop:cucumber": {
+   "col": 0,
+   "frames": 6,
+   "fps": 0,
+   "loop": false,
+   "row": 2
+  },
+  "crop:cabbage": {
+   "col": 0,
+   "frames": 6,
+   "fps": 0,
+   "loop": false,
+   "row": 3
+  },
+  "debris": {
+   "col": 0,
+   "frames": 5,
+   "fps": 0,
+   "loop": false,
+   "row": 4
+  }
+ }
+}

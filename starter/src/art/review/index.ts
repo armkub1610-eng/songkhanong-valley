@@ -69,6 +69,14 @@ export function startReview(): void {
     void import('./audio').then((m) => m.startAudioReview())
     return
   }
+  if (q.get('review') === 'sprites') {
+    void import('./sprites').then((m) => m.startSpriteReview())
+    return
+  }
+  if (q.get('review') === 'look') {
+    void import('./look').then((m) => m.startLookReview())
+    return
+  }
   if (q.get('review') === 'icons') {
     void import('./icons').then((m) => m.startIconReview())
     return

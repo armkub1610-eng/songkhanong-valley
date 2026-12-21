@@ -1,0 +1,24 @@
+{
+ "id": "kheng",
+ "cell": 96,
+ "cols": 6,
+ "rows": 8,
+ "directions": 8,
+ "span": 2.9,
+ "feet": 0.16,
+ "elevation": 35,
+ "clips": {
+  "idle": {
+   "col": 0,
+   "frames": 2,
+   "fps": 1.5,
+   "loop": true
+  },
+  "walk": {
+   "col": 2,
+   "frames": 4,
+   "fps": 8,
+   "loop": true
+  }
+ }
+}

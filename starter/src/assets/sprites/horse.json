@@ -1,0 +1,36 @@
+{
+ "id": "horse",
+ "cell": 96,
+ "cols": 12,
+ "rows": 8,
+ "directions": 8,
+ "span": 3.3,
+ "feet": 0.16,
+ "elevation": 35,
+ "clips": {
+  "idle": {
+   "col": 0,
+   "frames": 2,
+   "fps": 1.5,
+   "loop": true
+  },
+  "walk": {
+   "col": 2,
+   "frames": 4,
+   "fps": 8,
+   "loop": true
+  },
+  "run": {
+   "col": 6,
+   "frames": 4,
+   "fps": 11,
+   "loop": true
+  },
+  "eat": {
+   "col": 10,
+   "frames": 2,
+   "fps": 3,
+   "loop": true
+  }
+ }
+}

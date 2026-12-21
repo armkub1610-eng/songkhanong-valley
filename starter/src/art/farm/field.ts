@@ -6,12 +6,13 @@
 // พืช: ใกล้ผู้เล่น (≤ NEAR_RADIUS) ใช้รุ่นใกล้ต่อชนิด × {ยังไม่สุก, สุก}; ไกลกว่านั้นทุกชนิดใช้รุ่นหยาบร่วมกัน 2 ชิ้น
 //      (กอใบย้อมสีตามชนิด + จุดผลย้อมสีตามชนิด) ระยะโตใช้การย่อ/ขยายต่อ instance แบบเกมต้นฉบับ
 import * as THREE from 'three'
-import soilUrl from '../../render/legacy/textures/soil.jpg'
+import { farmGroundTexture, tilledTexture } from '../paint'
+import { billboardGeometry, billboardMaterial, cellRect, sheet, sheetTexture } from '../sprites'
 import { grassTexture } from '../grass'
 import { BALL_LOW, BALL_TINY, BLADE, BOX, POST_LOW, mergeParts, partsFor } from '../kit'
 import { LEAF_TWIST, leafGeometry } from '../leaf'
 import { cropShape } from '../models/flowers'
-import { cellCenter, cellColumn, cellRow, FARM, FARM_BRIDGES, FARM_CELL_COUNT, FARM_PLOTS, isTillable, plotBounds } from './layout'
+import { cellCenter, cellColumn, cellRow, FARM, FARM_BOUNDS, FARM_BRIDGES, FARM_CELL_COUNT, FARM_PLOTS, isTillable, plotBounds } from './layout'
 
 export type Ground = 'wild' | 'clear' | 'tilled' | 'wet'
 export type Debris = 'weed' | 'stone' | 'twig' | 'stump' | 'rock'
@@ -47,7 +48,7 @@ export const NEAR_RADIUS = 8
 /** เพดาน draw call ของพืชรุ่นใกล้: ดิน 1 + เศษซาก 5 + รุ่นไกล 2 + รุ่นใกล้ 16 = 24 (งบ 25) */
 export const MAX_NEAR_BATCHES = 16
 const STAGE_SCALE: Record<CropStage, number> = { seedling: 0.22, young: 0.5, growing: 0.76, ripe: 1, regrowth: 1, spent: 0.82 }
-const SOIL_TINT = { tilled: 0xffdcac, wet: 0xcfae83 }
+const SOIL_TINT = { tilled: 0xffffff, wet: 0x9c8472 }
 const WILTED = new THREE.Color(0xc2a04a)
 
 /** สีใบและสีผลของพืชที่ตัวแทนต้นฉบับของเกมวาดให้ (ไม่มีใน flowers.ts) และสีผลของพืชทุกชนิดสำหรับรุ่นหยาบ */
@@ -188,8 +189,10 @@ export function buildFieldLand(): THREE.Group {
     g.translate((b.minX + b.maxX) / 2, FARM.surfaceY - 0.5, (b.minZ + b.maxZ) / 2)
     return { geometry: g, matrix: new THREE.Matrix4() }
   })
-  const texture = grassTexture()
-  texture.repeat.set(4, 3)
+  // พื้นไร่ลายวาดมือ (ART_DIRECTION_V2 ข้อ 2): ดินเหลืองเต็มแปลง ขอบหญ้าโค้ง — ถ้าไม่มี DOM (เทสต์) ใช้ลายหญ้าเดิม
+  const painted = typeof document !== 'undefined' ? farmGroundTexture(FARM_BOUNDS, FARM_PLOTS.map(plotBounds)) : null
+  const texture = painted?.texture ?? grassTexture()
+  if (!painted) texture.repeat.set(4, 3)
   const landGeometry = new THREE.BoxGeometry()
   // รวม 4 กล่องโดยเก็บ uv ไว้ (ใช้ลายหญ้า)
   const merged = new THREE.BufferGeometry()
@@ -209,6 +212,7 @@ export function buildFieldLand(): THREE.Group {
   landGeometry.dispose()
   merged.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
   merged.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3))
+  if (painted) for (let i = 0; i < pos.length / 3; i++) [uv[i * 2], uv[i * 2 + 1]] = painted.uv(pos[i * 3], pos[i * 3 + 2])
   merged.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
   merged.setIndex(idx)
   const land = new THREE.Mesh(merged, new THREE.MeshLambertMaterial({ map: texture }))
@@ -270,9 +274,22 @@ interface Batch {
 const triangleCount = (g: THREE.BufferGeometry) => (g.index ? g.index.count : g.attributes.position.count) / 3
 const hash = (index: number) => ((Math.imul(index + 1, 2654435761) >>> 0) % 10000) / 10000
 
-export function createFieldView(): FieldView {
+/** ลำดับช่องของเศษซากใน sprite sheet 'field' (art/sprites/sets.ts) */
+const DEBRIS_COLUMN: Record<Debris, number> = { weed: 0, stone: 1, twig: 2, stump: 3, rock: 4 }
+const STAGE_COLUMN: Record<CropStage, number> = { seedling: 0, young: 1, growing: 2, ripe: 3, regrowth: 4, spent: 5 }
+
+/**
+ * sprites (ค่าตั้งต้น true): พืชและเศษซากที่มีใน sprite sheet 'field' วาดเป็นแผ่นภาพหันเข้ากล้อง 1 draw call ทั้งไร่
+ * (ART_DIRECTION_V2 ข้อ 3.5) ชนิดที่ยังไม่มี sprite ใช้โมเดล 3D เดิม · false = โมเดล 3D ทั้งหมดแบบเดิม
+ */
+export function createFieldView(options: { sprites?: boolean } = {}): FieldView {
   const root = new THREE.Group()
   root.name = 'farm-field'
+  const fieldSheet = options.sprites === false ? undefined : sheet('field')
+  const spriteMap = fieldSheet ? sheetTexture('field') : undefined
+  const SPRITE_CAPACITY = FARM_CELL_COUNT * 2
+  const spriteRects = new THREE.InstancedBufferAttribute(new Float32Array(SPRITE_CAPACITY * 4), 4)
+  let spriteBatch: Batch | null = null
   const cells: FieldCell[] = Array.from({ length: FARM_CELL_COUNT }, () => ({ ground: 'wild' }))
   const batches = new Map<string, Batch>()
   const matrix = new THREE.Object3D()
@@ -280,10 +297,30 @@ export function createFieldView(): FieldView {
   const nearKeys = new Set<string>()
   const stats: FieldStats = { drawCalls: 0, triangles: 0, instances: 0, nearPlants: 0, farPlants: 0 }
 
-  const soilTexture = new THREE.TextureLoader().load(soilUrl)
-  soilTexture.colorSpace = THREE.SRGBColorSpace
-  const soilGeometry = new THREE.PlaneGeometry(0.96, 0.96).rotateX(-Math.PI / 2)
-  const soilMaterial = new THREE.MeshLambertMaterial({ map: soilTexture })
+  // ช่องไถ: สี่เหลี่ยมมุมมนเข้มขอบนุ่ม มองเห็นตารางชัด (ช่องรดน้ำแล้วย้อมเข้มขึ้น)
+  const soilTexture = tilledTexture()
+  const soilGeometry = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)
+  const soilMaterial = new THREE.MeshLambertMaterial({ map: soilTexture, transparent: true, depthWrite: false })
+  if (fieldSheet && spriteMap) {
+    const geometry = billboardGeometry(fieldSheet.meta.feet)
+    geometry.setAttribute('aRect', spriteRects)
+    const mesh = new THREE.InstancedMesh(geometry, billboardMaterial(spriteMap, fieldSheet.meta.span), SPRITE_CAPACITY)
+    mesh.name = 'farm:sprites'
+    mesh.frustumCulled = false
+    mesh.count = 0
+    root.add(mesh)
+    spriteBatch = { mesh, count: 0, triangles: 2 }
+    batches.set('sprites', spriteBatch)
+  }
+  /** วางแผ่นภาพ 1 ชิ้น (ตำแหน่ง/ขนาดอยู่ใน matrix แล้ว) */
+  const pushSprite = (clip: string, column: number): boolean => {
+    const c = fieldSheet?.meta.clips[clip]
+    if (!c || !spriteBatch || !fieldSheet) return false
+    spriteRects.set(cellRect(fieldSheet.meta, c.col + Math.min(column, c.frames - 1), c.row ?? 0), spriteBatch.count * 4)
+    matrix.rotation.set(0, 0, 0)
+    push(spriteBatch)
+    return true
+  }
   const farLeaf = farLeafGeometry()
   const farFruit = farFruitGeometry()
   const owned: THREE.BufferGeometry[] = [soilGeometry, farLeaf, farFruit]
@@ -342,9 +379,13 @@ export function createFieldView(): FieldView {
           matrix.rotation.y = h * Math.PI * 2
           matrix.scale.setScalar(0.85 + h * 0.4)
           const kind = cell.debris
-          push(batch(`debris:${kind}`, () => debrisGeometry(kind), cropMaterial, kind === 'stump' || kind === 'rock'))
+          if (!pushSprite('debris', DEBRIS_COLUMN[kind])) push(batch(`debris:${kind}`, () => debrisGeometry(kind), cropMaterial, kind === 'stump' || kind === 'rock'))
         }
-        if (cell.crop && shapeOfCrop(cell.crop.id)) {
+        matrix.scale.setScalar(1)
+        matrix.position.set(x, FARM.surfaceY + 0.01, z)
+        if (cell.crop && pushSprite(`crop:${cell.crop.id}`, STAGE_COLUMN[cell.crop.stage])) {
+          stats.farPlants++
+        } else if (cell.crop && shapeOfCrop(cell.crop.id)) {
           const { id, stage } = cell.crop
           const shape = shapeOfCrop(id)!
           const scale = STAGE_SCALE[stage]
@@ -377,6 +418,7 @@ export function createFieldView(): FieldView {
         b.mesh.visible = b.count > 0
         b.mesh.instanceMatrix.needsUpdate = true
         if (b.mesh.instanceColor) b.mesh.instanceColor.needsUpdate = true
+        if (b === spriteBatch) spriteRects.needsUpdate = true
         if (b.count) {
           stats.drawCalls++
           stats.triangles += b.count * b.triangles
