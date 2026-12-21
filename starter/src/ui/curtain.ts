@@ -12,6 +12,14 @@ export interface Curtain {
   banner(name: string, still: boolean): void
 }
 
+/** ม่านรับนิ้วทั้งจอระหว่างเปลี่ยนฉาก: ถ้าแตะตรงปุ่มกระเป๋า/แผนที่/เมนู ส่งต่อให้ปุ่ม (เกมจำไว้เปิดตอนฉากว่าง) */
+function passNav(e: PointerEvent): void {
+  for (const n of document.elementsFromPoint(e.clientX, e.clientY)) {
+    const b = n.closest<HTMLElement>('.hud-top .hud-btn')
+    if (b) return b.click()
+  }
+}
+
 export function createCurtain(): Curtain {
   const veil = el('div', { className: 'curtain', testid: 'curtain' })
   const sign = el('div', { className: 'zone-banner', testid: 'zone-banner' })
@@ -33,6 +41,7 @@ export function createCurtain(): Curtain {
       }
     },
     lock(on) {
+      veil.onpointerdown = on ? passNav : null
       veil.style.pointerEvents = on ? 'auto' : 'none'
     },
     banner(name, still) {

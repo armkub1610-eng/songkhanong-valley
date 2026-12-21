@@ -76,6 +76,26 @@ export function icon(name: IconName, color = 'currentColor'): SVGSVGElement {
   return svg
 }
 
+/** เป้สะพายหลังสีจริง (พิกเซล 16×16): หูหิ้ว ฝาปิดมีหัวเข็มขัด กระเป๋าหน้า และสายข้าง — ไม่ให้สับสนกับแม่กุญแจ */
+const BACKPACK = [
+  '.....kkkkkk.....', '....kd....dk....', '...kkkkkkkkkk...', '..klllllllllmk..', '..klllllllllmk..', '.kklllllllllmkk.', 'kdkmmmmmmmmmmkdk', 'kdkkkkkyykkkkkdk',
+  'kdkbbbkyykbbdkdk', 'kdkbbbbkkbbbdkdk', 'kdkbkkkkkkkkdkdk', 'kdkbklllllmkdkdk', 'kdkbklllllmkdkdk', '.kkbkmmmmmmkdkk.', '..kdkkkkkkkkdk..', '..kkkkkkkkkkkk..',
+]
+const PACK_COLOR: Record<string, string> = { k: '#3a1f12', l: '#ee6a4a', m: '#b83a2c', b: '#d94f36', d: '#8f2a22', y: '#ffd45a' }
+export function backpackIcon(): SVGSVGElement {
+  const svg = icon('bag')
+  svg.replaceChildren(
+    ...Object.entries(PACK_COLOR).map(([key, color]) => {
+      const p = document.createElementNS(SVG, 'path')
+      p.setAttribute('fill', color)
+      p.setAttribute('shape-rendering', 'crispEdges')
+      p.setAttribute('d', BACKPACK.flatMap((row, y) => [...row].map((c, x) => (c === key ? `M${x} ${y}h1v1h-1z` : ''))).join(''))
+      return p
+    }),
+  )
+  return svg
+}
+
 export function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   props: Partial<HTMLElementTagNameMap[K]> & { testid?: string } = {},

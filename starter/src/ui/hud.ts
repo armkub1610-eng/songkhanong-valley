@@ -4,7 +4,7 @@
 import { CONTROLS } from '../data/controls'
 import { TOOLS, type ToolId } from '../data/hud'
 import { QUALITY_ORDER, VISUAL, type Quality } from '../data/visual'
-import { el, icon, setIcon, type IconName } from './icons'
+import { backpackIcon, el, icon, setIcon, type IconName } from './icons'
 import type { Settings } from './settings'
 
 export interface HudCallbacks {
@@ -109,8 +109,9 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
           opts.hold!(true)
         }, CONTROLS.holdMs)
     })
-    b.addEventListener('pointerup', (e) => e.pointerId === id && release(true))
-    b.addEventListener('pointercancel', (e) => e.pointerId === id && release(false))
+    // ฟังที่ window: ปุ่มที่เปิดแผ่นทันทีจะถูกซ่อนใต้นิ้ว ตอนยกนิ้วเหตุการณ์จึงไม่กลับมาที่ปุ่ม (ไม่ปล่อย = กดครั้งต่อไปไม่ติด)
+    window.addEventListener('pointerup', (e) => e.pointerId === id && release(true), true)
+    window.addEventListener('pointercancel', (e) => e.pointerId === id && release(false), true)
     b.addEventListener('contextmenu', (e) => e.preventDefault())
     // คีย์บอร์ด/โปรแกรมอ่านจอ: Enter หรือ Space บนปุ่ม
     b.addEventListener('click', (e) => {
@@ -147,9 +148,9 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
 
   // ---- ขวาบน: กระเป๋า แผนที่ เมนู ----
   const top = el('div', { className: 'hud-top' }, [
-    button('btn-bag', 'กระเป๋า', [icon('bag')], { tap: cb.onBag }),
-    button('btn-map', 'แผนที่', [icon('map')], { tap: cb.onMap }),
-    button('btn-menu', 'เมนู', [icon('menu')], { tap: cb.onMenu }),
+    button('btn-bag', 'กระเป๋า', [backpackIcon(), el('span', { className: 'hud-under', textContent: 'กระเป๋า' })], { tap: cb.onBag, immediate: true }),
+    button('btn-map', 'แผนที่', [icon('map')], { tap: cb.onMap, immediate: true }),
+    button('btn-menu', 'เมนู', [icon('menu')], { tap: cb.onMenu, immediate: true }),
   ])
 
   // ---- ขวาล่าง: ใช้ · เก็บ · สลับเครื่องมือ · สลับของ ----
