@@ -86,6 +86,8 @@
 | buildings | mine | ปากเหมือง | — | models/buildings.mjs | เสร็จ |
 | buildings | beach | ร้านริมหาด | — | models/buildings.mjs | เสร็จ |
 | buildings | lab | เรือนทดลองดิน | — | models/buildings.mjs | เสร็จ |
+| buildings | chedi | เจดีย์ทอง (ของตกแต่ง) | — | starter/src/art/models/buildings.ts | เสร็จ |
+| buildings | pavilion | ศาลากาแฟริมคลอง (ของตกแต่ง) | — | starter/src/art/models/buildings.ts | เสร็จ |
 | buildings | pierhouse | เรือนริมท่า | — | models/buildings.mjs | เสร็จ |
 | buildings | chief | บ้านผู้ใหญ่ | — | models/buildings.mjs | เสร็จ |
 | buildings | florist | เรือนดอกไม้ | — | models/buildings.mjs | เสร็จ |
