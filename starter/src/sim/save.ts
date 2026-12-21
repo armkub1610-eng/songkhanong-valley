@@ -13,6 +13,8 @@ import { hashSeed } from './rng'
 import { createShipping, putInBox } from './shipping'
 import { createGate, type GameState } from './state'
 
+import { readProfile } from './profile'
+
 export const SAVE_VERSION = 3
 
 export interface SaveV3 {
@@ -55,6 +57,8 @@ export function validateSave(raw: unknown): SaveV3 {
   s.ranch = readRanch(s.ranch) // เพิ่มในเฟส 6: เซฟก่อนหน้าได้คอกว่าง
   s.home = readHome(s.home) // เพิ่มในเฟส 7
   s.gather = readGather(s.gather) // เพิ่มในเฟส 8
+  s.profile = readProfile(s.profile)
+  if (s.profile === undefined) delete s.profile
   if (!isObj(s.hearts)) throw new SaveError('เซฟเสียหาย: หัวใจ')
   // บทสนทนาล่าสุด (เพิ่มในเฟส 5): เซฟรุ่นก่อนไม่มี → เริ่มว่าง; รายการที่รูปร่างผิดถูกทิ้ง
   const talk: Record<string, { day: number; line: string }> = {}

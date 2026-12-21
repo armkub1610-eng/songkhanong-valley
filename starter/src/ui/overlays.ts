@@ -44,7 +44,7 @@ export function createDialogue(root: HTMLElement, onClose: () => void, opts?: Di
   face.hidden = true
   const frame = el('span', { className: 'hud-dialogue-face' }, [face])
   const heart = el('span', { className: 'hud-dialogue-heart', testid: 'dialogue-heart' })
-  const box = el('div', { className: 'hud-dialogue', testid: 'dialogue' }, [frame, el('div', {}, [name, role, heart]), text, more])
+  const box = el('div', { className: 'hud-dialogue paper', testid: 'dialogue' }, [frame, el('div', { className: 'hud-dialogue-name' }, [name, role]), text, more, heart])
   let voice = ''
   const setLook = (look: DialogueLook = {}) => {
     box.dataset.face = look.face ?? 'normal'
@@ -145,7 +145,7 @@ export function createDialogue(root: HTMLElement, onClose: () => void, opts?: Di
 // ---------- แผ่นเมนู (กระเป๋า / เมนูหลัก) ----------
 export interface Panel {
   /** sheet = แผ่นเลื่อนขึ้นจากล่าง (กระเป๋า) สูงไม่เกิน 60% ของจอแนวนอน เห็นตัวละครด้านบน */
-  open(title: string, build: (body: HTMLElement) => void, sheet?: boolean): void
+  open(title: string, build: (body: HTMLElement) => void, sheet?: boolean, look?: string): void
   close(): void
   isOpen(): boolean
 }
@@ -174,7 +174,8 @@ export function createPanel(root: HTMLElement, onChange: (open: boolean) => void
     true,
   )
   const p: Panel = {
-    open(t, build, sheet = false) {
+    open(t, build, sheet = false, look = '') {
+      backdrop.dataset.look = look
       backdrop.dataset.sheet = sheet ? '1' : '0'
       title.textContent = t
       body.replaceChildren()

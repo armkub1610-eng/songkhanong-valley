@@ -1,5 +1,6 @@
 // กล้องตามตัวแบบเกมต้นฉบับ (readable/game.mjs 36519–36540): ใกล้ตัวละคร มุมก้มต่ำ เห็นฉากหลังเป็นชั้น
 import * as THREE from 'three'
+import { LOOK_V3 } from '../data/look'
 import { VISUAL } from '../data/visual'
 import type { Physics } from '../physics/physics'
 
@@ -10,7 +11,26 @@ const smoothstep = (x: number, a: number, b: number) => {
   return t * t * (3 - 2 * t)
 }
 
+/** กล้องล็อกมุมเฉียงจากบน (ART_DIRECTION_V2 ข้อ 1) */
+export interface CameraLock {
+  /** ระยะ 2 ระดับ [ใกล้, ไกล] */
+  levels: readonly [number, number]
+  /** ขอบเขตของจุดที่มอง ต่อระดับซูม */
+  bounds: readonly [Bounds, Bounds]
+  /** ระดับซูมตอนเข้า (ในห้องเริ่มที่ไกล = เห็นทั้งห้อง) */
+  start?: 0 | 1
+}
+interface Bounds {
+  x0: number
+  x1: number
+  z0: number
+  z1: number
+}
+
 export interface FollowCamera {
+  /** ล็อก/ปลดล็อก (null = กล้องตามหลังแบบเดิม) */
+  setLock(lock: CameraLock | null): void
+  locked(): boolean
   yaw: number
   /** มุมก้มที่ผู้เล่นปรับเพิ่มจากมุมฐาน (ช่วง C.tilt) */
   tilt: number
@@ -30,6 +50,19 @@ export function createFollowCamera(camera: THREE.PerspectiveCamera): FollowCamer
   const focus = new THREE.Vector3()
   const dir = new THREE.Vector3()
   let smoothZoom: number = C.zoom
+  let lock: CameraLock | null = null
+  let level: 0 | 1 = 0
+  /** ระดับซูมกลางแจ้งที่ผู้เล่นเลือกไว้ (กลับจากในห้องแล้วยังอยู่) */
+  let kept: 0 | 1 = 0
+  let fresh = true
+  const aim = new THREE.Vector3()
+  const L = LOOK_V3.camera
+  const setFov = (fov: number) => {
+    if (camera.fov === fov) return
+    camera.fov = fov
+    camera.updateProjectionMatrix()
+  }
+  const inside = (v: number, a: number, b: number) => (a > b ? (a + b) / 2 : clamp(v, a, b))
 
   const cam: FollowCamera = {
     yaw: C.yaw,
@@ -38,20 +71,59 @@ export function createFollowCamera(camera: THREE.PerspectiveCamera): FollowCamer
     pitch: Math.atan(C.pitchSlope),
     distance: C.zoom,
     occluded: false,
+    setLock(next) {
+      if (!!lock !== !!next && !next) cam.zoom = smoothZoom = C.zoom
+      if (lock && lock.start === undefined) kept = level
+      lock = next
+      fresh = true
+      level = next?.start ?? kept
+      setFov(next ? L.fov : C.fov)
+      if (next) {
+        cam.yaw = L.yaw
+        cam.tilt = 0
+        smoothZoom = next.levels[level]
+      }
+    },
+    locked: () => !!lock,
     rotate(dYaw, dTilt) {
+      if (lock) return
       cam.yaw += dYaw
       cam.tilt = clamp(cam.tilt + dTilt, C.tilt[0], C.tilt[1])
     },
     zoomBy(factor) {
+      if (lock) {
+        if (Math.abs(factor - 1) > 0.004) level = factor > 1 ? 1 : 0
+        return
+      }
       cam.zoom = clamp(cam.zoom * factor, C.zoomMin, C.zoomMax)
     },
     zoomPercent: () => Math.round((C.zoom * 100) / cam.zoom),
     reset() {
+      if (lock) {
+        level = 0
+        return
+      }
       cam.yaw = C.yaw
       cam.tilt = 0
       cam.zoom = C.zoom
     },
     update(dt, target, physics) {
+      if (lock) {
+        const b = lock.bounds[level]
+        aim.set(inside(target.x, b.x0, b.x1), L.focusY, inside(target.z, b.z0, b.z1))
+        if (fresh) focus.copy(aim)
+        else focus.lerp(aim, 1 - Math.exp(-dt * L.follow))
+        fresh = false
+        cam.yaw = L.yaw
+        cam.pitch = L.pitch
+        smoothZoom += (lock.levels[level] - smoothZoom) * (1 - Math.exp(-dt * C.zoomResponse))
+        cam.zoom = cam.distance = smoothZoom
+        cam.occluded = false
+        dir.set(Math.sin(L.yaw) * Math.cos(L.pitch), Math.sin(L.pitch), Math.cos(L.yaw) * Math.cos(L.pitch))
+        camera.position.copy(focus).addScaledVector(dir, smoothZoom)
+        camera.lookAt(focus)
+        return
+      }
       smoothZoom += (cam.zoom - smoothZoom) * (1 - Math.exp(-dt * C.zoomResponse))
       const near = smoothstep(smoothZoom, C.zoomMin, C.zoom)
       cam.pitch = clamp(

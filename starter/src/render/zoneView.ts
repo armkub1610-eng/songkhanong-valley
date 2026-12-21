@@ -6,6 +6,7 @@ import { VISUAL } from '../data/visual'
 import type { Physics } from '../physics/physics'
 import { groundCells, zoneBounds } from '../world/geometry'
 import type { ZoneData, ZoneObject } from '../world/types'
+import { skin } from './actor'
 import { createGates, type Gates } from './gates'
 import { createPathMap } from './pathMap'
 import { buildScenery, type Scenery } from './scenery'
@@ -65,6 +66,7 @@ export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics):
   if (zone.indoor) {
     // ฉากภายในอาคาร: ห้องจริงจาก registry (รวมเคาน์เตอร์และเฟอร์นิเจอร์) ไม่มีน้ำ
     const room = zone.mine ? assets.make('mines', zone.mine.id, { level: zone.mine.level, seed: zone.mine.seed }) : assets.make('rooms', zone.room ?? 'housea')
+    if (zone.look) cutWall(room, w / 2)
     root.add(room)
     disposers.push(() => assets.dispose(room))
     physics.addBox({ x: cx, y: -0.2, z: cz }, { x: w / 2 + 0.5, y: 0.2, z: d / 2 + 0.5 }, 0, 'solid')
@@ -181,6 +183,7 @@ export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics):
     obj.position.set(o.at[0], 0, o.at[1])
     obj.rotation.y = ((o.rot ?? 0) * Math.PI) / 180
     obj.userData.baseY = 0
+    if (o.category === 'animals' || o.category === 'characters') skin(obj, o.category, o.id, o.options)
     root.add(obj)
     objects.set(o.key, obj)
     const size = assets.sizeOf(obj)
@@ -240,6 +243,23 @@ export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics):
       physics.clear()
     },
   }
+}
+
+/** ตัดผนังด้านที่กล้องล็อกมองผ่าน (ด้าน +x; ด้าน +z ห้องไม่มีผนังอยู่แล้ว) ให้เห็นทั้งห้อง */
+function cutWall(room: THREE.Object3D, wallX: number) {
+  room.traverse((o) => {
+    const g = (o as THREE.Mesh).geometry
+    if (!g) return
+    const pos = g.attributes.position
+    const index = g.index ? [...g.index.array] : [...Array(pos.count).keys()]
+    const keep: number[] = []
+    for (let i = 0; i < index.length; i += 3) {
+      const tri = index.slice(i, i + 3)
+      if (tri.every((v) => pos.getX(v) >= wallX - 0.1) && tri.some((v) => pos.getY(v) > 0.05)) continue
+      keep.push(...tri)
+    }
+    g.setIndex(keep)
+  })
 }
 
 function addCollider(physics: Physics, o: ZoneObject, obj: THREE.Object3D) {

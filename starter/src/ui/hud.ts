@@ -22,6 +22,8 @@ export interface HudCallbacks {
   onBag(): void
   onMap(): void
   onMenu(): void
+  /** กดค้างที่กรอบนาฬิกา */
+  onClockHold(): void
   onHour(hour: number): void
   onQuality(q: Quality): void
 }
@@ -35,7 +37,7 @@ export interface WheelOption {
 export interface Hud {
   /** นาฬิกา + น้ำขึ้นลง (hour = ชั่วโมงทศนิยมสำหรับแถบเวลาในแผงทดสอบ) */
   setClock(text: string, hour: number, highTide: boolean): void
-  setDate(text: string): void
+  setDate(text: string, weekday: string): void
   /** icon: URL ภาพอากาศ */
   setWeather(text: string, icon?: string): void
   setEnergy(energy: number, max: number): void
@@ -130,9 +132,17 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
   const date = el('span', { testid: 'date' })
   const weather = el('span', { testid: 'weather' })
   const status = el('aside', { className: 'hud-status', testid: 'status' }, [
-    el('div', {}, [zone, date, clock, weather]),
-    el('div', {}, [money, icon('bolt', '#f08a3c'), energy, energyText, tide]),
+    el('div', {}, [zone, tide]),
+    el('div', {}, [money, icon('bolt', '#f08a3c'), energy, energyText]),
   ])
+  // ---- กรอบนาฬิกากระดาษครีม (ขวาบน): อากาศ วันที่ วันในสัปดาห์ เวลา — กดค้าง = ข้อมูลฟาร์ม ----
+  const weekday = el('span', { testid: 'weekday' })
+  const face = el('aside', { className: 'hud-clockface paper', testid: 'clockface' }, [weather, el('div', {}, [date, el('div', { className: 'hud-clockrow' }, [weekday, clock])])])
+  face.dataset.hudArea = '1'
+  let press = 0
+  face.addEventListener('pointerdown', () => (press = window.setTimeout(cb.onClockHold, CONTROLS.holdMs)))
+  for (const type of ['pointerup', 'pointercancel', 'pointerleave'] as const) face.addEventListener(type, () => clearTimeout(press))
+  face.addEventListener('contextmenu', (e) => e.preventDefault())
   status.dataset.hudArea = '1'
 
   // ---- ขวาบน: กระเป๋า แผนที่ เมนู ----
@@ -212,7 +222,7 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
   let toastTimer = 0
   let idleTimer = 0
 
-  root.append(status, top, pad, wheelBox, toast)
+  root.append(status, face, top, pad, wheelBox, toast)
 
   // ---- แผงทดสอบ (เฉพาะโหมด debug) ----
   const slider = el('input', { type: 'range', min: '0', max: '24', step: '0.25', id: 'hud-time', testid: 'time' })
@@ -243,8 +253,9 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
       const t = highTide ? 'น้ำสูง' : 'น้ำต่ำ'
       if (tide.textContent !== t) tide.textContent = t
     },
-    setDate(text) {
+    setDate(text, day) {
       if (date.textContent !== text) date.textContent = text
+      if (weekday.textContent !== day) weekday.textContent = day
     },
     setWeather(text, url) {
       if (weather.textContent !== text) weather.replaceChildren(...(url ? [el('img', { src: url, alt: '', className: 'hud-pic' })] : []), text)

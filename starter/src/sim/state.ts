@@ -9,6 +9,7 @@ import { createHome, type Home } from './home'
 import { createInventory, type Inventory } from './inventory'
 import { createShipping, type Shipping } from './shipping'
 import type { PlotState } from './plot'
+import type { Profile } from './profile'
 import { createGather, type Gather } from './tools'
 
 export interface WaterGate {
@@ -45,6 +46,8 @@ export interface GameState {
   hearts: Record<string, number>
   /** บทที่แต่ละคนพูดล่าสุด (วัน + บรรทัด) — ใช้กันพูดซ้ำสองวันติดกัน และรู้ว่าเคยคุยแล้ว */
   talk?: Record<string, { day: number; line: string }>
+  /** ชื่อผู้เล่น วันเกิด ชื่อสวน ชื่อหมา (เซฟเก่าไม่มี → ถามครั้งเดียวตอนเล่นต่อ) */
+  profile?: Profile
   /** วันล่าสุดที่ให้ของขวัญแต่ละคน */
   gifted?: Record<string, number>
   /** ของที่เคยให้แต่ละคน → ระดับความชอบ (สมุดชาวบ้านจดให้) */

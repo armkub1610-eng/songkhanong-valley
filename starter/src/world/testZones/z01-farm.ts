@@ -24,6 +24,7 @@ const zone: ZoneData = {
   size: [EAST - FIELD_X0, FIELD_Z1 - NORTH],
   spawn: { at: [0, 6], facing: 180 },
   scenery: 'legacy-garden',
+  look: 'v3',
   field: true,
   water: [],
   blocks: [

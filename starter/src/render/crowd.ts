@@ -2,6 +2,7 @@
 import * as THREE from 'three'
 import * as assets from '../assets/registry'
 import { TRAVEL } from '../data/controls'
+import { animate, skin } from './actor'
 
 export interface CrowdMember {
   id: string
@@ -44,6 +45,7 @@ export function createCrowd(parent: () => THREE.Object3D): Crowd {
         if (!m) {
           const obj = assets.make('characters', l.id)
           obj.userData.baseY = 0
+          skin(obj, 'characters', l.id)
           parent().add(obj)
           const rest = ([...l.id].reduce((n, c) => n * 31 + c.charCodeAt(0), 7) % 628) / 100
           obj.rotation.y = rest
@@ -67,7 +69,7 @@ export function createCrowd(parent: () => THREE.Object3D): Crowd {
         const want = near ? Math.atan2(px - o.position.x, pz - o.position.z) : members[i].rest
         const d = want - o.rotation.y
         o.rotation.y += Math.atan2(Math.sin(d), Math.cos(d)) * 0.12
-        assets.animate(o, 'idle', time + i * 1.7)
+        animate(o, 'idle', time + i * 1.7)
       }
     },
     clear() {

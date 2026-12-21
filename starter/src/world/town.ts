@@ -198,6 +198,7 @@ export function interiorZone(buildingId: string): ZoneData {
       indoor: true,
       building: own.building,
       room: own.room,
+      look: 'v3',
       plaza: [0, 0.5],
     }
   const b = BUILDING[buildingId]
