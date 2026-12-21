@@ -158,7 +158,9 @@ html, body {
 .hud-backdrop[data-sheet='1'] .hud-panel button:not(.hud-slot) { min-height: 40px; }
 .hud-backdrop[data-sheet='1'] .hud-panel-row { gap: 6px; }
 /* ปุ่มปิดของแผ่นกระเป๋าอยู่มุมขวาบน ไม่กินความสูง */
-.hud-backdrop[data-sheet='1'] [data-testid='panel-close'] { position: absolute; top: 6px; right: 10px; width: auto; margin: 0; min-height: 36px; }
+.hud-panel-head { position: sticky; top: -14px; z-index: 2; display: flex; align-items: center; justify-content: space-between; margin: -14px -16px 6px; padding: 8px 12px 6px 16px; background: var(--color-card); }
+.hud-panel-head h2 { margin: 0; }
+.hud-panel-head [data-testid='panel-close'] { width: auto; margin: 0; min-height: 40px; }
 .hud-slot {
   position: relative; height: 48px; min-height: 48px; min-width: 52px; width: auto; padding: 0 6px; justify-content: center; flex-direction: column; gap: 0;
   border-radius: 12px; background: var(--color-button); font-size: 12px; line-height: 1.1; white-space: nowrap;
@@ -174,6 +176,42 @@ html, body {
 .hud-stepper { display: inline-flex; align-items: center; gap: 6px; }
 .hud-stepper output { min-width: 1.6em; text-align: center; font-weight: 700; }
 .hud-panel button[data-afford='0'] { opacity: 0.45; }
+
+/* ---- เมนูรวมและหน้าย่อย ---- */
+.menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.menu-grid button { flex-direction: column; justify-content: center; gap: 4px; min-height: 78px; font-size: 14px; text-align: center; }
+.menu-grid .hud-pic, .hud-panel .menu-grid button .hud-pic { width: 34px; height: 34px; margin: 0; }
+.hud-panel .screen-back { justify-self: start; width: auto; min-height: 44px; padding: 0 14px; }
+.hud-panel:has(.people-grid), .hud-panel:has(.cal-page), .hud-panel:has(.menu-grid) { width: min(640px, calc(100% - 24px)); }
+.people-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px; }
+.hud-panel .people-card { justify-content: flex-start; gap: 8px; padding: 4px 8px; min-height: 56px; text-align: left; font-size: 14px; }
+.people-card small { display: block; font-size: 12px; opacity: 0.8; font-weight: 400; }
+.people-card[data-met='0'] .people-face { filter: grayscale(1); opacity: 0.5; }
+.people-face { width: 46px; height: 46px; object-fit: cover; object-position: 50% 0; border-radius: 10px; flex: none; }
+.people-face[data-full='1'] { object-view-box: inset(0 20% 40% 20%); }
+.hud-panel-body > p { margin: 4px 0; }
+.people-face:not([src]) { visibility: hidden; }
+.people-face.big { width: 120px; height: 120px; object-fit: contain; }
+.person-page { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; }
+.person-page p { margin: 2px 0; }
+.cal-page { display: grid; gap: 10px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 13px; align-content: start; }
+.cal-day { position: relative; min-height: 30px; padding-top: 3px; border-radius: 8px; background: #fff; }
+.cal-day[data-today='1'] { outline: 3px solid #f2b705; font-weight: 700; }
+.cal-fest, .cal-birth { display: inline-block; width: 8px; height: 8px; margin: 0 1px; border-radius: 50%; background: #e0782e; }
+.cal-birth { border-radius: 2px; background: #c23a7a; }
+.cal-day i { position: absolute; bottom: 3px; left: calc(50% - 5px); }
+.cal-day i + i { left: calc(50% + 5px); }
+.cal-page p { margin: 2px 0; font-size: 14px; }
+@media (orientation: landscape) { .cal-page { grid-template-columns: 1.2fr 1fr; } }
+.fact-row { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; min-height: 40px; padding: 4px 10px; border-radius: 12px; background: #fff; }
+.fact-row .hud-pic { width: 26px; height: 26px; margin: 0; }
+.item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+/* ---- หน้าเริ่มเกม ---- */
+.title-screen { position: absolute; inset: 0; z-index: 4; display: grid; align-content: space-between; justify-items: center; padding: 8vh 16px max(20px, env(safe-area-inset-bottom)); pointer-events: auto; background: linear-gradient(#143c4055, transparent 45%, #143c4088); }
+.title-screen h1 { margin: 0; color: #fff; font-size: clamp(34px, 9vmin, 64px); text-shadow: 0 3px 0 #1c5a45, 0 0 18px #1c5a45; }
+.title-buttons { display: grid; gap: 8px; width: min(360px, 100%); }
+.title-buttons button { min-height: 50px; border: 3px solid var(--color-card-border); border-radius: 16px; background: var(--color-card); color: var(--color-heading); font: inherit; font-weight: 700; font-size: 17px; }
 
 .hud-debug {
   position: absolute; left: var(--safe-l); bottom: var(--safe-b); pointer-events: auto; display: grid; grid-template-columns: auto 1fr;
@@ -213,7 +251,21 @@ html, body {
 
 /* ---- สีหน้าในกล่องบทพูด + ฟองอารมณ์ (CAST_AND_TOWN 5.1) ---- */
 .hud-dialogue[data-portrait='1'] { padding-left: 104px; min-height: 96px; }
-.hud-dialogue-face { position: absolute; left: 8px; bottom: 8px; width: 88px; height: 88px; object-fit: contain; pointer-events: none; }
+.hud-dialogue-face { position: absolute; left: 8px; bottom: 8px; width: 88px; height: 88px; overflow: hidden; border-radius: 12px; pointer-events: none; }
+.hud-dialogue[data-portrait='0'] .hud-dialogue-face { display: none; }
+.hud-dialogue-face img { width: 100%; height: 100%; object-fit: contain; }
+.hud-dialogue-face[data-full='1'] img { transform: scale(1.65); transform-origin: 50% 0; }
+.hud-dialogue-more { animation: hud-blink 1s steps(2, jump-none) infinite; }
+@keyframes hud-blink { from { opacity: 1; } to { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .hud-dialogue-more { animation: none; } }
+/* ภาพจริงของของ/เครื่องมือในช่องกระเป๋า การ์ดร้าน และแถบสถานะ */
+.hud-pic { width: 18px; height: 18px; object-fit: contain; vertical-align: -4px; margin-right: 3px; }
+.hud-slot .hud-pic { width: 28px; height: 28px; margin: 0; }
+.hud-card { grid-template-columns: auto 1fr auto; }
+.hud-card > .hud-pic { width: 40px; height: 40px; margin: 0; }
+.hud-panel button .hud-pic { width: 28px; height: 28px; }
+.hud-panel .hud-slot { min-height: 54px; }
+.hud-panel .hud-slot .hud-pic { width: 28px; height: 28px; }
 .hud-dialogue-heart { margin-left: 8px; font-size: 16px; }
 .hud-dialogue-heart[data-heart='black'] { color: #3a3a3a; }
 .hud-dialogue-heart[data-heart='purple'] { color: #8e5bd0; }
@@ -232,6 +284,17 @@ html, body {
 .gift-actions button { min-height: 44px; flex: 1; }
 
 /* แผนที่แบบมีภาพพื้นหลัง (ภาพจาก registry): ชื่อโซนเป็นป้ายวางทับตามตำแหน่ง */
-.map-grid.map-image { display: block; position: relative; aspect-ratio: 16 / 9; background-size: cover; background-position: center; border-radius: 14px; overflow: hidden; }
-.map-grid.map-image .map-zone { position: absolute; transform: translate(-50%, -50%); min-width: 88px; padding: 4px 10px; }
-.map-grid.map-image .map-zone[data-here='1']::before { content: ''; position: absolute; left: 50%; top: -10px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #e03a4a; border: 2px solid #fff; }
+.map-grid.map-image { display: block; position: relative; background-size: cover; background-position: center; border-radius: 14px; overflow: hidden; }
+.map-grid.map-image .map-zone { position: absolute; transform: translate(-50%, -50%); min-height: 0; padding: 3px 9px; font-size: 13px; line-height: 1.2; border-radius: 12px; background: #fffbeeee; }
+.map-grid.map-image .map-zone::after { content: ''; position: absolute; inset: -8px; } /* พื้นที่แตะ ≥ 44px */
+.map-grid.map-image .map-zone[aria-pressed='true'] { background: var(--color-accent); color: #fff; }
+.map-grid.map-image .map-zone { white-space: nowrap; }
+.map-dot { position: absolute; z-index: 1; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #e03a4a; border: 3px solid #fff; box-shadow: 0 0 0 2px #0005; pointer-events: none; }
+.map-page { display: grid; gap: 10px; }
+.map-info { display: grid; gap: 6px; align-content: start; }
+.map-card { grid-template-columns: 1fr auto; }
+.hud-panel:has(.map-image) { width: min(800px, calc(100% - 24px)); }
+@media (orientation: landscape) {
+  .map-page:has(.map-image) { grid-template-columns: minmax(0, calc((100dvh - 110px) * 4 / 3)) minmax(200px, 1fr); }
+  .map-page:has(.map-image) .map-image { position: sticky; top: 0; align-self: start; }
+}

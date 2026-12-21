@@ -1,12 +1,22 @@
 // ชั้น UI ที่ลอยเหนือฉากเป็นครั้งคราว: กล่องบทสนทนา, แผ่นเมนู/กระเป๋า, วงแหวนจอยลอย
 import { CONTROLS } from '../data/controls'
+import { TEXT_PAUSE, TEXT_SPEED, type TextSpeed } from '../data/voices'
 import { el } from './icons'
 
 // ---------- กล่องบทสนทนา ----------
 export interface DialogueLook {
   face?: string
   portrait?: string
+  /** true = ภาพเต็มตัวจากโมเดล ต้องขยายให้เห็นแค่หัวไหล่ */
+  fullBody?: boolean
   heart?: string
+  /** id คนพูด (เสียงติ๊ดตอนตัวอักษรไหล) */
+  voice?: string
+}
+export interface DialogueOptions {
+  speed(): TextSpeed
+  /** ตัวอักษรโผล่ (ไม่เรียกตอนเว้นวรรค/เครื่องหมาย และอย่างมากทุก 2 ตัว) */
+  onLetter(voice: string): void
 }
 export interface Dialogue {
   /** look: รูปหน้า (URL จาก registry) สีหน้า และสีหัวใจของคู่จีบ — เปลี่ยนตามบรรทัดได้ด้วย setFace */
@@ -20,26 +30,33 @@ export interface Dialogue {
   update(dt: number): void
 }
 
-const CHARS_PER_SEC = 34
+// ภาษาไทยต้องตัดทีละกลุ่มตัวอักษร สระและวรรณยุกต์ไม่ลอยแยกจากพยัญชนะ
+const segmenter = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter('th', { granularity: 'grapheme' }) : null
+export const graphemes = (text: string): string[] => (segmenter ? [...segmenter.segment(text)].map((s) => s.segment) : Array.from(text))
+const LETTER = /[\p{L}\p{N}]/u
 
-export function createDialogue(root: HTMLElement, onClose: () => void): Dialogue {
+export function createDialogue(root: HTMLElement, onClose: () => void, opts?: DialogueOptions): Dialogue {
   const name = el('b', { testid: 'dialogue-name' })
   const role = el('small', { testid: 'dialogue-role' })
   const text = el('p', { testid: 'dialogue-text' })
   const more = el('span', { className: 'hud-dialogue-more', textContent: '▾' })
-  const face = el('img', { className: 'hud-dialogue-face', alt: '', testid: 'dialogue-face' })
+  const face = el('img', { alt: '', testid: 'dialogue-face' })
   face.hidden = true
+  const frame = el('span', { className: 'hud-dialogue-face' }, [face])
   const heart = el('span', { className: 'hud-dialogue-heart', testid: 'dialogue-heart' })
-  const box = el('div', { className: 'hud-dialogue', testid: 'dialogue' }, [face, el('div', {}, [name, role, heart]), text, more])
+  const box = el('div', { className: 'hud-dialogue', testid: 'dialogue' }, [frame, el('div', {}, [name, role, heart]), text, more])
+  let voice = ''
   const setLook = (look: DialogueLook = {}) => {
     box.dataset.face = look.face ?? 'normal'
     if (look.portrait) {
       if (face.getAttribute('src') !== look.portrait) face.src = look.portrait
+      frame.dataset.full = look.fullBody ? '1' : '0'
       face.hidden = false
     } else face.hidden = true
     box.dataset.portrait = look.portrait ? '1' : '0'
     heart.dataset.heart = look.heart ?? ''
     heart.textContent = look.heart ? '♥' : ''
+    voice = look.voice ?? ''
   }
   box.setAttribute('role', 'dialog')
   box.setAttribute('aria-live', 'polite')
@@ -49,7 +66,19 @@ export function createDialogue(root: HTMLElement, onClose: () => void): Dialogue
   let looks: DialogueLook[] = []
   let baseLook: DialogueLook | undefined
   let index = 0
+  /** ตัวอักษรของบรรทัดนี้ จำนวนที่โผล่แล้ว และเวลาที่สะสมไว้ */
+  let letters: string[] = []
   let shown = 0
+  let wait = 0
+  let sinceBlip = 0
+  const startLine = () => {
+    letters = graphemes(lines[index] ?? '')
+    shown = 0
+    wait = 0
+    sinceBlip = 2
+    text.textContent = ''
+    more.hidden = letters.length > 0
+  }
   const d: Dialogue = {
     setFace: setLook,
     open(n, r, l, look, perLine) {
@@ -60,25 +89,23 @@ export function createDialogue(root: HTMLElement, onClose: () => void): Dialogue
       role.textContent = r
       lines = l
       index = 0
-      shown = 0
-      text.textContent = ''
+      startLine()
       box.hidden = false
     },
     advance() {
       if (box.hidden) return false
-      const full = lines[index] ?? ''
-      if (shown < full.length) {
-        shown = full.length
-        text.textContent = full
+      if (shown < letters.length) {
+        shown = letters.length
+        text.textContent = letters.join('')
+        more.hidden = false
         return true
       }
       index++
-      shown = 0
       if (index >= lines.length) {
         d.close()
         return false
       }
-      text.textContent = ''
+      startLine()
       setLook(looks[index] ?? baseLook) // รูปหน้าเปลี่ยนตามบรรทัด
       return true
     },
@@ -90,10 +117,25 @@ export function createDialogue(root: HTMLElement, onClose: () => void): Dialogue
     isOpen: () => !box.hidden,
     update(dt) {
       if (box.hidden) return
-      const full = lines[index] ?? ''
-      if (shown >= full.length) return
-      shown = Math.min(full.length, shown + dt * CHARS_PER_SEC)
-      text.textContent = full.slice(0, Math.floor(shown))
+      if (shown >= letters.length) return
+      const perSec = TEXT_SPEED[opts?.speed() ?? 'mid']
+      if (perSec === Infinity) shown = letters.length
+      else {
+        wait -= dt
+        while (wait <= 0 && shown < letters.length) {
+          const c = letters[shown++]
+          wait += 1 / perSec
+          sinceBlip++
+          if (LETTER.test(c)) {
+            if (sinceBlip >= 2) {
+              sinceBlip = 0
+              opts?.onLetter(voice)
+            }
+          } else wait += c === ' ' ? TEXT_PAUSE.space : TEXT_PAUSE.end
+        }
+      }
+      text.textContent = letters.slice(0, shown).join('')
+      more.hidden = shown < letters.length
     },
   }
   box.addEventListener('click', () => d.advance())
@@ -112,7 +154,7 @@ export function createPanel(root: HTMLElement, onChange: (open: boolean) => void
   const title = el('h2', { testid: 'panel-title' })
   const body = el('div', { className: 'hud-panel-body' })
   const closeBtn = el('button', { type: 'button', textContent: 'ปิด', testid: 'panel-close' })
-  const card = el('div', { className: 'hud-panel', testid: 'panel' }, [title, body, closeBtn])
+  const card = el('div', { className: 'hud-panel', testid: 'panel' }, [el('div', { className: 'hud-panel-head' }, [title, closeBtn]), body])
   card.setAttribute('role', 'dialog')
   const backdrop = el('div', { className: 'hud-backdrop', testid: 'panel-backdrop' }, [card])
   backdrop.hidden = true

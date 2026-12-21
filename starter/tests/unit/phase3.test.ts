@@ -151,13 +151,14 @@ describe('ร้านของชำ (8.3 / CAST_AND_TOWN)', () => {
   })
   it('สต็อกเมล็ดตามฤดู + กระเป๋าใบถัดไป + ตะกร้า', () => {
     const inv = createInventory()
+    const PANTRY_IDS = ['flour', 'oil', 'paste'] // เครื่องปรุงของครัว (เฟส 7)
     const spring = groceryOffers('spring', inv)
-    expect(spring.map((o) => o.id)).toEqual(['seed:radish', 'seed:morningglory', 'seed:cucumber', 'bag:medium', 'basket'])
+    expect(spring.map((o) => o.id)).toEqual(['seed:radish', 'seed:morningglory', 'seed:cucumber', 'bag:medium', 'basket', ...PANTRY_IDS])
     expect(spring[0]).toMatchObject({ price: 100, give: { item: 'seed:radish', count: 9 } })
     expect(groceryOffers('autumn', inv).slice(0, 3).map((o) => o.price)).toEqual([140, 150, 280])
-    expect(groceryOffers('winter', inv).map((o) => o.id)).toEqual(['bag:medium', 'basket']) // หน้าหนาวไม่มีเมล็ดกลางแจ้ง
+    expect(groceryOffers('winter', inv).map((o) => o.id)).toEqual(['bag:medium', 'basket', ...PANTRY_IDS]) // หน้าหนาวไม่มีเมล็ดกลางแจ้ง
     const withAll = { ...upgradeBag(upgradeBag(inv, 'medium'), 'large'), items: [{ id: BASKET.id, count: 1 }, ...Array(7).fill(null)] }
-    expect(groceryOffers('spring', withAll).map((o) => o.id)).toEqual(['seed:radish', 'seed:morningglory', 'seed:cucumber'])
+    expect(groceryOffers('spring', withAll).map((o) => o.id)).toEqual(['seed:radish', 'seed:morningglory', 'seed:cucumber', ...PANTRY_IDS])
   })
   it('ซื้อ: หักเงิน ได้ของ เงินไม่พอ/กระเป๋าเต็มซื้อไม่ได้', () => {
     const inv: Inventory = { ...createInventory(), handItem: null }

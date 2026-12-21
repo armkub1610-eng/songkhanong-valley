@@ -2,7 +2,8 @@
 export type AnimalKind = 'hen' | 'cow' | 'sheep' | 'horse'
 export type House = 'coop' | 'barn' | 'stable'
 export type Grade = 'normal' | 'good' | 'excellent' | 'gold'
-export type Product = 'egg' | 'milk' | 'wool'
+/** egg/milk/wool มาจากสัตว์ · mayo/cheese/yarn มาจากเครื่องแปรรูป (เฟส 8) */
+export type Product = 'egg' | 'milk' | 'wool' | 'mayo' | 'cheese' | 'yarn'
 
 export interface SpeciesDef {
   name: string
@@ -68,9 +69,35 @@ export const PRODUCT_PRICE: Record<Product, Record<Grade, number>> = {
   egg: { normal: 50, good: 50, excellent: 50, gold: 140 },
   milk: { normal: 90, good: 140, excellent: 190, gold: 280 },
   wool: { normal: 100, good: 380, excellent: 480, gold: 580 },
+  mayo: { normal: 90, good: 140, excellent: 190, gold: 280 },
+  cheese: { normal: 280, good: 380, excellent: 480, gold: 580 },
+  yarn: { normal: 280, good: 650, excellent: 780, gold: 950 },
 }
 
 export const RANCH_PRICE = { chickenfeed: 10, hay: 20, medicine: 800, breeding: 2800 } as const
+
+/** ของใช้ในคอก: เก็บในตู้ข้างคอก ไม่กินช่องกระเป๋า (หญ้าแห้งอยู่ในไซโล = GameState.hay); icon = ชิ้นงานหมวด gear */
+export type Supply = 'chickenfeed' | 'hay' | 'medicine' | 'breeding'
+export const SUPPLIES: Record<Supply, { name: string; icon: string; pack: number }> = {
+  chickenfeed: { name: 'อาหารไก่', icon: 'feed', pack: 5 },
+  hay: { name: 'หญ้าแห้ง', icon: 'hay', pack: 5 },
+  medicine: { name: 'ยาสัตว์', icon: 'medicine', pack: 1 },
+  breeding: { name: 'ยาบำรุงแม่พันธุ์', icon: 'tonic', pack: 1 },
+}
+/** เครื่องมือดูแลสัตว์จากอู่ช่างบูรณ์ ซื้อครั้งเดียว ใช้เองอัตโนมัติ (ราคาตั้งเอง) */
+export type RanchGear = 'brush' | 'pail' | 'shears'
+export const RANCH_GEAR: Record<RanchGear, { name: string; price: number }> = {
+  brush: { name: 'แปรง', price: 800 },
+  pail: { name: 'ถังรีดนม', price: 2000 },
+  shears: { name: 'กรรไกรตัดขน', price: 1800 },
+}
+/** เครื่องมือที่ต้องมีก่อนเก็บผลผลิต (ไข่เก็บมือเปล่า) */
+export const PRODUCT_GEAR: Partial<Record<Product, RanchGear>> = { milk: 'pail', wool: 'shears' }
+/** พลังที่ใช้ต่อครั้ง: รีดนม/ตัดขน/แปรง (HARVEST_PLAN 4.3) */
+export const RANCH_ENERGY = 1
+
+/** คอกริมสวนในโซน A: จุดวางสัตว์ในฉาก */
+export const PEN = { origin: [-8.3, -4.7], cols: 4, gap: [1.25, 1.15], shown: 12, notice: 2.6 } as const
 
 /** ขายคืน: สัดส่วนของราคาซื้อที่หัวใจ 0 และ 10 (ตั้งเอง) */
 export const RESALE = { atZero: 0.5, atMax: 1 } as const

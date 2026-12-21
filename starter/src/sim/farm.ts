@@ -5,7 +5,7 @@ import { CROP } from '../data/crops'
 import { FIELD, TOOL_NAME } from '../data/farm'
 import type { ToolId } from '../data/hud'
 import { canSow, clearPlot, harvestPlot, isRipe } from './crops'
-import type { Debris, PlotState } from './plot'
+import { isGreenhousePlot, type Debris, type PlotState } from './plot'
 
 export type PlotNeed = ToolId | 'sow'
 
@@ -69,7 +69,7 @@ export function useToolOnPlot(p: PlotState, tool: ToolId, saltNow = 0): ToolResu
 /** หว่านเมล็ดลงช่องที่พรวนแล้วและยังว่าง (ต้องตรงฤดู ฤดูหนาวปลูกกลางแจ้งไม่ได้) */
 export function sowPlot(p: PlotState, crop: string, season: Season): ToolResult {
   if (plotNeed(p) !== 'sow') return { plot: p, ok: false, message: p.crop ? 'ช่องนี้มีพืชอยู่แล้ว' : needHint(plotNeed(p) ?? 'hoe') }
-  const allowed = canSow(crop, season)
+  const allowed = canSow(crop, season, isGreenhousePlot(p.id))
   if (!allowed.ok) return { plot: p, ok: false, message: allowed.reason! }
   return { plot: { ...p, crop, stage: 0, growth: 0, regrown: undefined, withered: undefined, saltDays: 0 }, ok: true, message: `ปลูก${CROP[crop].name}แล้ว` }
 }

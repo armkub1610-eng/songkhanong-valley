@@ -1,8 +1,11 @@
 // สถานะเกมฝั่งกติกา (serializable ทั้งก้อน = เนื้อของไฟล์เซฟ) — ไม่มี three.js / DOM
+import type { GiftLevel } from '../data/gifts'
 import { MONEY } from '../data/energy'
+import { createRanch, type Ranch } from './animals'
 import { createClock, type Clock } from './clock'
 import { START_KIT } from '../data/items'
 import { createVitals, type Vitals } from './energy'
+import { createHome, type Home } from './home'
 import { createInventory, type Inventory } from './inventory'
 import { createGate, type WaterGate } from './salinity'
 import { createShipping, type Shipping } from './shipping'
@@ -24,6 +27,10 @@ export interface GameState {
   chest: string[]
   /** ไซโล: จำนวนหญ้าแห้ง */
   hay: number
+  /** สัตว์เลี้ยง ตู้ข้างคอก บ่อปลา ข้าวตัง (HARVEST_PLAN 7) */
+  ranch: Ranch
+  /** บ้าน กองไม้ ครัว ตู้เก็บของ สูตรอาหาร (HARVEST_PLAN 9) */
+  home: Home
   plots: PlotState[]
   player: { zone: string; x: number; z: number }
   /** หัวใจคู่จีบ 0–700 (ย้ายจากเซฟเดิม ×7 — ระบบจริงมาในเฟส 9) */
@@ -32,6 +39,8 @@ export interface GameState {
   talk?: Record<string, { day: number; line: string }>
   /** วันล่าสุดที่ให้ของขวัญแต่ละคน */
   gifted?: Record<string, number>
+  /** ของที่เคยให้แต่ละคน → ระดับความชอบ (สมุดชาวบ้านจดให้) */
+  giftLog?: Record<string, Record<string, GiftLevel>>
 }
 
 export function createNewGame(plots: PlotState[], zone: string, x: number, z: number, weatherSeed: number): GameState {
@@ -45,6 +54,8 @@ export function createNewGame(plots: PlotState[], zone: string, x: number, z: nu
     gate: createGate(),
     chest: [...START_KIT.chest],
     hay: 0,
+    ranch: createRanch(),
+    home: createHome(),
     plots: plots.map((p) => ({ ...p })),
     player: { zone, x, z },
     hearts: {},
