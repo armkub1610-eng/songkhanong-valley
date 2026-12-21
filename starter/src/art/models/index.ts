@@ -4,6 +4,7 @@ import type * as THREE from 'three'
 import * as animals from './animals'
 import * as buildings from './buildings'
 import * as characters from './characters'
+import { farm, fish } from './creatures'
 import * as flowers from './flowers'
 import { harvest, seeds } from './items'
 import * as nature from './nature'
@@ -41,13 +42,23 @@ function withExtra(base: ArtModule, extra: typeof natureExtra): ArtModule {
   }
 }
 
+/** หมวด animals = ภูตสวน (animals.ts) + สัตว์เลี้ยง/ปลาในบ่อ/เต่าแบบจิบิ (creatures.ts) */
+const allAnimals: ArtModule = {
+  names: { ...farm.names, ...animals.names },
+  options: (id) => farm.options(id),
+  make: (id, o) => (id in animals.names ? animals.make(id) : farm.make(id, o)),
+  animate: (root, clip, t) => (root.userData.creature ? farm.animate(root, clip, t) : animals.animate(root, clip, t)),
+  dispose: (root) => (root.userData.creature ? farm.dispose(root) : animals.dispose(root)),
+}
+
 export const artModules: Record<string, ArtModule> = {
-  animals,
+  animals: allAnimals,
   buildings,
   characters,
   flowers: withExtra(flowers, flowersExtra),
   cookware: things.cookware,
   festivals,
+  fish,
   food: things.food,
   forage: things.forage,
   furniture: things.furniture,
