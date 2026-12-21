@@ -6,6 +6,7 @@ import { BAG_SIZES, START_KIT } from '../data/items'
 import { createRanch, readRanch } from './animals'
 import { createVitals } from './energy'
 import { createHome, readHome } from './home'
+import { createLife, readLife } from './life'
 import { createGather, readGather } from './tools'
 import { addToBag, createInventory, type Inventory } from './inventory'
 import type { PlotState } from './plot'
@@ -57,6 +58,7 @@ export function validateSave(raw: unknown): SaveV3 {
   s.ranch = readRanch(s.ranch) // เพิ่มในเฟส 6: เซฟก่อนหน้าได้คอกว่าง
   s.home = readHome(s.home) // เพิ่มในเฟส 7
   s.gather = readGather(s.gather) // เพิ่มในเฟส 8
+  s.life = readLife(s.life) // เพิ่มในเฟส 9–12 และบ่อน้ำอุ่น
   s.profile = readProfile(s.profile)
   if (s.profile === undefined) delete s.profile
   if (!isObj(s.hearts)) throw new SaveError('เซฟเสียหาย: หัวใจ')
@@ -193,6 +195,7 @@ export function migrateV2(raw: unknown, savedAt = new Date().toISOString()): Sav
     ranch: createRanch(),
     home: createHome(),
     gather: createGather(),
+    life: createLife(),
     plots,
     player: { zone: 'z01-farm', x: num(old.x ?? 0, 'x'), z: num(old.z ?? 6, 'z') },
     hearts,

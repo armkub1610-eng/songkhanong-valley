@@ -5,7 +5,7 @@ import { createFollowCamera } from './camera/followCamera'
 import { CALENDAR, SEASONS } from './data/calendar'
 import { RANCH_ENERGY, RANCH_GEAR, SPECIES, SUPPLIES, type House } from './data/animals'
 import { BUILDS, BUILD_DAYS, BURNT, COOKWARE, DELIVERY_DAYS, GREENHOUSE_PLOTS, RECIPE, RECIPES } from './data/home'
-import { CHARGE_SECONDS, FISH, FISH_SIZE, FISH_SPOTS, MACHINE_COST, MACHINES, MINE, MINE_NAME, ORES, PATTERN, SOAK, UPGRADE_DAYS, WATER_NAME, type LevelTool, type Machine, type MineId } from './data/gather'
+import { CHARGE_SECONDS, FISH, FISH_SIZE, FISH_SPOTS, MACHINE_COST, MACHINES, MINE, MINE_NAME, ORES, PATTERN, UPGRADE_DAYS, WATER_NAME, type LevelTool, type Machine, type MineId } from './data/gather'
 import { CONTROLS, SWITCH_SHOW, TOOL_USE, TRAVEL } from './data/controls'
 import { ENERGY, MONEY } from './data/energy'
 import { CROP } from './data/crops'
@@ -75,6 +75,8 @@ import { forageLeft, takeForage } from './sim/forage'
 import { descend, mineLayout, mineSeed, rockDrop, rockHits, startFloors, type Rock } from './sim/mine'
 import { areaCells, buyMachine, canCapacity, cardinal, countItem, createGather, levelName, levelOf, MACHINE_ERROR_TEXT, patternOf, practice, process, refill, startUpgrade, UPGRADE_ERROR_TEXT, upgradeCost } from './sim/tools'
 import { speedForStrength } from './sim/movement'
+import { createLife } from './sim/life'
+import { dropEgg, eggWait, springOpen, stepSoak, takeEggs } from './sim/spring'
 import { nextMorning, type MorningReport } from './sim/overnight'
 import { createPlot, isGreenhousePlot, type PlotState } from './sim/plot'
 import { createRng, hashSeed } from './sim/rng'
@@ -203,6 +205,7 @@ export async function createGame(opts: GameOptions = {}) {
     ranch: createRanch(),
     home: createHome(),
     gather: createGather(),
+    life: createLife(),
     ground: [] as GroundItem[],
     /** ของที่วางทิ้งไว้ในโซนอื่น (กลับไปโซนนั้นแล้วยังอยู่จนถึงเช้า) */
     groundElsewhere: [] as { zone: string; stack: Stack; x: number; z: number }[],
@@ -1095,18 +1098,26 @@ export async function createGame(opts: GameOptions = {}) {
     })
     hud.setModal(true)
   }
-  /** บ่อน้ำอุ่น: ถือไข่ = ต้มไข่, ไม่ถือ = แช่ 30 นาที */
+  /** บ่อน้ำอุ่น (กติกาใน sim/spring.ts): ไข่สุกแล้ว = ตักขึ้น, ถือไข่ = โยนลงบ่อ, ไม่งั้นแช่ 30 นาที */
   const soak = () => {
-    const h = inv().handItem
-    if (h && baseItem(h.id) === 'egg') {
-      const r = pickUp(consumeHand(inv()), foodId('springegg'), 1)
-      if (r.left) return hud.toast('มือและกระเป๋าเต็ม')
-      setInventory(r.inv)
+    const eggs = takeEggs(state.life.spring, inv(), state.clock)
+    if (eggs.taken) {
+      state.life.spring = eggs.spring
+      setInventory(eggs.inv)
       sound.sfx('water')
-      return hud.toast('โยนไข่ลงบ่อ ได้ไข่ต้ม')
+      return hud.toast(`ตักไข่ต้มขึ้นมา ${eggs.taken} ฟอง`)
     }
-    state.clock = { ...state.clock, minute: state.clock.minute + SOAK.minutes }
-    state.vitals = eat(state.vitals, SOAK.energy, SOAK.fatigue)
+    const egg = dropEgg(state.life.spring, inv(), state.clock)
+    if (egg) {
+      state.life.spring = egg.spring
+      setInventory(egg.inv)
+      sound.sfx('water')
+      return hud.toast(`โยนไข่ลงบ่อแล้ว · ฟองแรกสุกในอีก ${eggWait(egg.spring, state.clock)} นาที`)
+    }
+    if (!springOpen(state.clock.minute)) return hud.toast('บ่อน้ำอุ่นเปิด 06:00–24:00')
+    const step = stepSoak(state.clock, state.vitals, 3)
+    state.clock = step.clock
+    state.vitals = step.vitals
     sound.sfx('water')
     refreshStatus()
     hud.toast(`แช่น้ำอุ่น 30 นาที · พลัง ${Math.round(state.vitals.energy)}/${state.vitals.energyMax}`)
@@ -2378,6 +2389,7 @@ export async function createGame(opts: GameOptions = {}) {
     ranch: structuredClone(state.ranch),
     home: structuredClone(state.home),
     gather: structuredClone(state.gather),
+    life: structuredClone(state.life),
     plots: [...state.plots.values()].map((p) => ({ ...p })),
     // เซฟระหว่างอยู่ในอาคาร: จำตำแหน่งหน้าประตู
     player: zone.indoor && state.returnTo ? { zone: state.returnTo.zone, x: state.returnTo.x, z: state.returnTo.z } : { zone: zone.id, x: curr.x, z: curr.z },
@@ -2409,6 +2421,7 @@ export async function createGame(opts: GameOptions = {}) {
     state.ranch = structuredClone(g.ranch)
     state.home = structuredClone(g.home)
     state.gather = structuredClone(g.gather)
+    state.life = structuredClone(g.life)
     // ระดับเครื่องมืออาจเปลี่ยน: สร้างชิ้นในมือใหม่
     for (const obj of toolObjs.values()) {
       obj.removeFromParent()

@@ -6,6 +6,7 @@ import { createClock, type Clock } from './clock'
 import { START_KIT } from '../data/items'
 import { createVitals, type Vitals } from './energy'
 import { createHome, type Home } from './home'
+import { createLife, type Life } from './life'
 import { createInventory, type Inventory } from './inventory'
 import { createShipping, type Shipping } from './shipping'
 import type { PlotState } from './plot'
@@ -40,6 +41,8 @@ export interface GameState {
   home: Home
   /** ระดับเครื่องมือ เหมือง สมุดปลา ของป่า (HARVEST_PLAN 5.3, 9.3–9.5) */
   gather: Gather
+  /** ความรัก เทศกาล ภูตบัว จดหมาย เนื้อเรื่อง ครอบครัว (HARVEST_PLAN 10–12) */
+  life: Life
   plots: PlotState[]
   player: { zone: string; x: number; z: number }
   /** หัวใจคู่จีบ 0–700 (ย้ายจากเซฟเดิม ×7 — ระบบจริงมาในเฟส 9) */
@@ -68,6 +71,7 @@ export function createNewGame(plots: PlotState[], zone: string, x: number, z: nu
     ranch: createRanch(),
     home: createHome(),
     gather: createGather(),
+    life: createLife(),
     plots: plots.map((p) => ({ ...p })),
     player: { zone, x, z },
     hearts: {},
