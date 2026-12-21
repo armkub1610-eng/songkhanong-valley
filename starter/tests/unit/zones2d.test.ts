@@ -1,8 +1,9 @@
 // ทุกโซนที่มีฉาก 2D: เดินถึงทุกประตู ทางออก และชาวบ้านทุกคน ทางออกโยงกันสองทาง ภาพครบ
 import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { VILLAGERS } from '../../src/data/town'
+import { BUILDINGS, VILLAGERS } from '../../src/data/town'
 import { allScenes } from '../../src/farm2d/scenes'
+import { roomScenes } from '../../src/farm2d/scenes/rooms'
 import { arrivalPoint, exitLine, standPoints } from '../../src/world/travel'
 import { getZone } from '../../src/world/zones'
 import { reachable } from './farm2dWalk'
@@ -10,7 +11,7 @@ import { reachable } from './farm2dWalk'
 const dir = new URL('../../src/farm2d/assets/', import.meta.url)
 const frames = Object.assign({}, ...readdirSync(dir).filter((f) => /^atlas.*\.json$/.test(f)).map((f) => (JSON.parse(readFileSync(new URL(f, dir), 'utf8')) as { frames: object }).frames)) as Record<string, unknown>
 
-for (const scene of allScenes())
+for (const scene of [...allScenes(), ...roomScenes()])
   describe(`ฉาก 2D ${scene.id}`, () => {
     const zone = getZone(scene.id)
     const walk = reachable(zone)
@@ -24,7 +25,7 @@ for (const scene of allScenes())
       expect((zone.markers ?? []).filter((m) => !walk.near(m.at[0], m.at[1], 1.4)).map((m) => m.key)).toEqual([])
     })
     it('ชาวบ้านทุกคนยืนบนพื้นว่างที่เดินไปหาได้', () => {
-      expect([...standPoints(zone, VILLAGERS.map((v) => v.id))].filter(([, [x, z]]) => inside(x, z) || !walk.near(x, z, 1.2))).toEqual([])
+      expect([...standPoints(zone, zone.building ? BUILDINGS.find((b) => b.id === zone.building)?.residents ?? [] : VILLAGERS.map((v) => v.id))].filter(([, [x, z]]) => inside(x, z) || !walk.near(x, z, 1.2))).toEqual([])
     })
     it('ทุกทางออกเดินถึง มีทางกลับ และจุดโผล่ไม่ติดของ', () => {
       for (const e of zone.exits) {

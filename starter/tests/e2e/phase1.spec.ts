@@ -261,11 +261,11 @@ test('คุยกับชาวบ้าน: แตะที่ตัวคน
 test('กระเป๋า วงล้อเลือก เมนูตั้งค่า (สลับมือ ขนาดปุ่ม)', async ({ page }, info) => {
   await openGame(page)
   const vp = page.viewportSize()!
-  // กระเป๋า: แผ่นเลื่อนขึ้นจากล่าง สูงไม่เกิน 60% ของจอ เห็นตัวละครด้านบน
+  // กระเป๋า: แผ่นเลื่อนขึ้นจากล่าง จอเตี้ยใช้เกือบเต็มความสูง (เจ้าของเกม 21 ธ.ค.) เหลือขอบบนให้แตะปิด จอสูงไม่เกิน 60%
   await page.getByTestId('btn-bag').tap()
   await expect(page.getByTestId('panel-title')).toHaveText('กระเป๋า · กระเป๋าเล็ก')
   const sheet = (await page.getByTestId('panel').boundingBox())!
-  expect(sheet.height).toBeLessThanOrEqual(vp.height * 0.6 + 1)
+  expect(sheet.height).toBeLessThanOrEqual((vp.height <= 520 ? vp.height - 23 : vp.height * 0.6 + 1))
   expect(Math.round(sheet.y + sheet.height)).toBe(vp.height) // ชิดขอบล่าง
   await shot(page, info, 1, '08-bag')
   // แตะช่องเครื่องมือ → รายละเอียด + ปุ่มถือ
@@ -295,12 +295,13 @@ test('กระเป๋า วงล้อเลือก เมนูตั้
 
   // เมนู: สลับมือ → ปุ่มใช้ย้ายไปซ้าย และจอยทำงานที่ครึ่งขวา
   await page.getByTestId('btn-menu').tap()
+  await page.getByTestId('menu-settings').tap()
   await page.getByTestId('set-hand').tap()
   await page.getByTestId('set-scale').fill('120')
   await page.getByTestId('panel-close').tap()
   const use = await center(page, 'btn-use')
   expect(use.x).toBeLessThan(vp.width / 2)
-  expect(Math.round(use.w)).toBe(77) // 64 × 1.2
+  expect(Math.round(use.w)).toBe(vp.height < 420 ? 67 : 77) // 64 × 1.2
   await shot(page, info, 1, '10-left-handed')
   await page.evaluate(() => window.__valley!.teleport(-5.5, 8.6))
   await f.down(2, vp.width * 0.8, vp.height * 0.55)

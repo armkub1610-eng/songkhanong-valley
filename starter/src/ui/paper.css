@@ -209,7 +209,7 @@ body:has(.hud-dialogue:not([hidden])) #labels .world-label:not(.emote) { visibil
 .hud-panel .bag-grid .hud-slot .hud-pic { width: 42px; height: 42px; }
 .bag-grid .hud-slot small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; }
 .bag-actions { position: sticky; bottom: calc(-8px - env(safe-area-inset-bottom)); padding: 6px 0 8px; background: var(--paper); }
-@media (max-height: 520px) { .hud-backdrop[data-sheet='1'] .hud-panel { max-height: calc(100% - 12px); } }
+@media (max-height: 520px) { .hud-backdrop[data-sheet='1'] .hud-panel { max-height: calc(100% - 24px); } }
 /* ==== กระเป๋า แผนที่ เมนู: พื้นที่แตะอย่างน้อย 48×48 และไม่ซ้อนกัน ==== */
 #hud { --nav-gap: max(var(--gap), calc(48px - var(--top))); }
 .hud-top .hud-btn::before { content: ''; position: absolute; top: 0; left: min(0px, calc((100% - 48px) / 2)); right: min(0px, calc((100% - 48px) / 2)); height: max(100%, 54px); }

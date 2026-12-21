@@ -288,7 +288,7 @@ html, body {
 /* แผนที่แบบมีภาพพื้นหลัง (ภาพจาก registry): ชื่อโซนเป็นป้ายวางทับตามตำแหน่ง */
 .map-grid.map-image { display: block; position: relative; background-size: cover; background-position: center; border-radius: 14px; overflow: hidden; }
 .map-grid.map-image .map-zone { position: absolute; transform: translate(-50%, -50%); min-height: 0; padding: 3px 9px; font-size: 16px; line-height: 1.2; border-radius: 12px; background: #fffbeeee; }
-.map-grid.map-image .map-zone::after { content: ''; position: absolute; inset: -8px; } /* พื้นที่แตะ ≥ 44px */
+.map-grid.map-image .map-zone::after { content: ''; position: absolute; inset: -10px; } /* พื้นที่แตะ ≥ 44px */
 .map-grid.map-image .map-zone[aria-pressed='true'] { background: var(--color-accent); color: #fff; }
 .map-grid.map-image .map-zone { white-space: nowrap; }
 .map-dot { position: absolute; z-index: 1; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #e03a4a; border: 3px solid #fff; box-shadow: 0 0 0 2px #0005; pointer-events: none; }

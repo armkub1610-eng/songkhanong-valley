@@ -63,7 +63,7 @@ export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics):
   let scenery: Scenery
   let breakRock = (_x: number, _z: number): void => {}
 
-  if (zone.indoor) {
+  if (zone.indoor && !zone.flat) {
     // ฉากภายในอาคาร: ห้องจริงจาก registry (รวมเคาน์เตอร์และเฟอร์นิเจอร์) ไม่มีน้ำ
     const room = zone.mine ? assets.make('mines', zone.mine.id, { level: zone.mine.level, seed: zone.mine.seed }) : assets.make('rooms', zone.room ?? 'housea')
     if (zone.look) cutWall(room, w / 2)
