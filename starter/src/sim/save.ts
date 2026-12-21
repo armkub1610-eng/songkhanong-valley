@@ -1,4 +1,5 @@
 // ไฟล์เซฟรุ่น 3 + ย้ายเซฟรุ่น 1–2 ของเกมต้นฉบับ (HARVEST_PLAN 13.4) — ฟังก์ชันล้วน ทดสอบได้
+import { GIFT_REACTION, type GiftLevel } from '../data/gifts'
 import { MONEY } from '../data/energy'
 import { SEED_CROPS } from '../data/farm'
 import { BAG_SIZES, START_KIT } from '../data/items'
@@ -59,6 +60,11 @@ export function validateSave(raw: unknown): SaveV3 {
   const gifted: Record<string, number> = {}
   if (isObj(s.gifted)) for (const [id, d] of Object.entries(s.gifted)) if (typeof d === 'number') gifted[id] = d
   s.gifted = gifted
+  const giftLog: Record<string, Record<string, GiftLevel>> = {}
+  if (isObj(s.giftLog))
+    for (const [id, log] of Object.entries(s.giftLog))
+      if (isObj(log)) giftLog[id] = Object.fromEntries(Object.entries(log).filter((e): e is [string, GiftLevel] => typeof e[1] === 'string' && e[1] in GIFT_REACTION))
+  s.giftLog = giftLog
   const inv = s.inventory
   if (!isObj(inv) || !(String(inv.size) in BAG_SIZES)) throw new SaveError('เซฟเสียหาย: กระเป๋า')
   if (!Array.isArray(inv.tools) || !Array.isArray(inv.items) || !Array.isArray(inv.basket)) throw new SaveError('เซฟเสียหาย: ช่องกระเป๋า')

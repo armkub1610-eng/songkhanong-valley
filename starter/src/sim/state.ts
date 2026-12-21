@@ -1,4 +1,5 @@
 // สถานะเกมฝั่งกติกา (serializable ทั้งก้อน = เนื้อของไฟล์เซฟ) — ไม่มี three.js / DOM
+import type { GiftLevel } from '../data/gifts'
 import { MONEY } from '../data/energy'
 import { createClock, type Clock } from './clock'
 import { START_KIT } from '../data/items'
@@ -32,6 +33,8 @@ export interface GameState {
   talk?: Record<string, { day: number; line: string }>
   /** วันล่าสุดที่ให้ของขวัญแต่ละคน */
   gifted?: Record<string, number>
+  /** ของที่เคยให้แต่ละคน → ระดับความชอบ (สมุดชาวบ้านจดให้) */
+  giftLog?: Record<string, Record<string, GiftLevel>>
 }
 
 export function createNewGame(plots: PlotState[], zone: string, x: number, z: number, weatherSeed: number): GameState {
