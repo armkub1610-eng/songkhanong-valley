@@ -3,11 +3,13 @@ import { WEEKDAY_NAME, type Season } from '../data/calendar'
 import { RANCH_GEAR, RANCH_PRICE, SPECIES, SUPPLIES, type AnimalKind, type RanchGear, type Supply } from '../data/animals'
 import { BAG_SIZES, BASKET, ITEMS, SEEDS_PER_POUCH, seedId, type BagSize } from '../data/items'
 import { CROPS } from '../data/crops'
+import { COOKWARE, WOOD, type Cookware } from '../data/home'
 import { SHOP_STOCK, type ShopDef } from '../data/shops'
 import { adoptHorse, buyAnimal, type Ranch } from './animals'
 import { dateOf, isFestival } from './clock'
 import { grocerySeeds, inSeason } from './crops'
 import type { Vitals } from './energy'
+import { canOrder, orderCookware, type Home } from './home'
 import { canFit, addToBag, hasBasket, nextBag, upgradeBag, type Inventory } from './inventory'
 
 export function isOpen(shop: ShopDef, dayIndex: number, minute: number): boolean {
@@ -30,13 +32,13 @@ export interface Offer {
   name: string
   price: number
   /** ของที่ได้: item + จำนวนต่อ 1 หน่วยที่ซื้อ หรือการอัปเกรดกระเป๋า */
-  give: { item: string; count: number } | { bag: BagSize } | { energy: number; fatigue: number } | { animal: AnimalKind } | { supply: Supply; count: number } | { gear: RanchGear }
+  give: { item: string; count: number } | { bag: BagSize } | { energy: number; fatigue: number } | { animal: AnimalKind } | { supply: Supply; count: number } | { gear: RanchGear } | { wood: number } | { cookware: Cookware }
   /** ซื้อได้ครั้งเดียว/ชิ้นเดียว */
   single?: boolean
 }
 
 /** สินค้าของร้านตามรายการใน data/shops.ts: เมล็ดตามฤดู กระเป๋าใบถัดไป ตะกร้า (ถ้ายังไม่มี) ของชิ้น และของกิน */
-export function shopOffers(shopId: string, season: Season, inv: Inventory, shipped: Record<string, number> = {}, ranch?: Ranch): Offer[] {
+export function shopOffers(shopId: string, season: Season, inv: Inventory, shipped: Record<string, number> = {}, ranch?: Ranch, home?: Home): Offer[] {
   const offers: Offer[] = []
   for (const st of SHOP_STOCK[shopId] ?? []) {
     if (st.kind === 'seeds') {
@@ -62,6 +64,11 @@ export function shopOffers(shopId: string, season: Season, inv: Inventory, shipp
     } else if (st.kind === 'supply') {
       const s = SUPPLIES[st.supply]
       offers.push({ id: `supply:${st.supply}`, name: s.pack > 1 ? `${s.name} ${s.pack} ที่` : s.name, price: RANCH_PRICE[st.supply] * s.pack, give: { supply: st.supply, count: s.pack } })
+    } else if (st.kind === 'wood') {
+      offers.push({ id: 'wood', name: `ไม้ ${WOOD.pack} ท่อน`, price: WOOD.price * WOOD.pack, give: { wood: WOOD.pack } })
+    } else if (st.kind === 'cookware') {
+      for (const id of Object.keys(COOKWARE) as Cookware[])
+        if (home && canOrder(home, id)) offers.push({ id: `cookware:${id}`, name: COOKWARE[id].name, price: COOKWARE[id].price, give: { cookware: id }, single: true })
     } else if (st.kind === 'gear') {
       const g = RANCH_GEAR[st.gear]
       if (!ranch?.gear[st.gear]) offers.push({ id: `gear:${st.gear}`, name: g.name, price: g.price, give: { gear: st.gear }, single: true })
@@ -115,13 +122,23 @@ export function buyForRanch(offer: Offer, quantity: number, ranch: Ranch, hay: n
   return { ok: true, ranch: { ...ranch, supplies: { ...ranch.supplies, [give.supply]: ranch.supplies[give.supply] + n } }, hay, money: left }
 }
 
+/** ซื้อไม้ (เข้ากองไม้) หรือสั่งอุปกรณ์ครัว (มาส่งใน 3 วัน) — null = รายการนี้ไม่ใช่ของบ้าน */
+export function buyForHome(offer: Offer, quantity: number, home: Home, money: number, today: number): { ok: true; home: Home; money: number } | { ok: false; error: BuyError } | null {
+  const give = offer.give
+  if (!('wood' in give) && !('cookware' in give)) return null
+  const qty = offer.single ? 1 : Math.max(1, Math.floor(quantity))
+  const left = money - offer.price * qty
+  if (left < 0) return { ok: false, error: 'money' }
+  return { ok: true, money: left, home: 'wood' in give ? { ...home, wood: home.wood + give.wood * qty } : orderCookware(home, give.cookware, today) }
+}
+
 export function buy(offer: Offer, quantity: number, inv: Inventory, money: number): BuyResult {
   const qty = offer.single ? 1 : Math.max(1, Math.floor(quantity))
   const cost = offer.price * qty
   if (money < cost) return { ok: false, error: 'money', inv, money }
   if ('energy' in offer.give) return { ok: true, inv, money: money - cost, eaten: offer.give }
   if ('bag' in offer.give) return { ok: true, inv: upgradeBag(inv, offer.give.bag), money: money - cost }
-  if (!('item' in offer.give)) throw new RangeError(`${offer.id}: ของคอกต้องซื้อผ่าน buyForRanch`)
+  if (!('item' in offer.give)) throw new RangeError(`${offer.id}: ต้องซื้อผ่าน buyForRanch หรือ buyForHome`)
   const total = offer.give.count * qty
   if (!ITEMS[offer.give.item] || !canFit(inv, offer.give.item, total)) return { ok: false, error: 'full', inv, money }
   return { ok: true, inv: addToBag(inv, offer.give.item, total).inv, money: money - cost }

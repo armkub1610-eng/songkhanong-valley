@@ -4,12 +4,13 @@ import * as assets from './assets/registry'
 import { createFollowCamera } from './camera/followCamera'
 import { CALENDAR, SEASONS } from './data/calendar'
 import { RANCH_ENERGY, RANCH_GEAR, SPECIES, SUPPLIES, type House } from './data/animals'
+import { BUILDS, BUILD_DAYS, BURNT, COOKWARE, DELIVERY_DAYS, GREENHOUSE_PLOTS, RECIPE, RECIPES } from './data/home'
 import { CONTROLS, SWITCH_SHOW, TOOL_USE, TRAVEL } from './data/controls'
 import { ENERGY, MONEY } from './data/energy'
 import { CROP } from './data/crops'
 import { LEGACY_PLOTS } from './data/farm'
 import { TOOLS, type ToolId } from './data/hud'
-import { BAG_SIZES, BASKET, ITEMS, START_KIT, baseItem, itemName } from './data/items'
+import { BAG_SIZES, BASKET, ITEMS, START_KIT, baseItem, foodId, itemName } from './data/items'
 import { FIXED_DT, PLAYER } from './data/player'
 import { CONTENT } from './data/content'
 import { FESTIVALS } from './data/festivals'
@@ -35,6 +36,7 @@ import { SOUND } from './data/sound'
 import { TEXT_SPEED_NAME, type TextSpeed } from './data/voices'
 import { createSound } from './ui/sound'
 import { backButton, createTitle, renderCalendar, renderFacts, renderItemGrid, renderMenu, renderPeople, renderPerson, type PersonInfo } from './ui/screens'
+import { renderPicks, renderRecipes, togglePick, type Pick } from './ui/kitchen'
 import { actionRow, ageText, animalStatus, heartText, renderAnimals } from './ui/ranch'
 import { createThumbs } from './render/thumbs'
 import { buildZone } from './render/zoneView'
@@ -65,14 +67,15 @@ import {
   type Inventory,
   type Stack,
 } from './sim/inventory'
+import { BUILD_ERROR_TEXT, canCook, cook, createHome, hasGreenhouse, hasKitchen, houseLevel, missingTools, nextBuild, pantry, readCookbook, startBuild, store, unstore } from './sim/home'
 import { speedForStrength } from './sim/movement'
 import { nextMorning, type MorningReport } from './sim/overnight'
-import { createPlot, type PlotState } from './sim/plot'
+import { createPlot, isGreenhousePlot, type PlotState } from './sim/plot'
 import { hashSeed } from './sim/rng'
 import { createGate, salinity, toggleGate } from './sim/salinity'
 import { canEnter, villagersInside, villagersOutside, whereIs } from './sim/schedule'
 import { boxValue, canShip, createShipping, pickupIfDue, putInBox } from './sim/shipping'
-import { BUY_ERROR_TEXT, buy, buyForRanch, eat, isOpen, shopOffers, shopSign } from './sim/shop'
+import { BUY_ERROR_TEXT, buy, buyForHome, buyForRanch, eat, isOpen, shopOffers, shopSign } from './sim/shop'
 import { mapZones } from './sim/townMap'
 import type { SaveV3 } from './sim/save'
 import type { GameState } from './sim/state'
@@ -169,6 +172,7 @@ export async function createGame(opts: GameOptions = {}) {
     /** หญ้าแห้งในไซโล */
     hay: 0,
     ranch: createRanch(),
+    home: createHome(),
     ground: [] as GroundItem[],
     /** ของที่วางทิ้งไว้ในโซนอื่น (กลับไปโซนนั้นแล้วยังอยู่จนถึงเช้า) */
     groundElsewhere: [] as { zone: string; stack: Stack; x: number; z: number }[],
@@ -201,7 +205,8 @@ export async function createGame(opts: GameOptions = {}) {
   let field: FieldRender | null = null
   // สถานะไร่อยู่ตลอดทั้งเกม ไม่ว่าผู้เล่นจะอยู่โซนไหน; ภาพสร้างเฉพาะของโซนที่ยืนอยู่
   for (const p of createField(state.weatherSeed)) state.plots.set(p.id, p)
-  for (const p of zone.plots) state.plots.set(p.id, { ...createPlot(p.id, p.crop ?? null, p.stage ?? 0, p.tilled, p.wet), debris: p.debris ?? null })
+  for (const p of GREENHOUSE_PLOTS) state.plots.set(p.id, createPlot(p.id))
+  for (const p of zone.plots.filter((x) => !isGreenhousePlot(x.id))) state.plots.set(p.id, { ...createPlot(p.id, p.crop ?? null, p.stage ?? 0, p.tilled, p.wet), debris: p.debris ?? null })
   /** ภาพของช่องหนึ่งช่องตรงกับสถานะล่าสุด */
   const drawPlot = (p: PlotState) => {
     if (cellOf(p.id)) field?.sync(p)
@@ -344,7 +349,7 @@ export async function createGame(opts: GameOptions = {}) {
   const thumbs = { get: (category: string, id: string) => assets.icon(category, id) || (category === 'seeds' && assets.icon('harvest', id)) || ownThumbs.get(category, id) }
   /** หมวดและ id ใน registry ของของชิ้นหนึ่ง */
   const assetOf = (itemId: string): [string, string] =>
-    ITEMS[itemId]?.kind === 'crop' ? ['harvest', itemId] : ITEMS[itemId]?.kind === 'product' ? ['products', baseItem(itemId)] : itemId === BASKET.id ? ['gear', itemId] : ITEMS[itemId]?.kind === 'seed' ? ['seeds', itemId.replace('seed:', '')] : ['props', itemId]
+    ITEMS[itemId]?.kind === 'crop' ? ['harvest', itemId] : ITEMS[itemId]?.kind === 'food' ? ['food', itemId.slice(5)] : ITEMS[itemId]?.kind === 'pantry' || ITEMS[itemId]?.kind === 'material' ? ['supplies', itemId] : ITEMS[itemId]?.kind === 'forage' ? ['forage', itemId] : ITEMS[itemId]?.kind === 'product' ? ['products', baseItem(itemId)] : itemId === BASKET.id ? ['gear', itemId] : ITEMS[itemId]?.kind === 'seed' ? ['seeds', itemId.replace('seed:', '')] : ['props', itemId]
   /** เบ็ดอยู่หมวด gear ใน registry เครื่องมืออื่นอยู่หมวด tools */
   const toolAsset = (id: string): [string, string] => (id === 'rod' ? ['gear', 'rod'] : ['tools', id])
   const pic = (src: string) => el('img', { src, alt: '', className: 'hud-pic' })
@@ -472,7 +477,7 @@ export async function createGame(opts: GameOptions = {}) {
     hud.toast(`วาง${itemName(h.id)}ลงพื้น`)
   }
   const dropOnGround = (stack: Stack, x: number, z: number) => {
-    const obj = ITEMS[stack.id]?.kind === 'product' ? assets.make(...assetOf(stack.id)) : ITEMS[stack.id]?.kind === 'crop' ? assets.make('harvest', stack.id) : assets.make(stack.id === BASKET.id ? 'gear' : 'seeds', stack.id.replace('seed:', ''))
+    const obj = ['product', 'food', 'pantry', 'forage', 'material'].includes(ITEMS[stack.id]?.kind ?? '') ? assets.make(...assetOf(stack.id)) : ITEMS[stack.id]?.kind === 'crop' ? assets.make('harvest', stack.id) : assets.make(stack.id === BASKET.id ? 'gear' : 'seeds', stack.id.replace('seed:', ''))
     obj.position.set(x, 0.05, z)
     view.root.add(obj)
     state.ground.push({ id: `g${++groundSeq}`, stack, obj, x, z })
@@ -704,7 +709,7 @@ export async function createGame(opts: GameOptions = {}) {
         // มือถือของที่ให้เป็นของขวัญได้ (ผลผลิต ดอกไม้) → ถามก่อนว่าจะให้ไหม กันกดพลาด
         const h = inv().handItem
         const kind = h ? ITEMS[h.id]?.kind : undefined
-        if (h && (kind === 'crop' || kind === 'flower' || kind === 'product')) askGift(def, npc.obj, h.id)
+        if (h && (kind === 'crop' || kind === 'flower' || kind === 'product' || kind === 'food' || kind === 'forage')) askGift(def, npc.obj, h.id)
         else talkTo(def, npc.obj)
         refreshTarget()
         return
@@ -800,7 +805,10 @@ export async function createGame(opts: GameOptions = {}) {
         state.hay += r.hay
         message += ` (ไซโล ${state.hay})`
       }
-      if (r.item) {
+      if (r.item === 'wood') {
+        state.home = { ...state.home, wood: state.home.wood + (r.itemCount ?? 1) }
+        message += ` · กองไม้ ${state.home.wood}`
+      } else if (r.item) {
         air.burst('sparkle', t.x, 0.6, t.z)
         const got = pickUp(inv(), r.item, r.itemCount ?? 1)
         setInventory(got.inv)
@@ -987,6 +995,8 @@ export async function createGame(opts: GameOptions = {}) {
     if (action === 'shop') return openShop('grocery')
     if (action === 'chest') return openChest()
     if (action === 'ranch') return openRanch()
+    if (action === 'cook') return openKitchen()
+    if (action === 'storage') return openStorage()
     if (action === 'gate') {
       // ประตูน้ำ: เปิดให้น้ำไหลตามน้ำขึ้นลง / ปิดเพื่อกักน้ำที่มีอยู่
       state.gate = toggleGate(state.gate)
@@ -1124,11 +1134,153 @@ export async function createGame(opts: GameOptions = {}) {
             })
             row.append(drop)
           }
+          if (pick.row === 'item' && def?.kind === 'food') {
+            const bite = el('button', { type: 'button', textContent: 'กิน', testid: 'bag-act-eat' })
+            bite.addEventListener('click', () => {
+              const st = inv().items[pick.slot]!
+              setInventory({ ...inv(), items: inv().items.map((x, i) => (i !== pick.slot ? x : st.count > 1 ? { ...st, count: st.count - 1 } : null)) })
+              eatFood(id)
+            })
+            row.append(bite)
+          }
           body.append(row)
+        }
+        const h = inv().handItem
+        if (h && ITEMS[h.id]?.kind === 'food') {
+          const bite = el('button', { type: 'button', textContent: `กิน${itemName(h.id)}ในมือ`, testid: 'bag-eat-hand' })
+          bite.addEventListener('click', () => {
+            setInventory(consumeHand(inv()))
+            eatFood(h.id)
+          })
+          body.append(el('div', { className: 'hud-panel-row' }, [bite]))
         }
       },
       true,
     )
+  }
+  const eatFood = (itemId: string) => {
+    const f = RECIPE[itemId.slice(5)] ?? BURNT
+    state.vitals = eat(state.vitals, f.energy, f.fatigue)
+    refreshStatus()
+    sound.sfx('confirm')
+    hud.toast(`กิน${f.name}แล้ว · พลัง ${Math.round(state.vitals.energy)}/${state.vitals.energyMax}`)
+    openBag()
+  }
+  // ---------- บ้าน: เข้าออก ครัว ตู้เก็บของ ต่อเติม ----------
+  const homeDoor = () => {
+    const m = (getZone(FARM_ZONE).markers ?? []).find((x) => x.key === 'home')!
+    return { zone: FARM_ZONE, x: m.at[0], z: m.at[1] }
+  }
+  const enterHome = (room: 'home' | 'greenhouse') => {
+    panel.close()
+    if (!zone.indoor) state.returnTo = homeDoor()
+    loadZone(`${INTERIOR_PREFIX}${room === 'home' ? `home${houseLevel(state.home)}` : room}`)
+  }
+  const ingredientName = (id: string) => (id === 'fish' ? 'ปลา' : itemName(id))
+  const doCook = (picked: string[], after: () => void) => {
+    const r = cook(state.home, inv(), picked)
+    if (!r.ok) return hud.toast(r.error === 'tools' ? `ยังขาด${r.tools!.map((t) => COOKWARE[t].name).join(' ')} สั่งได้ที่ร้านของชำ` : r.error === 'kitchen' ? 'ต้องต่อเติมบ้าน 1 ก่อน' : 'วัตถุดิบไม่ครบ')
+    const got = pickUp(r.inv, foodId(r.dish), 1)
+    state.home = got.left ? store(r.home, { id: foodId(r.dish), count: 1 }) : r.home
+    setInventory(got.inv)
+    sound.sfx(r.dish === BURNT.id ? 'cancel' : 'confirm')
+    hud.toast(`${r.dish === BURNT.id ? 'ไม่ตรงสูตรไหนเลย ได้' : r.learned ? 'ค้นพบสูตรใหม่: ' : 'ทำเสร็จแล้ว: '}${itemName(foodId(r.dish))}${got.left ? ' · เก็บเข้าตู้' : ''}`)
+    after()
+  }
+  const openKitchen = () => {
+    if (!hasKitchen(state.home)) return hud.toast('ต้องต่อเติมบ้าน 1 ก่อน คุยกับช่างโต้งที่เนินไผ่')
+    const have = pantry(state.home, inv())
+    panel.open('ครัว', (body) => {
+      body.append(
+        actionRow([
+          { id: 'kitchen-try', label: 'ทดลองสูตร', run: () => openTry([]) },
+          { id: 'kitchen-storage', label: 'ตู้เก็บของ', run: openStorage },
+        ]),
+      )
+      renderRecipes(
+        body,
+        state.home.recipes.map((id) => {
+          const recipe = RECIPE[id]
+          const tools = missingTools(state.home, recipe)
+          return {
+            recipe,
+            icon: thumbs.get('food', id),
+            needs: recipe.needs.map((n) => `${ingredientName(n)} ${have[n] ?? 0}`).join(' · '),
+            blocked: canCook(state.home, inv(), recipe) ? null : tools.length ? `ขาด${tools.map((t) => COOKWARE[t].name).join(' ')}` : 'วัตถุดิบไม่ครบ',
+          }
+        }),
+        RECIPES.length,
+        (r) => doCook(r.needs, openKitchen),
+      )
+    })
+    hud.setModal(true)
+  }
+  const openTry = (picked: string[]) => {
+    const have = pantry(state.home, inv())
+    panel.open('ทดลองสูตร', (body) => {
+      body.append(backButton(openKitchen, '‹ ครัว'), el('p', { textContent: picked.length ? `เลือก: ${picked.map(ingredientName).join(' + ')}` : 'แตะเลือกวัตถุดิบ 1–4 อย่าง ไม่ตรงสูตรจะได้อาหารพัง' }))
+      renderPicks(body, Object.entries(have).map(([id, count]): Pick => ({ id, name: ingredientName(id), icon: thumbs.get(...assetOf(id)), count })), picked, 'try', 'ยังไม่มีวัตถุดิบในตู้หรือกระเป๋า', (id) => openTry(togglePick(picked, id)))
+      if (picked.length) body.append(actionRow([{ id: 'try-cook', label: 'ลงมือทำ', run: () => doCook(picked, () => openTry([])) }]))
+    })
+    hud.setModal(true)
+  }
+  /** ตู้เย็นและตู้เก็บของ: แตะเพื่อย้ายทั้งกอง */
+  const openStorage = () => {
+    if (!hasKitchen(state.home)) return hud.toast('ต้องต่อเติมบ้าน 1 ก่อน')
+    const toPick = (st: Stack): Pick => ({ id: st.id, name: itemName(st.id), icon: thumbs.get(...assetOf(st.id)), count: st.count })
+    panel.open('ตู้เก็บของ', (body) => {
+      body.append(backButton(openKitchen, '‹ ครัว'), el('h3', { textContent: 'ในตู้ (แตะเพื่อหยิบ)' }))
+      renderPicks(body, state.home.storage.map(toPick), [], 'take', 'ตู้ว่าง', (id) => {
+        const st = state.home.storage.find((x) => x.id === id)!
+        const r = pickUp(inv(), id, st.count)
+        if (r.left === st.count) return hud.toast('มือและกระเป๋าเต็ม')
+        state.home = unstore(state.home, id, st.count - r.left)
+        setInventory(r.inv)
+        openStorage()
+      })
+      body.append(el('h3', { textContent: 'ในกระเป๋า (แตะเพื่อเก็บเข้าตู้)' }))
+      const bag = inv().items.filter((st): st is Stack => !!st && st.id !== BASKET.id)
+      const hand = inv().handItem && inv().handItem!.id !== BASKET.id ? [inv().handItem!] : []
+      const all = [...hand, ...bag].reduce<Stack[]>((list, st) => (list.some((x) => x.id === st.id) ? list.map((x) => (x.id === st.id ? { ...x, count: x.count + st.count } : x)) : [...list, { ...st }]), [])
+      renderPicks(body, all.map(toPick), [], 'put', 'ไม่มีของในกระเป๋า', (id) => {
+        state.home = store(state.home, all.find((x) => x.id === id)!)
+        const now = inv()
+        setInventory({ ...now, handItem: now.handItem?.id === id ? null : now.handItem, items: now.items.map((st) => (st?.id === id ? null : st)) })
+        openStorage()
+      })
+    })
+    hud.setModal(true)
+  }
+  /** ช่างโต้ง: ต่อเติมตามลำดับ อย่างละ 3 วัน */
+  const openBuild = () => {
+    const h = state.home
+    panel.open('ต่อเติมกับช่างโต้ง', (body) => {
+      body.append(backButton(() => openShop('carpenter'), '‹ ร้าน'), el('p', { textContent: `เงิน ${state.money} ฿ · กองไม้ ${h.wood} ท่อน`, testid: 'build-stock' }))
+      const next = nextBuild(h)
+      for (const b of BUILDS) {
+        const done = h.built.includes(b.id)
+        const working = h.job?.id === b.id
+        const kids: (Node | string)[] = [el('div', {}, [el('b', { textContent: b.name }), el('br'), el('small', { textContent: `${b.money} ฿ · ไม้ ${b.wood} · ${b.gives}` })])]
+        if (done || working || b !== next) kids.push(el('small', { textContent: done ? 'เสร็จแล้ว' : working ? `อีก ${h.job!.done - state.clock.dayIndex} วันเสร็จ` : 'รอลำดับก่อนหน้า' }))
+        else {
+          const go = el('button', { type: 'button', textContent: 'สั่งทำ', testid: `build-${b.id}` })
+          go.dataset.afford = state.money >= b.money && h.wood >= b.wood && !h.job ? '1' : '0'
+          go.addEventListener('click', () => {
+            const r = startBuild(state.home, state.money, state.clock.dayIndex)
+            if (!r.ok) return hud.toast(BUILD_ERROR_TEXT[r.error])
+            state.home = r.home
+            state.money = r.money
+            refreshStatus()
+            sound.sfx('confirm')
+            hud.toast(`ช่างโต้งเริ่มงาน${b.name}แล้ว อีก ${BUILD_DAYS} วันเสร็จ`)
+            openBuild()
+          })
+          kids.push(go)
+        }
+        body.append(el('div', { className: 'hud-card', testid: `build-row-${b.id}` }, kids))
+      }
+    })
+    hud.setModal(true)
   }
   /** หีบเครื่องมือที่บ้าน: เก็บเครื่องมือที่ไม่ได้พก (ช่องเครื่องมือในกระเป๋ามีจำกัด) */
   const openChest = () => {
@@ -1185,11 +1337,12 @@ export async function createGame(opts: GameOptions = {}) {
     if (!isOpen(shop, state.clock.dayIndex, state.clock.minute)) return hud.toast(shopSign(shop))
     panel.open(`${shop.name} · ${shop.owner}`, (body) => {
       body.append(el('p', { textContent: `เงินของคุณ ${state.money} ฿ · ${shopSign(shop)}`, testid: 'shop-money' }))
-      for (const offer of shopOffers(shopId, dateOf(state.clock.dayIndex).season, inv(), state.shipping.shipped, state.ranch)) {
+      if (shopId === 'carpenter') body.append(actionRow([{ id: 'shop-build', label: 'ต่อเติมบ้านและฟาร์ม', run: openBuild }]))
+      for (const offer of shopOffers(shopId, dateOf(state.clock.dayIndex).season, inv(), state.shipping.shipped, state.ranch, state.home)) {
         const qty = offer.single ? 1 : (shopQty.get(offer.id) ?? 1)
         const total = offer.price * qty
         const give = offer.give
-        const have = 'item' in give ? countOfItem(give.item) : 'supply' in give ? (give.supply === 'hay' ? state.hay : state.ranch.supplies[give.supply]) : 'animal' in give ? state.ranch.animals.filter((a) => a.kind === give.animal).length : null
+        const have = 'item' in give ? countOfItem(give.item) : 'supply' in give ? (give.supply === 'hay' ? state.hay : state.ranch.supplies[give.supply]) : 'animal' in give ? state.ranch.animals.filter((a) => a.kind === give.animal).length : 'wood' in give ? state.home.wood : null
         const picture =
           'item' in give
             ? thumbs.get(...assetOf(give.item))
@@ -1199,7 +1352,11 @@ export async function createGame(opts: GameOptions = {}) {
                 ? thumbs.get('gear', SUPPLIES[give.supply].icon)
                 : 'gear' in give
                   ? thumbs.get('gear', give.gear)
-                  : iconUrl(MEAL_ICON[offer.id] ?? 'shop')
+                  : 'wood' in give
+                    ? thumbs.get('supplies', 'wood')
+                    : 'cookware' in give
+                      ? thumbs.get('cookware', give.cookware)
+                      : iconUrl(MEAL_ICON[offer.id] ?? 'shop')
         const afford = state.money >= total
         const buyBtn = el('button', { type: 'button', testid: `buy-${offer.id}`, textContent: total === 0 ? 'รับเลี้ยง' : afford ? `ซื้อ ${total} ฿` : `เงินไม่พอ (${total} ฿)` })
         buyBtn.dataset.afford = afford ? '1' : '0' // ปุ่มจางเมื่อเงินไม่พอ แต่ยังกดได้เพื่อบอกเหตุผล
@@ -1214,6 +1371,17 @@ export async function createGame(opts: GameOptions = {}) {
             sound.sfx('confirm')
             shopQty.delete(offer.id)
             hud.toast('animal' in offer.give ? `${SPECIES[offer.give.animal].name}ไปรอที่คอกริมสวนแล้ว` : `ซื้อ${offer.name}${qty > 1 ? ` ×${qty}` : ''} แล้ว · ส่งไปที่คอกริมสวน`)
+            return openShop(shopId)
+          }
+          const house = buyForHome(offer, qty, state.home, state.money, state.clock.dayIndex)
+          if (house) {
+            if (!house.ok) return hud.toast(BUY_ERROR_TEXT[house.error])
+            state.money = house.money
+            state.home = house.home
+            refreshStatus()
+            sound.sfx('confirm')
+            shopQty.delete(offer.id)
+            hud.toast('cookware' in offer.give ? `สั่ง${offer.name}แล้ว อีก ${DELIVERY_DAYS} วันมาส่งที่บ้าน` : `ซื้อไม้แล้ว · กองไม้ ${state.home.wood}`)
             return openShop(shopId)
           }
           const r = buy(offer, qty, inv(), state.money)
@@ -1323,7 +1491,7 @@ export async function createGame(opts: GameOptions = {}) {
   }
   const leaveBuilding = () => {
     if (!zone.indoor) return
-    const r = state.returnTo ?? (zone.building ? doorOf(zone.building) : { zone: FARM_ZONE, x: 0, z: 6 })
+    const r = state.returnTo ?? (zone.building && BUILDING[zone.building] ? doorOf(zone.building) : homeDoor())
     state.returnTo = null
     loadZone(r.zone, r)
   }
@@ -1332,6 +1500,14 @@ export async function createGame(opts: GameOptions = {}) {
     const id = zone.building
     if (!id) return
     if (SHOP_STOCK[id] && SHOPS[id]) return openShop(id)
+    if (id === 'library') {
+      const r = readCookbook(state.home, state.clock.dayIndex)
+      if (r) {
+        state.home = r.home
+        sound.sfx('confirm')
+        return hud.toast(`อ่านตำราอาหาร ได้สูตร${r.recipe.name} (${r.recipe.needs.map(ingredientName).join(' + ')})`)
+      }
+    }
     hud.toast(`${BUILDING[id].name} · ${BUILDING[id].services}`)
   }
   /** แผนที่: 5 โซน อาคาร เวลาเปิด และคนที่อยู่ตอนนี้ */
@@ -1429,6 +1605,8 @@ export async function createGame(opts: GameOptions = {}) {
         { icon: iconUrl('shop'), label: 'เงิน', value: `${state.money} ฿`, testid: 'farm-money' },
         { icon: iconUrl('rain'), label: 'ช่องที่ยังต้องรดน้ำ', value: `${dry} ช่อง`, testid: 'farm-dry' },
         { icon: iconUrl('hay') || iconUrl('farm'), label: 'หญ้าแห้งในไซโล', value: String(state.hay) },
+        { icon: thumbs.get('supplies', 'wood'), label: 'กองไม้', value: `${state.home.wood} ท่อน` },
+        ...(state.home.job ? [{ icon: iconUrl('farm'), label: BUILDS.find((b) => b.id === state.home.job!.id)!.name, value: `อีก ${state.home.job.done - state.clock.dayIndex} วันเสร็จ` }] : []),
       ])
       body.append(el('h3', { textContent: 'พืชในไร่' }))
       renderItemGrid(
@@ -1527,6 +1705,7 @@ export async function createGame(opts: GameOptions = {}) {
     chest: [...state.chest],
     hay: state.hay,
     ranch: structuredClone(state.ranch),
+    home: structuredClone(state.home),
     plots: [...state.plots.values()].map((p) => ({ ...p })),
     // เซฟระหว่างอยู่ในอาคาร: จำตำแหน่งหน้าประตู
     player: zone.indoor && state.returnTo ? { zone: state.returnTo.zone, x: state.returnTo.x, z: state.returnTo.z } : { zone: zone.id, x: curr.x, z: curr.z },
@@ -1554,10 +1733,12 @@ export async function createGame(opts: GameOptions = {}) {
     state.chest = [...g.chest]
     state.hay = g.hay
     state.ranch = structuredClone(g.ranch)
+    state.home = structuredClone(g.home)
+    for (const p of GREENHOUSE_PLOTS) state.plots.set(p.id, createPlot(p.id))
     state.hearts = { ...g.hearts }
     // ไร่ตาราง: เซฟเก็บเฉพาะช่องที่เปลี่ยน ช่องอื่นสร้างจาก seed; เซฟรุ่นแปลงตายตัว (p1–p18) ถูกย้ายเข้าผืนข้างบ้าน
     const moved = migratePlotsToField(g.plots.filter((p) => cellOf(p.id) || LEGACY_PLOTS.some((l) => l.id === p.id)), LEGACY_PLOTS, g.weatherSeed)
-    for (const p of [...moved.field, ...g.plots.filter((x) => plotViews.has(x.id))]) {
+    for (const p of [...moved.field, ...g.plots.filter((x) => plotViews.has(x.id) || isGreenhousePlot(x.id))]) {
       state.plots.set(p.id, { ...p })
       drawPlot(p)
     }
@@ -1605,13 +1786,15 @@ export async function createGame(opts: GameOptions = {}) {
     const wilt = report.wilted.length ? ` · พืชเหี่ยว ${report.wilted.length} ช่อง (ตัดทิ้งด้วยเคียว)` : ''
     const sold = report.shipped ? ` · ${SHIPPING.collector}เก็บของไปแล้ว ได้ ${report.shipped} ฿` : ''
     const n = report.animals
+    const work = report.home.finished ? ` · ${BUILDS.find((b) => b.id === report.home.finished)!.name}เสร็จแล้ว` : ''
+    const parcel = report.home.delivered.length ? ` · ของมาส่ง: ${report.home.delivered.map((id) => COOKWARE[id].name).join(' ')}` : ''
     const who = (ids: string[], text: string) => (ids.length ? ` · ${ids.map((id) => names.get(id)).join(', ')} ${text}` : '')
     const herdNews =
       who(n.born, 'เกิดใหม่') + who(n.grown, 'โตเต็มวัยแล้ว') + who(n.sick, 'ป่วย') + who(n.taken, 'ถูกรับไปรักษา 3 วัน') + who(n.returned, 'กลับมาจากคอกรักษา') + who(n.died, 'ตายแล้ว') + (n.horseReturned ? ' · บัวผันมารับลมใต้คืน เพราะหิวหลายวัน' : '')
     hud.toast(
       reason === 'collapse'
         ? `หมดสติ… ตื่นที่คลินิก เสียค่ารักษา ${report.fee} ฿`
-        : `${formatDate(report.dayIndex)} · ${WEATHER_NAME[report.weather]}${grew}${wilt}${lost}${sold}${herdNews}`,
+        : `${formatDate(report.dayIndex)} · ${WEATHER_NAME[report.weather]}${grew}${wilt}${lost}${sold}${work}${parcel}${herdNews}`,
     )
   }
   const passOut = () => {
@@ -1642,6 +1825,14 @@ export async function createGame(opts: GameOptions = {}) {
       b.addEventListener('click', () => void goToSleep())
       row.append(b)
       body.append(row)
+      if (!zone.indoor)
+        body.append(
+          actionRow([
+            { id: 'home-enter', label: 'เข้าบ้าน', run: () => enterHome('home') },
+            ...(hasKitchen(state.home) ? [{ id: 'home-cook', label: 'ทำอาหาร', run: openKitchen }] : []),
+            ...(hasGreenhouse(state.home) ? [{ id: 'home-greenhouse', label: 'ไปเรือนกระจก', run: () => enterHome('greenhouse') }] : []),
+          ]),
+        )
     })
   }
   const closeTitle = () => {
@@ -2039,6 +2230,7 @@ export async function createGame(opts: GameOptions = {}) {
         chest: [...state.chest],
         hay: state.hay,
         ranch: structuredClone(state.ranch),
+        home: structuredClone(state.home),
         herd: herd.members.map((m) => ({ id: m.id, x: m.obj.position.x, z: m.obj.position.z })),
         lastReport,
         player: { x: curr.x, y: curr.y, z: curr.z, speed, heading, strength, running: state.running },
@@ -2163,6 +2355,12 @@ export async function createGame(opts: GameOptions = {}) {
     /** ตั้งคอกตรง ๆ (เฉพาะเทสต์/ดีบัก) */
     setRanch: (next: Ranch) => setRanch(structuredClone(next)),
     openShop: (id: string) => openShop(id),
+    /** ตั้งบ้านตรง ๆ (เฉพาะเทสต์/ดีบัก) */
+    setHome(patch: Partial<GameState['home']>) {
+      state.home = { ...state.home, ...structuredClone(patch) }
+    },
+    openKitchen: () => openKitchen(),
+    enterHome,
     setMoney(amount: number) {
       state.money = amount
     },

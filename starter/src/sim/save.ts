@@ -5,6 +5,7 @@ import { SEED_CROPS } from '../data/farm'
 import { BAG_SIZES, START_KIT } from '../data/items'
 import { createRanch, readRanch } from './animals'
 import { createVitals } from './energy'
+import { createHome, readHome } from './home'
 import { addToBag, createInventory, type Inventory } from './inventory'
 import type { PlotState } from './plot'
 import { hashSeed } from './rng'
@@ -52,6 +53,7 @@ export function validateSave(raw: unknown): SaveV3 {
   if (!Array.isArray(s.chest)) s.chest = [...START_KIT.chest]
   if (typeof s.hay !== 'number') s.hay = 0
   s.ranch = readRanch(s.ranch) // เพิ่มในเฟส 6: เซฟก่อนหน้าได้คอกว่าง
+  s.home = readHome(s.home) // เพิ่มในเฟส 7
   if (!isObj(s.hearts)) throw new SaveError('เซฟเสียหาย: หัวใจ')
   // บทสนทนาล่าสุด (เพิ่มในเฟส 5): เซฟรุ่นก่อนไม่มี → เริ่มว่าง; รายการที่รูปร่างผิดถูกทิ้ง
   const talk: Record<string, { day: number; line: string }> = {}
@@ -78,6 +80,13 @@ export function validateSave(raw: unknown): SaveV3 {
   inv.items.forEach((v) => stack(v, 'ของในกระเป๋า'))
   inv.basket.forEach((v) => stack(v, 'ของในตะกร้า'))
   for (const t of [inv.handTool, ...inv.tools]) if (t !== null && typeof t !== 'string') throw new SaveError('เซฟเสียหาย: เครื่องมือ')
+  // ไม้เคยเป็นของในกระเป๋า (ก่อนเฟส 7) → ย้ายไปกองไม้ข้างบ้าน
+  const isWood = (v: unknown): v is { count: number } => isObj(v) && v.id === 'wood'
+  const home = s.home as { wood: number }
+  for (const v of [inv.handItem, ...inv.items, ...inv.basket]) if (isWood(v)) home.wood += v.count
+  if (isWood(inv.handItem)) inv.handItem = null
+  inv.items = inv.items.map((v) => (isWood(v) ? null : v))
+  inv.basket = inv.basket.filter((v) => !isWood(v))
   const ship = s.shipping
   if (!isObj(ship) || !Array.isArray(ship.box) || !isObj(ship.shipped)) throw new SaveError('เซฟเสียหาย: กล่องส่งของ')
   ship.box.forEach((v) => stack(v, 'ของในกล่องส่งของ'))
@@ -175,6 +184,7 @@ export function migrateV2(raw: unknown, savedAt = new Date().toISOString()): Sav
     chest: [...START_KIT.chest],
     hay: 0,
     ranch: createRanch(),
+    home: createHome(),
     plots,
     player: { zone: 'z01-farm', x: num(old.x ?? 0, 'x'), z: num(old.z ?? 6, 'z') },
     hearts,

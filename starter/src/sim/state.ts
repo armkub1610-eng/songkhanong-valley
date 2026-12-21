@@ -5,6 +5,7 @@ import { createRanch, type Ranch } from './animals'
 import { createClock, type Clock } from './clock'
 import { START_KIT } from '../data/items'
 import { createVitals, type Vitals } from './energy'
+import { createHome, type Home } from './home'
 import { createInventory, type Inventory } from './inventory'
 import { createGate, type WaterGate } from './salinity'
 import { createShipping, type Shipping } from './shipping'
@@ -28,6 +29,8 @@ export interface GameState {
   hay: number
   /** สัตว์เลี้ยง ตู้ข้างคอก บ่อปลา ข้าวตัง (HARVEST_PLAN 7) */
   ranch: Ranch
+  /** บ้าน กองไม้ ครัว ตู้เก็บของ สูตรอาหาร (HARVEST_PLAN 9) */
+  home: Home
   plots: PlotState[]
   player: { zone: string; x: number; z: number }
   /** หัวใจคู่จีบ 0–700 (ย้ายจากเซฟเดิม ×7 — ระบบจริงมาในเฟส 9) */
@@ -52,6 +55,7 @@ export function createNewGame(plots: PlotState[], zone: string, x: number, z: nu
     chest: [...START_KIT.chest],
     hay: 0,
     ranch: createRanch(),
+    home: createHome(),
     plots: plots.map((p) => ({ ...p })),
     player: { zone, x, z },
     hearts: {},

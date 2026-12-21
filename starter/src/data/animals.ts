@@ -2,7 +2,8 @@
 export type AnimalKind = 'hen' | 'cow' | 'sheep' | 'horse'
 export type House = 'coop' | 'barn' | 'stable'
 export type Grade = 'normal' | 'good' | 'excellent' | 'gold'
-export type Product = 'egg' | 'milk' | 'wool'
+/** egg/milk/wool มาจากสัตว์ · mayo/cheese/yarn มาจากเครื่องแปรรูป (เฟส 8) */
+export type Product = 'egg' | 'milk' | 'wool' | 'mayo' | 'cheese' | 'yarn'
 
 export interface SpeciesDef {
   name: string
@@ -68,6 +69,9 @@ export const PRODUCT_PRICE: Record<Product, Record<Grade, number>> = {
   egg: { normal: 50, good: 50, excellent: 50, gold: 140 },
   milk: { normal: 90, good: 140, excellent: 190, gold: 280 },
   wool: { normal: 100, good: 380, excellent: 480, gold: 580 },
+  mayo: { normal: 90, good: 140, excellent: 190, gold: 280 },
+  cheese: { normal: 280, good: 380, excellent: 480, gold: 580 },
+  yarn: { normal: 280, good: 650, excellent: 780, gold: 950 },
 }
 
 export const RANCH_PRICE = { chickenfeed: 10, hay: 20, medicine: 800, breeding: 2800 } as const

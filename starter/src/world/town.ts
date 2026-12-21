@@ -1,5 +1,6 @@
 // ข้อมูลโซน B–E ประกอบจากฉากจริงของฝั่งกราฟิก (assets.zones) + ฉากภายในอาคาร — ข้อมูลล้วน
 import * as assets from '../assets/registry'
+import { GREENHOUSE_PLOTS } from '../data/home'
 import { BUILDING, BUILDINGS, ZONES, type ZoneKey } from '../data/town'
 import { cutRects } from './geometry'
 import type { ZoneBox, ZoneData, ZoneExit, ZoneGate, ZoneMarker, ZoneObject, ZoneRect } from './types'
@@ -128,7 +129,40 @@ const ROOM: Record<string, string> = { pier: 'pierhouse', boat: 'merchant' }
 export const INTERIOR_PREFIX = 'in:'
 export const INTERIOR = { size: [10, 8] as [number, number], exit: [0, 3.2] as [number, number], counter: [0, -1.6] as [number, number] }
 
+/** บ้านผู้เล่น 3 ระดับ และเรือนกระจก (ห้องจริงหมวด rooms: housea–housec, greenhouse) */
+const HOME_ROOMS: Record<string, { name: string; building: string; room: string; markers: ZoneMarker[]; greenhouse?: boolean }> = {
+  home1: { name: 'บ้าน', building: 'home', room: 'housea', markers: [] },
+  home2: { name: 'บ้าน', building: 'home', room: 'houseb', markers: [] },
+  home3: { name: 'บ้าน', building: 'home', room: 'housec', markers: [] },
+  greenhouse: { name: 'เรือนกระจก', building: 'greenhouse', room: 'greenhouse', markers: [], greenhouse: true },
+}
+const EXIT_MARKER: ZoneMarker = { key: 'exit', label: 'ออก', at: INTERIOR.exit, action: 'exit', range: 4 }
+const BED: ZoneMarker = { key: 'bed', label: 'เตียง · นอน', at: [-2.4, -2.1], action: 'sleep', range: 4 }
+const KITCHEN: ZoneMarker[] = [
+  { key: 'stove', label: 'ครัว', at: [3.4, -2.6], action: 'cook', range: 4 },
+  { key: 'cabinet', label: 'ตู้เก็บของ', at: [3.6, 1.4], action: 'storage', range: 4 },
+]
+HOME_ROOMS.home1.markers = [BED]
+HOME_ROOMS.home2.markers = HOME_ROOMS.home3.markers = [BED, ...KITCHEN]
+
 export function interiorZone(buildingId: string): ZoneData {
+  const own = Object.hasOwn(HOME_ROOMS, buildingId) ? HOME_ROOMS[buildingId] : null
+  if (own)
+    return {
+      id: `${INTERIOR_PREFIX}${buildingId}`,
+      name: own.name,
+      size: INTERIOR.size,
+      spawn: { at: [0, 2.2], facing: 180 },
+      water: [],
+      objects: [],
+      markers: [EXIT_MARKER, ...own.markers],
+      plots: own.greenhouse ? GREENHOUSE_PLOTS.map((p) => ({ ...p })) : [],
+      exits: [],
+      indoor: true,
+      building: own.building,
+      room: own.room,
+      plaza: [0, 0.5],
+    }
   const b = BUILDING[buildingId]
   if (!b) throw new RangeError(`ไม่พบอาคาร ${buildingId}`)
   // คนในอาคารยืนที่หัวเคาน์เตอร์และมุมห้อง (เดินเข้าไปคุยได้ ไม่ถูกเคาน์เตอร์กั้น)
