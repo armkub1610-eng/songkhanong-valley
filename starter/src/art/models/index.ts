@@ -7,6 +7,7 @@ import * as characters from './characters'
 import * as flowers from './flowers'
 import { harvest, seeds } from './items'
 import * as nature from './nature'
+import * as rooms from './rooms'
 import * as tools from './tools'
 
 export interface ArtModule {
@@ -25,6 +26,7 @@ export const artModules: Record<string, ArtModule> = {
   gear: tools.gear,
   harvest,
   nature,
+  rooms,
   seeds,
   tools,
 }
