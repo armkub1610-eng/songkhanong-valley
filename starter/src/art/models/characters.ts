@@ -256,6 +256,44 @@ function farmer(rig: CharacterRig, look: Look) {
   }
 }
 
+/** นที หนุ่มเรือ: เสื้อฟ้าแขนพับ ผ้าขนหนูพาดคอ เข็มขัดเชือก กระเป๋าคาดเอว หมวกแก๊ปหันหลัง */
+function boatman(rig: CharacterRig, look: Look) {
+  rig.onHead(0xf4f0e6, 0, 1.79, -0.06, 1.02, 0.46, 0.96, BALL_MID) // หมวกแก๊ปขาว
+  rig.onHead(0x3282cc, 0, 1.66, -0.5, 0.56, 0.07, 0.4, BALL_LOW) // ปีกหมวกหันหลัง
+  rig.onHead(0x3282cc, 0, 1.99, -0.06, 0.14, 0.08, 0.14, BALL_LOW)
+  rig.onHead(look.hair, 0, 1.66, 0.36, 0.5, 0.2, 0.22, BALL_MID) // ผมหน้าม้าโผล่ใต้หมวก
+  rig.body(0xfff7e8, 0, 1.09, 0.0, 0.56, 0.12, 0.48, POST) // ผ้าขนหนูพาดคอ
+  for (const side of [-1, 1]) {
+    rig.body(0xfff7e8, side * 0.15, 0.96, 0.23, 0.13, 0.3, 0.07, BALL_LOW)
+    rig.body(0x2f6fb5, side * 0.15, 0.83, 0.25, 0.13, 0.035, 0.05, BALL_LOW) // แถบปลายผ้า
+  }
+  rig.arms.forEach((arm) => part(arm, 0xfff7e8, 0, -0.25, 0.01, 0.25, 0.07, 0.28, POST)) // แขนเสื้อพับ
+  rig.body(0xd9b77a, 0, 0.62, 0, 0.67, 0.08, 0.52, POST) // เข็มขัดเชือก
+  rig.body(0xe8862a, -0.25, 0.58, 0.14, 0.24, 0.2, 0.2, BALL_MID) // กระเป๋าคาดเอวสีส้ม
+  rig.body(0xffd447, -0.27, 0.6, 0.24, 0.08, 0.06, 0.04, BALL_LOW)
+  rig.legs.forEach((leg) => part(leg, 0xf4f0e6, 0, -0.38, 0, 0.33, 0.07, 0.35, POST)) // ขากางเกงพับ
+}
+
+/** ลุงเข่ง คนเฝ้าประตูน้ำ: ผมและหนวดเทา เสื้อม่อฮ่อม ผ้าขาวม้าแดงพาดบ่าและคาดเอว งอบสะพายหลัง */
+function gatekeeper(rig: CharacterRig, look: Look) {
+  for (const side of [-1, 1]) {
+    rig.onHead(look.hair, side * 0.1, 1.31, 0.39, 0.24, 0.1, 0.1, BALL_LOW).rotation.z = -side * 0.25 // หนวด
+    rig.onHead(look.hair, side * 0.44, 1.42, 0.02, 0.16, 0.3, 0.36, BALL_LOW) // จอนผม
+  }
+  rig.onHead(SKIN, 0, 1.78, 0.1, 0.62, 0.3, 0.56, BALL_MID) // หน้าผากเถิก
+  const sash = rig.body(0xdc3736, 0.08, 0.92, 0.235, 0.15, 0.66, 0.09, BALL_MID) // ผ้าขาวม้าพาดบ่า
+  sash.rotation.z = 0.5
+  const back = rig.body(0xdc3736, 0.08, 0.92, -0.24, 0.15, 0.66, 0.09, BALL_MID)
+  back.rotation.z = -0.5
+  for (const y of [0.78, 0.94, 1.08]) rig.body(0xfff1dc, 0.08 + (y - 0.92) * 0.5, y, 0.275, 0.13, 0.03, 0.03, BALL_LOW).rotation.z = 0.5 // ลายตาราง
+  rig.body(0xdc3736, 0, 0.63, 0, 0.7, 0.13, 0.54, POST) // ผ้าคาดเอว
+  rig.body(0xfff1dc, 0, 0.63, 0, 0.71, 0.03, 0.55, POST)
+  rig.body(0xdc3736, -0.3, 0.5, 0.06, 0.13, 0.26, 0.12, BALL_LOW) // ชายผ้าห้อย
+  rig.body(0xdca142, 0, 0.98, -0.36, 0.86, 0.86, 0.1, POST).rotation.x = Math.PI / 2 - 0.2 // งอบสะพายหลัง
+  rig.body(0xeac65d, 0, 1.0, -0.43, 0.4, 0.4, 0.16, BALL_LOW)
+  for (const y of [0.9, 1.0]) rig.body(0x2c2a5c, 0, y, 0.25, 0.05, 0.05, 0.03, BALL_LOW) // กระดุมผ้า
+  rig.legs.forEach((leg) => part(leg, 0x6f4a2a, 0, -0.5, 0.08, 0.2, 0.05, 0.12, BALL_LOW)) // สายรองเท้าแตะ
+}
 // ---------- ชาวบ้านของเมือง (docs/CAST_AND_TOWN.md หัวข้อ 3) ----------
 // หน้าตาพื้นฐานคงตามเกมแรก: ต้นฉบับกำหนดร่าง สีเสื้อ เนกไท และหมวกจาก "ลำดับชาวบ้าน" (readable/game.mjs 25040–25063)
 //   ร่าง: ลำดับ%3=1 ชายผมสั้น · ลำดับ%5=0 ผู้สูงวัยผมเทามีหนวด · นอกนั้นหญิงผมยาว
@@ -459,6 +497,10 @@ const LOOKS: Record<string, Look> = {
 }
 
 for (const [id, v] of Object.entries(VILLAGERS)) LOOKS[id] = villagerLook(v)
+// ตัวละครหลักของเกมแรกอีก 2 คน (แทนตัวแทนต้นฉบับ ร่างฐาน 3 และ 4)
+LOOKS.natee = { name: 'นที', hair: 0x45282a, hairStyle: 'short', shirt: 0x3282cc, trousers: 0x2f3f6a, scale: 1.0, outfit: boatman }
+LOOKS.kheng = { name: 'ลุงเข่ง', hair: 0xdfdfef, hairStyle: 'short', shirt: 0x423a80, trousers: 0x2c2a5c, scale: 0.93, outfit: gatekeeper }
+
 
 export const names: Record<string, string> = Object.fromEntries(Object.entries(LOOKS).map(([id, l]) => [id, l.name]))
 
