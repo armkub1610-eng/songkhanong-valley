@@ -5,7 +5,7 @@ import { createFollowCamera } from './camera/followCamera'
 import { CALENDAR, SEASONS } from './data/calendar'
 import { RANCH_ENERGY, RANCH_GEAR, SPECIES, SUPPLIES, type House } from './data/animals'
 import { BUILDS, BUILD_DAYS, BURNT, COOKWARE, DELIVERY_DAYS, GREENHOUSE_PLOTS, RECIPE, RECIPES } from './data/home'
-import { CHARGE_SECONDS, FISH, FISH_SIZE, FISH_SPOTS, MACHINE_COST, MACHINES, MINE, MINE_NAME, ORES, PATTERN, SOAK, UPGRADE_DAYS, WATER_NAME, type LevelTool, type Machine, type MineId } from './data/gather'
+import { CHARGE_SECONDS, FISH, FISH_SIZE, FISH_SPOTS, MACHINE_COST, MACHINES, MINE, MINE_NAME, ORES, PATTERN, UPGRADE_DAYS, WATER_NAME, type LevelTool, type Machine, type MineId } from './data/gather'
 import { CONTROLS, SWITCH_SHOW, TOOL_USE, TRAVEL } from './data/controls'
 import { ENERGY, MONEY } from './data/energy'
 import { CROP } from './data/crops'
@@ -15,7 +15,7 @@ import { BAG_SIZES, BASKET, ITEMS, START_KIT, baseItem, foodId, itemName } from 
 import { FIXED_DT, PLAYER } from './data/player'
 import { CONTENT } from './data/content'
 import { FESTIVALS } from './data/festivals'
-import { GIFT_REACTION, GIFT_REPEAT, PLAYER_NAME_DEFAULT, type Bubble, type Face } from './data/gifts'
+import { GIFT_REACTION, GIFT_REPEAT, GIFT_WRAP, PLAYER_NAME_DEFAULT, type Bubble, type Face } from './data/gifts'
 import { SHIPPING, SHOPS, SHOP_STOCK, MEAL_ICON } from './data/shops'
 import { BUILDING, VILLAGER, ZONES } from './data/town'
 import { VISUAL, type Quality } from './data/visual'
@@ -54,7 +54,13 @@ import { addEffort, addFatigue, collapse, condition, createVitals, sleep, spendF
 import { FACE_BY_HEART, festivalLine, fill, giftLine, romanceLines } from './sim/content'
 import { pickFrom, pickLine } from './sim/dialogue'
 import { cellAt, cellCenter, cellId, cellOf, cellsAround, createField, migratePlotsToField, moatRects, packField } from './sim/field'
-import { giveGift, heartColor, isBirthday, talkBonus } from './sim/friendship'
+import { friendPrices, giftLevel, giveGift, heartColor, isBirthday, talkBonus } from './sim/friendship'
+import { PAIR_KEY } from './data/story'
+import { CANDIDATES } from './sim/content'
+import { pairKeyOffers, propose, PROPOSE_ERROR_TEXT, spouseLine, type FamilyNight } from './sim/family'
+import { CATEGORY_NAME, currentGate, epilogue, gateOpensOn, inspectGate, repairGate, talkGate, totalScore, verdictScene, type Category } from './sim/story'
+import { GATE_PLAN, EVALUATION } from './data/story'
+import { seedLuck } from './sim/lotus'
 import { needHint, plotNeed, sowPlot, useToolOnPlot } from './sim/farm'
 import {
   addTool,
@@ -78,8 +84,10 @@ import { BUILD_ERROR_TEXT, canCook, cook, createHome, hasGreenhouse, hasKitchen,
 import { fishItem, logFish, rollCatch, type Catch } from './sim/fishing'
 import { forageLeft, takeForage } from './sim/forage'
 import { descend, mineLayout, mineSeed, rockDrop, rockHits, startFloors, type Rock } from './sim/mine'
-import { areaCells, buyMachine, canCapacity, cardinal, countItem, createGather, levelName, levelOf, MACHINE_ERROR_TEXT, patternOf, practice, process, refill, startUpgrade, UPGRADE_ERROR_TEXT, upgradeCost } from './sim/tools'
+import { areaCells, buyMachine, canCapacity, cardinal, countItem, takeItem, createGather, levelName, levelOf, MACHINE_ERROR_TEXT, patternOf, practice, process, refill, startUpgrade, UPGRADE_ERROR_TEXT, upgradeCost } from './sim/tools'
 import { speedForStrength } from './sim/movement'
+import { createLife } from './sim/life'
+import { dropEgg, eggWait, springOpen, stepSoak, takeEggs } from './sim/spring'
 import { nextMorning, type MorningReport } from './sim/overnight'
 import { createPlot, isGreenhousePlot, type PlotState } from './sim/plot'
 import { createRng, hashSeed } from './sim/rng'
@@ -218,6 +226,7 @@ export async function createGame(opts: GameOptions = {}) {
     ranch: createRanch(),
     home: createHome(),
     gather: createGather(),
+    life: createLife(),
     ground: [] as GroundItem[],
     /** ของที่วางทิ้งไว้ในโซนอื่น (กลับไปโซนนั้นแล้วยังอยู่จนถึงเช้า) */
     groundElsewhere: [] as { zone: string; stack: Stack; x: number; z: number }[],
@@ -754,9 +763,135 @@ export async function createGame(opts: GameOptions = {}) {
     const d = dateOf(state.clock.dayIndex)
     return FESTIVALS.find((f) => f.season === d.season && f.day === d.day) ?? null
   }
+  // ---------- เนื้อเรื่อง: ประตูน้ำ ขอแต่งงาน งานแต่ง ประเมิน 3 ปี บทส่งท้าย ----------
+  // หน้าจอเท่านั้น: กติกาและข้อความเรื่องมาจาก sim/story, sim/family (บทเดิมของเกมต้นฉบับ) ไม่แต่งบทเพิ่ม
+  const storyText = (text: string | null | undefined, kind = 'text'): HTMLElement[] => (text ? [el('p', { className: `story-${kind}`, textContent: fill(text, playerName()), testid: `story-${kind}` })] : [])
+  const storyButton = (text: string, testid: string, tap: () => void) => {
+    const b = el('button', { type: 'button', textContent: text, testid })
+    b.addEventListener('click', tap)
+    return b
+  }
+  const storyPanel = (title: string, build: (body: HTMLElement) => void) => {
+    panel.open(title, build)
+    hud.setModal(true)
+  }
+  /** หน้าประตูน้ำ: ความคืบหน้า ขั้นของบานที่ทำอยู่ ตรวจจุด เลือกวิธีซ่อม */
+  const openGate = (done?: { text: string | null; note: string | null }) => {
+    const gs = toGameState()
+    const g = currentGate(gs)
+    const here = zone.indoor ? state.returnTo?.zone : zone.id
+    storyPanel(`ประตูน้ำ · ซ่อมแล้ว ${state.gate.repaired}/${GATES} บาน`, (body) => {
+      body.dataset.story = 'gate'
+      const actions = el('div', { className: 'gift-actions' })
+      if (done) body.append(...storyText(done.text), ...storyText(done.note, 'note'))
+      if (done || !g) {
+        if (!done && state.gate.repaired < GATES) body.append(el('p', { textContent: `บานถัดไปเริ่มซ่อมได้ ${formatDate(gateOpensOn(state.gate.repaired))}`, testid: 'gate-wait' }))
+        if (state.life.story.verdict) actions.append(storyButton('ผลประเมิน', 'story-verdict', openVerdict))
+        if (!state.life.story.finished && epilogue(CONTENT, gs)) actions.append(storyButton('บทส่งท้าย', 'story-epilogue', openEpilogue))
+      } else {
+        const step = state.life.story.step
+        const wood = GATE_PLAN[g.index].wood ?? 0
+        body.append(el('h3', { textContent: `บานที่ ${g.index + 1} · ${g.story.place} · ${g.story.title}`, testid: 'gate-title' }))
+        if (step === 0) body.append(el('p', { textContent: `ไปคุยกับ${VILLAGER[g.who]?.name ?? g.story.who}ก่อน`, testid: 'gate-who' }))
+        else if (here !== g.zone) body.append(el('p', { textContent: `ต้องไปตรวจที่${getZone(g.zone).name}`, testid: 'gate-where' }))
+        else if (step === 1)
+          actions.append(storyButton(`ตรวจ${g.story.spot ?? 'ประตูน้ำ'}`, 'gate-inspect', () => {
+            const r = inspectGate(toGameState())
+            if (r) state.life = structuredClone(r.state.life)
+            openGate()
+          }))
+        else {
+          body.append(...storyText(g.story.inspect))
+          if (g.story.choices) g.story.choices.forEach((c, i) => actions.append(storyButton(c, `gate-choice-${i}`, () => fixGate(i as 0 | 1))))
+          else actions.append(storyButton(`ซ่อมด้วยไม้ ${wood} ท่อน (มี ${state.home.wood})`, 'gate-repair', () => fixGate(0)))
+        }
+      }
+      body.append(actions)
+    })
+  }
+  const fixGate = (choice: 0 | 1) => {
+    const before = toGameState()
+    const r = repairGate(before, choice)
+    if (!r) return
+    if (!r.done) {
+      sound.sfx('cancel')
+      return hud.toast(before.home.wood < (GATE_PLAN[before.gate.repaired].wood ?? 0) ? 'ไม้ไม่พอ' : 'ยังไม่ใช่วิธีนี้ ลองใหม่ได้')
+    }
+    state.home = structuredClone(r.state.home)
+    state.gate = { ...r.state.gate }
+    state.life = structuredClone(r.state.life)
+    sound.sfx('confirm')
+    autosave()
+    openGate({ text: r.text, note: r.note })
+  }
+  /** ยื่นกุญแจคู่: ต้องอยู่กันสองคน เงื่อนไขอื่นตรวจใน sim/family */
+  const askPropose = (def: (typeof VILLAGER)[string], obj: THREE.Object3D) => {
+    storyPanel(`ยื่น${PAIR_KEY.name}ให้${def.name}?`, (body) => {
+      body.dataset.story = 'propose'
+      body.append(el('div', { className: 'gift-actions' }, [
+        storyButton(`ยื่น${PAIR_KEY.name}`, 'propose-yes', () => {
+          panel.close()
+          if (npcs.some((n) => n.id !== def.id && Math.hypot(n.obj.position.x - obj.position.x, n.obj.position.z - obj.position.z) < 5)) return hud.toast('ต้องอยู่กันสองคนก่อน')
+          const r = propose(toGameState(), def.id)
+          if (!r.ok) {
+            sound.sfx('cancel')
+            return hud.toast(PROPOSE_ERROR_TEXT[r.error])
+          }
+          setInventory(r.state.inventory)
+          state.life = structuredClone(r.state.life)
+          sound.sfx('confirm')
+          autosave()
+          hud.toast(`${def.name}รับ${PAIR_KEY.name}แล้ว · งานแต่งงาน ${formatDate(r.day)}`)
+        }),
+        storyButton('แค่คุย', 'propose-talk', () => {
+          panel.close()
+          talkTo(def, obj)
+        }),
+      ]))
+    })
+  }
+  const openWedding = (w: NonNullable<FamilyNight['wedding']>, then?: () => void) =>
+    storyPanel(w.title, (body) => {
+      body.dataset.story = 'wedding'
+      body.append(...storyText(w.text))
+      if (w.guests.length) body.append(el('p', { className: 'story-guests', textContent: `แขกในงาน: ${w.guests.map((id) => VILLAGER[id].name).join(' · ')}`, testid: 'wedding-guests' }))
+      if (then) body.append(el('div', { className: 'gift-actions' }, [storyButton('ต่อ', 'story-next', then)]))
+    })
+  /** ฉากประเมินเช้าวันแรกของปี 4: คะแนน 4 หมวด คำตัดสิน และเสียงของชาวบ้าน */
+  const openVerdict = () => {
+    const gs = toGameState()
+    const scene = verdictScene(CONTENT, gs)
+    const v = state.life.story.verdict
+    if (!scene || !v) return
+    storyPanel(scene.title, (body) => {
+      body.dataset.story = 'verdict'
+      body.dataset.pass = v.pass ? '1' : '0'
+      body.append(...storyText(scene.text))
+      renderFacts(body, [
+        ...(Object.keys(CATEGORY_NAME) as Category[]).map((c) => ({ label: CATEGORY_NAME[c], value: `${v.scores[c]}/25`, testid: `score-${c}` })),
+        { label: `รวม (ผ่านที่ ${EVALUATION.pass})`, value: `${totalScore(v)}/100`, testid: 'score-total' },
+      ])
+      for (const voice of scene.voices) body.append(el('p', { className: 'story-voice', testid: 'verdict-voice' }, [el('b', { textContent: VILLAGER[voice.id].name }), ` ${fill(voice.text, playerName())}`]))
+      if (!state.life.story.finished && epilogue(CONTENT, gs)) body.append(el('div', { className: 'gift-actions' }, [storyButton('บทส่งท้าย', 'story-epilogue', openEpilogue)]))
+    })
+  }
+  const openEpilogue = () => {
+    const e = epilogue(CONTENT, toGameState())
+    if (!e) return
+    state.life = structuredClone(e.state.life)
+    autosave()
+    storyPanel(e.title, (body) => {
+      body.dataset.story = 'epilogue'
+      body.dataset.ending = String(e.index + 1)
+      body.append(...storyText(e.text))
+    })
+  }
   const talkTo = (def: (typeof VILLAGER)[string], obj: THREE.Object3D) => {
     const today = state.clock.dayIndex
     const seen = state.talk[def.id]
+    // คนเปิดเรื่องของประตูบานที่ทำอยู่: คุยทักทายของวันแล้ว คุยซ้ำ = เปิดหน้าประตูน้ำ
+    const gate = currentGate(toGameState())
+    if (gate?.who === def.id && state.life.story.step > 0 && seen?.day === today) return openGate()
     const first = seen?.day !== today
     let line = first ? '' : seen!.line
     let face: Face = first ? 'normal' : (seen!.face ?? 'normal')
@@ -773,6 +908,7 @@ export async function createGame(opts: GameOptions = {}) {
           face = FACE_BY_HEART[heartColor(state.hearts[def.id] ?? 0)]
         }
         else if (fest) line = festivalLine(CONTENT, fest.id, def.id) ?? ''
+        else if (state.life.family.spouse === def.id) line = spouseLine(CONTENT, toGameState()) ?? ''
         if (!line && romance) {
           const pick = pickFrom(romanceLines(CONTENT, def.id, dateOf(today).season, heartColor(state.hearts[def.id] ?? 0)), def.id, today, state.weatherSeed, seen.line)
           if (pick) {
@@ -787,8 +923,11 @@ export async function createGame(opts: GameOptions = {}) {
       }
       state.talk[def.id] = { day: today, line, face }
     }
+    // คุยกับคนเปิดเรื่องครั้งแรก: บทเปิดเรื่องของประตูบานนั้นต่อท้าย (บานแรกไม่มีบท)
+    const opened = talkGate(toGameState(), def.id)
+    if (opened) state.life = structuredClone(opened.state.life)
     setFace(obj, face)
-    dialogue.open(def.name, def.role, [fill(line, playerName())], lookOf(def, face))
+    dialogue.open(def.name, def.role, [line, opened?.text].filter((t): t is string => !!t).map((t) => fill(t, playerName())), lookOf(def, face))
     hud.setModal(true)
     if (def.id === 'saeng' && !ownsTool('rod')) giveRod()
   }
@@ -814,10 +953,12 @@ export async function createGame(opts: GameOptions = {}) {
     hud.setModal(true)
   }
   const doGift = (def: (typeof VILLAGER)[string], obj: THREE.Object3D, itemId: string) => {
-    const r = giveGift({ points: state.hearts, gifted: state.gifted }, def.id, baseItem(itemId), state.clock.dayIndex)
+    // มีกระดาษห่อและเขาชอบของชิ้นนี้ → ห่อให้เอง (ใช้กระดาษ 1 แผ่น)
+    const wrapped = countItem(inv(), GIFT_WRAP.id) > 0 && ['loved', 'liked'].includes(giftLevel(def.id, itemId))
+    const r = giveGift({ points: state.hearts, gifted: state.gifted }, def.id, itemId, state.clock.dayIndex, wrapped)
     state.hearts = r.friendship.points
     state.gifted = r.friendship.gifted
-    if (r.taken) setInventory(consumeHand(inv()))
+    if (r.taken) setInventory(wrapped ? takeItem(consumeHand(inv()), GIFT_WRAP.id, 1) : consumeHand(inv()))
     if (r.taken && r.level) state.giftLog[def.id] = { ...state.giftLog[def.id], [baseItem(itemId)]: r.level }
     setFace(obj, r.face)
     showEmote(obj, r.bubble)
@@ -843,7 +984,8 @@ export async function createGame(opts: GameOptions = {}) {
         // มือถือของที่ให้เป็นของขวัญได้ (ผลผลิต ดอกไม้) → ถามก่อนว่าจะให้ไหม กันกดพลาด
         const h = inv().handItem
         const kind = h ? ITEMS[h.id]?.kind : undefined
-        if (h && (kind === 'crop' || kind === 'flower' || kind === 'product' || kind === 'food' || kind === 'forage' || kind === 'fish' || kind === 'ore')) askGift(def, npc.obj, h.id)
+        if (h?.id === PAIR_KEY.id && CANDIDATES.includes(def.id)) askPropose(def, npc.obj)
+        else if (h && (kind === 'crop' || kind === 'flower' || kind === 'product' || kind === 'food' || kind === 'forage' || kind === 'fish' || kind === 'ore' || kind === 'gift')) askGift(def, npc.obj, h.id)
         else talkTo(def, npc.obj)
         refreshTarget()
         return
@@ -968,6 +1110,7 @@ export async function createGame(opts: GameOptions = {}) {
       const r = useToolOnPlot(state.plots.get(id)!, tool, level)
       setPlot(id, r.plot)
       let message = r.message
+      if (tool === 'hoe' && r.ok && luckySeed('farm', id)) message = GOLDEN_TEXT
       if (r.hay) {
         state.hay += r.hay
         message += ` (ไซโล ${state.hay})`
@@ -986,6 +1129,16 @@ export async function createGame(opts: GameOptions = {}) {
       return message
   }
   // ---------- เหมือง ตกปลา บ่อน้ำอุ่น ช่างบูรณ์ (เฟส 8) ----------
+  const GOLDEN_TEXT = 'เจอเมล็ดคูนทอง! พลังสูงสุดเพิ่มขึ้น'
+  /** ลุ้นเมล็ดคูนทองจากการไถ ขุด ตกปลา (กติกาใน sim/lotus.ts) */
+  const luckySeed = (where: 'farm' | 'yard' | 'tide' | 'mouth', at: string | number, floor = 0): boolean => {
+    const g = seedLuck(toGameState(), where, at, floor)
+    if (!g) return false
+    state.life = g.life
+    state.vitals = g.vitals
+    refreshStatus()
+    return true
+  }
   /** ออกแรงด้วยเครื่องมือนอกไร่ แล้วทำ apply ตอนท่าลง */
   const swing = (tool: LevelTool, x: number, z: number, apply: () => void) => {
     faceTo(x, z)
@@ -1020,7 +1173,8 @@ export async function createGame(opts: GameOptions = {}) {
         setInventory(pickUp(inv(), drop, 1).inv)
         fx('sparkle', rock.x, 0.6, rock.z)
       }
-      hud.toast(drop ? `ได้${itemName(drop)}` : 'ไม่มีแร่ในหินก้อนนี้')
+      const golden = !!zone.mine && luckySeed(zone.mine.id, `${zone.mine.seed}:${rock.id}`, zone.mine.level)
+      hud.toast(golden ? GOLDEN_TEXT : drop ? `ได้${itemName(drop)}` : 'ไม่มีแร่ในหินก้อนนี้')
       refreshTarget()
     })
   }
@@ -1098,6 +1252,7 @@ export async function createGame(opts: GameOptions = {}) {
       title = `ได้${itemName(id)}`
       note = `${log.isNew ? 'ชนิดใหม่ในสมุดปลา · ' : ''}${r.left ? 'มือและกระเป๋าเต็ม ปล่อยกลับลงน้ำ' : `ขายได้ ${ITEMS[id].sell} ฿`}`
       icon = thumbs.get('fish', got.id)
+      if (FISH_SPOTS[`${zone.id}:${key}`] === 'mouth' && luckySeed('mouth', state.clock.minute)) note = GOLDEN_TEXT
     }
     sound.sfx(got ? 'confirm' : 'cancel')
     panel.open(title, (body) => {
@@ -1133,18 +1288,26 @@ export async function createGame(opts: GameOptions = {}) {
     })
     hud.setModal(true)
   }
-  /** บ่อน้ำอุ่น: ถือไข่ = ต้มไข่, ไม่ถือ = แช่ 30 นาที */
+  /** บ่อน้ำอุ่น (กติกาใน sim/spring.ts): ไข่สุกแล้ว = ตักขึ้น, ถือไข่ = โยนลงบ่อ, ไม่งั้นแช่ 30 นาที */
   const soak = () => {
-    const h = inv().handItem
-    if (h && baseItem(h.id) === 'egg') {
-      const r = pickUp(consumeHand(inv()), foodId('springegg'), 1)
-      if (r.left) return hud.toast('มือและกระเป๋าเต็ม')
-      setInventory(r.inv)
+    const eggs = takeEggs(state.life.spring, inv(), state.clock)
+    if (eggs.taken) {
+      state.life.spring = eggs.spring
+      setInventory(eggs.inv)
       sound.sfx('water')
-      return hud.toast('โยนไข่ลงบ่อ ได้ไข่ต้ม')
+      return hud.toast(`ตักไข่ต้มขึ้นมา ${eggs.taken} ฟอง`)
     }
-    state.clock = { ...state.clock, minute: state.clock.minute + SOAK.minutes }
-    state.vitals = eat(state.vitals, SOAK.energy, SOAK.fatigue)
+    const egg = dropEgg(state.life.spring, inv(), state.clock)
+    if (egg) {
+      state.life.spring = egg.spring
+      setInventory(egg.inv)
+      sound.sfx('water')
+      return hud.toast(`โยนไข่ลงบ่อแล้ว · ฟองแรกสุกในอีก ${eggWait(egg.spring, state.clock)} นาที`)
+    }
+    if (!springOpen(state.clock.minute)) return hud.toast('บ่อน้ำอุ่นเปิด 06:00–24:00')
+    const step = stepSoak(state.clock, state.vitals, 3)
+    state.clock = step.clock
+    state.vitals = step.vitals
     sound.sfx('water')
     refreshStatus()
     hud.toast(`แช่น้ำอุ่น 30 นาที · พลัง ${Math.round(state.vitals.energy)}/${state.vitals.energyMax}`)
@@ -1456,7 +1619,7 @@ export async function createGame(opts: GameOptions = {}) {
     if (action === 'mineUp') return leaveBuilding()
     if (action === 'mineDown') return digDown()
     if (action === 'storage') return openStorage()
-    if (action === 'gate') return hud.toast(`ประตูน้ำ · ซ่อมแล้ว ${state.gate.repaired}/${GATES} บาน`)
+    if (action === 'gate') return openGate()
     if (action === 'ship') {
       const h = inv().handItem
       if (h?.id === BASKET.id && basketCount(inv()) > 0) {
@@ -1885,7 +2048,7 @@ export async function createGame(opts: GameOptions = {}) {
       body.append(el('p', { textContent: `เงินของคุณ ${state.money} ฿ · ${shopSign(shop)}`, testid: 'shop-money' }))
       if (shopId === 'smith') body.append(actionRow([{ id: 'shop-smith', label: 'อัปเกรดเครื่องมือ · เครื่องแปรรูป', run: openSmith }]))
       if (shopId === 'carpenter') body.append(actionRow([{ id: 'shop-build', label: 'ต่อเติมบ้านและฟาร์ม', run: openBuild }]))
-      for (const offer of shopOffers(shopId, dateOf(state.clock.dayIndex).season, inv(), state.shipping.shipped, state.ranch, state.home)) {
+      for (const offer of friendPrices(shopOffers(shopId, dateOf(state.clock.dayIndex).season, inv(), state.shipping.shipped, state.ranch, state.home), shopId, state.hearts).concat(pairKeyOffers(shopId, state.hearts, state.life.family))) {
         const qty = offer.single ? 1 : (shopQty.get(offer.id) ?? 1)
         const total = offer.price * qty
         const give = offer.give
@@ -2493,6 +2656,7 @@ export async function createGame(opts: GameOptions = {}) {
     ranch: structuredClone(state.ranch),
     home: structuredClone(state.home),
     gather: structuredClone(state.gather),
+    life: structuredClone(state.life),
     plots: [...state.plots.values()].map((p) => ({ ...p })),
     // เซฟระหว่างอยู่ในอาคาร: จำตำแหน่งหน้าประตู
     player: zone.indoor && state.returnTo ? { zone: state.returnTo.zone, x: state.returnTo.x, z: state.returnTo.z } : { zone: zone.id, x: curr.x, z: curr.z },
@@ -2524,6 +2688,7 @@ export async function createGame(opts: GameOptions = {}) {
     state.ranch = structuredClone(g.ranch)
     state.home = structuredClone(g.home)
     state.gather = structuredClone(g.gather)
+    state.life = structuredClone(g.life)
     // ระดับเครื่องมืออาจเปลี่ยน: สร้างชิ้นในมือใหม่
     for (const obj of toolObjs.values()) {
       obj.removeFromParent()
@@ -2573,7 +2738,7 @@ export async function createGame(opts: GameOptions = {}) {
   // ---------- จบวัน: นอน / หมดสติ ----------
   let pendingCollapse = false
   const endDay = (wake: Wake, reason: 'sleep' | 'collapse') => {
-    const { state: next, report } = nextMorning(toGameState(), wake, state.forcedWeather, settings.hardAnimals)
+    const { state: next, report } = nextMorning(toGameState(), wake, state.forcedWeather, settings.hardAnimals, CONTENT.letters)
     const names = new Map([...state.ranch.animals, ...next.ranch.animals].map((a) => [a.id, a.name]))
     applyGameState(next, false)
     lastReport = report
@@ -2596,6 +2761,10 @@ export async function createGame(opts: GameOptions = {}) {
         ? `หมดสติ… ตื่นที่คลินิก เสียค่ารักษา ${report.fee} ฿`
         : `${formatDate(report.dayIndex)} · ${WEATHER_NAME[report.weather]}${grew}${wilt}${lost}${sold}${forged}${work}${parcel}${herdNews}`,
     )
+    // ฉากของเช้านี้: งานแต่ง แล้วตามด้วยผลประเมิน (ถ้าตรงวัน)
+    const wedding = report.family.wedding
+    if (wedding) openWedding(wedding, report.verdict ? openVerdict : undefined)
+    else if (report.verdict) openVerdict()
   }
   const passOut = () => {
     pendingCollapse = false
@@ -3214,6 +3383,12 @@ export async function createGame(opts: GameOptions = {}) {
     holdShow(on: boolean) {
       showHeld = on
     },
+    /** ดีบัก/เทสต์: แก้สถานะเกมบางส่วนแล้วโหลดกลับ และเปิดหน้าจอเนื้อเรื่อง */
+    patchState(patch: Partial<GameState>) {
+      applyGameState({ ...toGameState(), ...structuredClone(patch) }, false)
+      refreshStatus()
+    },
+    story: { gate: () => openGate(), verdict: openVerdict, epilogue: openEpilogue, propose: (id: string) => askPropose(VILLAGER[id], npcs.find((n) => n.id === id)?.obj ?? player) },
     setDay(dayIndex: number) {
       state.clock = { ...state.clock, dayIndex }
       refreshStatus()

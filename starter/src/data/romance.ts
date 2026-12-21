@@ -1,0 +1,60 @@
+// ฉากหัวใจ คู่แข่ง และการชวนไปงาน (HARVEST_PLAN 10.3–10.4, CAST_AND_TOWN หัวข้อ 4) — ข้อมูลล้วน
+// บทอยู่ที่ docs/content/hearts, rivals; ไฟล์นี้บอกแค่ว่าฉากเกิดที่ไหนเมื่อไหร่
+
+/** ชื่อสถานที่ในบท → จุดในเกม: อาคาร (เข้าไปเกิดข้างใน) หรือจุดกลางแจ้ง */
+export type ScenePlace = { building: string } | { zone: string; at: [number, number]; range: number }
+const TOWN = 'z02-riverside'
+const HILL = 'z05-nipa-forest'
+export const SCENE_PLACE: Record<string, ScenePlace> = {
+  คลินิก: { building: 'clinic' },
+  ห้องสมุด: { building: 'library' },
+  เรือนทดลองดิน: { building: 'lab' },
+  สถานีวิทยุ: { building: 'radio' },
+  ชั้นบนสถานีวิทยุ: { building: 'radio' },
+  บ้านยายเนียม: { building: 'niam' },
+  คอกบัวผัน: { building: 'ranch' },
+  เล้าเดช: { building: 'coop' },
+  ลานกลางเมือง: { zone: TOWN, at: [0, 2], range: 6 },
+  ใต้ต้นคูน: { zone: TOWN, at: [23, 9.4], range: 4 },
+  ท่าเรือเมือง: { zone: TOWN, at: [24.3, 17], range: 4.5 },
+  ทุ่งลมใต้: { zone: 'z07-ranch', at: [0, 5], range: 14 },
+  บ่อน้ำอุ่น: { zone: HILL, at: [3.5, 0.5], range: 4 },
+  ป่าไผ่: { zone: HILL, at: [-18.6, 1.6], range: 5 },
+  ยอดเนิน: { zone: HILL, at: [-13, -15.5], range: 5 },
+  ยอดเนินไผ่: { zone: HILL, at: [-13, -15.5], range: 5 },
+  สระบัว: { zone: HILL, at: [-6.5, 15.5], range: 5 },
+  หาดเลน: { zone: 'z08-mudflat', at: [-16, -1.5], range: 8 },
+  แปลงสวนกลาง: { zone: 'z01-farm', at: [-9, 6], range: 7 },
+}
+/** หน้าประตูอาคาร: เดินมาใกล้เท่านี้แล้วฉากเริ่ม (ม.) */
+export const SCENE_DOOR_RANGE = 2.2
+
+/** ช่วงเวลาในบท → นาทีของวัน (หลังเที่ยงคืนนับต่อจาก 1440) */
+export const SCENE_TIME: Record<string, { spans: [number, number][]; wet?: boolean }> = {
+  เช้ามืด: { spans: [[360, 450], [1560, 1740]] },
+  เช้า: { spans: [[360, 660]] },
+  กลางวัน: { spans: [[600, 900]] },
+  บ่าย: { spans: [[720, 1020]] },
+  เย็น: { spans: [[960, 1140]] },
+  ค่ำ: { spans: [[1080, 1320]] },
+  ดึก: { spans: [[1260, 1560]] },
+  วันฝน: { spans: [[480, 1140]], wet: true },
+}
+
+/** คู่แข่งหัวใจ: ไฟล์บท docs/content/rivals/<key>.json (คนแรกคือคู่จีบ) */
+export const RIVALS: Record<string, [string, string]> = {
+  'ploy-it': ['ploy', 'it'],
+  'ing-jet': ['ing', 'jet'],
+  'rin-phakin': ['rin', 'phakin'],
+  'june-natee': ['june', 'natee'],
+  'bua-phanadet': ['bua', 'phanadet'],
+  'maprang-saeng': ['maprang', 'saeng'],
+}
+/** เว้นระยะระหว่างฉากคู่แข่งของคู่เดียวกัน (วัน) — ตั้งเอง */
+export const RIVAL_GAP_DAYS = 14
+/** คู่แข่งแต่งงานกันได้ตั้งแต่ปีนี้ */
+export const RIVAL_WEDDING_YEAR = 4
+
+/** งานที่ชวนคู่ไปได้ (HARVEST_PLAN 11) */
+export const DATE_FESTIVALS = ['flowers', 'fireworks', 'moon', 'stars']
+export const DATE = { minHeart: 'green' as const, points: 30 }

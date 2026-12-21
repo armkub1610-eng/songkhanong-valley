@@ -94,6 +94,8 @@ assets.missingAssets()    // รายการที่ถูกขอแต่
 | `sim/inventory.ts` | กระเป๋า ของในมือ ตะกร้า | `data/items.ts` |
 | `sim/shipping.ts` | กล่องส่งของ รอบเก็บ 17:00 สมุดของที่เคยส่ง | `data/shops.ts` |
 | `sim/shop.ts` | เวลาเปิดร้าน สต็อกตามฤดู การซื้อ | `data/shops.ts`, `data/items.ts` |
+| `sim/life.ts` | ถังเดียวของระบบเฟส 9–12 (`state.life`) และตัวอ่านเซฟ | — |
+| `sim/social.ts`, `sim/festival.ts`, `sim/lotus.ts`, `sim/daily.ts`, `sim/story.ts`, `sim/family.ts` | ความรัก เทศกาล ภูตบัว วิทยุ/จดหมาย เนื้อเรื่อง ครอบครัว | `data/romance.ts` `festivalRules.ts` `lotus.ts` `daily.ts` `story.ts` |
 | `sim/state.ts`, `sim/save.ts` | `GameState` (เนื้อของเซฟ), เซฟรุ่น 3, ตรวจโครง, ย้ายเซฟรุ่น 1–2 | — |
 | `storage/saveStore.ts` | IndexedDB (`songkhanong`/`slots` ฐานเดียวกับเกมต้นฉบับ): ช่อง 1–3 + อัตโนมัติ, สำรองเซฟเดิม | — |
 

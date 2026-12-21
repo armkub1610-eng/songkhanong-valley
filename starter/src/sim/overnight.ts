@@ -4,12 +4,19 @@ import { CALENDAR } from '../data/calendar'
 import { ranchOvernight, type AnimalNight } from './animals'
 import { dateOf } from './clock'
 import { clearPlot, growOvernight } from './crops'
+import type { Letter } from './content'
+import { dailyMorning, type DailyNight } from './daily'
 import type { Wake } from './energy'
+import { familyMorning, type FamilyNight } from './family'
+import { festivalMorning } from './festival'
 import { homeOvernight, type HomeNight } from './home'
+import { lotusMorning, type SpiritNight } from './lotus'
 import { isGreenhousePlot, type PlotState } from './plot'
 import { createRng, hashSeed } from './rng'
 import type { GameState } from './state'
 import { pickupIfDue } from './shipping'
+import { socialMorning, type SocialNight } from './social'
+import { evaluateIfDue, type Verdict } from './story'
 import { gatherOvernight } from './tools'
 import type { LevelTool } from '../data/gather'
 import { isStormy, isWet, weatherOn } from './weather'
@@ -30,10 +37,18 @@ export interface MorningReport {
   home: HomeNight
   /** เครื่องมือที่ช่างบูรณ์อัปเกรดเสร็จ */
   tool: { tool: LevelTool; level: number } | null
+  social: SocialNight
+  /** วันขอบคุณ: คนที่เอาขนมมาแขวนหน้าประตู */
+  thanks: string[]
+  spirits: SpiritNight
+  daily: DailyNight
+  family: FamilyNight
+  /** ผลประเมิน 3 ปี (เกิดครั้งเดียว) */
+  verdict: Verdict | null
 }
 
 /** จบวันนี้แล้วเริ่มเช้าวันใหม่ตามผลการนอน/หมดสติ (wake) */
-export function nextMorning(state: GameState, wake: Wake, forcedToday: Weather | null = null, hardAnimals = false): { state: GameState; report: MorningReport } {
+export function nextMorning(state: GameState, wake: Wake, forcedToday: Weather | null = null, hardAnimals = false, letters: Letter[] = []): { state: GameState; report: MorningReport } {
   const today = state.clock.dayIndex
   const todayWeather = forcedToday ?? weatherOn(state.weatherSeed, today) // forcedToday = อากาศที่บังคับไว้ (ดีบัก)
   const tomorrow = today + 1
@@ -77,8 +92,7 @@ export function nextMorning(state: GameState, wake: Wake, forcedToday: Weather |
 
   const smith = gatherOvernight(state.gather, state.inventory, state.chest, tomorrow)
 
-  return {
-    state: {
+  const next: GameState = {
       ...state,
       gather: smith.gather,
       inventory: smith.inv,
@@ -90,7 +104,16 @@ export function nextMorning(state: GameState, wake: Wake, forcedToday: Weather |
       money: state.money - wake.fee + pickup.paid,
       plots,
       shipping: pickup.shipping,
-    },
-    report: { dayIndex: tomorrow, weather, grown, damaged, wilted, fee: wake.fee, shipped: pickup.paid, animals: herd.night, home: house.night, tool: smith.done },
+  }
+  // ผู้คน: คิดหลังขึ้นวันใหม่แล้ว
+  const social = socialMorning(next)
+  const fest = festivalMorning(social.state)
+  const lotus = lotusMorning(fest.state)
+  const daily = dailyMorning(lotus.state, letters, weather)
+  const family = familyMorning(daily.state, state)
+  const judged = evaluateIfDue(family.state)
+  return {
+    state: judged.state,
+    report: { dayIndex: tomorrow, weather, grown, damaged, wilted, fee: wake.fee, shipped: pickup.paid, animals: herd.night, home: house.night, tool: smith.done, social: social.night, thanks: fest.thanks, spirits: lotus.night, daily: daily.night, family: family.night, verdict: judged.verdict },
   }
 }
