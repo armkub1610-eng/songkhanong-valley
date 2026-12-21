@@ -415,14 +415,14 @@
 | forage | honey | น้ำผึ้ง | — | models/nature.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
 | forage | nipafruit | ลูกจาก | — | models/nature.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
 | forage | seashell | เปลือกหอย | — | models/nature.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
-| zones | z01-farm | สวนกลาง | 4 ฤดู | world/zones/z01-farm.mjs | ยังไม่ทำ |
-| zones | z02-riverside | ถนนริมน้ำ | 4 ฤดู | world/zones/z02-riverside.mjs | ยังไม่ทำ |
+| zones | z01-farm | สวนกลาง | 4 ฤดู | world/zones/z01-farm.mjs | เสร็จ (บล็อกเอาต์) · starter/src/art/farm |
+| zones | z02-riverside | ถนนริมน้ำ | 4 ฤดู | world/zones/z02-riverside.mjs | เสร็จ (บล็อกเอาต์) · starter/src/art/town (โซน D) |
 | zones | z03-market | ตลาดท่าน้ำ | 4 ฤดู | world/zones/z03-market.mjs | ยังไม่ทำ |
 | zones | z04-temple | ลานวัด | 4 ฤดู | world/zones/z04-temple.mjs | ยังไม่ทำ |
-| zones | z05-nipa-forest | ป่าจาก (เชิงเนินไผ่) | 4 ฤดู | world/zones/z05-nipa-forest.mjs | ยังไม่ทำ |
+| zones | z05-nipa-forest | ป่าจาก (เชิงเนินไผ่) | 4 ฤดู | world/zones/z05-nipa-forest.mjs | เสร็จ (บล็อกเอาต์) · starter/src/art/wild/hills.ts (โซน B) |
 | zones | z06-boatyard | อู่เรือเก่า | 4 ฤดู | world/zones/z06-boatyard.mjs | ยังไม่ทำ |
-| zones | z07-ranch | ทุ่งลมใต้ | 4 ฤดู | world/zones/z07-ranch.mjs | ยังไม่ทำ |
-| zones | z08-mudflat | หาดเลน | 4 ฤดู | world/zones/z08-mudflat.mjs | ยังไม่ทำ |
+| zones | z07-ranch | ทุ่งลมใต้ | 4 ฤดู | world/zones/z07-ranch.mjs | เสร็จ (บล็อกเอาต์) · starter/src/art/wild/ranch.ts (โซน C) |
+| zones | z08-mudflat | หาดเลน | 4 ฤดู | world/zones/z08-mudflat.mjs | เสร็จ (บล็อกเอาต์) · starter/src/art/wild/mudflat.ts (โซน E) |
 | zones | z09-radio-roof | บ่อน้ำอุ่นและยอดเนินไผ่ (id เดิม) | 4 ฤดู | world/zones/z09-radio-roof.mjs | ยังไม่ทำ |
 | zones | z10-low-tide-mine | สระบัวบนเนิน + เหมืองน้ำลดหน้าหนาว (id เดิม) | 4 ฤดู | world/zones/z10-low-tide-mine.mjs | ยังไม่ทำ |
 | rooms | grandpa | บ้านปู่ | level 1–3 | world/interiors/grandpa.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
@@ -483,345 +483,345 @@
 | festivals | thanks | วันขอบคุณ (เดิม) | หนาว 14 | world/festivals/thanks.mjs | ยังไม่ทำ |
 | festivals | stars | คืนโคมดาว | หนาว 24 | world/festivals/stars.mjs | ยังไม่ทำ |
 | festivals | farewell | ส่งท้ายปี | หนาว 30 | world/festivals/farewell.mjs | ยังไม่ทำ |
-| map | valley | ผังทรงคนอง | map/minimap | world/map.mjs | ยังไม่ทำ |
-| icons | turnip | หัวผักกาด | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | potato | มันฝรั่ง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | cabbage | กะหล่ำปลี | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | strawberry | สตรอว์เบอร์รี | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | tomato | มะเขือเทศ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | corn | ข้าวโพด | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | pineapple | สับปะรด | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | pumpkin | ฟักทอง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | eggplant | มะเขือม่วง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | yam | มันเทศ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | grapes | องุ่น | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | apple | แอปเปิล | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | marigold | ดาวเรือง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | zinnia | บานชื่น | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | sunflower | ทานตะวัน | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | butterflypea | อัญชัน | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | ixora | เข็มแดง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | radish | หัวไชเท้า | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | morningglory | ผักบุ้ง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | cucumber | แตงกวา | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | chili | พริก | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | watermelon | แตงโม | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | lemongrass | ตะไคร้ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | carrot | แครอท | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | spinach | ผักโขม | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | fodder | หญ้าเลี้ยงสัตว์ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | kumquat | ส้มจี๊ด | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | hoe | จอบ | level | ui/icons.mjs | ยังไม่ทำ |
-| icons | can | บัวรดน้ำ | level | ui/icons.mjs | ยังไม่ทำ |
-| icons | sickle | เคียว | level | ui/icons.mjs | ยังไม่ทำ |
-| icons | axe | ขวาน | level | ui/icons.mjs | ยังไม่ทำ |
-| icons | hammer | ค้อน | level | ui/icons.mjs | ยังไม่ทำ |
-| icons | rod | เบ็ด | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | brush | แปรง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | pail | ถังรีดนม | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | shears | กรรไกร | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | basket | ตะกร้า | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | bag | กระเป๋า | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | bell | กระดิ่ง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | medicine | ยาสัตว์ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | tonic | ยาบำรุงแม่พันธุ์ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | ball | ลูกบอล | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | flute | ขลุ่ย | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | key | กุญแจคู่ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | feed | อาหารไก่ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | hay | หญ้าแห้ง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | pellets | อาหารปลา | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | disc | จานร่อน | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | saddle | กระเป๋าอาน | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | seedmarigold | ซองดาวเรือง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | seedzinnia | ซองบานชื่น | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | seedsunflower | ซองทานตะวัน | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | seedbutterflypea | ซองอัญชัน | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | seedixora | ซองเข็มแดง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | seedradish | ซองหัวไชเท้า | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | seedmorningglory | ซองผักบุ้ง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | seedcucumber | ซองแตงกวา | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | seedcabbage | ซองกะหล่ำปลี | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | seedstrawberry | ซองสตรอว์เบอร์รี | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | seedchili | ซองพริก | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | seedtomato | ซองมะเขือเทศ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | seedcorn | ซองข้าวโพด | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | seedwatermelon | ซองแตงโม | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | seedpumpkin | ซองฟักทอง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | seedeggplant | ซองมะเขือม่วง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | seedlemongrass | ซองตะไคร้ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | seedcarrot | ซองแครอท | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | seedyam | ซองมันเทศ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | seedspinach | ซองผักโขม | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | seedfodder | ซองหญ้าเลี้ยงสัตว์ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | seedkumquat | ซองส้มจี๊ด | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | egg | ไข่ | grade | ui/icons.mjs | ยังไม่ทำ |
-| icons | milk | นม | grade | ui/icons.mjs | ยังไม่ทำ |
-| icons | wool | ขนแกะ | grade | ui/icons.mjs | ยังไม่ทำ |
-| icons | mayo | มายองเนส | grade | ui/icons.mjs | ยังไม่ทำ |
-| icons | cheese | ชีส | grade | ui/icons.mjs | ยังไม่ทำ |
-| icons | yarn | ไหมพรม | grade | ui/icons.mjs | ยังไม่ทำ |
-| icons | scrap | แร่ขยะ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | copper | ทองแดง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | silver | เงิน | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | gold | ทอง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | canalstar | ดาวคลอง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | flake | เกล็ดน้ำ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | shimmer | ประกายคลอง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | gift | ของขวัญ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | necklace | สร้อย | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | bracelet | กำไล | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | ring | แหวน | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | earring | ต่างหู | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | goldseed | เมล็ดคูนทอง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | indigoseed | เมล็ดคราม | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | wrapping | กระดาษห่อ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | flour | แป้ง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | oil | น้ำมัน | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | paste | เครื่องแกง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | wood | ไม้ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | coin | เหรียญแข่งเรือ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | boot | รองเท้าเก่า | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | tin | กระป๋อง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | bottle | ขวดจดหมาย | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | letter | จดหมาย | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | invite | คำเชิญ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | notice | ใบแจ้งจากร้าน | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | cure | ยาฟื้นพลัง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | boost | ยาฟื้นพลังพิเศษ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | relief | ยาลดล้า | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | refresh | ยาลดล้าพิเศษ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | journal | สมุดแดง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | photo | รูปถ่าย | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | tape | เทป | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | garland | มาลัย | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | paddle | ไม้พาย | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | gem | อัญมณี | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | burnt | อาหารพัง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | knife | มีด | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | pan | กระทะ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | pot | หม้อ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | oven | เตาอบ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | blender | เครื่องปั่น | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | roller | ไม้นวด | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | seasoning | เครื่องปรุงรส | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | omelet | ไข่เจียวพริกสวน | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | gratin | มะเขืออบชีส | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | steamed | ปลานึ่งตะไคร้ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | warmmilk | นมสดอุ่น | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | springegg | ไข่ต้มบ่อน้ำอุ่น | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | soup | แกงจืดหัวไชเท้า | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | curry | แกงฟักทอง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | salad | สลัดสวน | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | stirfry | ผักบุ้งไฟแดง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | pickles | แตงกวาดอง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | toast | ขนมปังชีส | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | cake | เค้กสตรอว์เบอร์รี | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | jam | แยมสตรอว์เบอร์รี | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | juice | น้ำส้มจี๊ด | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | tea | ชาอัญชัน | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | lemonade | น้ำผึ้งมะนาว | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | smoothie | แตงโมปั่น | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | pudding | พุดดิ้งนม | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | tart | ทาร์ตข้าวโพด | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | pie | พายฟักทอง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | pancake | แพนเค้กน้ำผึ้ง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | noodles | บะหมี่ผักโขม | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | pasta | พาสต้ามะเขือเทศ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | roast | มันเผา | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | rice | ข้าวผัดไข่ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | porridge | ข้าวต้มปลา | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | grill | ปลาย่าง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | fritter | ข้าวโพดทอด | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | chips | มันทอด | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | stew | สตูเห็ด | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | skewer | ผักเสียบไม้ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | dumpling | เกี๊ยวเห็ด | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | hotpot | แกงหม้อรวม | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | wrap | กะหล่ำปลีห่อไข่ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | muffin | มัฟฟินแครอท | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | biscuit | คุกกี้ดอกไม้ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | buns | ซาลาเปาเห็ด | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | nipa | ขนมจาก | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | icecream | ไอศกรีมนม | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | fence | รั้ว | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | stump | ตอไม้ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | branch | กิ่งไม้ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | stone | หินเล็ก | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | boulder | หินใหญ่ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | weed | วัชพืช | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | boat | เรือพาย | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | bench | ม้านั่ง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | lamp | โคมไฟ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | sign | ป้าย | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | mailbox | ตู้จดหมาย | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | bed | เตียง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | doublebed | เตียงคู่ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | fridge | ตู้เย็น | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | stove | เตา | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | radio | วิทยุ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | chest | หีบ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | cupboard | ตู้เก็บของ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | table | โต๊ะ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | chair | เก้าอี้ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | bookshelf | ชั้นหนังสือ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | calendar | ปฏิทิน | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | fireplace | เตาผิง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | phone | โทรศัพท์ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | incubator | ตู้ฟัก | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | churn | เครื่องมายองเนส | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | press | เครื่องชีส | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | spinner | เครื่องปั่นไหม | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | counter | เคาน์เตอร์ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | trough | รางอาหาร | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | ladder | บันได | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | pit | จุดตก | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | flag | ธง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | lantern | โคมดาว | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | banner | ธงราว | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | drum | กลอง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | trophy | ถ้วยรางวัล | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | buoy | ทุ่น | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | shoot | หน่อไม้ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | mushroom | เห็ด | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | berries | ผลไม้ป่า | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | redherb | สมุนไพรแดง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | blueherb | สมุนไพรฟ้า | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | greenherb | สมุนไพรเขียว | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | honey | น้ำผึ้ง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | nipafruit | ลูกจาก | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalhen | ไก่ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalchick | ลูกเจี๊ยบ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalcow | วัว | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalcalf | ลูกวัว | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalsheep | แกะ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animallamb | ลูกแกะ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalhorse | ลมใต้ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalfoal | ลูกม้า | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animaldog | ข้าวตัง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalbarb | ปลาตะเพียน | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalseabass | ปลากะพง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalsnakehead | ปลาช่อน | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalkoi | ปลาคาร์ป | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalcatfish | ปลาดุก | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalgourami | ปลากระดี่ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalrain | หยดฝน | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalleaf | ใบอ่อน | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalstem | สายบัว | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalpod | ฝักบัว | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalpollen | เกสร | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalmist | หมอกเช้า | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalroot | รากแก้ว | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalturtle | เต่าเฒ่า | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animaltilapia | ปลานิล | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalcarp | ปลาไน | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalcatla | ปลากระโห้ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalclimbingperch | ปลาหมอ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalmullet | ปลากระบอก | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalneedlefish | ปลาเข็ม | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalgoby | ปลาบู่ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animaleel | ปลาไหล | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalpangasius | ปลาสวาย | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animaltrevally | ปลากะมง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalpomfret | ปลาจาระเม็ด | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalsnapper | ปลากะพงแดง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalmackerel | ปลาทู | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalarcher | ปลาเสือพ่นน้ำ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalfeatherback | ปลากราย | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalloach | ปลาหมู | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalray | ปลากระเบน | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalbetta | ปลากัด | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalmoonfin | ครีบจันทร์ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalsunscale | เกล็ดตะวัน | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalreedking | ราชากอจาก | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalfogcarp | ไนหมอก | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalpearlray | กระเบนมุก | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | animalthunderbarb | ตะเพียนสายฟ้า | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | a | ทำ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | b | ใช้ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | menu | เมนู | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | sun | แดด | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | rain | ฝน | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | storm | พายุ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | fog | หมอก | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | blizzard | พายุหนาว | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | spring | ใบไม้ผลิ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | summer | ร้อน | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | autumn | ใบไม้ร่วง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | winter | หนาว | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | black | หัวใจดำ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | purple | หัวใจม่วง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | sky | หัวใจฟ้า | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | green | หัวใจเขียว | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | yellow | หัวใจเหลือง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | orange | หัวใจส้ม | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | red | หัวใจแดง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | sick | ป่วย | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | hungry | หิว | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | happy | สุข | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | pregnant | ตั้งท้อง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | pin | หมุด | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | shop | ร้านค้า | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | farm | ไร่ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | dock | ท่าเรือ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | person | คน | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | map | แผนที่ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | settings | ตั้งค่า | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | save | บันทึก | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | back | กลับ | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | energy | พลัง | — | ui/icons.mjs | ยังไม่ทำ |
-| icons | whistle | ผิวปาก | — | ui/icons.mjs | ยังไม่ทำ |
-| portraits | natee | นที | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | maprang | มะปราง | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | saeng | แสง | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | or | อ้อ | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | bua | บัวผัน | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | phanadet | เดช | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | pen | เพ็ญ | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | son | สน | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | kheng | ลุงเข่ง | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | waree | วารี | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | ploy | พลอย | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | phop | ภพ | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | lamiet | ป้าละเมียด | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | phrae | แพร | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | chit | ชิด | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | chan | พี่จันทร์ | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | nueng | หนึ่ง | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | dao | ดาว | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | niam | ยายเนียม | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | kuea | เกื้อ | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | kaem | แก้ม | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | tong | ช่างโต้ง | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | som | ส้ม | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | ladda | ลัดดา | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | sombat | ผู้ใหญ่สมบัติ | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | jet | เจตน์ | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | busaba | บุษบา | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | nuan | นวล | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | waew | ครูแววดาว | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | piak | เปี๊ยก | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | mai | ไหม | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | tham | หมอธาม | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | ing | อิง | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | khun | ขุน | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | pim | พิม | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | chai | ชัย | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | phakin | ภาคิน | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | june | จูน | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | boon | บูรณ์ | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | it | อิฐ | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | pan | ป่าน | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | arunee | อรุณี | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | rung | รุ้ง | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | hin | หิน | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | kan | กานต์ | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | yaibua | ยายบัว | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | king | กิ่ง | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | yodfon | หยดฝน | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | sampao | เฮียสำเภา | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | khram | คราม | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
-| portraits | monk | หลวงตา | normal/smile/sad/shock | ui/portraits.mjs | ยังไม่ทำ |
+| map | valley | ผังทรงคนอง | map/minimap | world/map.mjs | เสร็จ · starter/src/art/map/valley.webp |
+| icons | turnip | หัวผักกาด | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | potato | มันฝรั่ง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | cabbage | กะหล่ำปลี | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | strawberry | สตรอว์เบอร์รี | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | tomato | มะเขือเทศ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | corn | ข้าวโพด | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | pineapple | สับปะรด | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | pumpkin | ฟักทอง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | eggplant | มะเขือม่วง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | yam | มันเทศ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | grapes | องุ่น | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | apple | แอปเปิล | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | marigold | ดาวเรือง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | zinnia | บานชื่น | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | sunflower | ทานตะวัน | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | butterflypea | อัญชัน | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | ixora | เข็มแดง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | radish | หัวไชเท้า | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | morningglory | ผักบุ้ง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | cucumber | แตงกวา | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | chili | พริก | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | watermelon | แตงโม | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | lemongrass | ตะไคร้ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | carrot | แครอท | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | spinach | ผักโขม | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | fodder | หญ้าเลี้ยงสัตว์ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | kumquat | ส้มจี๊ด | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | hoe | จอบ | level | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | can | บัวรดน้ำ | level | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | sickle | เคียว | level | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | axe | ขวาน | level | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | hammer | ค้อน | level | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | rod | เบ็ด | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | brush | แปรง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | pail | ถังรีดนม | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | shears | กรรไกร | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | basket | ตะกร้า | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | bag | กระเป๋า | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | bell | กระดิ่ง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | medicine | ยาสัตว์ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | tonic | ยาบำรุงแม่พันธุ์ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | ball | ลูกบอล | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | flute | ขลุ่ย | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | key | กุญแจคู่ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | feed | อาหารไก่ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | hay | หญ้าแห้ง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | pellets | อาหารปลา | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | disc | จานร่อน | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | saddle | กระเป๋าอาน | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | seedmarigold | ซองดาวเรือง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | seedzinnia | ซองบานชื่น | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | seedsunflower | ซองทานตะวัน | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | seedbutterflypea | ซองอัญชัน | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | seedixora | ซองเข็มแดง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | seedradish | ซองหัวไชเท้า | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | seedmorningglory | ซองผักบุ้ง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | seedcucumber | ซองแตงกวา | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | seedcabbage | ซองกะหล่ำปลี | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | seedstrawberry | ซองสตรอว์เบอร์รี | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | seedchili | ซองพริก | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | seedtomato | ซองมะเขือเทศ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | seedcorn | ซองข้าวโพด | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | seedwatermelon | ซองแตงโม | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | seedpumpkin | ซองฟักทอง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | seedeggplant | ซองมะเขือม่วง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | seedlemongrass | ซองตะไคร้ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | seedcarrot | ซองแครอท | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | seedyam | ซองมันเทศ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | seedspinach | ซองผักโขม | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | seedfodder | ซองหญ้าเลี้ยงสัตว์ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | seedkumquat | ซองส้มจี๊ด | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | egg | ไข่ | grade | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | milk | นม | grade | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | wool | ขนแกะ | grade | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | mayo | มายองเนส | grade | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | cheese | ชีส | grade | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | yarn | ไหมพรม | grade | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | scrap | แร่ขยะ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | copper | ทองแดง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | silver | เงิน | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | gold | ทอง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | canalstar | ดาวคลอง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | flake | เกล็ดน้ำ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | shimmer | ประกายคลอง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | gift | ของขวัญ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | necklace | สร้อย | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | bracelet | กำไล | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | ring | แหวน | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | earring | ต่างหู | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | goldseed | เมล็ดคูนทอง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | indigoseed | เมล็ดคราม | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | wrapping | กระดาษห่อ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | flour | แป้ง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | oil | น้ำมัน | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | paste | เครื่องแกง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | wood | ไม้ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | coin | เหรียญแข่งเรือ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | boot | รองเท้าเก่า | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | tin | กระป๋อง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | bottle | ขวดจดหมาย | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | letter | จดหมาย | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | invite | คำเชิญ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | notice | ใบแจ้งจากร้าน | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | cure | ยาฟื้นพลัง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | boost | ยาฟื้นพลังพิเศษ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | relief | ยาลดล้า | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | refresh | ยาลดล้าพิเศษ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | journal | สมุดแดง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | photo | รูปถ่าย | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | tape | เทป | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | garland | มาลัย | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | paddle | ไม้พาย | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | gem | อัญมณี | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | burnt | อาหารพัง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | knife | มีด | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | pan | กระทะ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | pot | หม้อ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | oven | เตาอบ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | blender | เครื่องปั่น | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | roller | ไม้นวด | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | seasoning | เครื่องปรุงรส | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | omelet | ไข่เจียวพริกสวน | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | gratin | มะเขืออบชีส | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | steamed | ปลานึ่งตะไคร้ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | warmmilk | นมสดอุ่น | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | springegg | ไข่ต้มบ่อน้ำอุ่น | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | soup | แกงจืดหัวไชเท้า | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | curry | แกงฟักทอง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | salad | สลัดสวน | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | stirfry | ผักบุ้งไฟแดง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | pickles | แตงกวาดอง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | toast | ขนมปังชีส | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | cake | เค้กสตรอว์เบอร์รี | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | jam | แยมสตรอว์เบอร์รี | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | juice | น้ำส้มจี๊ด | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | tea | ชาอัญชัน | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | lemonade | น้ำผึ้งมะนาว | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | smoothie | แตงโมปั่น | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | pudding | พุดดิ้งนม | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | tart | ทาร์ตข้าวโพด | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | pie | พายฟักทอง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | pancake | แพนเค้กน้ำผึ้ง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | noodles | บะหมี่ผักโขม | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | pasta | พาสต้ามะเขือเทศ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | roast | มันเผา | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | rice | ข้าวผัดไข่ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | porridge | ข้าวต้มปลา | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | grill | ปลาย่าง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | fritter | ข้าวโพดทอด | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | chips | มันทอด | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | stew | สตูเห็ด | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | skewer | ผักเสียบไม้ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | dumpling | เกี๊ยวเห็ด | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | hotpot | แกงหม้อรวม | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | wrap | กะหล่ำปลีห่อไข่ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | muffin | มัฟฟินแครอท | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | biscuit | คุกกี้ดอกไม้ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | buns | ซาลาเปาเห็ด | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | nipa | ขนมจาก | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | icecream | ไอศกรีมนม | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | fence | รั้ว | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | stump | ตอไม้ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | branch | กิ่งไม้ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | stone | หินเล็ก | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | boulder | หินใหญ่ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | weed | วัชพืช | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | boat | เรือพาย | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | bench | ม้านั่ง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | lamp | โคมไฟ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | sign | ป้าย | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | mailbox | ตู้จดหมาย | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | bed | เตียง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | doublebed | เตียงคู่ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | fridge | ตู้เย็น | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | stove | เตา | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | radio | วิทยุ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | chest | หีบ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | cupboard | ตู้เก็บของ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | table | โต๊ะ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | chair | เก้าอี้ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | bookshelf | ชั้นหนังสือ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | calendar | ปฏิทิน | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | fireplace | เตาผิง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | phone | โทรศัพท์ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | incubator | ตู้ฟัก | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | churn | เครื่องมายองเนส | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | press | เครื่องชีส | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | spinner | เครื่องปั่นไหม | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | counter | เคาน์เตอร์ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | trough | รางอาหาร | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | ladder | บันได | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | pit | จุดตก | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | flag | ธง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | lantern | โคมดาว | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | banner | ธงราว | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | drum | กลอง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | trophy | ถ้วยรางวัล | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | buoy | ทุ่น | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | shoot | หน่อไม้ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | mushroom | เห็ด | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | berries | ผลไม้ป่า | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | redherb | สมุนไพรแดง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | blueherb | สมุนไพรฟ้า | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | greenherb | สมุนไพรเขียว | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | honey | น้ำผึ้ง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | nipafruit | ลูกจาก | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalhen | ไก่ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalchick | ลูกเจี๊ยบ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalcow | วัว | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalcalf | ลูกวัว | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalsheep | แกะ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animallamb | ลูกแกะ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalhorse | ลมใต้ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalfoal | ลูกม้า | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animaldog | ข้าวตัง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalbarb | ปลาตะเพียน | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalseabass | ปลากะพง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalsnakehead | ปลาช่อน | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalkoi | ปลาคาร์ป | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalcatfish | ปลาดุก | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalgourami | ปลากระดี่ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalrain | หยดฝน | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalleaf | ใบอ่อน | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalstem | สายบัว | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalpod | ฝักบัว | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalpollen | เกสร | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalmist | หมอกเช้า | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalroot | รากแก้ว | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalturtle | เต่าเฒ่า | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animaltilapia | ปลานิล | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalcarp | ปลาไน | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalcatla | ปลากระโห้ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalclimbingperch | ปลาหมอ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalmullet | ปลากระบอก | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalneedlefish | ปลาเข็ม | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalgoby | ปลาบู่ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animaleel | ปลาไหล | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalpangasius | ปลาสวาย | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animaltrevally | ปลากะมง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalpomfret | ปลาจาระเม็ด | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalsnapper | ปลากะพงแดง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalmackerel | ปลาทู | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalarcher | ปลาเสือพ่นน้ำ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalfeatherback | ปลากราย | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalloach | ปลาหมู | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalray | ปลากระเบน | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalbetta | ปลากัด | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalmoonfin | ครีบจันทร์ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalsunscale | เกล็ดตะวัน | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalreedking | ราชากอจาก | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalfogcarp | ไนหมอก | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalpearlray | กระเบนมุก | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | animalthunderbarb | ตะเพียนสายฟ้า | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | a | ทำ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | b | ใช้ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | menu | เมนู | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | sun | แดด | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | rain | ฝน | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | storm | พายุ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | fog | หมอก | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | blizzard | พายุหนาว | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | spring | ใบไม้ผลิ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | summer | ร้อน | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | autumn | ใบไม้ร่วง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | winter | หนาว | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | black | หัวใจดำ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | purple | หัวใจม่วง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | sky | หัวใจฟ้า | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | green | หัวใจเขียว | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | yellow | หัวใจเหลือง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | orange | หัวใจส้ม | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | red | หัวใจแดง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | sick | ป่วย | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | hungry | หิว | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | happy | สุข | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | pregnant | ตั้งท้อง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | pin | หมุด | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | shop | ร้านค้า | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | farm | ไร่ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | dock | ท่าเรือ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | person | คน | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | map | แผนที่ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | settings | ตั้งค่า | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | save | บันทึก | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | back | กลับ | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | energy | พลัง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| icons | whistle | ผิวปาก | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
+| portraits | natee | นที | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | maprang | มะปราง | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | saeng | แสง | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | or | อ้อ | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | bua | บัวผัน | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | phanadet | เดช | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | pen | เพ็ญ | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | son | สน | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | kheng | ลุงเข่ง | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | waree | วารี | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | ploy | พลอย | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | phop | ภพ | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | lamiet | ป้าละเมียด | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | phrae | แพร | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | chit | ชิด | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | chan | พี่จันทร์ | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | nueng | หนึ่ง | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | dao | ดาว | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | niam | ยายเนียม | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | kuea | เกื้อ | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | kaem | แก้ม | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | tong | ช่างโต้ง | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | som | ส้ม | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | ladda | ลัดดา | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | sombat | ผู้ใหญ่สมบัติ | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | jet | เจตน์ | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | busaba | บุษบา | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | nuan | นวล | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | waew | ครูแววดาว | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | piak | เปี๊ยก | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | mai | ไหม | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | tham | หมอธาม | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | ing | อิง | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | khun | ขุน | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | pim | พิม | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | chai | ชัย | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | phakin | ภาคิน | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | june | จูน | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | boon | บูรณ์ | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | it | อิฐ | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | pan | ป่าน | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | arunee | อรุณี | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | rung | รุ้ง | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | hin | หิน | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | kan | กานต์ | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | yaibua | ยายบัว | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | king | กิ่ง | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | yodfon | หยดฝน | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | sampao | เฮียสำเภา | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | khram | คราม | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
+| portraits | monk | หลวงตา | normal/smile/sad/shock | ui/portraits.mjs | เสร็จ (พอใช้ · ภาพจากโมเดล 3D ถ้ายังไม่มีภาพ 2D) · starter/src/art/portraits3d.ts |
 | screens | title | เริ่มเกม | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
 | screens | hud | ควบคุม | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
 | screens | dialogue | บทสนทนา | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
