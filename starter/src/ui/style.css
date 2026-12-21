@@ -105,11 +105,13 @@ html, body {
 
 /* ---- จอยลอย ---- */
 .hud-stick {
-  position: absolute; left: 0; top: 0; width: var(--stick-size); height: var(--stick-size); border-radius: 50%;
-  border: 2px solid #fff; background: #ffffff55; opacity: 0; transition: opacity var(--stick-fade); will-change: transform, opacity;
+  position: absolute; left: calc(var(--safe-l) + 14px); bottom: calc(var(--safe-b) + 14px); width: var(--stick-size); height: var(--stick-size); border-radius: 50%;
+  border: 2px solid #fff; background: #ffffff55; opacity: var(--stick-idle); transition: opacity var(--stick-fade); pointer-events: none;
 }
+#hud[data-hand='left'] .hud-stick { left: auto; right: calc(var(--safe-r) + 14px); }
+#hud[data-modal='1'] .hud-stick { opacity: 0; }
 .hud-stick[data-active='1'] { opacity: var(--stick-opacity); transition: none; }
-.hud-stick-knob { position: absolute; left: 50%; top: 50%; width: 40%; height: 40%; margin: -20% 0 0 -20%; border-radius: 50%; background: #fff; }
+.hud-stick-knob { position: absolute; left: 50%; top: 50%; width: 46%; height: 46%; margin: -23% 0 0 -23%; border-radius: 50%; background: #fff; }
 
 /* ---- ข้อความแจ้ง บทสนทนา แผ่นเมนู ---- */
 .hud-toast {

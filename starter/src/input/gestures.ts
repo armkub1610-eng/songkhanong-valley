@@ -50,7 +50,8 @@ export class GestureRecognizer {
     this.touches.set(id, { id, side, startX: x, startY: y, x, y, startT: t, dragging: false })
     if (side === 'stick') {
       this.stickId = id
-      return // วงแหวนโผล่เมื่อเริ่มลาก — แตะสั้นฝั่งจอยยังใช้ชี้ของในฉากได้
+      this.ev.stick(0, 0, true, x, y) // จอยย้ายมาใต้นิ้วทันที — แตะสั้นฝั่งจอยยังใช้ชี้ของในฉากได้
+      return
     }
     const c = this.cameras()
     if (c.length === 2) {
@@ -68,7 +69,6 @@ export class GestureRecognizer {
     p.y = y
     if (!p.dragging && Math.hypot(x - p.startX, y - p.startY) > CONTROLS.tap.movePx) p.dragging = true
     if (id === this.stickId) {
-      if (!p.dragging) return
       const S = CONTROLS.stick
       let ax = (x - p.startX) / S.radius
       let ay = (y - p.startY) / S.radius
@@ -99,10 +99,7 @@ export class GestureRecognizer {
     this.touches.delete(id)
     if (id === this.stickId) {
       this.stickId = -1
-      if (p.dragging) {
-        this.ev.stick(0, 0, false, p.startX, p.startY)
-        return
-      }
+      this.ev.stick(0, 0, false, p.startX, p.startY)
     } else if (this.cameras().length < 2) this.pinchDist = 0
     if (p.dragging || t - p.startT > CONTROLS.tap.maxMs) return
     const last = this.lastTap

@@ -68,9 +68,9 @@ export const PEN_BOX = box(-38.8, -4.6, -30.6, -0.4)
 export const PEN_GATE = { x0: -32.2, x1: -30.6 }
 export const PEN_SLOTS = { origin: [-37.6, -3.5] as const, gap: [1.9, 1.1] as const }
 
-const bush = (sprite: string, x: number, z: number): Prop => ({ sprite, at: [x, z], foot: [0.55, 0.3], sway: 0.6, shadow: 'round' })
-const tree = (sprite: string, x: number, z: number): Prop => ({ sprite, at: [x, z], foot: [0.4, 0.3], fade: true, sway: 1, shadow: 'tree' })
-const rock = (sprite: string, x: number, z: number): Prop => ({ sprite, at: [x, z], foot: [0.6, 0.4], shadow: 'round' })
+const bush = (sprite: string, x: number, z: number): Prop => ({ sprite, at: [x, z], foot: [0.4, 0.22], sway: 0.6, shadow: 'round' })
+const tree = (sprite: string, x: number, z: number): Prop => ({ sprite, at: [x, z], foot: [0.26, 0.24], fade: true, sway: 1, shadow: 'tree' })
+const rock = (sprite: string, x: number, z: number): Prop => ({ sprite, at: [x, z], foot: [0.5, 0.32], shadow: 'round' })
 
 export const PROPS: Prop[] = [
   // ---- อาคาร ----
@@ -80,15 +80,15 @@ export const PROPS: Prop[] = [
   { sprite: 'gatehut', at: HUT, solid: box(2.3, 9.4, 8.7, 10.8), sort: 10.8, fade: true, shadow: 'none' },
   { sprite: 'fishpond', at: [3.4, 18.9], solid: box(0.8, 15, 6, 18.7), sort: 18.6, shadow: 'none' },
   { sprite: 'boat', at: [9.7, 14.2], bob: 1, shadow: 'none' },
-  { sprite: 'umbrella', at: [-8, -0.9], foot: [1.05, 0.7], fade: true, shadow: 'round' },
+  { sprite: 'umbrella', at: [-8, -0.9], foot: [0.6, 0.45], fade: true, shadow: 'round' },
   { sprite: 'dock', at: [8.7, 21.9], flat: true, shadow: 'none' },
   // ---- ของใช้ ----
   { sprite: 'shipbox', at: [-6, 0], foot: [0.6, 0.6], shadow: 'none' },
   { sprite: 'mailbox', at: [2.3, -0.2], foot: [0.2, 0.2], shadow: 'round' },
-  { sprite: 'chest', at: [5, 0], foot: [0.5, 0.4], shadow: 'round' },
+  { sprite: 'chest', at: [5.3, 0], foot: [0.5, 0.4], shadow: 'round' },
   { sprite: 'tap', at: [3.4, -0.5], foot: [0.3, 0.3], shadow: 'round' },
   { sprite: 'doghouse', at: [5.6, 3.1], foot: [0.95, 0.8], shadow: 'round' },
-  { sprite: 'logs', at: [5.6, -2.4], foot: [0.8, 0.6], shadow: 'round' },
+  { sprite: 'logs', at: [6, -2.4], foot: [0.8, 0.6], shadow: 'round' },
   { sprite: 'hay', at: [-20, -2.2], foot: [0.9, 0.6], shadow: 'round' },
   { sprite: 'bench', at: [4.9, 25.4], foot: [0.8, 0.4], shadow: 'round' },
   // แผ่นหินเป็นกลุ่ม: บันไดบ้าน เล้าไก่ ทางลงคลอง
@@ -97,14 +97,14 @@ export const PROPS: Prop[] = [
   // ลานไก่: เมล็ด รอยเท้าไก่ ฟาง · หน้าโรงวัว: ฟาง กองฟาง · หน้าบ้านหมา: รอยเท้าหมา · ใต้คูน: ใบร่วง
   ...([[9, -15.6, 0.7], [9, -14, 0.2], [7, -16.6, 0.4], [7, -13.2, 1.5], [11, -17, -0.4], [11, -23.4, 0.2], [12, -28.4, 0.2], [11, -26.6, 0.6], [8, 4.6, 4.2], [8, 3.4, 4.8], [4, -9.6, 0.2], [4, -12.4, 1.2], [13, -30, -1.6]] as [number, number, number][]).map(([k, x, z]): Prop => ({ sprite: k >= 4 && k <= 8 ? `small@${k - 4}` : `decor@${k}`, at: [x, z], flat: true, shadow: 'none' })),
   // ---- ต้นไม้หลักบนเกาะ ----
-  { sprite: 'koon', at: KOON, foot: [1.7, 0.9], fade: true, sway: 1, shadow: 'tree' },
+  { sprite: 'koon', at: KOON, foot: [1.05, 0.6], fade: true, sway: 1, shadow: 'tree' },
   tree('coconut', -38.4, -5.6), tree('coconut', -20.6, -6.4), tree('mango', -31.6, -7.2), tree('mango', -15.6, -6.4),
   tree('coconut', 5.8, -5), tree('coconut', -7.6, -6), tree('mango', -23.6, -7.4), tree('mango', -34.8, -7.6),
   tree('coconut', 6.1, 24.2), tree('mango', 2.4, 25.8), tree('coconut', 5.2, 30.4), tree('mango', 1.2, 30.2),
   tree('mango', -38.6, 6), tree('coconut', -38.6, 17.5), tree('mango', -38.5, 27.5),
   // ---- พุ่มไม้ ดอกไม้ หิน: ล้อมโคนอาคารและริมแปลง ----
   bush('bush-flower', -9.2, -2), bush('bush-yellow', -13, -2.3), bush('bush-flower', -6.5, -2.2), rock('rock-a', -12.8, -1.2),
-  bush('bush-flower', 5, 1.5), bush('bush-yellow', 4.9, -1.2), bush('bush-flower', 3.2, 2.3), bush('bush-gold', -17.5, -0.9),
+  bush('bush-flower', 5, 1.5), bush('bush-yellow', 5.6, -1.2), bush('bush-flower', 3.2, 2.3), bush('bush-gold', -17.5, -0.9),
   bush('bush-flower', -18, 1.9), rock('rock-b', -16.7, 2.2), bush('bush-flower', -20.6, -0.9), bush('bush-yellow', -30, -0.6),
   bush('bush-flower', -23, 2.2), bush('bush-gold', -27.4, 2.2), bush('bush-flower', -33.6, 2.3), rock('rock-a', -36.4, 2.3),
   bush('bush-yellow', -39.2, -1), bush('bush-gold', 6.2, 7), bush('bush-flower', 3, 7), rock('rock-b', 6, 12.4),

@@ -49,7 +49,7 @@ export interface Farm2d {
   resize(width: number, height: number): void
   /** เห็นทั้งฟาร์มในภาพเดียว (ถ่ายภาพตรวจเท่านั้น) */
   overview(on: boolean): void
-  stats(): { scale: number; width: number; height: number; sprites: number; particles: number; chunks: number; chunksAll: number; frameMs: number }
+  stats(): { scale: number; width: number; height: number; sprites: number; particles: number; chunks: number; chunksAll: number; frameMs: number; /** ของที่จางอยู่เพราะบังผู้เล่น */ faded: number }
 }
 
 const mixColor = (a: number, b: number, k: number): number => {
@@ -248,7 +248,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     root.zIndex = sort
     const b = root.getLocalBounds()
     ;(p.flat ? (p.sprite.startsWith('lotus') ? under : flat) : things).addChild(root)
-    solids.push({ root, x0: x + b.x, y0: y + b.y, x1: x + b.x + b.width, y1: y + b.y + b.height, sort, fade: !!p.fade, tops, sway: p.sway ?? 0, bob: p.bob ?? 0, skew, phase: (Math.abs(x * 7 + y * 3) % 100) / 10, baseY: y, shadow: castShadow(p, x, y) })
+    solids.push({ root, x0: x + b.x, y0: y + b.y, x1: x + b.x + b.width, y1: y + b.y + b.height, sort, fade: !!p.fade || (!p.flat && b.height > LOOK2D.fade.tall), tops, sway: p.sway ?? 0, bob: p.bob ?? 0, skew, phase: (Math.abs(x * 7 + y * 3) % 100) / 10, baseY: y, shadow: castShadow(p, x, y) })
   }
   for (const b of BRIDGES) {
     const [x, y] = [Math.round(b.at[0] * PX), Math.round(b.at[1] * PX)]
@@ -562,8 +562,8 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
       }
       if (o.bob) o.root.y = o.baseY + Math.round(Math.sin(time * 1.3 + o.phase) * o.bob)
       if (o.fade) {
-        const mx = Math.min(26, (o.x1 - o.x0) * 0.15)
-        const hides = py < o.sort && px > o.x0 + mx && px < o.x1 - mx && py > o.y0 + 14 && py - 50 < o.y1
+        // ตัวผู้เล่น (กว้าง 28 สูง 60 px) ซ้อนกับภาพ และยืนอยู่ด้านหลัง
+        const hides = py < o.sort && px + 14 > o.x0 + 6 && px - 14 < o.x1 - 6 && py > o.y0 + 8 && py - 60 < o.y1
         const want = hides && !whole ? LOOK2D.fade.alpha : 1
         if (o.root.alpha !== want) {
           const d = want - o.root.alpha
@@ -644,7 +644,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
       whole = on
       resize(...css)
     },
-    stats: () => ({ scale, width: view.w, height: view.h, sprites: things.children.length + solids.length, particles: particles.count(), chunks: chunks.size, chunksAll: (cx1 - cx0 + 1) * (cy1 - cy0 + 1), frameMs }),
+    stats: () => ({ scale, width: view.w, height: view.h, sprites: things.children.length + solids.length, particles: particles.count(), chunks: chunks.size, chunksAll: (cx1 - cx0 + 1) * (cy1 - cy0 + 1), frameMs, faded: solids.filter((o) => o.root.alpha < 0.45).length }),
     update(f) {
       if (!active) return
       const t0 = performance.now()

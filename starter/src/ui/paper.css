@@ -92,7 +92,8 @@
 .world-label { background: var(--paper); color: var(--paper-ink); padding: 0 8px; }
 .world-label.emote { box-shadow: none; }
 .hud-btn.pressed, [data-testid='btn-use'] { background: var(--color-accent); color: #fff; }
-.hud-stick, .hud-stick-knob { border-radius: 0 !important; clip-path: polygon(30% 0, 70% 0, 70% 10%, 90% 10%, 90% 30%, 100% 30%, 100% 70%, 90% 70%, 90% 90%, 70% 90%, 70% 100%, 30% 100%, 30% 90%, 10% 90%, 10% 70%, 0 70%, 0 30%, 10% 30%, 10% 10%, 30% 10%); }
+/* จอย: วงพิกเซลวาดใน overlays.ts (วงน้ำตาลโปร่ง ขอบครีม) เห็นได้ทั้งบนหญ้า ดิน และน้ำ */
+.hud-stick, .hud-stick-knob { border: 0; border-radius: 0; background: var(--disc) 0 0 / 100% 100%; image-rendering: pixelated; }
 .hud-panel button, .hud-slot, .hud-card, .fact-row, .cal-day { box-shadow: inset 0 -3px 0 #0000001a, inset 0 0 0 2px #b98a4a55; }
 .hud-status { max-width: 42%; max-height: 60px; padding: 5px 12px; line-height: 24px; }
 .hud-status > div { height: 24px; }
@@ -166,3 +167,22 @@ body:has(.hud-dialogue:not([hidden])) #labels .world-label:not(.emote) { visibil
 .hud-status { overflow: visible; }
 .hud-dialogue[data-portrait='1'] { padding-left: 226px; }
 .hud-panel-head { background: #fdf0d2 !important; }
+/* ปุ่มเต็มจอ */
+.title-full { position: absolute; right: max(10px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); min-height: 44px; padding: 0 14px; font: inherit; font-weight: 700; font-size: 16px; color: var(--paper-ink); background: var(--paper); border: 0; box-shadow: 0 -3px 0 var(--ink), 0 3px 0 var(--ink), -3px 0 0 var(--ink), 3px 0 0 var(--ink); }
+.hud-panel [data-testid='fullscreen'] { min-height: 44px; font: inherit; font-weight: 700; }
+/* ==== จอเตี้ย (มือถือแนวนอนที่แถบเบราว์เซอร์กินที่ สูงไม่ถึง 420): แถบบนบางแถวเดียว ปุ่มเล็กลงและชิดขอบ ==== */
+@media (max-height: 420px) {
+  #hud { --edge: 5px; --gap: 8px; --use: calc(56px * var(--btn-scale)); --sec: calc(44px * var(--btn-scale)); --top: calc(36px * var(--btn-scale)); --clock-w: 288px; }
+  .hud-status, .hud-clockface.paper { height: 36px; max-height: 36px; border-width: 7px 10px; border-image-width: 10px; display: flex; flex-direction: row; align-items: center; gap: 8px; padding: 0 2px; font-size: 16px; line-height: 20px; }
+  .hud-status > div { height: 20px; gap: 5px; }
+  .hud-status [data-testid='zone'] { display: none; }
+  .hud-status progress { width: 52px; }
+  .hud-clockface > div { display: flex; align-items: center; gap: 8px; flex: 1; }
+  .hud-clockrow { flex: 1; gap: 6px; }
+  .hud-clockface { letter-spacing: 0; }
+  .hud-clockface.paper { padding: 0; gap: 4px; }
+  .hud-clockface .hud-clock { font-size: 17px; }
+  .hud-clockface [data-testid='weather'] { min-width: 0; font-size: 0; line-height: 0; }
+  .hud-clockface [data-testid='weather'] .hud-pic { width: 22px; height: 22px; }
+  .hud-toast { top: 46px; }
+}

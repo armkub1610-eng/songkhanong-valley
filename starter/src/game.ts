@@ -40,6 +40,7 @@ import { portraitFor } from './art/portraits3d'
 import { SOUND } from './data/sound'
 import { TEXT_SPEED_NAME, type TextSpeed } from './data/voices'
 import { createSound } from './ui/sound'
+import { fullscreenButton } from './ui/fullscreen'
 import { backButton, createTitle, renderCalendar, renderFacts, renderItemGrid, renderMenu, renderPeople, renderPerson, type PersonInfo } from './ui/screens'
 import { renderCards, renderReel, type Card } from './ui/gather'
 import { renderPicks, renderRecipes, togglePick, type Pick } from './ui/kitchen'
@@ -438,13 +439,6 @@ export async function createGame(opts: GameOptions = {}) {
     gesture = { clip, start: simTime, until: simTime + seconds }
   }
   const fx = (kind: Burst, x: number, y: number, z: number) => (zone.flat ? flat!.burst(kind, x, z) : air.burst(kind, x, y, z))
-  /** ความเร็วของโซน 2D (เฟส 7): เดิน 2.2 วิ่ง 4.6 ม./วิ — โซนอื่นเท่าเดิม */
-  const pace = (v: number) => {
-    const P = LOOK2D.pace
-    return !zone.flat ? v : v <= PLAYER.walkSpeed ? (v * P.walk) / PLAYER.walkSpeed : P.walk + ((v - PLAYER.walkSpeed) * (P.run - P.walk)) / (PLAYER.runSpeed - PLAYER.walkSpeed)
-  }
-  let turning = 0
-  let moving = false
   let itemWheel: number[] = []
   let toolWheel: number[] = []
   // ---- สลับแล้วต้องรู้ทันทีว่าถืออะไร (HARVEST_PLAN 3.0): ชูชิ้นใหม่เหนือหัว + ป้ายชื่อ และภาพจริงบนปุ่ม ----
@@ -1511,9 +1505,9 @@ export async function createGame(opts: GameOptions = {}) {
   /** ระยะที่เดินสะสม: จังหวะก้าวตามระยะจริง เท้าไม่ไถล */
   let stride = 0
   const flatFrame = (dt: number, time: number) => {
-    const run = speed > (pace(PLAYER.walkSpeed) + pace(PLAYER.runSpeed)) / 2
+    const run = speed > (PLAYER.walkSpeed + PLAYER.runSpeed) / 2
     const walk = speed > 0.25 && !useAnim
-    stride = walk ? stride + (speed * dt) / (run ? LOOK2D.pace.run : LOOK2D.pace.walk) : 0
+    stride = walk ? stride + (speed * dt) / (run ? LOOK2D.stride.run : LOOK2D.stride.walk) : 0
     if (gesture && simTime >= gesture.until) gesture = null
     const shown = show?.obj ? show : null
     const held = lifted
@@ -2450,6 +2444,8 @@ export async function createGame(opts: GameOptions = {}) {
         settings = { ...settings, textSpeed: speed.value as TextSpeed }
         applySettings()
       })
+      const full = fullscreenButton()
+      if (full) body.append(full)
       body.append(
         range('เพลง', 'set-music', 'music', 0, 100),
         range('เสียงประกอบ', 'set-sfx', 'sfx', 0, 100),
@@ -2884,7 +2880,7 @@ export async function createGame(opts: GameOptions = {}) {
         auto = null
         const fx = -Math.sin(follow.yaw)
         const fz = -Math.cos(follow.yaw)
-        const top = pace(speedForStrength(state.running ? 1 : strength))
+        const top = speedForStrength(state.running ? 1 : strength)
         mx /= strength
         my /= strength
         tx = (fx * my - fz * mx) * top
@@ -2901,34 +2897,19 @@ export async function createGame(opts: GameOptions = {}) {
           then()
         } else if (auto.t > CONTROLS.autoWalkTimeout) auto = null
         else {
-          tx = (dx / dist) * pace(PLAYER.walkSpeed)
-          tz = (dz / dist) * pace(PLAYER.walkSpeed)
+          tx = (dx / dist) * PLAYER.walkSpeed
+          tz = (dz / dist) * PLAYER.walkSpeed
         }
       }
       if (walkDir) {
-        tx = walkDir[0] * pace(PLAYER.walkSpeed)
-        tz = walkDir[1] * pace(PLAYER.walkSpeed)
-      }
-      const wants = Math.hypot(tx, tz) > 0.01
-      if (zone.flat && wants && !moving && !walkDir) {
-        // เริ่มจากยืนนิ่ง: หันก่อนก้าว แตะสั้น ๆ = หันอย่างเดียว
-        const to = Math.atan2(tx, tz)
-        const off = Math.abs(Math.atan2(Math.sin(to - heading), Math.cos(to - heading)))
-        if (off > 0.4) {
-          heading = to
-          turning = LOOK2D.turnHold
-        }
-      }
-      moving = wants
-      if (turning > 0) {
-        turning -= dt
-        tx = tz = 0
+        tx = walkDir[0] * PLAYER.walkSpeed
+        tz = walkDir[1] * PLAYER.walkSpeed
       }
       if (!zone.indoor && !zone.flat && view.onPath(curr.x, curr.z)) {
         tx *= PLAYER.pathBoost
         tz *= PLAYER.pathBoost
       }
-      const k = 1 - Math.exp(-dt / (zone.flat && !tx && !tz ? LOOK2D.stopTime : PLAYER.accelTime))
+      const k = 1 - Math.exp(-dt / (PLAYER.accelTime))
       vel.x += (tx - vel.x) * k
       vel.y += (tz - vel.y) * k
       if (vel.lengthSq() < 1e-5) vel.set(0, 0)
@@ -2946,11 +2927,13 @@ export async function createGame(opts: GameOptions = {}) {
         walked = 0
         sound.sfx('step', SOUND.stepVolume)
       }
-      if (speed > 0.25) {
-        const want = Math.atan2(curr.x - prev.x, curr.z - prev.z)
+      // ฉาก 2D หันตามทิศที่โยกทันที แม้กำลังไถลไปตามรั้วหรือชนของอยู่
+      const steer = zone.flat && Math.hypot(tx, tz) > 0.05
+      if (steer || speed > 0.25) {
+        const want = steer ? Math.atan2(tx, tz) : Math.atan2(curr.x - prev.x, curr.z - prev.z)
         let diff = want - heading
         diff = Math.atan2(Math.sin(diff), Math.cos(diff))
-        heading += diff * (1 - Math.exp(-dt / PLAYER.turnTime))
+        heading += diff * (steer ? 1 : 1 - Math.exp(-dt / PLAYER.turnTime))
       }
       // ท่าใช้เครื่องมือ: ผลเกิดเมื่อเหลือเวลา applyAt แล้วจบท่า
       if (useAnim) {
@@ -2973,7 +2956,7 @@ export async function createGame(opts: GameOptions = {}) {
       drawn.lerpVectors(prev, curr, alpha)
       player.position.copy(drawn)
       player.rotation.y = heading
-      const running = speed > (pace(PLAYER.walkSpeed) + pace(PLAYER.runSpeed)) / 2
+      const running = speed > (PLAYER.walkSpeed + PLAYER.runSpeed) / 2
       const clip = useAnim
         ? clipOf(useAnim.clip, TOOL_CLIP[useAnim.tool])
         : lifted

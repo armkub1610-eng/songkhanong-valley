@@ -1,8 +1,9 @@
 // ค่าการบังคับ (HARVEST_PLAN 3.0 ฉบับปุ่มน้อย 7 ปุ่ม, 3.2, 3.3) — แก้ที่นี่ที่เดียว
 export const CONTROLS = {
   /** เส้นแบ่งฝั่งจอย/ฝั่งกล้องของจอ (สัดส่วนความกว้าง) */
-  split: 0.45,
-  stick: { radius: 56, deadzone: 0.12, ringOpacity: 0.25, ringFadeMs: 150 },
+  split: 0.5,
+  /** วงจอยแสดงจาง ๆ ที่มุมล่างตลอด (idleOpacity) แตะแล้วย้ายไปใต้นิ้วและชัดขึ้น */
+  stick: { radius: 56, deadzone: 0.12, idleOpacity: 0.8, ringOpacity: 1, ringFadeMs: 150 },
   /** ขยับเกินนี้ = ลาก ไม่ใช่แตะ; แตะต้องปล่อยภายใน maxMs (กันนิ้วที่วางพักบนจอ) */
   tap: { movePx: 10, maxMs: 800 },
   doubleTapMs: 350,
@@ -10,8 +11,9 @@ export const CONTROLS = {
   /** กดค้างปุ่ม (วงล้อเลือก / โยนของ) */
   holdMs: 400,
   orbitPerPx: 0.005,
-  /** ช่วงแรงโยก: ต่ำกว่า walkFrom = หยุด, ถึง runFrom = เดิน, เกินนั้นไล่ขึ้นถึงวิ่ง */
-  walkFrom: 0.12,
+  /** ช่วงแรงโยก (หลังหัก deadzone): ต่ำกว่า walkFrom = หยุด, ไล่จากช้าถึงความเร็วเดินที่ walkFull, เดินถึง runFrom, เกินนั้นไล่ขึ้นถึงวิ่ง */
+  walkFrom: 0.03,
+  walkFull: 0.4,
   runFrom: 0.6,
   /** ปุ่มโปร่ง 70% จางเหลือ 35% เมื่อไม่ได้แตะ 4 วินาที */
   buttons: { opacity: 0.7, idleOpacity: 0.35, idleMs: 4000, scaleMin: 0.85, scaleMax: 1.2 },

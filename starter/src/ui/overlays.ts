@@ -213,26 +213,45 @@ export function createPanel(root: HTMLElement, onChange: (open: boolean) => void
   return p
 }
 
-// ---------- วงแหวนจอยลอย (โผล่เฉพาะตอนลาก) ----------
+// ---------- วงจอย (จาง ๆ ที่มุมล่างตลอด แตะแล้วย้ายไปใต้นิ้ว ปล่อยแล้วกลับที่เดิม) ----------
 export interface StickRing {
   set(active: boolean, x: number, y: number, ax: number, ay: number): void
   enabled: boolean
+}
+
+/** วงกลมพิกเซล: เส้นนอกเข้ม ขอบ เนื้อใน (px ของภาพ = 2 px จอ) */
+function disc(size: number, edge: number, colors: [string, string, string], line = false): string {
+  const c = document.createElement('canvas')
+  c.width = c.height = size
+  const g = c.getContext('2d')!
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const d = size / 2 - Math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2)
+      if (d < 0) continue
+      g.fillStyle = colors[d < 1 || (line && d >= edge && d < edge + 1) ? 0 : d < edge ? 1 : 2]
+      g.fillRect(x, y, 1, 1)
+    }
+  return `url(${c.toDataURL()})`
 }
 
 export function createStickRing(root: HTMLElement): StickRing {
   const knob = el('div', { className: 'hud-stick-knob' })
   const ring = el('div', { className: 'hud-stick', testid: 'stick' }, [knob])
   ring.style.setProperty('--stick-size', `${CONTROLS.stick.radius * 2}px`)
+  ring.style.setProperty('--stick-idle', String(CONTROLS.stick.idleOpacity))
   ring.style.setProperty('--stick-opacity', String(CONTROLS.stick.ringOpacity))
   ring.style.setProperty('--stick-fade', `${CONTROLS.stick.ringFadeMs}ms`)
+  ring.style.setProperty('--disc', disc(CONTROLS.stick.radius, 6, ['#4a3216', '#ffe9b8', '#3a260f73'], true))
+  knob.style.setProperty('--disc', disc(26, 4, ['#4a3216', '#ffffff', '#f0b060']))
   ring.dataset.active = '0'
   root.append(ring)
   const r: StickRing = {
     enabled: true,
     set(active, x, y, ax, ay) {
       ring.dataset.active = active && r.enabled ? '1' : '0'
-      if (!active) return
-      ring.style.transform = `translate(${x - CONTROLS.stick.radius}px, ${y - CONTROLS.stick.radius}px)`
+      ring.style.left = active ? `${x - CONTROLS.stick.radius}px` : ''
+      ring.style.top = active ? `${y - CONTROLS.stick.radius}px` : ''
+      ring.style.right = ring.style.bottom = active ? 'auto' : ''
       knob.style.transform = `translate(${ax * CONTROLS.stick.radius}px, ${-ay * CONTROLS.stick.radius}px)`
     },
   }
