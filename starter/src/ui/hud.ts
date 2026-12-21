@@ -34,7 +34,7 @@ export interface WheelOption {
 
 export interface Hud {
   /** นาฬิกา + น้ำขึ้นลง (hour = ชั่วโมงทศนิยมสำหรับแถบเวลาในแผงทดสอบ) */
-  setClock(text: string, hour: number, highTide: boolean, salinity: number): void
+  setClock(text: string, hour: number, highTide: boolean): void
   setDate(text: string): void
   /** icon: URL ภาพอากาศ */
   setWeather(text: string, icon?: string): void
@@ -229,12 +229,12 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
     )
 
   const hud: Hud = {
-    setClock(text, hour, highTide, salinity) {
+    setClock(text, hour, highTide) {
       if (clock.textContent !== text) {
         clock.textContent = text
         if (document.activeElement !== slider) slider.value = String(hour)
       }
-      const t = `${highTide ? 'น้ำสูง' : 'น้ำต่ำ'} เค็ม ${salinity}‰`
+      const t = highTide ? 'น้ำสูง' : 'น้ำต่ำ'
       if (tide.textContent !== t) tide.textContent = t
     },
     setDate(text) {

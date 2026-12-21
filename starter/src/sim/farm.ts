@@ -38,8 +38,8 @@ export interface ToolResult {
   hay?: number
 }
 
-/** ใช้เครื่องมือกับช่อง — saltNow = ความเค็มของน้ำในร่องสวนตอนนี้ (บันทึกลงช่องเมื่อรดน้ำ) */
-export function useToolOnPlot(p: PlotState, tool: ToolId, saltNow = 0, level?: number): ToolResult {
+/** ใช้เครื่องมือกับช่อง — level = ระดับเครื่องมือ (ไม่ระบุ = ตอไม้/หินใหญ่ลดครั้งละ 1) */
+export function useToolOnPlot(p: PlotState, tool: ToolId, level?: number): ToolResult {
   const need = plotNeed(p)
   if (!need) return { plot: p, ok: false, message: 'กำลังโต รอให้สุกก่อน' }
   if (need !== tool) return { plot: p, ok: false, message: needHint(need) }
@@ -62,7 +62,7 @@ export function useToolOnPlot(p: PlotState, tool: ToolId, saltNow = 0, level?: n
     case 'hoe':
       return { plot: { ...p, tilled: true }, ok: true, message: 'พรวนดินแล้ว' }
     case 'can':
-      return { plot: { ...p, wet: true, wetSalt: saltNow }, ok: true, message: 'รดน้ำแล้ว' }
+      return { plot: { ...p, wet: true }, ok: true, message: 'รดน้ำแล้ว' }
     case 'sickle': {
       const def = CROP[p.crop!]
       if (p.withered) return { plot: clearPlot(p), ok: true, message: `ตัด${def?.name ?? 'ต้น'}ที่เหี่ยวทิ้งแล้ว` }
@@ -79,5 +79,5 @@ export function sowPlot(p: PlotState, crop: string, season: Season): ToolResult 
   if (plotNeed(p) !== 'sow') return { plot: p, ok: false, message: p.crop ? 'ช่องนี้มีพืชอยู่แล้ว' : needHint(plotNeed(p) ?? 'hoe') }
   const allowed = canSow(crop, season, isGreenhousePlot(p.id))
   if (!allowed.ok) return { plot: p, ok: false, message: allowed.reason! }
-  return { plot: { ...p, crop, stage: 0, growth: 0, regrown: undefined, withered: undefined, saltDays: 0 }, ok: true, message: `ปลูก${CROP[crop].name}แล้ว` }
+  return { plot: { ...p, crop, stage: 0, growth: 0, regrown: undefined, withered: undefined }, ok: true, message: `ปลูก${CROP[crop].name}แล้ว` }
 }

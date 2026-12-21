@@ -8,8 +8,7 @@ import { sleep } from '../../src/sim/energy'
 import { plotNeed, sowPlot, useToolOnPlot } from '../../src/sim/farm'
 import { nextMorning } from '../../src/sim/overnight'
 import { createPlot, visualStage, type PlotState } from '../../src/sim/plot'
-import { createGate, SALINITY, salinity, toggleGate } from '../../src/sim/salinity'
-import { migrateV2 } from '../../src/sim/save'
+import { loadAnySave, migrateV2, toSave } from '../../src/sim/save'
 import { groceryOffers } from '../../src/sim/shop'
 import { createInventory } from '../../src/sim/inventory'
 import { createNewGame } from '../../src/sim/state'
@@ -18,10 +17,10 @@ import { weatherOn } from '../../src/sim/weather'
 const night = (p: PlotState, season: Season, opts: { rained?: boolean; next?: Season } = {}) =>
   growOvernight(p, { rained: opts.rained ?? false, nextSeason: opts.next ?? season, seasonChanged: (opts.next ?? season) !== season })
 const tilled = (id = 'a') => useToolOnPlot(createPlot(id), 'hoe').plot
-/** รดน้ำจืดทุกวันจนผ่านไป n คืน */
-function grow(p: PlotState, season: Season, nights: number, salt = 0): PlotState {
+/** รดน้ำทุกวันจนผ่านไป n คืน */
+function grow(p: PlotState, season: Season, nights: number): PlotState {
   for (let i = 0; i < nights; i++) {
-    if (plotNeed(p) === 'can') p = useToolOnPlot(p, 'can', salt).plot
+    if (plotNeed(p) === 'can') p = useToolOnPlot(p, 'can').plot
     p = night(p, season).plot
   }
   return p
@@ -128,57 +127,39 @@ describe('ฤดูกาล (6.2)', () => {
   })
 })
 
-describe('ระบบน้ำเค็ม (เอกลักษณ์ของเกม)', () => {
-  const day = dayIndexOf(1, 0, 5)
-  it('ประตูปิดตอนเริ่ม = น้ำเค็มขัง 35‰; เปิดแล้วตามน้ำขึ้นลง; ปิดหลังไล่น้ำ = กักน้ำจืด 5‰', () => {
-    const closed = createGate()
-    expect(salinity(closed, day, 600, 'sun')).toBe(SALINITY.stagnant)
-    const open = toggleGate(closed)
-    expect(open).toMatchObject({ open: true, flushed: true })
-    expect(salinity(open, day, 11 * 60, 'sun')).toBe(18) // น้ำขึ้นสูงสุด: 10 + 8
-    expect(salinity(open, day, 17 * 60, 'sun')).toBe(2) // น้ำลงต่ำสุด (วันละสองรอบ: 05:00 และ 17:00): 10 − 8
-    expect(salinity(toggleGate(open), day, 11 * 60, 'sun')).toBe(SALINITY.held)
+describe('ตัดระบบน้ำเค็มออก (21 ธ.ค. 2026)', () => {
+  it('พืชทุกชนิดโตวันละ 1 เมื่อรดน้ำหรือฝนตก ไม่รดก็ไม่โตและไม่เฉา', () => {
+    for (const c of CROPS) {
+      const p = { ...createPlot('a'), tilled: true, crop: c.id, growth: 0 }
+      const season = c.seasons[0]
+      expect(night({ ...p, wet: true }, season), c.id).toMatchObject({ grew: true, wilted: null, plot: { growth: 1, wet: false } })
+      expect(night(p, season, { rained: true }).grew, c.id).toBe(true)
+      let dry: PlotState = p
+      for (let i = 0; i < 5; i++) dry = night(dry, season).plot
+      expect(dry.growth, c.id).toBe(0)
+      expect(dry.withered, c.id).toBeUndefined()
+    }
   })
-  it('ฝนเจือจาง หน้าแล้งปลายฤดูร้อนเค็มขึ้น ประตูที่ซ่อมแล้วช่วยลด', () => {
-    const open = toggleGate(createGate())
-    expect(salinity(open, day, 11 * 60, 'rain')).toBe(11) // 18 × 0.6
-    const dry = dayIndexOf(1, 1, 22)
-    expect(salinity(open, dry, 11 * 60, 'sun')).toBe(28)
-    expect(salinity({ ...open, repaired: 3 }, day, 11 * 60, 'sun')).toBe(12)
-    expect(salinity({ ...open, repaired: 5 }, day, 17 * 60, 'sun')).toBe(SALINITY.min)
+  it('เซฟรุ่น 3 ที่มีค่าความเค็มและประตูเปิด/ปิด: โหลดได้ ทิ้งฟิลด์เก่า ที่เหลืออยู่ครบ', () => {
+    const plots = [{ ...createPlot('p1', 'radish', 1, true), wet: true, growth: 2 }, createPlot('p2')]
+    const old = JSON.parse(JSON.stringify(toSave(createNewGame(plots, 'z01-farm', 0, 6, 7))))
+    Object.assign(old.state.plots[0], { wetSalt: 35, saltDays: 2 })
+    old.state.gate = { open: true, flushed: true, repaired: 3 }
+    const { save, migrated } = loadAnySave(old)
+    expect(migrated).toBe(false)
+    expect(save.state.gate).toEqual({ repaired: 3 })
+    expect(save.state.plots[0]).toEqual(JSON.parse(JSON.stringify(plots[0])))
+    expect(JSON.stringify(save)).not.toMatch(/salt|flushed/i)
+    // พืชที่เคยรดน้ำเค็มไว้โตต่อได้ทันที
+    expect(nextMorning(save.state, sleep(save.state.vitals, 1300, 360), 'sun').state.plots[0].growth).toBe(3)
+    // ไม่มีประตูน้ำ หรือค่าเสีย = เริ่มที่ 0; เกิน 5 = 5
+    for (const [gate, n] of [[undefined, 0], [{ open: false }, 0], [{ repaired: 'x' }, 0], [{ repaired: 9 }, 5]] as const)
+      expect(loadAnySave({ ...old, state: { ...old.state, gate } }).save.state.gate).toEqual({ repaired: n })
   })
-  it('รดด้วยน้ำเค็มเกินเกณฑ์ของพืช: วันนั้นไม่โต; ติดกัน 3 วันพืชเฉา; น้ำจืดกลับมาโตและล้างตัวนับ', () => {
-    const def = CROP.radish // ทนได้ 20‰
-    let p = sowPlot(tilled(), 'radish', 'spring').plot
-    p = useToolOnPlot(p, 'can', def.saltLimit).plot // เท่าเกณฑ์ = ยังโต
-    p = night(p, 'spring').plot
-    expect(p.growth).toBe(1)
-    p = useToolOnPlot(p, 'can', 35).plot
-    let r = night(p, 'spring')
-    expect(r.grew).toBe(false)
-    expect(r.plot).toMatchObject({ growth: 1, saltDays: 1 })
-    p = useToolOnPlot(r.plot, 'can', 35).plot
-    p = night(p, 'spring').plot
-    expect(p.saltDays).toBe(2)
-    const fresh = night(useToolOnPlot(p, 'can', 5).plot, 'spring')
-    expect(fresh.plot).toMatchObject({ growth: 2, saltDays: 0 })
-    r = night(useToolOnPlot(p, 'can', 35).plot, 'spring') // วันที่ 3 ติดกัน
-    expect(r.wilted).toBe('salt')
-    expect(r.plot.withered).toBe(true)
-  })
-  it('ฝนเป็นน้ำจืดเสมอ และพืชทนเค็มรับน้ำเค็มกว่าได้', () => {
-    let p = useToolOnPlot(sowPlot(tilled(), 'radish', 'spring').plot, 'can', 35).plot
-    expect(night(p, 'spring', { rained: true }).plot.growth).toBe(1)
-    p = useToolOnPlot(sowPlot(tilled(), 'morningglory', 'spring').plot, 'can', 28).plot // ผักบุ้งทนได้ 30
-    expect(night(p, 'spring').grew).toBe(true)
-    p = useToolOnPlot(sowPlot(tilled(), 'cabbage', 'spring').plot, 'can', 15).plot // กะหล่ำปลีทนได้ 12
-    expect(night(p, 'spring').grew).toBe(false)
-  })
-  it('ย้ายเซฟเดิม: สถานะประตูน้ำตามเนื้อเรื่องเดิม', () => {
+  it('ย้ายเซฟรุ่น 2: เก็บแค่จำนวนประตูที่ซ่อมตามเนื้อเรื่องเดิม', () => {
     const base = { version: 2, plots: Array.from({ length: 12 }, () => ({ tilled: false, crop: -1, wet: false, growth: 0 })) }
-    expect(migrateV2({ ...base, open: true, quest: 2, extra: 2 }).state.gate).toEqual({ open: true, flushed: true, repaired: 2 })
-    expect(migrateV2({ ...base, open: false, quest: 0 }).state.gate).toEqual({ open: false, flushed: false, repaired: 0 })
-    expect(migrateV2({ ...base, open: false, quest: 2 }).state.gate.flushed).toBe(true)
+    expect(migrateV2({ ...base, open: true, quest: 2, extra: 2 }).state.gate).toEqual({ repaired: 2 })
+    expect(migrateV2({ ...base, open: false, quest: 0 }).state.gate).toEqual({ repaired: 0 })
   })
 })
 

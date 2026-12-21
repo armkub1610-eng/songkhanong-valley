@@ -78,13 +78,12 @@ import { speedForStrength } from './sim/movement'
 import { nextMorning, type MorningReport } from './sim/overnight'
 import { createPlot, isGreenhousePlot, type PlotState } from './sim/plot'
 import { createRng, hashSeed } from './sim/rng'
-import { createGate, salinity, toggleGate } from './sim/salinity'
 import { canEnter, villagersInside, villagersOutside, whereIs } from './sim/schedule'
 import { boxValue, canShip, createShipping, pickupIfDue, putInBox } from './sim/shipping'
 import { BUY_ERROR_TEXT, buy, buyForHome, buyForRanch, eat, isOpen, shopOffers, shopSign } from './sim/shop'
 import { mapZones } from './sim/townMap'
 import type { SaveV3 } from './sim/save'
-import type { GameState } from './sim/state'
+import { createGate, GATES, type GameState } from './sim/state'
 import { isWet, toolCostMultiplier, weatherOn } from './sim/weather'
 import { exportSave, importSave, listSlots, readSlot, writeSlot, type SlotId } from './storage/saveStore'
 import { createHud, type WheelOption } from './ui/hud'
@@ -177,7 +176,7 @@ export async function createGame(opts: GameOptions = {}) {
     inventory: createInventory(),
     /** กล่องส่งของ (sim/shipping) */
     shipping: createShipping(),
-    /** ประตูน้ำของสวน (sim/salinity) */
+    /** ประตูน้ำ 5 บานที่ซ่อมแล้ว (เนื้อเรื่อง) */
     gate: createGate(),
     /** หีบเครื่องมือที่บ้าน */
     chest: [...START_KIT.chest] as string[],
@@ -205,8 +204,6 @@ export async function createGame(opts: GameOptions = {}) {
   let lastReport: MorningReport | null = null
   const hour = () => hourOf(state.clock)
   const weatherToday = (): Weather => state.forcedWeather ?? weatherOn(state.weatherSeed, state.clock.dayIndex)
-  /** ความเค็มของน้ำในร่องสวนตอนนี้ (‰) */
-  const saltNow = () => salinity(state.gate, state.clock.dayIndex, state.clock.minute, weatherToday())
   let settings = loadSettings()
   const sound = createSound(() => settings)
   let walked = 0
@@ -829,7 +826,7 @@ export async function createGame(opts: GameOptions = {}) {
     if (inv().handTool !== need) return hud.toast(needHint(need))
     if (need === 'can' && state.gather.water <= 0) return hud.toast('น้ำในบัวหมด ไปริมคูน้ำ บ่อ หรือท่าน้ำแล้วกดใช้เพื่อเติม')
     const level = levelOf(state.gather, need)
-    const early = useToolOnPlot(p, need, 0, level)
+    const early = useToolOnPlot(p, need, level)
     if (!early.ok) return hud.toast(early.message)
     // เก็บผล: ต้องมีที่รับ (มือ/กระเป๋า/ตะกร้า) ก่อนลงเคียว (หญ้าเข้าไซโล ต้นเหี่ยวตัดทิ้งได้เลย)
     const yields = need === 'sickle' && p.crop && !p.withered && CROP[p.crop]?.kind !== 'fodder'
@@ -868,12 +865,9 @@ export async function createGame(opts: GameOptions = {}) {
       const at = plotViews.get(id)?.position
       const cell = cellOf(id)
       const [px, pz] = cell ? cellCenter(cell.col, cell.row) : [at?.x ?? curr.x, at?.z ?? curr.z]
-      const salt = saltNow()
-      const r = useToolOnPlot(state.plots.get(id)!, tool, salt, level)
+      const r = useToolOnPlot(state.plots.get(id)!, tool, level)
       setPlot(id, r.plot)
       let message = r.message
-      if (tool === 'can' && r.ok && r.plot.crop && salt > (CROP[r.plot.crop]?.saltLimit ?? 99))
-        message = `รดแล้ว แต่น้ำเค็ม ${salt}‰ เกินที่${CROP[r.plot.crop].name}ทนได้ วันนี้จะไม่โต` // บอกเหตุผลให้ผู้เล่นรู้ในเกม
       if (r.hay) {
         state.hay += r.hay
         message += ` (ไซโล ${state.hay})`
@@ -1123,7 +1117,7 @@ export async function createGame(opts: GameOptions = {}) {
   /** ยืนริมน้ำพอจะตักใส่บัวได้ไหม */
   const nearWater = () => {
     const close = (r: { at: readonly number[]; size: readonly number[] }) => Math.hypot(Math.max(0, Math.abs(curr.x - r.at[0]) - r.size[0] / 2), Math.max(0, Math.abs(curr.z - r.at[1]) - r.size[1] / 2)) <= 1.4
-    const bank = (zone.markers ?? []).some((m) => (m.action === 'fish' || m.action === 'gate') && Math.hypot(m.at[0] - curr.x, m.at[1] - curr.z) < 2.6)
+    const bank = (zone.markers ?? []).some((m) => (m.action === 'fish' || m.action === 'gate' || m.action === 'soak') && Math.hypot(m.at[0] - curr.x, m.at[1] - curr.z) < 2.6)
     return zone.building === 'greenhouse' || bank || zone.water.some(close) || (!!field && moatRects().some(close))
   }
   /** ถือบัวริมน้ำแล้วกดใช้ = เติมน้ำ (ถ้าไม่ได้เล็งช่องที่ต้องรดอยู่) */
@@ -1333,12 +1327,7 @@ export async function createGame(opts: GameOptions = {}) {
     if (action === 'mineUp') return leaveBuilding()
     if (action === 'mineDown') return digDown()
     if (action === 'storage') return openStorage()
-    if (action === 'gate') {
-      // ประตูน้ำ: เปิดให้น้ำไหลตามน้ำขึ้นลง / ปิดเพื่อกักน้ำที่มีอยู่
-      state.gate = toggleGate(state.gate)
-      refreshStatus()
-      return hud.toast(`${state.gate.open ? 'เปิดประตูน้ำ' : 'ปิดประตูน้ำ กักน้ำไว้'} · น้ำในร่องสวนเค็ม ${saltNow()}‰`)
-    }
+    if (action === 'gate') return hud.toast(`ประตูน้ำ · ซ่อมแล้ว ${state.gate.repaired}/${GATES} บาน`)
     if (action === 'ship') {
       const h = inv().handItem
       if (h?.id === BASKET.id && basketCount(inv()) > 0) {
@@ -2040,7 +2029,7 @@ export async function createGame(opts: GameOptions = {}) {
 
   // ---------- UI ----------
   const refreshStatus = () => {
-    hud.setClock(formatTime(state.clock.minute), hour(), tide(hour()) > 0, saltNow())
+    hud.setClock(formatTime(state.clock.minute), hour(), tide(hour()) > 0)
     hud.setDate(formatDate(state.clock.dayIndex))
     hud.setWeather(WEATHER_NAME[weatherToday()], iconUrl(weatherToday()))
     hud.setMoney(state.money)
@@ -2617,7 +2606,6 @@ export async function createGame(opts: GameOptions = {}) {
         wetWeather: isWet(weatherToday()),
         vitals: { ...state.vitals, condition: condition(state.vitals) },
         money: state.money,
-        salinity: saltNow(),
         gate: { ...state.gate },
         chest: [...state.chest],
         hay: state.hay,
@@ -2734,11 +2722,6 @@ export async function createGame(opts: GameOptions = {}) {
     setHour,
     setQuality,
     setTool,
-    /** ตั้งประตูน้ำตรง ๆ (เฉพาะเทสต์/ดีบัก) */
-    setGate(open: boolean, flushed = open) {
-      state.gate = { ...state.gate, open, flushed }
-      refreshStatus()
-    },
     /** ตั้งกระเป๋าตรง ๆ (เฉพาะเทสต์/ดีบัก) */
     setInventory: (next: Inventory) => setInventory(structuredClone(next)),
     /** ---- ดีบัก/เทสต์เฟส 2 ---- */

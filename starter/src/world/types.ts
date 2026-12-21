@@ -52,7 +52,7 @@ export interface ZoneMarker {
   /** ระยะที่ป้ายเริ่มแสดง (ค่าตั้งต้น 3.2 ตามเกมต้นฉบับ) */
   range?: number
   /** จุดที่กดใช้ได้: sleep = เข้านอน/สมุดบันทึกข้างเตียง, ship = กล่องส่งของ, shop = ร้านค้า */
-  /** gate = ประตูน้ำ (เปิด/ปิด), chest = หีบเครื่องมือ, exit = ประตูออกจากอาคาร, counter = เคาน์เตอร์ในอาคาร */
+  /** gate = ประตูน้ำ (ดูสถานะการซ่อม), chest = หีบเครื่องมือ, exit = ประตูออกจากอาคาร, counter = เคาน์เตอร์ในอาคาร */
   action?: 'sleep' | 'ship' | 'shop' | 'gate' | 'chest' | 'exit' | 'counter' | 'enter' | 'ranch' | 'cook' | 'storage' | 'fish' | 'soak' | 'tideMine' | 'mineUp' | 'mineDown'
   /** อาคารที่เข้า (เมื่อ action = 'enter') */
   building?: string

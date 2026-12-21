@@ -7,10 +7,15 @@ import { START_KIT } from '../data/items'
 import { createVitals, type Vitals } from './energy'
 import { createHome, type Home } from './home'
 import { createInventory, type Inventory } from './inventory'
-import { createGate, type WaterGate } from './salinity'
 import { createShipping, type Shipping } from './shipping'
 import type { PlotState } from './plot'
 import { createGather, type Gather } from './tools'
+
+export interface WaterGate {
+  repaired: number
+}
+export const GATES = 5
+export const createGate = (repaired = 0): WaterGate => ({ repaired: Math.min(GATES, Math.max(0, Math.floor(repaired) || 0)) })
 
 export interface GameState {
   clock: Clock
@@ -22,7 +27,7 @@ export interface GameState {
   inventory: Inventory
   /** กล่องส่งของและสมุดของที่เคยส่ง (5.5) */
   shipping: Shipping
-  /** ประตูน้ำของสวน (ระบบน้ำเค็ม) */
+  /** ประตูน้ำ 5 บานในเนื้อเรื่อง: จำนวนที่ซ่อมแล้ว (ไม่มีผลกับการปลูก) */
   gate: WaterGate
   /** หีบเครื่องมือที่บ้าน (5.2) */
   chest: string[]

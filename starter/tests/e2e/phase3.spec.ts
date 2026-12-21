@@ -65,8 +65,7 @@ test('ซื้อเมล็ดที่ร้านของชำ → ปล
   await page.getByTestId('panel-close').tap()
   await backToFarm(page)
 
-  // ---- ปลูก ---- (เปิดประตูน้ำก่อน น้ำในร่องสวนตอนเริ่มเกมเค็มเกินจะรดพืช)
-  await page.evaluate(() => window.__valley!.setGate(true))
+  // ---- ปลูก ----
   await goTo(page, -2, 6.6, 'p1')
   await pickTool(page, 'hoe')
   await pressUse(page)

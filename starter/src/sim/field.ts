@@ -1,5 +1,5 @@
 // ไร่ตาราง 36×28 ของสวนกลาง (HARVEST_PLAN 6.1): ไถได้ทุกช่องที่ไม่ใช่คูน้ำ (884) วันแรกถางไว้ 6×6 ที่เหลือรกแบบสุ่ม (seeded) — ฟังก์ชันล้วน
-// ช่องหนึ่งช่องใช้ PlotState ชุดเดียวกับแปลงเดิม กติกาเครื่องมือ/พืช/น้ำเค็มทั้งหมด (sim/farm, sim/crops) จึงใช้ได้ทันที
+// ช่องหนึ่งช่องใช้ PlotState ชุดเดียวกับแปลงเดิม กติกาเครื่องมือ/พืชทั้งหมด (sim/farm, sim/crops) จึงใช้ได้ทันที
 import { FIELD } from '../data/farm'
 import { createPlot, type Debris, type PlotState } from './plot'
 import { createRng, hashSeed } from './rng'
@@ -132,7 +132,7 @@ export function legacyCells(legacy: { id: string; at: [number, number] }[], step
 
 /**
  * ย้ายเซฟรุ่นแปลงตายตัว (12–18 ช่อง) เข้าไร่ตาราง: สร้างไร่ใหม่จาก seed แล้ววางสถานะของแปลงเดิมลงช่องตำแหน่งเดียวกัน
- * (พืช ระยะโต ความเปียก ความเค็ม เศษซาก อยู่ครบ) — แปลงเดิมที่หาตำแหน่งไม่ได้จะถูกรายงานใน lost ไม่ทิ้งเงียบ ๆ
+ * (พืช ระยะโต ความเปียก เศษซาก อยู่ครบ) — แปลงเดิมที่หาตำแหน่งไม่ได้จะถูกรายงานใน lost ไม่ทิ้งเงียบ ๆ
  */
 export function migratePlotsToField(
   old: PlotState[],

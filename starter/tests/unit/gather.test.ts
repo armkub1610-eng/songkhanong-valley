@@ -66,7 +66,7 @@ describe('เครื่องมือ 5 ระดับ (5.3)', () => {
     const count = (debris: 'stump' | 'boulder', tool: 'axe' | 'hammer', level: number) => {
       let p = { ...createPlot('a'), debris, debrisHp: debris === 'stump' ? 3 : 4 } as Parameters<typeof useToolOnPlot>[0]
       for (let i = 1; i < 20; i++) {
-        const r = useToolOnPlot(p, tool, 0, level)
+        const r = useToolOnPlot(p, tool, level)
         if (!r.ok) return 0
         p = r.plot
         if (!p.debris) return i

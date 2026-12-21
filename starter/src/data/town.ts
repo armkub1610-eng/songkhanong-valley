@@ -57,7 +57,7 @@ export const BUILDINGS: BuildingDef[] = [
   b('kitchen', 'เรือนครัวเพ็ญ', 'D', 'kitchen', 'shop', ['pen', 'natee'], [8, 21], [], 'อาหารจานเดียว น้ำ นั่งคุยตอนค่ำ'),
   b('florist', 'เรือนดอกไม้', 'D', 'florist', 'shop', ['busaba', 'nuan'], [9, 17], [TUE], 'เมล็ดดอกไม้ ช่อดอกไม้ ย้อมผ้า'),
   b('radio', 'สถานีวิทยุและห้องเสียง', 'D', 'radio', 'public', ['june', 'phakin'], [10, 18], [SAT], 'ขอเพลง ฟังเทป ช้อปทางวิทยุ'),
-  b('lab', 'เรือนทดลองดิน', 'D', 'lab', 'public', ['maprang', 'dao'], [9, 16], [SUN], 'ตรวจดิน ตรวจความเค็ม ปุ๋ย'),
+  b('lab', 'เรือนทดลองดิน', 'D', 'lab', 'public', ['maprang', 'dao'], [9, 16], [SUN], 'ตรวจดิน ปุ๋ย'),
   b('chief', 'บ้านผู้ใหญ่สมบัติ', 'D', 'chief', 'home', ['sombat', 'jet'], null, [], 'เควสต์ชุมชน'),
   b('hall', 'เทศบาล', 'D', 'hall', 'public', ['arunee', 'pan'], [9, 16], [SAT, SUN], 'ประกาศเทศกาล แผนที่ ถ่ายรูปที่ระลึก'),
   b('temple', 'ศาลาวัด', 'D', 'temple', 'public', ['waew', 'piak'], [8, 18], [], 'ระฆัง งานแต่ง งานดนตรี'),

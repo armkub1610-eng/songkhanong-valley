@@ -1,4 +1,4 @@
-// เฟส 4 — ไร่: เศษซาก พืชทุกฤดู เก็บซ้ำ เหี่ยวเมื่อเปลี่ยนฤดู ระบบน้ำเค็ม หว่าน 3×3 หีบเครื่องมือ (HARVEST_PLAN 6) บนจอมือถือ touch
+// เฟส 4 — ไร่: เศษซาก พืชทุกฤดู เก็บซ้ำ เหี่ยวเมื่อเปลี่ยนฤดู การรดน้ำ หว่าน 3×3 หีบเครื่องมือ (HARVEST_PLAN 6) บนจอมือถือ touch
 import { expect, test, type Page } from '@playwright/test'
 import { openGame, shot, snap } from './helpers'
 
@@ -21,51 +21,29 @@ async function goTo(page: Page, x: number, z: number, target: string) {
 }
 const sleep = (page: Page) => page.evaluate(() => window.__valley!.sleepNow())
 
-test('ระบบน้ำเค็ม: น้ำขังเค็ม 35‰ รดแล้วไม่โต → เปิดประตูน้ำ → น้ำจืดพอ พืชโต', async ({ page }, info) => {
-  const errors = await openGame(page, '?day=2&time=9:00&weather=sun') // วันแดด (ฝนเป็นน้ำจืด จะรดให้เอง)
-  await expect(page.getByTestId('tide')).toContainText('เค็ม 35‰') // เห็นความเค็มบนแถบสถานะ
-  expect((await snap(page)).gate).toEqual({ open: false, flushed: false, repaired: 0 })
-  // ปลูกหัวไชเท้า (ทนเค็มได้ 20‰) แล้วรดด้วยน้ำเค็ม
+test('รดน้ำได้ตั้งแต่วันแรก พืชโต ไม่มีมาตรความเค็ม; ประตูน้ำบอกแค่จำนวนที่ซ่อม', async ({ page }, info) => {
+  const errors = await openGame(page, '?day=2&time=9:00&weather=sun')
+  await expect(page.getByTestId('tide')).not.toContainText('เค็ม')
   await goTo(page, -2, 6.6, 'p1')
   await pickTool(page, 'hoe')
   await pressUse(page)
   await pressUse(page)
   await pickTool(page, 'can')
   await pressUse(page)
-  await expect(page.getByTestId('toast')).toHaveText('รดแล้ว แต่น้ำเค็ม 35‰ เกินที่หัวไชเท้าทนได้ วันนี้จะไม่โต')
-  await shot(page, info, 4, '01-salty-water')
+  await expect(page.getByTestId('toast')).toHaveText('รดน้ำแล้ว')
+  await shot(page, info, 4, '01-watered')
   await sleep(page)
-  expect(await plot(page, 'p1')).toMatchObject({ crop: 'radish', growth: 0, saltDays: 1 })
-
-  // เปิดประตูน้ำที่ประตูน้ำข้างกระท่อมลุงเข่ง
+  expect(await plot(page, 'p1')).toMatchObject({ crop: 'radish', growth: 1 })
   await page.evaluate(() => window.__valley!.setHour(9))
   await goTo(page, 4.62, -3.6, 'sluice')
   await page.getByTestId('btn-use').tap()
-  await expect(page.getByTestId('toast')).toContainText('เปิดประตูน้ำ · น้ำในร่องสวนเค็ม')
-  const open = await snap(page)
-  expect(open.gate).toMatchObject({ open: true, flushed: true })
-  expect(open.salinity).toBeLessThanOrEqual(20)
-  await expect(page.getByTestId('tide')).toContainText(`เค็ม ${open.salinity}‰`)
-  await shot(page, info, 4, '02-gate-open')
-  // รดด้วยน้ำจืดพอ → คืนนี้โต (ถ้าเช้านี้ฝนตกดินจะเปียกเองอยู่แล้ว จึงทำให้แห้งก่อนเพื่อทดสอบการรด)
-  await page.evaluate(() => window.__valley!.setPlot('p1', { wet: false, wetSalt: undefined }))
-  await goTo(page, -2, 6.6, 'p1')
-  await pressUse(page)
-  await expect(page.getByTestId('toast')).toHaveText('รดน้ำแล้ว')
-  await sleep(page)
-  expect(await plot(page, 'p1')).toMatchObject({ growth: 1, saltDays: 0 })
-  // ปิดประตูหลังไล่น้ำเค็ม = กักน้ำจืดไว้ 5‰
-  await goTo(page, 4.62, -3.6, 'sluice')
-  await page.getByTestId('btn-use').tap()
-  await expect(page.getByTestId('toast')).toContainText('ปิดประตูน้ำ กักน้ำไว้')
-  expect((await snap(page)).salinity).toBeLessThanOrEqual(5)
+  await expect(page.getByTestId('toast')).toHaveText('ประตูน้ำ · ซ่อมแล้ว 0/5 บาน')
   expect(errors, errors.join('\n')).toEqual([])
 })
 
 test('ช่องรก: หยิบขวาน/ค้อนจากหีบเครื่องมือ เก็บเศษซาก แล้วไถและหว่านทีเดียวหลายช่อง', async ({ page }, info) => {
   test.setTimeout(300_000)
   await openGame(page, '?day=2&time=9:00')
-  await page.evaluate(() => window.__valley!.setGate(true))
   let s = await snap(page)
   expect(s.plots.filter((p) => p.debris).map((p) => `${p.id}:${p.debris}`)).toEqual(['p13:weed', 'p14:stone', 'p15:twig', 'p16:weed', 'p17:twig', 'p18:stone'])
   expect(s.chest).toEqual(['axe', 'hammer'])
@@ -139,7 +117,6 @@ test('เปลี่ยนฤดู: พืชนอกฤดูเหี่ย
   await openGame(page, '?day=30&time=20:00')
   await page.evaluate(() => {
     const g = window.__valley!
-    g.setGate(true)
     g.setPlot('p1', { tilled: true, crop: 'radish', stage: 1, wet: true }) // พืชฤดูใบไม้ผลิ
   })
   await sleep(page)
@@ -176,7 +153,6 @@ test('เปลี่ยนฤดู: พืชนอกฤดูเหี่ย
 
 test('พืชเก็บซ้ำ: เก็บแล้วต้นยังอยู่ ออกผลรอบใหม่ตามวัน — หญ้าเลี้ยงสัตว์ตัดได้หญ้าแห้งเข้าไซโล', async ({ page }, info) => {
   await openGame(page, '?season=autumn&day=2&time=9:00')
-  await page.evaluate(() => window.__valley!.setGate(true))
   await page.getByTestId('btn-stow').tap()
   await goTo(page, -3.55, 6.6, 'p2') // มะเขือม่วงสุก (เก็บซ้ำทุก 4 วัน)
   await pickTool(page, 'sickle')
@@ -216,16 +192,15 @@ test('เซฟ/โหลดเก็บสถานะไร่ ประตู
   await openGame(page, '?day=2&time=9:00')
   await page.evaluate(async () => {
     const g = window.__valley!
-    g.setGate(true)
-    g.setPlot('p1', { tilled: true, crop: 'radish', growth: 2, stage: 1, wet: true, wetSalt: 30, saltDays: 2 })
+    g.setPlot('p1', { tilled: true, crop: 'radish', growth: 2, stage: 1, wet: true })
     g.setPlot('p13', { debris: null, tilled: true })
     await g.saveSlot(2)
   })
   await openGame(page)
   await page.evaluate(() => window.__valley!.loadSlot(2))
   const s = await snap(page)
-  expect(s.gate).toMatchObject({ open: true, flushed: true })
-  expect(s.plots.find((p) => p.id === 'p1')).toMatchObject({ crop: 'radish', growth: 2, wetSalt: 30, saltDays: 2 })
+  expect(s.gate).toMatchObject({ repaired: 0 })
+  expect(s.plots.find((p) => p.id === 'p1')).toMatchObject({ crop: 'radish', growth: 2 })
   expect(s.plots.find((p) => p.id === 'p13')).toMatchObject({ debris: null, tilled: true })
   expect(s.plots.find((p) => p.id === 'p14')!.debris).toBe('stone')
   expect(s.chest).toEqual(['axe', 'hammer'])

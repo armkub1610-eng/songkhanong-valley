@@ -19,7 +19,7 @@ export interface MorningReport {
   weather: Weather
   grown: string[]
   damaged: string[]
-  /** ช่องที่พืชเหี่ยว (เปลี่ยนฤดูหรือน้ำเค็ม) */
+  /** ช่องที่พืชเหี่ยว (เปลี่ยนฤดู) */
   wilted: string[]
   fee: number
   /** เงินจากกล่องส่งของ ถ้าเข้านอนก่อน 17:00 (ชิดยังมาเก็บตามเวลา) */
@@ -46,7 +46,7 @@ export function nextMorning(state: GameState, wake: Wake, forcedToday: Weather |
   const seasonChanged = nextSeason !== dateOf(today).season
   const rained = isWet(todayWeather)
   const plots = state.plots.map((p): PlotState => {
-    if (!p.crop) return { ...p, wet: false, wetSalt: undefined }
+    if (!p.crop) return { ...p, wet: false }
     if (isGreenhousePlot(p.id)) {
       const r = growOvernight(p, { rained: false, nextSeason, seasonChanged: false })
       if (r.grew) grown.push(p.id)
@@ -61,11 +61,11 @@ export function nextMorning(state: GameState, wake: Wake, forcedToday: Weather |
         return clearPlot(p)
       }
     }
-    // โตวันละ 1 เฉพาะวันที่ได้น้ำและน้ำไม่เค็มเกินเกณฑ์ของพืช; เปลี่ยนฤดู/เค็มจัดติดกัน → เหี่ยว
+    // โตวันละ 1 เฉพาะวันที่รดน้ำหรือฝนตก; เปลี่ยนฤดู/เค็มจัดติดกัน → เหี่ยว
     const r = growOvernight(p, { rained, nextSeason, seasonChanged })
     if (r.grew) grown.push(p.id)
     if (r.wilted) wilted.push(p.id)
-    return { ...r.plot, wet: isWet(weather) && !r.plot.withered } // เช้าวันฝนดินเปียกเอง (น้ำจืด)
+    return { ...r.plot, wet: isWet(weather) && !r.plot.withered } // เช้าวันฝนดินเปียกเอง
   })
 
   // นอนก่อน 17:00: รอบเก็บของของวันนี้ยังเกิดขึ้นตามปกติ
