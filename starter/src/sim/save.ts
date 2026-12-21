@@ -35,6 +35,9 @@ const num = (v: unknown, name: string): number => {
   return v
 }
 
+/** ตารางนับ: ทิ้งเฉพาะรายการที่ไม่ใช่ตัวเลข */
+const counts = (o: Record<string, unknown>): Record<string, number> => Object.fromEntries(Object.entries(o).filter((e): e is [string, number] => typeof e[1] === 'number' && Number.isFinite(e[1])))
+
 export function toSave(state: GameState, v2?: Record<string, unknown>, savedAt = new Date().toISOString()): SaveV3 {
   return { version: 3, savedAt, state: structuredClone(state), ...(v2 ? { v2 } : {}) }
 }
@@ -63,6 +66,7 @@ export function validateSave(raw: unknown): SaveV3 {
   s.profile = readProfile(s.profile)
   if (s.profile === undefined) delete s.profile
   if (!isObj(s.hearts)) throw new SaveError('เซฟเสียหาย: หัวใจ')
+  s.hearts = counts(s.hearts)
   // บทสนทนาล่าสุด (เพิ่มในเฟส 5): เซฟรุ่นก่อนไม่มี → เริ่มว่าง; รายการที่รูปร่างผิดถูกทิ้ง
   const talk: Record<string, { day: number; line: string }> = {}
   if (isObj(s.talk))
@@ -86,24 +90,28 @@ export function validateSave(raw: unknown): SaveV3 {
   }
   stack(inv.handItem ?? null, 'ของในมือ')
   inv.items.forEach((v) => stack(v, 'ของในกระเป๋า'))
-  inv.basket.forEach((v) => stack(v, 'ของในตะกร้า'))
+  inv.basket = inv.basket.filter((v) => v !== null)
+  ;(inv.basket as unknown[]).forEach((v) => stack(v, 'ของในตะกร้า'))
   for (const t of [inv.handTool, ...inv.tools]) if (t !== null && typeof t !== 'string') throw new SaveError('เซฟเสียหาย: เครื่องมือ')
   // ไม้เคยเป็นของในกระเป๋า (ก่อนเฟส 7) → ย้ายไปกองไม้ข้างบ้าน
   const isWood = (v: unknown): v is { count: number } => isObj(v) && v.id === 'wood'
   const home = s.home as { wood: number }
-  for (const v of [inv.handItem, ...inv.items, ...inv.basket]) if (isWood(v)) home.wood += v.count
+  for (const v of [inv.handItem, ...inv.items, ...(inv.basket as unknown[])]) if (isWood(v)) home.wood += v.count
   if (isWood(inv.handItem)) inv.handItem = null
   inv.items = inv.items.map((v) => (isWood(v) ? null : v))
-  inv.basket = inv.basket.filter((v) => !isWood(v))
+  inv.basket = (inv.basket as unknown[]).filter((v) => !isWood(v))
   const ship = s.shipping
   if (!isObj(ship) || !Array.isArray(ship.box) || !isObj(ship.shipped)) throw new SaveError('เซฟเสียหาย: กล่องส่งของ')
-  ship.box.forEach((v) => stack(v, 'ของในกล่องส่งของ'))
+  ship.box = ship.box.filter((v) => v !== null)
+  ;(ship.box as unknown[]).forEach((v) => stack(v, 'ของในกล่องส่งของ'))
+  ship.shipped = counts(ship.shipped)
   if (!Array.isArray(s.plots)) throw new SaveError('เซฟเสียหาย: ไม่มีแปลง')
   for (const p of s.plots) {
     if (!isObj(p) || typeof p.id !== 'string' || typeof p.tilled !== 'boolean' || typeof p.wet !== 'boolean')
       throw new SaveError('เซฟเสียหาย: แปลงผิดโครง')
     if (p.crop !== null && typeof p.crop !== 'string') throw new SaveError('เซฟเสียหาย: พืชในแปลง')
     num(p.stage, 'ระยะโต')
+    if (p.growth !== undefined && !(typeof p.growth === 'number' && Number.isFinite(p.growth))) delete p.growth // ประมาณจากระยะแทน
     delete p.wetSalt // ค่าความเค็มในเซฟเก่า ไม่ใช้แล้ว
     delete p.saltDays
   }
