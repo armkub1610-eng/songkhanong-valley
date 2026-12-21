@@ -1209,7 +1209,8 @@ export async function createGame(opts: GameOptions = {}) {
       assets.dispose(g.obj)
     }
     state.ground = state.ground.filter((x) => !x.forage)
-    for (const f of forageLeft(state.gather, zone.id, state.clock.dayIndex, state.weatherSeed, weatherToday())) {
+    for (const spot of forageLeft(state.gather, zone.id, state.clock.dayIndex, state.weatherSeed, weatherToday())) {
+      const f = { ...spot, at: zone.forage?.[Number(spot.key.split(':')[1])] ?? spot.at }
       dropOnGround({ id: f.item, count: 1 }, f.at[0], f.at[1])
       state.ground[state.ground.length - 1].forage = f.key
     }

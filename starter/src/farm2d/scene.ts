@@ -146,6 +146,12 @@ export function sceneColliders(s: Scene, decks: Box[] = []): { water: ZoneRect[]
   }
 }
 
+/** ขนาดและจุดกึ่งกลางโซนจากขอบเขตฉาก */
+export const zoneFrame = (b: Box) => ({ flat: true, center: [(b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2] as [number, number], size: [b.x1 - b.x0, b.z1 - b.z0] as [number, number], objects: [], plots: [] })
+/** แสงหน้าอาคาร: โคมในอาคารและแสงที่ทอดลงพื้น */
+export const glow = (x: number, z: number, w: number): Lamp[] => [[x, z, 70, w * 11, 0xffa63d, 0.5], [x, z, -6, w * 8, 0xff9a3a, 0.35]]
+export type At = [number, number]
+
 // ---------- ของวางที่ใช้ซ้ำทุกโซน ----------
 /** อาคารหันหน้าเข้าจอ: จุดยึดกลางล่าง · w = กว้าง (ม.) · deep = ตัวชนลึกไปด้านหลัง */
 export const house = (sprite: string, x: number, z: number, w: number, deep = 5, o: Partial<Prop> = {}): Prop => ({ sprite, at: [x, z], solid: box(x - w / 2 + 0.2, z - deep, x + w / 2 - 0.2, z - 0.25), sort: z - 0.25, fade: true, shadow: 'none', ...o })

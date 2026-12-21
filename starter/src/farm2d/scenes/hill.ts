@@ -1,0 +1,80 @@
+// โซน B เนินไผ่: ลำธารจากน้ำตกไหลผ่ากลาง สะพานสองแห่ง บ่อน้ำอุ่น เหมือง บ้านช่างไม้ สระบัว ศาลายอดเนิน (แบบจัดวาง 2d-v3/scenes/zone-b-bamboo-hill.png)
+import type { ZoneData } from '../../world/types'
+import { box, type Prop } from '../layout'
+import { bush, flatOne, glow, house, Land, lily, makeScene, rock, sceneColliders, thing, tree, zoneFrame, type At } from '../scene'
+
+const BOUNDS = box(-34, -24, 31, 25)
+/** ลำธารตั้งตรงช่วงที่มีสะพาน */
+const STREAM: At[] = [[-12, -12.4], [-11, -9], [-7, -5], [-4, -1], [-4, 6], [-3, 10], [-2, 13], [-2, 27]]
+const DECKS = [box(-7, 1.9, -1, 3.2), box(-5, 14.9, 1, 16.2)]
+const props: Prop[] = [
+  { sprite: 'waterfall', at: [-12, -12.2], solid: box(-18, -18, -7.4, -12.6), sort: -12.6, shadow: 'none' },
+  house('b-hotspring', 7, -5, 11.6, 6.5), house('b-mine', 22, -6, 10.3, 5), house('b-carpenter', 18, 13, 11.3, 5),
+  house('b-pavilion', -23, -10, 8.4, 4), house('b-icecave', -27, 1.4, 9.4, 4.4), house('b-lotus', -16.5, 13.6, 8, 3.6),
+  // ต้นคูนริมสะพาน และไผ่กอใหญ่
+  { sprite: 'koon', at: [-14, 0.4], foot: [1.05, 0.6], fade: true, sway: 1, shadow: 'tree' },
+  ...([[-0.6, -9], [0, -5.4], [14.2, -7.4], [14.6, -3.8], [28.6, -2.6], [28.8, 8], [26.2, 12], [10.6, 9.4], [3.2, 21.4], [12, 21.6], [22.4, 20.4], [-31, 8.6], [-29.4, 18], [-18, -4.4]] as At[]).map(([x, z]) => tree('bamboo', x, z)),
+  ...([[-4.4, -11], [27.6, 18], [-9, 20.6], [-30.4, -6]] as At[]).map(([x, z]) => tree('mango', x, z)),
+  // หินริมลำธาร
+  ...([[-14.2, -9.6], [-8.6, -8.6], [-9.8, -5.2], [-4.8, -4.4], [-6.6, -0.6], [-1.6, -2], [-6.4, 6.6], [-1.2, 7.4], [-5.6, 10], [-0.4, 11.4], [-4.6, 19], [0.6, 20], [-24.8, 8], [-9.2, 6.2], [12.6, -5], [27.6, -6.4], [15.6, -6.6], [-21.6, 1.4]] as At[]).map(([x, z], i) => rock(i % 2 ? 'rock-a' : 'rock-b', x, z)),
+  ...([[-15.6, -10.4], [-7.4, -9.6], [-8.4, -2.8], [-2, -4.6], [-1.4, 5.8], [-7.2, 8.6], [0.4, 9.6], [0.2, -3.8], [13.6, -4.4], [15.8, -4.8], [28, -5], [11.4, 13.2], [24.8, 13.2], [-18.6, -9.6], [-27.8, -9.6], [-31.6, 2.6], [-22, 2], [-26, 10.6], [-7.4, 13.8], [4.4, 11], [12.2, 5.6], [22.6, 6], [5, -4.2 + 22], [-12, 19.4], [-20.6, 19.4], [8.4, 19.2]] as At[]).map(([x, z], i) => bush(['bush-flower', 'bush-yellow', 'bush-flower', 'wild', 'bush-gold'][i % 5], x, z)),
+  thing('logs', 25.4, 14.6, 1.4, 0.4), thing('debris-stump', 9.4, 11.4, 0.9, 0.4), thing('bench', 13, 1, 1.6, 0.4),
+  // แผ่นหินทางเดิน
+  ...([[7, -3.6], [7.2, -2.2], [6.8, -0.8], [7, 0.6], [21.8, -4], [22.2, -2.2], [21.9, -0.4], [-23, -8.6], [-22.8, -7]] as At[]).map(([x, z], i) => flatOne(`step-${'abcd'[i % 4]}`, x, z)),
+  lily(-22, 8), lily(-19, 9.6, true), lily(-12, 8.2), lily(-10.6, 10.6), lily(-22.4, 11), lily(-14.8, 6.8, true), lily(-10, 12.2, true),
+  ...([[-15, 1.4], [-12.6, 1.6], [-13.8, 2.2], [-16.2, 0.8]] as At[]).map(([x, z], i) => flatOne(`fallen-${'ab'[i % 2]}`, x, z)),
+]
+export const hillScene = makeScene({
+  id: 'z05-nipa-forest',
+  atlas: 'hill',
+  bounds: BOUNDS,
+  water: [{ line: STREAM, half: 1.5 }, { box: box(-14.6, -13, -9, -9.4), radius: 1.6 }, { box: box(-24, 5.4, -8.6, 13), radius: 3 }],
+  ground: [
+    {
+      kind: Land.path,
+      areas: [
+        { line: [[33, 3.5], [22, 3.5], [8, 2.9], [0, 2.55], [-8, 2.55], [-18, 3], [-27, 3.2]], half: 1.25 },
+        { line: [[7, -4.4], [7, 2.8]], half: 1.1 }, { line: [[22, -5.4], [22, 3.4]], half: 1.3 },
+        { line: [[-20.6, 3], [-22.6, -3], [-23, -9.4]], half: 1 },
+        { line: [[7, 3], [8, 9], [8.4, 15], [18, 14.8], [22, 14.6]], half: 1.1 },
+        { line: [[8.4, 15.55], [0, 15.55], [-6, 15.55], [-16, 15.4], [-25, 15], [-27.4, 9], [-27, 3.2]], half: 1 },
+        { box: box(13, 13, 23, 15.6), radius: 1 }, { box: box(-20, 13.6, -13, 16.2), radius: 1 }, { box: box(17.6, -5.6, 26.4, -2.6), radius: 1.2 },
+        { box: box(1, 1.4, 6, 5.4), radius: 1.6 },
+      ],
+    },
+  ],
+  woods: (x, z) => Math.max(-14.5 - z, z - 21.6, x - 28.4, -30.6 - x),
+  forest: ['bamboo', 'bamboo', 'mango', 'bamboo', 'bush-flower', 'bamboo', 'nipa'],
+  props,
+  bridges: [{ sprite: 'bridge@0', at: [-4, 4.2] }, { sprite: 'bridge@0', at: [-2, 17.2] }],
+  lamps: [...glow(18, 13, 11), ...glow(22, -6, 9), ...glow(-16.5, 13.6, 8), ...glow(-23, -10, 8), [4.4, -5, 70, 80, 0xffb347, 0.7], [9.6, -5, 70, 80, 0xffb347, 0.7], [-27, 1.4, 60, 90, 0x9fd8ff, 0.4]],
+  roamers: [['hen', [10, 5, 15, 8], 0.5, 0.6]],
+  petals: [-14, 0.4],
+  smoke: [[5.4, -11], [8.4, -11.4]],
+  seed: 5151,
+})
+const { water, blocks } = sceneColliders(hillScene, DECKS)
+export const hillZone: ZoneData = {
+  id: 'z05-nipa-forest',
+  name: 'เนินไผ่',
+  ...zoneFrame(BOUNDS),
+  spawn: { at: [26, 3.5], facing: 180 },
+  water,
+  blocks,
+  plaza: [5, 7],
+  plazaSpread: [0.65, 0.6],
+  hangouts: { ing: [4.6, -3.4], nuan: [-10.6, 4.6], pan: [-20.6, -8.6], ladda: [11.6, 3.8], yaibua: [-12.4, 15] },
+  markers: [
+    { key: 'door:carpenter', label: 'บ้านช่างไม้', at: [18, 13.4], action: 'enter', building: 'carpenter', range: 4 },
+    { key: 'door:mine', label: 'ปากเหมือง', at: [22, -5.6], action: 'enter', building: 'mine', range: 4 },
+    { key: 'door:lotus', label: 'ศาลาบัว', at: [-16.5, 14], action: 'enter', building: 'lotus', range: 4 },
+    { key: 'hotspring', label: 'บ่อน้ำอุ่น', at: [7, -4.6], action: 'soak' },
+    { key: 'icecave', label: 'เหมืองน้ำลด', at: [-27, 1.8], action: 'tideMine' },
+    { key: 'lotus-pond', label: 'สระบัว', at: [-10.4, 14], action: 'fish' },
+    { key: 'waterfall', label: 'น้ำตก', at: [-9, -9.6] },
+    { key: 'summit', label: 'ยอดเนิน', at: [-23, -9.4] },
+    { key: 'to-farm', label: 'ไปสวนกลาง', at: [28.8, 3.5], range: 4 },
+  ],
+  exits: [{ to: 'z01-farm', edge: 'east', span: [2.1, 4.9] }],
+  forage: [[-27, -12.4], [25.4, 0.6], [-2.4, -7.6], [-10.6, 17.6], [-19.6, -1.4], [5.4, 13.4], [-29, -4], [-26.6, -4], [-30, 5.8], [-29.4, 13], [25.4, 6.6], [12.8, 7.6], [2.6, 18.4], [-17.6, -7.6], [15.4, 18.4], [-10.4, -1.4]],
+}

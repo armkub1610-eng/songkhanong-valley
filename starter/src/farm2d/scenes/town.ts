@@ -5,20 +5,20 @@ import { bush, flatOne, house, Land, lily, makeScene, rock, sceneColliders, thin
 
 const BOUNDS = box(-42, -22, 42, 36)
 const CANAL = box(-60, 25, 60, 30)
-/** อาคาร: ภาพ จุดยึด ความกว้าง ความลึกตัวชน · ช่องประตู px [ซ้าย ขวา บน ล่าง] · ป้ายประตูเลื่อนจากกลาง (ม.) */
-const LOTS: [building: string, sprite: string, label: string, x: number, z: number, w: number, deep: number, hole: [number, number, number, number], dx?: number][] = [
+/** อาคาร: ภาพ จุดยึด ความกว้าง ความลึกตัวชน · ช่องประตู px [ซ้าย ขวา บน ล่าง] (null = หน้าร้านเปิดโล่ง) · ป้ายประตูเลื่อนจากกลาง (ม.) */
+const LOTS: [building: string, sprite: string, label: string, x: number, z: number, w: number, deep: number, hole: [number, number, number, number] | null, dx?: number][] = [
   ['radio', 'b-radio', 'สถานีวิทยุและห้องเสียง', -34, -8, 12.5, 6, [-30, 24, -70, -14]],
   ['clinic', 'b-clinic', 'คลินิก', -20, -8, 12.5, 6, [-18, 44, -92, -36], 0.4],
   ['hall', 'b-hall', 'เทศบาล', -1, -8, 16.9, 7, [-44, 46, -122, -56]],
   ['lab', 'b-lab', 'เรือนทดลองดิน', 15, -8, 10.6, 4, [4, 40, -102, -20], 0.7],
   ['temple', 'b-temple', 'ศาลาวัด', 31, -8, 13.1, 6, [-60, -14, -122, -62], -1.1],
   ['library', 'b-library', 'ห้องสมุดใต้ต้นคูน', -33, 6.5, 13.8, 6, [-20, 34, -92, -32], 0.3],
-  ['kitchen', 'b-kitchen', 'เรือนครัวเพ็ญ', -18.5, 6.5, 11.2, 5.5, [-56, -6, -72, -14], -0.8],
+  ['kitchen', 'b-kitchen', 'เรือนครัวเพ็ญ', -18.5, 6.5, 11.2, 5.5, null, -0.8],
   ['florist', 'b-florist', 'เรือนดอกไม้', 15.5, 6.5, 10, 5, [-26, 24, -104, -16]],
-  ['grocery', 'b-grocery', 'ร้านของชำ', 29, 6.5, 10.6, 5.5, [-30, 30, -76, -14]],
+  ['grocery', 'b-grocery', 'ร้านของชำ', 29, 6.5, 10.6, 5.5, null],
   ['chief', 'b-chief', 'บ้านผู้ใหญ่สมบัติ', -33, 20.5, 13.8, 5.5, [-22, 32, -78, -8]],
-  ['smith', 'b-smith', 'อู่ช่างบูรณ์', -18, 20.5, 11.2, 5, [-46, 0, -88, -14], -0.6],
-  ['market', 'b-market', 'แผงตลาดลานกลาง', 15.5, 20.5, 11.2, 4.4, [-20, 20, -70, -14]],
+  ['smith', 'b-smith', 'อู่ช่างบูรณ์', -18, 20.5, 11.2, 5, null, -0.6],
+  ['market', 'b-market', 'แผงตลาดลานกลาง', 15.5, 20.5, 11.2, 4.4, null],
   ['niam', 'b-niam', 'บ้านยายเนียม', 30, 20.5, 12.5, 4, [-54, -10, -150, -90], -0.4],
 ]
 const STREETS: [number, number][][] = [[[-46, -5.5], [46, -5.5]], [[-46, 9.5], [46, 9.5]], [[-41, 23.4], [41, 23.4]]]
@@ -51,7 +51,7 @@ const props: Prop[] = [
 /** พื้นไม้ที่เดินได้เหนือน้ำ: สะพานไปสวน ท่าเรือ และท่าตกปลา */
 const DECKS = [box(-2.3, 25, 0.3, 28.8), box(10, 25, 19, 28), box(29.2, 25, 32.8, 27)]
 
-const doors: DoorSpot[] = LOTS.map(([building, , , x, z, , , hole]) => ({ building, at: [x, z], hole }))
+const doors: DoorSpot[] = LOTS.flatMap(([building, , , x, z, , , hole]) => (hole ? [{ building, at: [x, z], hole }] : []))
 const lamps: Lamp[] = [
   ...LOTS.flatMap(([, , , x, z, w]): Lamp[] => [[x, z, 70, w * 11, 0xffa63d, 0.5], [x, z, -6, w * 8, 0xff9a3a, 0.35]]),
   ...props.filter((p) => p.sprite === 'lamp-post').map((p): Lamp => [p.at[0], p.at[1], 84, 78, 0xffd27a, 0.85]),
@@ -78,7 +78,7 @@ export const townScene = makeScene({
   woods: (x, z) => Math.max(-12 - z, z - 35, Math.abs(x) > 41 ? 0.2 : -9),
   forest: ['mango', 'coconut', 'mango', 'bamboo', 'mango', 'bush-flower', 'nipa', 'coconut'],
   props,
-  bridges: [{ sprite: 'bridge-v', at: [-1, 30.6] }],
+  bridges: [{ sprite: 'bridge-v', at: [-1, 30.2] }],
   lamps,
   doors,
   roamers: [['dog', [-6, 10.6, 3, 13], 0.8, 0.8]],

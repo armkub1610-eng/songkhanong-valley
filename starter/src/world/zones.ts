@@ -1,11 +1,14 @@
 // ตัวโหลดโซน: ใช้ของจริงจาก world/zones/*.mjs ถ้ามี ไม่มีก็ใช้โซนทดสอบใน starter/
 import { INTERIOR_PREFIX, interiorZone, MINE_PREFIX, mineZone, TOWN_ZONES } from './town'
 import { FLAT_ENABLED } from '../data/look2d'
+import { beachZone } from '../farm2d/scenes/beach'
+import { hillZone } from '../farm2d/scenes/hill'
+import { ranchZone } from '../farm2d/scenes/ranch'
 import { townZone } from '../farm2d/scenes/town'
 import { farm2dZone } from './farm2dZone'
 
 /** โซนที่มีฉาก 2D แล้ว */
-const FLAT = new Map<string, ZoneData>([farm2dZone, townZone].map((z) => [z.id, z]))
+const FLAT = new Map<string, ZoneData>([farm2dZone, townZone, hillZone, ranchZone, beachZone].map((z) => [z.id, z]))
 import type { ZoneData } from './types'
 
 const real = import.meta.glob<{ default?: ZoneData; zone?: ZoneData }>('../../../world/zones/*.mjs', {

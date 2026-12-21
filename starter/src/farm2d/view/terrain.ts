@@ -90,9 +90,11 @@ function shape(t: Tiles, set: number, bits: number, flip: boolean): Uint8Array {
 }
 
 /** พื้นที่ทับหญ้า จากล่างขึ้นบน: [ชนิด, รอยต่อกับหญ้า, เนื้อพื้น] */
+/** เลนชายหาด = เนื้อดินเปียกแผ่นเดียวกัน ปรับสีเป็นเทาอมน้ำตาลตามฉากหาดที่อนุมัติ */
+const MUD = GROUND.wet + 100
 const OVER: [Land, number, number][] = [
   [Land.sand, EDGE.grassSand, GROUND.sand],
-  [Land.mud, EDGE.grassSoil, GROUND.wet],
+  [Land.mud, EDGE.grassSoil, MUD],
   [Land.soil, EDGE.grassSoil, GROUND.dry],
   [Land.path, EDGE.grassPath, GROUND.path],
   [Land.paving, EDGE.grassPaving, GROUND.paving],
@@ -175,7 +177,14 @@ export function paintChunk(scene: Scene, t: Tiles, cx: number, cy: number, seaso
             if (!m) continue
             if (m === 2) rim(o, set)
             else if (ground === GROUND.water) data[o + 3] = 0
-            else copy(o, texel(t, ground, X, Y), ground === GROUND.path ? (noise(wx * 0.5, wz * 0.7, 41) > 0.62 ? 1.035 : 1) : 1)
+            else if (ground === MUD) {
+              copy(o, texel(t, GROUND.wet, X, Y))
+              const lum = data[o] * 0.3 + data[o + 1] * 0.59 + data[o + 2] * 0.11
+              const wet = noise(wx * 0.6, wz * 0.9, 57) > 0.6 ? 0.88 : 1
+              data[o] = (lum * 1.5 + 34) * wet
+              data[o + 1] = (lum * 1.2 + 26) * wet
+              data[o + 2] = (lum * 1.1 + 28) * wet
+            } else copy(o, texel(t, ground, X, Y), ground === GROUND.path ? (noise(wx * 0.5, wz * 0.7, 41) > 0.62 ? 1.035 : 1) : 1)
           }
         }
       }

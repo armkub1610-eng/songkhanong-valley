@@ -1,0 +1,71 @@
+// โซน E หาดเลนปากคลอง: ร้านริมหาด หาดทราย ท่าเรือ เรือเร่ คลองแยก และหาดเลนโกงกาง (แบบจัดวาง 2d-v3/scenes/zone-e-beach.png)
+import type { ZoneData } from '../../world/types'
+import { box, type Prop } from '../layout'
+import { bush, flatOne, glow, house, Land, makeScene, rock, sceneColliders, thing, tree, zoneFrame, type At } from '../scene'
+
+const BOUNDS = box(-36, -22, 34, 24)
+const DECKS = [box(1.7, 7, 4.3, 18.4), box(8, -6.6, 14, -5.3), box(-22.8, 8, -19.2, 12)]
+const mangrove = (x: number, z: number): Prop => ({ sprite: 'mangrove', at: [x, z], foot: [1.6, 0.6], fade: true, sway: 0.7, shadow: 'none' })
+const props: Prop[] = [
+  house('b-beach', -13, -3, 15, 5),
+  { sprite: 'b-boat', at: [10.2, 15.6], bob: 1, shadow: 'none' },
+  { sprite: 'dock', at: [-21, 12.5], flat: true, shadow: 'none' },
+  { sprite: 'boat', at: [-29, 14.6], bob: 1, shadow: 'none' }, { sprite: 'boat', at: [22, 16], bob: 1, shadow: 'none' },
+  thing('coconut-basket', -20.6, -1.6, 1.3, 0.5), thing('coconut-crate', -18.6, -1.2, 1.1, 0.4),
+  thing('umbrella', -3, 3.4, 2.1, 0.7), thing('umbrella', -27, 3.6, 2.1, 0.7), thing('bench', -8, 5.4, 1.6, 0.4),
+  ...([[-23.6, -3], [-30.6, 0.6], [-4.4, -2.4], [-33, 6], [5.4, 2.4], [-23.4, 5.4], [-28.6, -7], [6, -9]] as At[]).map(([x, z]) => tree('coconut', x, z)),
+  ...([[17.4, -9.6], [22.6, -11.4], [28.4, -9.4], [19, -1.4], [30, -2.4], [25.4, 3.4], [16.8, 5.4], [31, 5.6]] as At[]).map(([x, z]) => mangrove(x, z)),
+  ...([[14.6, -10.6], [32, -12]] as At[]).map(([x, z]) => tree('nipa', x, z)),
+  { sprite: 'egret', at: [23.6, -3], shadow: 'round' }, { sprite: 'egret', at: [14.4, 7.2], shadow: 'round' }, { sprite: 'egret', at: [27.4, 6.6], shadow: 'round' },
+  ...([[17, -4.4], [21.4, 1.8], [27.4, -5.6], [22.8, 7], [29.6, 1.6]] as At[]).map(([x, z]): Prop => ({ sprite: 'crab', at: [x, z], flat: true, shadow: 'none' })),
+  ...([[-31, 9], [-26, 8.2], [-16, 8.8], [-13, 7.4], [-9.4, 9], [-5.6, 8], [-1, 8.8], [6.6, 8.4], [-18, 5.6], [-29, 6.4], [0.4, 5.6], [-10.6, 3.6]] as At[]).map(([x, z], i) => flatOne(['shell-a', 'shell-d', 'starfish', 'shell-c', 'shell-b'][i % 5], x, z)),
+  ...([[-21.6, -3.6], [-5.2, -3.4], [-22.4, -7.4], [-4, -7], [3.6, -5], [5.4, -4], [-1.4, -8], [6.6, -13], [-6, -11.4], [-14, -11.6], [-22, -11.4], [-30, -10.6], [-33, -3.6]] as At[]).map(([x, z], i) => bush(['bush-flower', 'bush-yellow', 'bush-flower', 'wild'][i % 4], x, z)),
+  rock('rock-a', -24.6, -0.6), rock('rock-b', 6.6, 4.8), rock('rock-a', -32.6, 9.4), rock('rock-b', 7.4, 0.6), rock('rock-a', 15, -8),
+]
+export const beachScene = makeScene({
+  id: 'z08-mudflat',
+  atlas: 'beach',
+  bounds: BOUNDS,
+  water: [
+    { box: box(-70, 12, 70, 60) }, { line: [[-34, 13], [-24, 11.6], [-12, 13], [2, 11.4], [12, 12.4], [24, 11], [36, 12]], half: 1.5 },
+    { line: [[17, -30], [14, -16], [11, -11], [11, -1], [10, 5], [11, 14]], half: 1.7 },
+  ],
+  ground: [
+    { kind: Land.sand, areas: [{ box: box(-60, -1.6, 9.6, 40), radius: 2 }, { line: [[-24, -2], [-2, -2]], half: 1.6 }] },
+    { kind: Land.mud, areas: [{ box: box(12, -8, 60, 40), radius: 3 }, { box: box(16, -14, 60, 0), radius: 3 }] },
+    { kind: Land.path, areas: [{ line: [[1.5, -25], [1.5, -10], [0.6, -5.9], [-1.4, -2.4]], half: 1.2 }, { line: [[0.6, -5.9], [8.4, -5.9]], half: 1 }, { line: [[-38, -4.6], [-30, -4.4], [-25.6, -2]], half: 1.2 }] },
+  ],
+  woods: (x, z) => Math.max(-14.4 - z, Math.min(x - 32.4, 8 - z), Math.min(-33.8 - x, 6 - z)),
+  forest: ['mango', 'coconut', 'nipa', 'mango', 'bush-flower', 'coconut'],
+  props,
+  bridges: [{ sprite: 'bridge@0', at: [11, -4.3] }, { sprite: 'bridge-v', at: [3, 18.8] }, { sprite: 'bridge-v', at: [3, 14.4] }],
+  lamps: [...glow(-13, -3, 14), [10.2, 15.6, 70, 110, 0xffb347, 0.6], [3, 18, 20, 70, 0xffd27a, 0.5]],
+  roamers: [['hen', [-31, -2, -26, 1], 0.5, 0.6]],
+  seed: 8181,
+})
+const { water, blocks } = sceneColliders(beachScene, DECKS)
+export const beachZone: ZoneData = {
+  id: 'z08-mudflat',
+  name: 'หาดเลนปากคลอง',
+  ...zoneFrame(BOUNDS),
+  spawn: { at: [1.5, -10], facing: 0 },
+  water,
+  blocks,
+  plaza: [-11, 1.6],
+  plazaSpread: [1.1, 0.3],
+  hangouts: { natee: [2.2, 9.4], saeng: [-20.4, 9.4], june: [18, -5.6], sampao: [2.4, 14.4], khram: [-10, -1.4] },
+  markers: [
+    { key: 'door:beach', label: 'ร้านริมหาด', at: [-14, -2.4], action: 'enter', building: 'beach', range: 4 },
+    { key: 'door:boat', label: 'เรือเร่', at: [3.3, 15.4], action: 'enter', building: 'boat', range: 4 },
+    { key: 'pier', label: 'ท่าเรือ', at: [3, 18], action: 'fish' },
+    { key: 'fishing', label: 'จุดตกปลา', at: [-21, 11.3], action: 'fish' },
+    { key: 'shells', label: 'หาดเลน', at: [20, -5.4], range: 4 },
+    { key: 'to-town', label: 'ไปเมืองทรงคนอง', at: [1.5, -20], range: 4 },
+    { key: 'to-ranch', label: 'ไปทุ่งลมใต้', at: [-33.6, -4.5], range: 4 },
+  ],
+  exits: [
+    { to: 'z02-riverside', edge: 'north', span: [0.1, 2.9] },
+    { to: 'z07-ranch', edge: 'west', span: [-6, -3.2] },
+  ],
+  forage: [[-30, 3.4], [-15, 6.4], [-24, 8.6], [16.4, 1.4], [24.4, -7], [-6.4, 6.4]],
+}

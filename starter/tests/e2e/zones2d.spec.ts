@@ -18,13 +18,40 @@ async function cross(page: Page, x: number, z: number, [dx, dz]: Dir, want: stri
 }
 const ROUTE: [number, number, Dir, string][] = [
   [-18.7, -8, N, 'z02-riverside'],
+  [38, -5.5, E, 'z08-mudflat'],
+  [-32, -4.6, W, 'z07-ranch'],
+  [-32, 14.6, W, 'z01-farm'],
+  [-38, 1, W, 'z05-nipa-forest'],
+  [27, 3.5, E, 'z01-farm'],
+  [6, 5, E, 'z07-ranch'],
+  [34, 1.9, E, 'z08-mudflat'],
+  [1.5, -18, N, 'z02-riverside'],
+  [38, 9.5, E, 'z07-ranch'],
+  [-32, 2.4, W, 'z02-riverside'],
   [-1, 24, S, 'z01-farm'],
 ]
-void [W, E]
 
-test('เดินวนครบทุกโซน 2D ด้วยจอย', async ({ page }) => {
+for (const [name, from, legs] of [['ครึ่งแรก', 'z01-farm', ROUTE.slice(0, 6)], ['ครึ่งหลัง', 'z01-farm', ROUTE.slice(6)]] as const) test(`เดินวนครบทุกโซน 2D ด้วยจอย (${name})`, async ({ page }) => {
+  test.setTimeout(120_000)
   const errors = await openGame(page, '?day=2&time=10:00&weather=sun', '')
-  for (const [x, z, d, want] of ROUTE) await cross(page, x, z, d, want)
+  expect((await snap(page)).zone).toBe(from)
+  for (const [x, z, d, want] of legs) await cross(page, x, z, d, want)
+  expect(errors, errors.join('\n')).toEqual([])
+})
+
+test('เข้าอาคารของทุกโซนได้จากหน้าประตู', async ({ page }) => {
+  test.setTimeout(120_000)
+  const errors = await openGame(page, '?day=2&time=12:00&weather=sun&zone=z05-nipa-forest', '')
+  for (const [zone, ids] of [['z05-nipa-forest', ['carpenter', 'lotus']], ['z07-ranch', ['ranch', 'coop']], ['z08-mudflat', ['boat']]] as const)
+    for (const id of ids) {
+      if ((await snap(page)).zone !== zone) await page.evaluate((z) => window.__valley!.gotoZone(z), zone)
+      await expect.poll(async () => (await snap(page)).zone).toBe(zone)
+      const door = (await snap(page)).spots.find((m) => m.key === `door:${id}`)!
+      await page.evaluate(([x, z]) => window.__valley!.teleport(x, z), [door.x, door.z + 0.5])
+      await expect.poll(async () => (await snap(page)).target?.id, id).toBe(`door:${id}`)
+      await page.getByTestId('btn-use').tap()
+      await expect.poll(async () => (await snap(page)).building, id).toBe(id)
+    }
   expect(errors, errors.join('\n')).toEqual([])
 })
 

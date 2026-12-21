@@ -23,13 +23,20 @@ for (const [k, p] of Object.entries({ ...SOURCES, ...SOURCES_V3 })) {
 const v3 = CUTS_V3.filter((c) => images[c.src])
 const taken = new Set([...v3.map((c) => c.name), ...RETIRED])
 const CUTS = [...v3.filter((c) => !RETIRED.includes(c.name)), ...BASE.filter((c) => !taken.has(c.name)).map((c) => ({ ...c, scale: c.scale * GROW, placeholder: true }))]
-// อาคารโปร่งที่มีช่องทะลุจริง: ลบก้อนขาวเฉพาะที่อยู่ห่างขอบซ้าย/ขวาไม่เกินสัดส่วนนี้ (อาคารอื่นมีของสีขาวจริง เช่น ธง ผนัง สิงห์)
-const OPEN = { 'b-library': 0.5, 'b-smith': 0.5, 'b-niam': 0.5, 'b-market': 0.09 }
+// อาคารโปร่งที่มีช่องทะลุจริง: ลบก้อนขาวเฉพาะในกรอบเหล่านี้ (สัดส่วนของภาพ x0 y0 x1 y1) — อาคารอื่นมีของสีขาวจริง เช่น ธง ผนัง สิงห์ วัว
+const ALL = [[0, 0, 1, 1]]
+const OPEN = {
+  'b-library': ALL, 'b-smith': ALL, 'b-niam': ALL, 'b-market': [[0, 0, 0.09, 1], [0.91, 0, 1, 1]],
+  'b-lotus': [[0.08, 0.5, 0.92, 0.84]], 'b-pavilion': [[0.08, 0.45, 0.92, 0.78]],
+  'b-barn2': [[0.04, 0.36, 0.17, 0.85], [0.2, 0.48, 0.62, 0.59], [0.62, 0.4, 1, 0.66]],
+  'b-poultry': [[0, 0.28, 0.17, 0.72], [0.58, 0.28, 0.7, 0.72]],
+  'b-beach': [[0.62, 0.38, 0.92, 0.72]], 'b-boat': [[0.04, 0.22, 0.8, 0.53]],
+}
 for (const [name, slot] of Object.entries(SLOTS_V3)) {
   const b = art('2d-v3/' + slot.file)
   if (!b) { console.log('ไม่พบ', slot.file); continue }
   images[name] = dataUrl(b)
-  const cut = { name, src: name, whole: true, width: slot.width, holes: slot.holes, gaps: OPEN[name] && 220, gapSide: OPEN[name], bg: ['white', 'paper'], minIsland: 400 }
+  const cut = { name, src: name, whole: true, width: slot.width, holes: slot.holes, gaps: OPEN[name] && 220, gapIn: OPEN[name], bg: ['white', 'paper'], minIsland: 400 }
   const i = CUTS.findIndex((c) => c.name === name)
   if (i < 0) CUTS.push(cut)
   else CUTS[i] = cut
@@ -72,6 +79,7 @@ const slice = async ({ cuts, images }) => {
   }
   const L = (r, g, b) => r * 0.3 + g * 0.59 + b * 0.11
   const PRED = {
+    cyan: (r, g, b) => b > 150 && g > 140 && b - r > 60,
     white: (r, g, b) => r > 226 && g > 226 && b > 226,
     paper: (r, g, b) => Math.max(r, g, b) - Math.min(r, g, b) < 34 && L(r, g, b) > 138,
     shadow: (r, g, b) => b >= r + 10 && g >= r + 6 && L(r, g, b) < 200 && L(r, g, b) > 60 && Math.abs(g - b) < 45 && r < 190,
@@ -275,8 +283,10 @@ const slice = async ({ cuts, images }) => {
           const comp = [s]
           done[s] = 1
           for (let k = 0; k < comp.length; k++) for (const j of [comp[k] - 1, comp[k] + 1, comp[k] - W, comp[k] + W]) if (j >= 0 && j < W * H && mask[j] && !done[j] && pure(j)) { done[j] = 1; comp.push(j) }
+          if (comp.length < cut.gaps) continue
           const cx = comp.reduce((a, i) => a + (i % W), 0) / comp.length / W
-          if (comp.length >= cut.gaps && Math.min(cx, 1 - cx) <= (cut.gapSide ?? 0.5)) for (const i of comp) { mask[i] = 0; queue.push(i) }
+          const cy = comp.reduce((a, i) => a + Math.floor(i / W), 0) / comp.length / H
+          if ((cut.gapIn ?? [[0, 0, 1, 1]]).some(([x0, y0, x1, y1]) => cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1)) for (const i of comp) { mask[i] = 0; queue.push(i) }
         }
       }
       while (queue.length) {
