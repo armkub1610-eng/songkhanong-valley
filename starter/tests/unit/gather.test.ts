@@ -171,7 +171,8 @@ describe('ตกปลา (9.4)', () => {
 describe('ของป่า เครื่องแปรรูป และเซฟ', () => {
   it('จุดเก็บเดินถึงได้ ของมีจริง เก็บแล้วหายจนถึงเช้า', () => {
     expect(FORAGE_SPOTS['z05-nipa-forest'].length).toBeGreaterThanOrEqual(12)
-    for (const [zone, spots] of Object.entries(FORAGE_SPOTS)) for (const at of spots) expect(isWalkable(getZone(zone), ...at), `${zone} ${at}`).toBe(true)
+    for (const [zone, spots] of Object.entries(FORAGE_SPOTS)) for (const at of getZone(zone).forage ?? spots) expect(isWalkable(getZone(zone), ...at), `${zone} ${at}`).toBe(true)
+    for (const [zone, spots] of Object.entries(FORAGE_SPOTS)) expect(getZone(zone).forage?.length ?? spots.length, zone).toBe(spots.length)
     for (const t of Object.values(FORAGE_TABLE)) for (const id of Object.values(t).flat()) expect(ITEMS[id]?.kind).toBe('forage')
     const zone = 'z05-nipa-forest'
     const today = forageOn(zone, 2, 7, 'sun')

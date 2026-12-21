@@ -183,7 +183,7 @@ describe('โลก 5 โซนและทางเชื่อม (HARVEST_PLA
     const fb = zoneBounds(farm)
     const out: [number, number] = [-4, fb.z0]
     const a = arrivalPoint(town, farm.id)
-    const door = town.objects.find((o) => o.building === 'grocery')!.door!
+    const door = town.objects.find((o) => o.building === 'grocery')?.door ?? town.markers!.find((m) => m.building === 'grocery')!.at
     const dist = Math.hypot(out[0] - home[0], out[1] - home[1]) + Math.hypot(door[0] - a.x, door[1] - a.z)
     expect(dist / PLAYER.walkSpeed).toBeLessThan(40)
   })

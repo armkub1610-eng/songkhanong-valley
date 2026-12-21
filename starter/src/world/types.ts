@@ -96,6 +96,8 @@ export interface ZoneData {
   look?: 'v3'
   /** โซนที่วาดด้วยตัววาด 2D (farm2d/view) — ฉาก 3D สร้างเฉพาะตัวชนกับข้อมูลตำแหน่ง */
   flat?: boolean
+  /** จุดเก็บของป่าของฉาก 2D (ลำดับตรงกับ data/gather FORAGE_SPOTS) */
+  forage?: [x: number, z: number][]
   /** ตำแหน่งแถวสัตว์ในคอก (ค่าตั้งต้น data/animals PEN) */
   pen?: { origin: readonly [x: number, z: number]; gap: readonly [x: number, z: number] }
   bridges?: ZoneRect[]

@@ -1,7 +1,7 @@
 // จิตรกรพื้นของฟาร์ม 2D: วาดพื้นทีละก้อน 8×8 ม. (256 px) ตามผังใน layout.ts ด้วยแผ่นพื้น 2d-v3/tiles
 // เนื้อพื้น (64 px สุ่ม 4 แบบ × กลับซ้ายขวา) + autotile ตามมุมช่อง: แต่ละช่อง 32 px ดูพื้นที่มุมทั้งสี่ แล้วเลือกรูปรอยต่อจากแผ่น edge-*
 // (ขอบตรง 4 · มุมนอก 4 · มุมใน 4) จุดมุมอยู่กึ่งกลางเมตร รอยต่อจึงตกบนเส้นเมตรพอดีกับตัวชนและช่องปลูก
-import { OUTER, FIELD_BOX, islandDistance, landDepth, pathDistance } from '../layout'
+import { Land, type Scene } from '../scene'
 import tilesUrl from '../assets/tiles.png?url'
 import meta from '../assets/tiles.json'
 
@@ -9,9 +9,9 @@ export const CHUNK = 256
 const PX = 32
 const T = 64
 /** ลำดับเนื้อพื้นใน tiles.png (tools/tiles.mjs) — หญ้า 0–3 = ฤดู */
-const GROUND = { path: 4, dry: 5, wet: 6, tilled: 7, water: 8 } as const
+const GROUND = { path: 4, dry: 5, wet: 6, tilled: 7, water: 8, sand: 9, paving: 10 } as const
 /** ลำดับชุดรอยต่อใน tiles.png */
-const EDGE = { grassPath: 0, grassSoil: 1, grassWater: 2, pathWater: 3 } as const
+const EDGE = { grassPath: 0, grassSoil: 1, grassWater: 2, pathWater: 3, grassSand: 4, grassPaving: 5, sandWater: 6 } as const
 
 const hash = (x: number, y: number, s = 0): number => {
   let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 1442695041)
@@ -89,25 +89,29 @@ function shape(t: Tiles, set: number, bits: number, flip: boolean): Uint8Array {
   return m
 }
 
-const enum Land { grass, path, soil, water }
-/** ชนิดพื้นที่จุดมุม (กึ่งกลางเมตร) */
-function landAt(x: number, z: number): Land {
-  if (landDepth(x, z) < 0.01) return Land.water
-  const F = FIELD_BOX
-  if (x > F.x0 && x < F.x1 && z > F.z0 && z < F.z1) return Land.soil
-  if (pathDistance(x, z) < 0.12) return Land.path
-  const d = islandDistance(x, z)
-  return d > OUTER.path[0] - 0.2 && d < OUTER.path[1] + 0.2 ? Land.path : Land.grass
-}
+/** พื้นที่ทับหญ้า จากล่างขึ้นบน: [ชนิด, รอยต่อกับหญ้า, เนื้อพื้น] */
+/** เลนชายหาด = เนื้อดินเปียกแผ่นเดียวกัน ปรับสีเป็นเทาอมน้ำตาลตามฉากหาดที่อนุมัติ */
+const MUD = GROUND.wet + 100
+const OVER: [Land, number, number][] = [
+  [Land.sand, EDGE.grassSand, GROUND.sand],
+  [Land.mud, EDGE.grassSoil, MUD],
+  [Land.soil, EDGE.grassSoil, GROUND.dry],
+  [Land.path, EDGE.grassPath, GROUND.path],
+  [Land.paving, EDGE.grassPaving, GROUND.paving],
+]
+/** สีขอบเมื่อพื้นสองชนิดชนกันโดยไม่มีหญ้าคั่น หรือขอบที่แผ่นต้นฉบับจางเกินไป */
+const RIM: Partial<Record<number, [number, number, number]>> = { [EDGE.grassPaving]: [172, 98, 66], [EDGE.grassPath]: [196, 146, 40], [EDGE.grassSand]: [206, 164, 82], [EDGE.sandWater]: [232, 252, 246] }
 
 /** เงาฝั่งบนผิวน้ำ (px ใต้ตลิ่งด้านบน) */
 const BANK = 7
+/** กำแพงหินริมคลองใต้ลานอิฐ (px) */
+const QUAY = 26
 /** วาดก้อนพื้นเป็นพิกเซล RGBA — น้ำเจาะโปร่งให้เห็นผิวน้ำที่เคลื่อนไหวชั้นล่าง (เรียกใน worker: terrain.worker.ts) */
-export function paintChunk(t: Tiles, cx: number, cy: number, season: number): Uint8ClampedArray<ArrayBuffer> {
-  const H = CHUNK + BANK
+export function paintChunk(scene: Scene, t: Tiles, cx: number, cy: number, season: number): Uint8ClampedArray<ArrayBuffer> {
+  const H = CHUNK + QUAY
   const data = new Uint8ClampedArray(CHUNK * H * 4)
   const X0 = cx * CHUNK
-  const Y0 = cy * CHUNK - BANK
+  const Y0 = cy * CHUNK - QUAY
   const half = PX / 2
   const ti0 = Math.floor((X0 - half) / PX)
   const tj0 = Math.floor((Y0 - half) / PX)
@@ -115,7 +119,7 @@ export function paintChunk(t: Tiles, cx: number, cy: number, season: number): Ui
   const land = (i: number, j: number): Land => {
     const k = `${i},${j}`
     let v = lands.get(k)
-    if (v === undefined) lands.set(k, (v = landAt(i + 0.5, j + 0.5)))
+    if (v === undefined) lands.set(k, (v = scene.land(i + 0.5, j + 0.5)))
     return v
   }
   const copy = (o: number, from: number, f = 1) => {
@@ -125,7 +129,7 @@ export function paintChunk(t: Tiles, cx: number, cy: number, season: number): Ui
     data[o + 3] = 255
   }
   const rim = (o: number, set: number) => {
-    const c = meta.rims[set]
+    const c = RIM[set] ?? meta.rims[set]
     data[o] = c[0]
     data[o + 1] = c[1]
     data[o + 2] = c[2]
@@ -137,15 +141,17 @@ export function paintChunk(t: Tiles, cx: number, cy: number, season: number): Ui
       const corner = [land(i, j), land(i + 1, j), land(i + 1, j + 1), land(i, j + 1)]
       const bitsOf = (test: (l: Land) => boolean) => corner.reduce((b, l, n) => (test(l) ? b | (1 << n) : b), 0)
       const grass = corner.includes(Land.grass)
-      // ไม่มีหญ้าในช่อง: พื้นดินไหลลงไปใต้น้ำ ไม่ให้เห็นหญ้าแลบระหว่างรอยต่อ
-      const path = bitsOf((l) => l === Land.path || (!grass && l === Land.water && corner.includes(Land.path)))
-      const soil = bitsOf((l) => l === Land.soil || (!grass && l === Land.water && !corner.includes(Land.path)))
       const water = bitsOf((l) => l === Land.water)
       const flip = hash(i, j, 81) > 0.5
       const layers: [number, number, number][] = []
-      if (path) layers.push([path, EDGE.grassPath, GROUND.path])
-      if (soil) layers.push([soil, EDGE.grassSoil, GROUND.dry])
-      if (water) layers.push([water, !grass && corner.includes(Land.path) ? EDGE.pathWater : EDGE.grassWater, GROUND.water])
+      // ไม่มีหญ้าในช่อง: พื้นชั้นล่างสุดปูเต็ม ไม่ให้เห็นหญ้าแลบระหว่างรอยต่อ
+      let base = !grass
+      for (const [kind, set, ground] of OVER) {
+        if (!corner.includes(kind)) continue
+        layers.push([base ? 15 : bitsOf((l) => l === kind), set, ground])
+        base = false
+      }
+      if (water) layers.push([water, grass ? EDGE.grassWater : corner.includes(Land.sand) ? EDGE.sandWater : EDGE.pathWater, GROUND.water])
       for (let y = 0; y < PX; y++) {
         const Y = j * PX + half + y
         const py = Y - Y0
@@ -161,7 +167,7 @@ export function paintChunk(t: Tiles, cx: number, cy: number, season: number): Ui
           if (grass) {
             const n = noise(wx * 0.42, wz * 0.5, 1) * 0.7 + noise(wx * 1.6, wz * 1.8, 2) * 0.3 + (hash(X, Y, 4) - 0.5) * 0.1
             let f = n > 0.6 ? 1.07 : n < 0.36 ? 0.86 : n < 0.44 ? 0.93 : 1
-            const deep = islandDistance(wx, wz) - OUTER.forest + (noise(wx * 1.3, wz * 1.3, 19) - 0.5) * 1.6
+            const deep = scene.woods(wx, wz) + 0.35 + (noise(wx * 1.3, wz * 1.3, 19) - 0.5) * 1.6
             if (deep > 0.9) f = 0.34
             else if (deep > 0.2) f = 0.6
             copy(o, texel(t, season, X, Y), f)
@@ -171,20 +177,45 @@ export function paintChunk(t: Tiles, cx: number, cy: number, season: number): Ui
             if (!m) continue
             if (m === 2) rim(o, set)
             else if (ground === GROUND.water) data[o + 3] = 0
-            else copy(o, texel(t, ground, X, Y), ground === GROUND.path ? (noise(wx * 0.5, wz * 0.7, 41) > 0.62 ? 1.035 : 1) : 1)
+            else if (ground === MUD) {
+              copy(o, texel(t, GROUND.wet, X, Y))
+              const lum = data[o] * 0.3 + data[o + 1] * 0.59 + data[o + 2] * 0.11
+              const wet = noise(wx * 0.6, wz * 0.9, 57) > 0.6 ? 0.88 : 1
+              data[o] = (lum * 1.5 + 34) * wet
+              data[o + 1] = (lum * 1.2 + 26) * wet
+              data[o + 2] = (lum * 1.1 + 28) * wet
+            } else copy(o, texel(t, ground, X, Y), ground === GROUND.path ? (noise(wx * 0.5, wz * 0.7, 41) > 0.62 ? 1.035 : 1) : 1)
           }
         }
       }
     }
   // เงาตลิ่งทอดลงผิวน้ำ: ฝั่งดูมีความสูง
   const out = new Uint8ClampedArray(CHUNK * CHUNK * 4)
-  out.set(data.subarray(BANK * CHUNK * 4))
+  out.set(data.subarray(QUAY * CHUNK * 4))
   for (let y = 0; y < CHUNK; y++)
     for (let x = 0; x < CHUNK; x++) {
       const o = (y * CHUNK + x) * 4
       if (out[o + 3]) continue
       let up = 1
-      while (up <= BANK && !data[((y + BANK - up) * CHUNK + x) * 4 + 3]) up++
+      while (up <= QUAY && !data[((y + QUAY - up) * CHUNK + x) * 4 + 3]) up++
+      if (up > QUAY) continue
+      const [wx, wy] = [X0 + x, cy * CHUNK + y]
+      // ใต้ลานอิฐ: กำแพงหินก่อเป็นแถว มีคราบน้ำที่ฐาน
+      if (scene.land((wx + 0.5) / PX, (wy - up) / PX - 0.5) === Land.paving) {
+        const row = Math.floor(up / 9)
+        const bw = 15 + Math.floor(hash(row, wy - up, 91) * 5)
+        const u = (((wx + row * 8) % bw) + bw) % bw
+        const id = Math.floor((wx + row * 8) / bw)
+        const joint = up % 9 === 0 || u === 0
+        const tone = 0.86 + hash(id, row, 92) * 0.22
+        const c = up <= 4 ? [226, 200, 170] : up === 5 ? [98, 70, 58] : joint ? [84, 66, 60] : up > QUAY - 5 ? [92, 104, 74] : [156, 134, 118]
+        const lift = up <= 4 || joint ? 1 : tone * (up % 9 === 1 ? 1.14 : up % 9 === 8 ? 0.86 : 1)
+        out[o] = c[0] * lift
+        out[o + 1] = c[1] * lift
+        out[o + 2] = c[2] * lift
+        out[o + 3] = 255
+        continue
+      }
       if (up > BANK) continue
       out[o] = 4
       out[o + 1] = 62

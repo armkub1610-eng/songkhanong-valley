@@ -1,6 +1,6 @@
 // ชีวิตในฉาก (เฟส 6): อนุภาค ผีเสื้อ นก ปลา ควันครัว หิ่งห้อย ไก่และวัวประจำฟาร์ม — ทุกตัวมีจังหวะของตัวเอง
 import { Container, Sprite, type Texture } from 'pixi.js'
-import { BOUNDS, islandDistance, landDepth, pathDistance } from '../layout'
+import type { Scene } from '../scene'
 import { frame } from './sheets'
 
 const PX = 32
@@ -114,11 +114,14 @@ export function createWanderer(asset: string, area: [number, number, number, num
 }
 
 export interface Life {
+  destroy(): void
   update(dt: number, time: number, view: { x: number; y: number; w: number; h: number }, player: { x: number; z: number }, dark: number, rainy: boolean): void
 }
 const inView = (v: { x: number; y: number; w: number; h: number }, x: number, y: number, m = 24) => x > v.x - m && x < v.x + v.w + m && y > v.y - m && y < v.y + v.h + m
 
-export function createLife(o: { under: Container; over: Container; glowing: Container; particles: Particles; flowers: [number, number][]; koon: [number, number]; chimney: [number, number] }): Life {
+export function createLife(o: { under: Container; over: Container; glowing: Container; particles: Particles; flowers: [number, number][]; scene: Scene }): Life {
+  const { scene } = o
+  const { bounds: BOUNDS, depth: landDepth, path: pathDistance } = scene
   const kinds = ['y', 'p', 'b']
   const flies = o.flowers.map(([x, z], i) => {
     const s = new Sprite(frame(`fly-${kinds[i % 3]}0`).texture)
@@ -130,30 +133,34 @@ export function createLife(o: { under: Container; over: Container; glowing: Cont
   const spot = (): [number, number] => {
     for (let i = 0; i < 40; i++) {
       const x = rand(BOUNDS.x0 + 9, BOUNDS.x1 - 9)
-      const z = rand(BOUNDS.z0 + 9, 3)
-      if (landDepth(x, z) > 0.8 && islandDistance(x, z) < -1 && pathDistance(x, z) < 2.5) return [x, z]
+      const z = rand(BOUNDS.z0 + 6, scene.field ? 3 : BOUNDS.z1 - 6)
+      if (landDepth(x, z) > 0.8 && scene.woods(x, z) < -1.5 && pathDistance(x, z) < 1.2 && !scene.props.some((p) => p.solid && x > p.solid.x0 - 0.3 && x < p.solid.x1 + 0.3 && z > p.solid.z0 - 1 && z < p.solid.z1 + 0.4)) return [x, z]
     }
-    return [-10, 1]
+    return [(BOUNDS.x0 + BOUNDS.x1) / 2, BOUNDS.z0 - 40]
   }
   const birds = Array.from({ length: 9 }, (_, i) => {
     const s = new Sprite(frame('bird-0').texture)
     s.anchor.set(0.5, 1)
     o.over.addChild(s)
-    const [x, z] = i < 3 ? [-5 + i * 0.7, -1 + (i % 2) * 0.6] : spot()
+    const [x, z] = scene.field && i < 3 ? [-5 + i * 0.7, -1 + (i % 2) * 0.6] : spot()
     return { s, x, z, h: 0, vx: 0, vz: 0, away: 0, hop: rand(0, 3), face: 1, t: Math.random() * 9 }
   })
-  const fish = Array.from({ length: 16 }, (_, i) => {
+  const wet = (): [number, number] | null => {
+    for (let i = 0; i < 60; i++) {
+      const [x, z] = [rand(BOUNDS.x0 + 1, BOUNDS.x1 - 1), rand(BOUNDS.z0 + 1, BOUNDS.z1 - 1)]
+      if (landDepth(x, z) < -1) return [x, z]
+    }
+    return null
+  }
+  const fish = Array.from({ length: 16 }, () => {
     const s = new Sprite(frame('shadow-s').texture)
     s.anchor.set(0.5)
     s.scale.set(0.55, 0.5)
     s.tint = 0x0f5566
     s.alpha = 0.55
     o.under.addChild(s)
-    const side = i % 4
-    const along = Math.random()
-    const x = side === 0 ? BOUNDS.x0 + 5.5 : side === 1 ? BOUNDS.x1 - 5.5 : BOUNDS.x0 + 9 + along * (BOUNDS.x1 - BOUNDS.x0 - 18)
-    const z = side === 2 ? BOUNDS.z0 + 5.4 : side === 3 ? BOUNDS.z1 - 5.4 : BOUNDS.z0 + 9 + along * (BOUNDS.z1 - BOUNDS.z0 - 18)
-    return { s, x, z, a: side < 2 ? Math.PI / 2 : 0, turn: rand(1, 6), speed: rand(0.35, 0.8) }
+    const [x, z] = wet() ?? [0, -999]
+    return { s, x, z, a: rand(-3, 3), turn: rand(1, 6), speed: rand(0.35, 0.8) }
   })
   const glows = Array.from({ length: 26 }, () => {
     const s = new Sprite(frame('glow').texture)
@@ -172,6 +179,9 @@ export function createLife(o: { under: Container; over: Container; glowing: Cont
   let petal = 0
   let smoke = 0
   return {
+    destroy() {
+      for (const a of [flies, birds, fish, glows, sparks]) for (const x of a) x.s.destroy()
+    },
     update(dt, time, v, player, dark, rainy) {
       for (const f of flies) {
         f.p += dt * f.speed
@@ -241,22 +251,22 @@ export function createLife(o: { under: Container; over: Container; glowing: Cont
       }
       for (const g of glows) {
         g.p += dt
-        if (!g.x || !inView(v, g.x, g.y, 60)) { g.x = v.x + Math.random() * v.w; g.y = v.y + Math.random() * v.h; g.s.visible = islandDistance(g.x / PX, g.y / PX) > 5.4 || pathDistance(g.x / PX, g.y / PX) > 0.8 }
+        if (!g.x || !inView(v, g.x, g.y, 60)) { g.x = v.x + Math.random() * v.w; g.y = v.y + Math.random() * v.h; g.s.visible = pathDistance(g.x / PX, g.y / PX) > 0.8 }
         g.s.alpha = dark > 0.55 && !rainy ? Math.max(0, Math.sin(g.p * (0.8 + g.seed))) * dark * 0.9 : 0
         g.s.position.set(Math.round(g.x + Math.sin(g.p * 0.7 + g.seed * 9) * 14), Math.round(g.y + Math.cos(g.p * 0.9) * 9))
       }
       // กลีบคูนร่วง
-      if ((petal -= dt) < 0) {
+      const koon = scene.petals
+      if (koon && (petal -= dt) < 0) {
         petal = rand(0.25, 0.8)
-        const x = (o.koon[0] + rand(-4.4, 4.4)) * PX
-        const y = o.koon[1] * PX - rand(90, 200)
-        if (inView(v, x, y, 80)) o.particles.add(frame('petal').texture, x, y, { vx: rand(3, 16), vy: rand(16, 26), life: rand(4, 7), floor: o.koon[1] * PX + rand(-10, 26) })
+        const x = (koon[0] + rand(-4.4, 4.4)) * PX
+        const y = koon[1] * PX - rand(90, 200)
+        if (inView(v, x, y, 80)) o.particles.add(frame('petal').texture, x, y, { vx: rand(3, 16), vy: rand(16, 26), life: rand(4, 7), floor: koon[1] * PX + rand(-10, 26) })
       }
       // ควันครัวเช้าและเย็น
-      const [cx, cy] = o.chimney
       if ((smoke -= dt) < 0) {
         smoke = rand(0.3, 0.55)
-        if (inView(v, cx * PX, cy * PX, 120)) o.particles.add(frame('puff').texture, cx * PX + rand(-2, 2), cy * PX, { vx: rand(4, 10), vy: rand(-17, -11), life: rand(2.4, 3.8), tint: 0xf6f3ee, alpha: 0.62, w: rand(0.7, 1.1), h: rand(0.7, 1) })
+        for (const [cx, cy] of scene.smoke ?? []) if (inView(v, cx * PX, cy * PX, 120)) o.particles.add(frame('puff').texture, cx * PX + rand(-2, 2), cy * PX, { vx: rand(4, 10), vy: rand(-17, -11), life: rand(2.4, 3.8), tint: 0xf6f3ee, alpha: 0.62, w: rand(0.7, 1.1), h: rand(0.7, 1) })
       }
     },
   }

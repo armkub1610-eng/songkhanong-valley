@@ -8,7 +8,9 @@ import { FIELD } from '../../data/farm'
 import type { Doorway } from '../../render/doorway'
 import { cellOf } from '../../sim/field'
 import { visualStage, type PlotState } from '../../sim/plot'
-import { BOUNDS, BRIDGES, FENCES_H, FENCES_V, FIELD_BOX, footOf, islandDistance, KOON, landDepth, OUTER, pathDistance, PROPS, type Prop } from '../layout'
+import { footOf, type Prop } from '../layout'
+import { Land, type Scene } from '../scene'
+import { sceneOf } from '../scenes'
 import { burst, createLife, createParticles, createWanderer, rand, type Burst } from './life'
 import { clipTexture, frame, fromCanvas, hasFrame, hasSheet, itemTexture, loadArt, sheet, treeShadow } from './sheets'
 import { CHUNK, loadTiles, paintSoil, paintWater } from './terrain'
@@ -36,6 +38,8 @@ export interface FarmFrame {
 export interface Farm2d {
   canvas: HTMLCanvasElement
   setActive(on: boolean): void
+  /** เปลี่ยนฉากเป็นโซนนี้ (false = โซนนี้ไม่มีฉาก 2D) */
+  setScene(id: string): boolean
   plot(p: PlotState): void
   /** กล้องเริ่มใหม่ตรงผู้เล่น (เปลี่ยนโซน/ย้ายตำแหน่ง) */
   snap(): void
@@ -132,19 +136,17 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
   const particles = createParticles(over)
 
   // ---------- พื้น: วาดใน worker เรียงจากใกล้ผู้เล่น ----------
-  const cx0 = Math.floor((BOUNDS.x0 * PX) / CHUNK)
-  const cx1 = Math.floor((BOUNDS.x1 * PX - 1) / CHUNK)
-  const cy0 = Math.floor((BOUNDS.z0 * PX) / CHUNK)
-  const cy1 = Math.floor((BOUNDS.z1 * PX - 1) / CHUNK)
+  let scene: Scene = sceneOf('z01-farm')!
+  let [cx0, cx1, cy0, cy1] = [0, 0, 0, 0]
   const chunks = new Map<string, Sprite>()
   const worker = new Worker(new URL('./terrain.worker.ts', import.meta.url), { type: 'module' })
   let groundSeason = -1
   let waiting = 0
   const asked = new Map<string, number>()
-  worker.onmessage = (e: MessageEvent<{ cx: number; cy: number; season: number; data: Uint8ClampedArray<ArrayBuffer> }>) => {
+  worker.onmessage = (e: MessageEvent<{ scene: string; cx: number; cy: number; season: number; data: Uint8ClampedArray<ArrayBuffer> }>) => {
     waiting--
     const { cx, cy, season, data } = e.data
-    if (season !== groundSeason) return
+    if (season !== groundSeason || e.data.scene !== scene.id) return
     const c = document.createElement('canvas')
     c.width = c.height = CHUNK
     c.getContext('2d')!.putImageData(new ImageData(data, CHUNK, CHUNK), 0, 0)
@@ -173,7 +175,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     for (const [cx, cy] of list.slice(0, 6)) {
       asked.set(`${cx},${cy}`, season)
       waiting++
-      worker.postMessage({ cx, cy, season })
+      worker.postMessage({ scene: scene.id, cx, cy, season })
     }
   }
 
@@ -250,64 +252,70 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     ;(p.flat ? (p.sprite.startsWith('lotus') ? under : flat) : things).addChild(root)
     solids.push({ root, x0: x + b.x, y0: y + b.y, x1: x + b.x + b.width, y1: y + b.y + b.height, sort, fade: !!p.fade || (!p.flat && b.height > LOOK2D.fade.tall), tops, sway: p.sway ?? 0, bob: p.bob ?? 0, skew, phase: (Math.abs(x * 7 + y * 3) % 100) / 10, baseY: y, shadow: castShadow(p, x, y) })
   }
-  for (const b of BRIDGES) {
+  /** รั้วและของที่วางตรงลงชั้นภาพ (ล้างเมื่อเปลี่ยนฉาก) */
+  const extras: Container[] = []
+  let flowerSpots: [number, number][] = []
+  const populate = () => {
+  const BOUNDS = scene.bounds
+  for (const b of scene.bridges) {
     const [x, y] = [Math.round(b.at[0] * PX), Math.round(b.at[1] * PX)]
-    flat.addChild(place(look(b.sprite), x, y))
+    extras.push(flat.addChild(place(look(b.sprite), x, y)))
   }
-  for (const b of FIELD.bridges) {
+  for (const b of scene.field ? FIELD.bridges : []) {
     const x = (FIELD.origin.x + (b.cols[0] + b.cols[1] + 1) / 2) * PX
     const y = (FIELD.origin.z + (b.rows[0] + b.rows[1] + 1) / 2) * PX
-    flat.addChild(place(b.cols[0] === FIELD.moatCols[0] ? 'plank-h' : 'plank-v', x, y))
+    extras.push(flat.addChild(place(b.cols[0] === FIELD.moatCols[0] ? 'plank-h' : 'plank-v', x, y)))
   }
-  for (const p of PROPS) addProp(p)
+  for (const p of scene.props) addProp(p)
   // รั้ว: แนวนอนใช้ท่อนรั้วจริงต่อกันให้เสาซ้อนพอดี แนวตั้งเป็นเสากับราว (ยังไม่มีภาพรั้วแนวตั้ง)
-  for (const [x0, x1, z] of FENCES_H) {
+  for (const [x0, x1, z] of scene.fencesH) {
     const w = frame('fence@0').texture.width
     const n = Math.max(1, Math.round(((x1 - x0) * PX) / (w - 10)))
     for (let i = 0; i < n; i++) {
       const y = Math.round(z * PX)
       const s = place(`fence@${i % 5 === 1 ? 2 : i % 5 === 3 ? 3 : 0}`, Math.round((x0 + ((x1 - x0) * (i + 0.5)) / n) * PX), y)
       s.zIndex = y
-      things.addChild(s)
+      extras.push(things.addChild(s))
     }
   }
-  for (const [z0, z1, x] of FENCES_V) {
+  for (const [z0, z1, x] of scene.fencesV) {
     const n = Math.max(1, Math.round((z1 - z0) / 1.3))
     for (let i = 0; i <= n; i++) {
       const y = Math.round((z0 + ((z1 - z0) * i) / n) * PX)
       const post = place('fence-post', Math.round(x * PX), y)
       post.zIndex = y
-      things.addChild(post)
+      extras.push(things.addChild(post))
       if (i === n) continue
       const side = place('fence-side', Math.round(x * PX), y + Math.round(((z1 - z0) / n) * PX))
       side.zIndex = y + 1
-      things.addChild(side)
+      extras.push(things.addChild(side))
     }
   }
   // แนวต้นไม้ฝั่งนอก + พุ่มไม้และกอหญ้าโปรยบนเกาะ (seed คงที่: หน้าตาเดิมทุกครั้ง)
-  const rng = seeded(20261221)
-  const forest = ['coconut', 'mango', 'bamboo', 'mango', 'nipa', 'bush-green', 'mango', 'bush-flower', 'coconut', 'bamboo', 'rock-b']
+  const rng = seeded(scene.seed)
+  const forest = scene.forest
   for (let z = BOUNDS.z0 + 1; z < BOUNDS.z1 + 1.5; z += 2.1)
     for (let x = BOUNDS.x0; x < BOUNDS.x1 + 1; x += 2.6) {
       const [px, pz] = [x + rng() * 1.7 - 0.8, z + rng() * 1.3 - 0.6]
-      const d = islandDistance(px, pz)
+      const d = scene.woods(px, pz)
       const pick = Math.floor(rng() * forest.length)
-      if (d < OUTER.forest + 0.35) {
-        // ริมทางฝั่งนอก: ดอกไม้เตี้ยเป็นระยะ
-        if (d > OUTER.path[1] + 0.15 && rng() < 0.6) addProp({ sprite: rng() < 0.5 ? 'bush-flower' : 'wild', at: [px, pz], sway: 0.6, shadow: 'round' })
+      if (d < 0) {
+        // ชายป่า: ดอกไม้เตี้ยเป็นระยะ
+        if (d > -2.6 && scene.path(px, pz) > 0.15 && scene.depth(px, pz) > 0.5 && scene.land(px, pz) === Land.grass && rng() < 0.6) addProp({ sprite: rng() < 0.5 ? 'bush-flower' : 'wild', at: [px, pz], sway: 0.6, shadow: 'round' })
         continue
       }
       addProp({ sprite: forest[pick], at: [px, pz], sway: 1, shadow: forest[pick].startsWith('bush') || forest[pick].startsWith('rock') ? 'round' : 'tree', foot: [0.5, 0.4] })
     }
-  const blocked = PROPS.map(footOf).filter((b) => !!b)
-  const flowerSpots: [number, number][] = []
-  for (let i = 0; i < 900; i++) {
+  const blocked = scene.props.map(footOf).filter((b) => !!b)
+  flowerSpots = []
+  const F = scene.field
+  for (let i = 0, n = Math.round((BOUNDS.x1 - BOUNDS.x0) * (BOUNDS.z1 - BOUNDS.z0) * 0.24); i < n; i++) {
     const x = BOUNDS.x0 + 6 + rng() * (BOUNDS.x1 - BOUNDS.x0 - 12)
     const z = BOUNDS.z0 + 6 + rng() * (BOUNDS.z1 - BOUNDS.z0 - 12)
-    const pd = pathDistance(x, z)
-    const depth = landDepth(x, z)
-    const F = FIELD_BOX
-    if (depth < 0.45 || (pd < 0.12 && (pd < -2.4 || rng() > 0.16)) || (x > F.x0 - 0.5 && x < F.x1 + 0.5 && z > F.z0 - 0.5 && z < F.z1 + 0.5) || islandDistance(x, z) > 5.6) continue
+    const pd = scene.path(x, z)
+    const depth = scene.depth(x, z)
+    const kind = scene.land(x, z)
+    if (depth < 0.45 || kind === Land.paving || kind === Land.sand || kind === Land.mud || (pd < 0.12 && (pd < -2.4 || rng() > 0.16)) || (F && x > F.x0 - 0.5 && x < F.x1 + 0.5 && z > F.z0 - 0.5 && z < F.z1 + 0.5) || scene.woods(x, z) > 0.3) continue
     if (blocked.some((b) => x > b.x0 - 0.3 && x < b.x1 + 0.3 && z > b.z0 - 0.3 && z < b.z1 + 0.3)) continue
     const flowery = Math.sin(x * 0.7) + Math.cos(z * 0.9) > 0.5 || pd < 0.5
     // ของแต่งพื้นจาก 2d-v3/tiles/decor-ground: 0 กอหญ้า 1 ดอกขาว 2 ดอกชมพู 6 รอยเท้า 10 ก้อนดิน
@@ -316,6 +324,8 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     const still = name === 'decor@10' || name === 'small@2'
     addProp({ sprite: name, at: [x, z], sway: still ? 0 : 1.4, flat: still, shadow: 'none' })
     if ((name === 'decor@1' || name === 'decor@2') && rng() < 0.12) flowerSpots.push([x, z])
+  }
+
   }
 
   // ---------- แสงไฟกลางคืน ----------
@@ -329,39 +339,22 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     lights.addChild(s)
     return { s, base, p: rand(0, 9) }
   }
-  const HOUSE = PROPS.find((p) => p.sprite === 'house')!
-  const BARN = PROPS.find((p) => p.sprite === 'barn')!
-  const HUT = PROPS.find((p) => p.sprite === 'gatehut')!
-  const [hx, hy] = [HOUSE.at[0] * PX, HOUSE.at[1] * PX]
-  const lamps = [
-    lamp(hx - 8, hy - 86, 120, 0xffa63d, 0.55),
-    lamp(hx - 8, hy + 14, 140, 0xff9a3a, 0.5),
-    lamp(BARN.at[0] * PX, BARN.at[1] * PX - 80, 110, 0xffb04a, 0.45),
-    lamp(HUT.at[0] * PX - 30, HUT.at[1] * PX - 92, 60, 0xffb04a, 0.8),
-    lamp(HUT.at[0] * PX - 30, HUT.at[1] * PX + 4, 64, 0xff9a3a, 0.3),
-  ]
+  let [hx, hy] = [0, 0]
+  let lamps: ReturnType<typeof lamp>[] = []
   const panes = new Graphics()
   let level = 1
   const paintPanes = () => {
     const h = HOUSES[level - 1]
     panes.clear()
+    if (!scene.field) return
     for (const [x0, x1, y0, y1] of [h.door, ...h.panes]) panes.rect(hx + h.dx + x0, hy + y0, x1 - x0, y1 - y0)
     panes.fill({ color: 0xffa94a, alpha: 0.4 })
   }
-  paintPanes()
   panes.blendMode = 'add'
   lights.addChildAt(panes, 0)
 
-  const life = createLife({ under, over, glowing: lights, particles, flowers: [...PROPS.filter((p) => p.sprite.startsWith('bush')).map((p): [number, number] => p.at), ...flowerSpots].slice(0, 34), koon: KOON, chimney: [HOUSE.at[0] + 4.8, HOUSE.at[1] - 5.6] })
-  const wanderers = [
-    createWanderer('hen', [-17.4, -0.4, -13, 1.6], 0.7, 0.65),
-    createWanderer('hen', [-17, -0.2, -12.4, 1.4], 0.9, 0.6),
-    createWanderer('hen', [-17.4, 0, -13.2, 1.8], 0.8, 0.7),
-    createWanderer('hen', [-16.6, -0.4, -12.8, 1.2], 1, 0.55),
-    createWanderer('chick', [-16.6, 0, -13, 1.4], 1.1, 0.5),
-    createWanderer('chick', [-16.6, 0, -13, 1.4], 1.2, 0.5),
-    createWanderer('cow', [-37.4, -3.6, -32, -1], 0.35, 0.7),
-  ]
+  let life: ReturnType<typeof createLife> | null = null
+  let wanderers: ReturnType<typeof createWanderer>[] = []
 
   // ---------- ตัวละคร ----------
   interface Body { s: Sprite; shadow: Sprite; seen: number }
@@ -496,7 +489,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
   let whole = false
   let active = false
   let frameMs = 0
-  const bounds = { x0: BOUNDS.x0 * PX, y0: BOUNDS.z0 * PX, x1: BOUNDS.x1 * PX, y1: BOUNDS.z1 * PX }
+  const bounds = { x0: 0, y0: 0, x1: 0, y1: 0 }
   const clampAxis = (v: number, size: number, a: number, b: number) => (size >= b - a ? Math.round((a + b - size) / 2) : Math.min(b - size, Math.max(a, v)))
 
   const resize = (width: number, height: number) => {
@@ -579,12 +572,51 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
 
   // ---------- ประตูบ้าน ----------
   const doorHole = new Graphics()
-  doorHole.zIndex = HOUSE.sort! * PX + 1
   doorHole.visible = false
   things.addChild(doorHole)
 
+  /** ล้างของฉากเดิมแล้วสร้างฉากใหม่: พื้น ของวาง แสง ชีวิตในฉาก */
+  const build = (next: Scene) => {
+    scene = next
+    for (const o of solids) { o.root.destroy({ children: true }); o.shadow?.destroy() }
+    solids.length = houses.length = placed.length = 0
+    homes.clear()
+    for (const e of extras.splice(0)) e.destroy()
+    for (const s of chunks.values()) { s.texture.destroy(true); s.destroy() }
+    chunks.clear()
+    asked.clear()
+    for (const l of lamps) l.s.destroy()
+    life?.destroy()
+    particles.clear()
+    for (const id of [...cells.keys()]) dropCell(id)
+    tileKey = ''
+    doorHole.visible = false
+    const B = scene.bounds
+    Object.assign(bounds, { x0: B.x0 * PX, y0: B.z0 * PX, x1: B.x1 * PX, y1: B.z1 * PX })
+    cx0 = Math.floor(bounds.x0 / CHUNK)
+    cx1 = Math.floor((bounds.x1 - 1) / CHUNK)
+    cy0 = Math.floor(bounds.y0 / CHUNK)
+    cy1 = Math.floor((bounds.y1 - 1) / CHUNK)
+    populate()
+    const home = scene.props.find((p) => p.sprite === 'house')
+    ;[hx, hy] = home ? [home.at[0] * PX, home.at[1] * PX] : [0, 0]
+    lamps = scene.lamps.map(([x, z, up, r, tint, base]) => lamp(x * PX, z * PX - up, r, tint, base))
+    paintPanes()
+    houses.forEach((s, i) => { s.visible = i === level - 1 })
+    life = createLife({ under, over, glowing: lights, particles, flowers: [...scene.props.filter((p) => p.sprite.startsWith('bush')).map((p): [number, number] => p.at), ...flowerSpots].slice(0, 34), scene })
+    wanderers = scene.roamers.map(([asset, area, speed, rest]) => createWanderer(asset, area, speed, rest))
+    focus.fresh = true
+    if (whole) resize(...css)
+  }
+  build(scene)
+
   const farm: Farm2d = {
     canvas,
+    setScene(id) {
+      const next = sceneOf(id)
+      if (next && next !== scene) build(next)
+      return !!next
+    },
     setActive(on) {
       active = on
       canvas.style.display = on ? 'block' : 'none'
@@ -602,13 +634,17 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     },
     burst: (kind, x, z) => active && burst(particles, kind, x, z),
     door(name) {
-      if (name !== 'home') return { set() {}, rattle() {}, dispose() {} }
+      const spot = scene.doors.find((d) => d.building === name)
+      if (name !== 'home' && !spot) return { set() {}, rattle() {}, dispose() {} }
       const draw = (open: number, shake = 0) => {
-        // บานกระจกคู่กลางเลื่อนออกสองข้าง เห็นห้องอุ่น ๆ ด้านใน
+        // บานคู่กลางเลื่อนออกสองข้าง เห็นห้องอุ่น ๆ ด้านใน
         const h = HOUSES[level - 1]
-        const [x0, x1, y0, y1] = [hx + h.dx + h.door[0], hx + h.dx + h.door[1], hy + h.door[2], hy + h.door[3]]
+        const [x0, x1, y0, y1] = spot
+          ? [spot.at[0] * PX + spot.hole[0], spot.at[0] * PX + spot.hole[1], spot.at[1] * PX + spot.hole[2], spot.at[1] * PX + spot.hole[3]].map(Math.round)
+          : [hx + h.dx + h.door[0], hx + h.dx + h.door[1], hy + h.door[2], hy + h.door[3]]
         const mid = Math.round((x0 + x1) / 2)
-        const w = Math.round(((x1 - x0) / 4) * open)
+        const w = Math.round(((x1 - x0) / (spot ? 2 : 4)) * open)
+        doorHole.zIndex = (spot ? spot.at[1] - 0.25 : -1) * PX + 1
         doorHole.clear()
         if (w > 0) {
           doorHole.rect(mid - w, y0, w * 2, y1 - y0).fill(0x3a2418)
@@ -656,7 +692,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
       waterBase.tilePosition.set(-view.x, -view.y)
       waterGlint.tilePosition.set(-view.x + Math.round(Math.sin(f.time * 0.35) * 5), -view.y + Math.round(f.time * 4) % 128)
       cull(f.time, f.dt, f.player)
-      refreshCells()
+      if (scene.field) refreshCells()
       for (const c of cells.values()) if (c.plant && c.key.at(-1) === 'l') c.plant.skew.x = 0.04 * Math.sin(f.time * 1.6 + c.plant.x * 0.05)
 
       const day = daylight(f.hour)
@@ -743,7 +779,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
         for (let i = 0; i < 2; i++) particles.add(frame('dot').texture, (f.player.x + sx * 0.62) * PX + rand(-3, 3), (f.player.z + sz * 0.45) * PX - 18, { vx: sx * 34 + rand(-9, 9), vy: sz * 20, g: 210, life: 0.42, floor: (f.player.z + sz * 0.85) * PX + 8, tint: i ? 0x9be8f6 : 0x54bfe0, h: 3 })
       }
 
-      life.update(f.dt, f.time, view, f.player, day.dark, rainy)
+      life!.update(f.dt, f.time, view, f.player, day.dark, rainy)
       particles.update(f.dt)
 
       // แสงและอากาศ

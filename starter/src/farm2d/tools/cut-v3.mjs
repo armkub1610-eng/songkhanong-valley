@@ -17,6 +17,38 @@ export const SLOTS_V3 = {
   doghouse: { file: 'buildings/building-doghouse.png', width: 72 },
   fishpond: { file: 'buildings/building-fishpond.png', width: 184 },
   dock: { file: 'buildings/building-dock.png', width: 132, holes: true },
+  // เมือง (โซน D) — ความกว้างเลือกให้ประตูสูงราว 1.1–1.3 เท่าของผู้เล่น
+  'b-radio': { file: 'buildings/building-radio.png', width: 400 },
+  'b-clinic': { file: 'buildings/building-clinic.png', width: 400 },
+  'b-hall': { file: 'buildings/building-hall.png', width: 540 },
+  'b-lab': { file: 'buildings/building-lab.png', width: 340 },
+  'b-temple': { file: 'buildings/building-temple-hall.png', width: 420 },
+  'b-library': { file: 'buildings/building-library.png', width: 440 },
+  'b-kitchen': { file: 'buildings/building-kitchen.png', width: 360 },
+  'b-florist': { file: 'buildings/building-florist.png', width: 320 },
+  'b-grocery': { file: 'buildings/building-grocery.png', width: 340 },
+  'b-chief': { file: 'buildings/building-chief.png', width: 440 },
+  'b-smith': { file: 'buildings/building-smithy.png', width: 360 },
+  'b-market': { file: 'buildings/building-market.png', width: 360 },
+  'b-niam': { file: 'buildings/building-yainiam.png', width: 400 },
+  'b-pier': { file: 'buildings/building-town-pier.png', width: 400, holes: true },
+  // เนินไผ่ (B)
+  'b-carpenter': { file: 'buildings/building-carpenter.png', width: 360 },
+  'b-mine': { file: 'buildings/building-mine.png', width: 330 },
+  'b-lotus': { file: 'buildings/building-lotus-pavilion.png', width: 300 },
+  'b-pavilion': { file: 'buildings/building-hill-pavilion.png', width: 270 },
+  'b-hotspring': { file: 'buildings/building-hot-spring.png', width: 370 },
+  'b-icecave': { file: 'buildings/building-winter-mine.png', width: 300 },
+  // ทุ่งสัตว์ (C)
+  'b-ranch': { file: 'buildings/building-ranch.png', width: 420 },
+  'b-barn2': { file: 'buildings/building-barn-2.png', width: 460 },
+  'b-stable': { file: 'buildings/building-stable.png', width: 410 },
+  'b-poultry': { file: 'buildings/building-poultry.png', width: 400 },
+  'b-silo': { file: 'buildings/building-silo.png', width: 150 },
+  'b-arena': { file: 'buildings/building-arena.png', width: 520 },
+  // หาด (E)
+  'b-beach': { file: 'buildings/building-beach-shop.png', width: 480 },
+  'b-boat': { file: 'buildings/building-merchant-boat.png', width: 330 },
 }
 /** แผ่น 4 ช่อง → ชิ้นชื่อ <ช่อง>@0..3 · cells = ช่องที่ใช้ตามลำดับ (ต้นไม้/พุ่ม/ดอก: ใบไม้ผลิ ร้อน ใบไม้ร่วง หนาว) · split = สัดส่วนความสูงที่พุ่มไหวได้ */
 const S4 = [0, 1, 2, 3]
@@ -32,6 +64,8 @@ export const SHEETS_V3 = {
   wild: { file: 'props/flowers-wild.png', cells: S4, width: 52 },
   lotus: { file: 'props/flowers-lotus.png', cells: S4, width: 50 },
   fence: { file: 'props/fences-wood.png', cells: S4, width: 78 },
+  'fence-white': { file: 'props/fences-white.png', cells: [0], width: 74 },
+  gate: { file: 'props/fences-gate.png', grid: [6, 1], join: 12, cells: [0], width: 84 },
   bridge: { file: 'props/farm-bridge.png', cells: [0], width: 196 },
   boat: { file: 'props/farm-boat.png', cells: [1], width: 118 },
   shipbox: { file: 'props/farm-shipping-box.png', cells: [0, 2], width: 46 },
@@ -51,13 +85,41 @@ for (const id of CROP_IDS) SHEETS_V3[`plant-${id}`] = { file: `props/crops-${id}
 SHEETS_V3.decor = { file: 'tiles/decor-ground.png', grid: [7, 2], cells: [...Array(14).keys()], scale: 1 / 6.4 }
 SHEETS_V3.small = { file: 'tiles/decor-ground.png', grid: [7, 2], cells: [4, 5, 6, 7, 8], scale: 1 / 13 }
 /** ชิ้นที่ตัดจากฉากหรือจาก 2d/ ที่เลิกใช้แล้วเพราะมีภาพเดี่ยว v3 แทน */
+/** ภาพที่ใช้เฉพาะโซน: อยู่ใน atlas ของโซนนั้น โหลดเมื่อเข้าโซน (ที่เหลืออยู่ใน atlas รวม) */
+export const ZONE_OF = {
+  town: ['b-radio', 'b-clinic', 'b-hall', 'b-lab', 'b-temple', 'b-library', 'b-kitchen', 'b-florist', 'b-grocery', 'b-chief', 'b-smith', 'b-market', 'b-niam', 'b-pier', 'fountain', 'lamp-post', 'bench-v3', 'busstop', 'bike-a'],
+  hill: ['b-carpenter', 'b-mine', 'b-lotus', 'b-pavilion', 'b-hotspring', 'b-icecave', 'waterfall'],
+  ranch: ['b-ranch', 'b-barn2', 'b-stable', 'b-poultry', 'b-silo', 'b-arena'],
+  beach: ['b-beach', 'b-boat', 'mangrove', 'egret', 'crab', 'shell-a', 'shell-b', 'shell-c', 'shell-d', 'starfish', 'coconut-basket', 'coconut-crate'],
+}
 export const RETIRED = ['house', 'watergate', 'palm-a', 'tree-yellow', 'tree-small', 'bridge-h', 'bridge-h.front', 'bush-pink', 'bush-pink2', 'lotus-a', 'lotus-b', 'crop-cabbage', 'crop-eggplant', 'crop-corn', 'crop-tomato', ...Object.keys(SHEETS_V3)]
 export const SLOT_HEIGHT = { house: 250, barn: 230, coop: 160, gatehut: 150, koon: 236 }
 
-export const SOURCES_V3 = { M: '2d-v3/scenes/zone-a-farm-morning.png' }
+export const SOURCES_V3 = { M: '2d-v3/scenes/zone-a-farm-morning.png', D3: '2d-v3/scenes/zone-d-town.png', B3: '2d-v3/scenes/zone-b-bamboo-hill.png', E3: '2d-v3/scenes/zone-e-beach.png' }
 
 const SAND = ['v3sand']
+const PAVE = ['v3paving']
 export const CUTS_V3 = [
+  // ของในลานเมือง (ผู้เล่นในฉาก D สูง 170 px = 64 px)
+  { name: 'fountain', src: 'D3', scale: 0.6, anchor: [836, 514], poly: [[572, 470], [600, 430], [636, 420], [636, 362], [662, 362], [662, 340], [688, 340], [690, 392], [780, 372], [800, 335], [872, 335], [890, 368], [984, 392], [986, 340], [1010, 340], [1010, 360], [1038, 360], [1038, 430], [1070, 432], [1102, 480], [1098, 506], [1040, 518], [1006, 520], [636, 520], [576, 502]], bg: PAVE },
+  { name: 'lamp-post', src: 'D3', scale: 0.62, anchor: [1022, 514], poly: [[1022, 360], [1024, 360], [1028, 372], [1037, 380], [1038, 385], [1034, 387], [1032, 404], [1027, 409], [1028, 414], [1027, 465], [1029, 468], [1029, 480], [1031, 504], [1034, 508], [1034, 516], [1011, 516], [1011, 508], [1015, 504], [1017, 480], [1017, 468], [1019, 465], [1018, 414], [1018, 409], [1013, 404], [1012, 387], [1008, 385], [1009, 380], [1018, 372]] },
+  { name: 'bench-v3', src: 'D3', scale: 0.62, anchor: [709, 514], poly: [[677, 462], [682, 462], [682, 465], [742, 465], [742, 461], [748, 461], [748, 480], [749, 492], [748, 497], [745, 500], [745, 517], [738, 517], [738, 500], [677, 500], [677, 517], [671, 517], [671, 500], [669, 492], [671, 481], [677, 479]] },
+  { name: 'busstop', src: 'D3', scale: 0.62, anchor: [404, 698], poly: [[290, 560], [312, 543], [496, 543], [518, 566], [514, 580], [490, 584], [490, 702], [318, 702], [318, 584], [292, 582]], bg: PAVE },
+  { name: 'bike-a', src: 'D3', scale: 0.52, anchor: [249, 694], poly: [[194, 672], [197, 660], [206, 649], [213, 647], [227, 648], [225, 625], [229, 619], [245, 618], [246, 630], [236, 632], [234, 640], [262, 640], [258, 634], [259, 631], [279, 630], [279, 636], [270, 641], [274, 651], [285, 651], [296, 656], [302, 666], [302, 680], [296, 690], [286, 695], [272, 694], [264, 688], [258, 687], [256, 692], [250, 692], [249, 686], [239, 680], [236, 690], [224, 695], [208, 695], [198, 688]], bg: PAVE, holes: true, minIsland: 200 },
+  // น้ำตกพร้อมหน้าผา (ฉาก B) · ป่าโกงกาง นก ปู หอย และของหน้าร้าน (ฉาก E)
+  { name: 'waterfall', src: 'B3', scale: 0.62, anchor: [390, 304], poly: [[214, 34], [226, 14], [270, 10], [276, 1], [340, 0], [360, 8], [376, 18], [382, 34], [402, 18], [424, 13], [446, 22], [458, 40], [466, 62], [468, 90], [464, 104], [482, 112], [500, 136], [506, 170], [512, 184], [524, 200], [519, 214], [532, 222], [542, 244], [545, 262], [554, 280], [552, 296], [535, 304], [352, 306], [346, 312], [264, 312], [260, 294], [272, 276], [272, 258], [258, 240], [250, 214], [238, 196], [222, 186], [212, 164], [211, 120]] },
+  { name: 'mangrove', src: 'E3', scale: 0.62, anchor: [1354, 250], split: 128, crown: [{ dx: 4, dy: -62, sx: 0.84 }], bg: ['cyan'], holes: true,
+    trunk: [[1296, 128], [1420, 128], [1420, 260], [1190, 260], [1190, 150], [1240, 150]],
+    poly: [[1168, 24], [1180, 8], [1200, 0], [1470, 0], [1478, 26], [1486, 48], [1478, 70], [1486, 96], [1470, 116], [1466, 140], [1450, 148], [1420, 150], [1400, 168], [1440, 184], [1462, 208], [1473, 232], [1464, 238], [1446, 230], [1438, 242], [1422, 242], [1398, 246], [1386, 252], [1340, 246], [1320, 252], [1306, 242], [1290, 246], [1268, 238], [1262, 222], [1246, 226], [1236, 218], [1216, 224], [1202, 218], [1212, 196], [1232, 180], [1242, 164], [1230, 148], [1212, 150], [1208, 128], [1184, 130], [1180, 110], [1196, 94], [1192, 70], [1170, 62], [1162, 40]] },
+  { name: 'egret', src: 'E3', scale: 0.46, anchor: [1368, 318], poly: [[1328, 268], [1344, 256], [1354, 255], [1358, 262], [1357, 274], [1375, 272], [1394, 290], [1392, 299], [1382, 299], [1374, 295], [1374, 316], [1376, 320], [1358, 320], [1364, 312], [1367, 295], [1352, 284], [1348, 268], [1330, 271]] },
+  { name: 'crab', src: 'E3', scale: 0.46, anchor: [1525, 374], poly: [[1499, 367], [1503, 355], [1511, 350], [1510, 347], [1519, 347], [1520, 353], [1531, 353], [1534, 347], [1541, 348], [1540, 354], [1548, 358], [1551, 368], [1541, 375], [1532, 374], [1514, 375], [1504, 372]] },
+  { name: 'shell-a', src: 'E3', scale: 0.32, anchor: [216, 678], poly: [[194, 670], [198, 660], [208, 655], [224, 655], [234, 661], [238, 670], [228, 680], [204, 679]] },
+  { name: 'shell-b', src: 'E3', scale: 0.32, anchor: [92, 742], poly: [[65, 730], [72, 720], [84, 714], [102, 714], [114, 722], [118, 732], [104, 744], [80, 743]] },
+  { name: 'shell-c', src: 'E3', scale: 0.32, anchor: [46, 764], poly: [[23, 754], [30, 743], [40, 738], [54, 739], [66, 747], [69, 757], [58, 766], [34, 765]] },
+  { name: 'shell-d', src: 'E3', scale: 0.4, anchor: [289, 700], poly: [[274, 696], [276, 686], [288, 681], [300, 684], [305, 693], [296, 702], [282, 701]] },
+  { name: 'starfish', src: 'E3', scale: 0.32, anchor: [192, 738], poly: [[163, 723], [182, 721], [194, 705], [199, 706], [201, 720], [221, 722], [221, 728], [206, 733], [207, 744], [200, 744], [188, 736], [168, 743], [165, 739], [174, 730]] },
+  { name: 'coconut-basket', src: 'E3', scale: 0.4, anchor: [272, 522], poly: [[216, 439], [231, 437], [233, 422], [250, 415], [252, 403], [257, 414], [264, 408], [282, 407], [292, 416], [299, 420], [302, 418], [303, 426], [314, 434], [317, 449], [329, 453], [324, 500], [322, 519], [294, 526], [252, 512], [221, 498]] },
+  { name: 'coconut-crate', src: 'E3', scale: 0.4, anchor: [374, 530], poly: [[326, 484], [344, 482], [342, 462], [356, 455], [370, 455], [374, 439], [386, 434], [387, 440], [380, 443], [376, 456], [386, 466], [397, 461], [411, 476], [406, 489], [421, 490], [421, 522], [358, 533], [326, 520]] },
   // ต้นคูน: ลำต้นจากฉาก พุ่มดอกเก็บเฉพาะช่อเหลืองกับเงาระหว่างช่อ แล้วต่อยอดด้วยพุ่มเดียวกันซ้อนขึ้นไป (ภาพต้นฉบับถูกขอบจอตัด)
   {
     name: 'koon', src: M, scale: 0.36, anchor: [432, 388], split: 262, keep: 'blossom', close: 13,

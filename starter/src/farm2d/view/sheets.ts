@@ -1,7 +1,5 @@
 // โหลดภาพของฟาร์ม 2D: atlas ชิ้นงานฉาก (tools/cut.mjs) · แผ่นตัวละคร/สัตว์/พืช (tools/bake.mjs) · ชิ้นเล็กที่วาดด้วยโค้ด
 import { Rectangle, Texture, type TextureSource } from 'pixi.js'
-import atlasMeta from '../assets/atlas.json'
-import atlasUrl from '../assets/atlas.png?url'
 
 export interface Frame { texture: Texture; ax: number; ay: number }
 interface Clip { col: number; frames: number; fps: number; loop: boolean; row?: number }
@@ -10,6 +8,23 @@ export interface Sheet { source: TextureSource; cell: number; rows: number; feet
 const urls = import.meta.glob<string>('../assets/actors/*.webp', { eager: true, query: '?url', import: 'default' })
 const metas = import.meta.glob<{ default: Omit<Sheet, 'source' | 'cells'> }>('../assets/actors/*.json')
 const pathOf = (id: string, ext: string) => `../assets/actors/${id}.${ext}`
+
+/** atlas รวม (atlas) และ atlas เฉพาะโซน (atlas-town ฯลฯ) */
+interface Atlas { frames: Record<string, { x: number; y: number; w: number; h: number; ax: number; ay: number }> }
+const atlasUrls = import.meta.glob<string>('../assets/atlas*.webp', { eager: true, query: '?url', import: 'default' })
+const atlasMetas = import.meta.glob<{ default: Atlas }>('../assets/atlas*.json')
+const atlases = new Map<string, Promise<void>>()
+/** โหลด atlas หนึ่งแผ่น (ครั้งเดียว) */
+export function loadAtlas(name: string): Promise<void> {
+  let p = atlases.get(name)
+  if (!p) atlases.set(name, (p = (async () => {
+    const meta = atlasMetas[`../assets/${name}.json`]
+    if (!meta) return
+    const [t, m] = await Promise.all([image(atlasUrls[`../assets/${name}.webp`]), meta()])
+    for (const [id, f] of Object.entries(m.default.frames)) frames.set(id, { texture: new Texture({ source: t.source, frame: new Rectangle(f.x, f.y, f.w, f.h) }), ax: f.ax, ay: f.ay })
+  })()))
+  return p
+}
 
 async function image(url: string): Promise<Texture> {
   const img = new Image()
@@ -240,9 +255,7 @@ let ready: Promise<void> | null = null
 /** โหลดของที่ต้องมีก่อนเฟรมแรก: ฉาก พืช ผู้เล่น และสัตว์ประจำฟาร์ม */
 export function loadArt(): Promise<void> {
   return (ready ??= (async () => {
-    const atlas = await image(atlasUrl)
-    for (const [name, f] of Object.entries(atlasMeta.frames as Record<string, { x: number; y: number; w: number; h: number; ax: number; ay: number }>))
-      frames.set(name, { texture: new Texture({ source: atlas.source, frame: new Rectangle(f.x, f.y, f.w, f.h) }), ax: f.ax, ay: f.ay })
+    await Promise.all(Object.keys(atlasMetas).map((k) => loadAtlas(k.slice(k.lastIndexOf('/') + 1, -5))))
     drawSmall()
     await Promise.all(['player', 'dog', 'hen', 'chick', 'cow'].map(loadSheet))
   })())

@@ -397,6 +397,7 @@ export async function createGame(opts: GameOptions = {}) {
   const applyLook = () => {
     flat?.setActive(!!zone.flat)
     if (zone.flat) {
+      flat!.setScene(zone.id)
       engine.setPixel(false)
       sky.showDome(true)
       air.setVeilScale(1)
@@ -1371,7 +1372,8 @@ export async function createGame(opts: GameOptions = {}) {
       assets.dispose(g.obj)
     }
     state.ground = state.ground.filter((x) => !x.forage)
-    for (const f of forageLeft(state.gather, zone.id, state.clock.dayIndex, state.weatherSeed, weatherToday())) {
+    for (const spot of forageLeft(state.gather, zone.id, state.clock.dayIndex, state.weatherSeed, weatherToday())) {
+      const f = { ...spot, at: zone.forage?.[Number(spot.key.split(':')[1])] ?? spot.at }
       dropOnGround({ id: f.item, count: 1 }, f.at[0], f.at[1])
       state.ground[state.ground.length - 1].forage = f.key
     }
@@ -2288,7 +2290,8 @@ export async function createGame(opts: GameOptions = {}) {
     if (!spot) return null
     if (spot.action === 'exit') return [0, 1]
     const o = zone.objects.find((x) => x.building === spot.building && x.door)
-    if (!o) return null
+    // ฉาก 2D: อาคารหันหน้าเข้าจอ ประตูอยู่เหนือจุดยืนเสมอ
+    if (!o) return zone.flat && spot.action === 'enter' ? [0, -1] : null
     const d = Math.hypot(o.at[0] - spot.at[0], o.at[1] - spot.at[1]) || 1
     return [(o.at[0] - spot.at[0]) / d, (o.at[1] - spot.at[1]) / d]
   }
