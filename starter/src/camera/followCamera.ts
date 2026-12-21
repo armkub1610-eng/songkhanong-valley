@@ -33,6 +33,8 @@ export interface FollowCamera {
   /** ล็อก/ปลดล็อก (null = กล้องตามหลังแบบเดิม) */
   setLock(lock: CameraLock | null): void
   locked(): boolean
+  /** กำลังคุย: ยกภาพขึ้นให้พ้นกล่องบทพูด */
+  talking: boolean
   yaw: number
   /** มุมก้มที่ผู้เล่นปรับเพิ่มจากมุมฐาน (ช่วง C.tilt) */
   tilt: number
@@ -71,6 +73,7 @@ export function createFollowCamera(camera: THREE.PerspectiveCamera, lines: () =>
     pitch: Math.atan(C.pitchSlope),
     distance: C.zoom,
     occluded: false,
+    talking: false,
     setLock(next) {
       if (!!lock !== !!next && !next) cam.zoom = smoothZoom = C.zoom
       if (lock && lock.start === undefined) kept = level
@@ -111,7 +114,8 @@ export function createFollowCamera(camera: THREE.PerspectiveCamera, lines: () =>
     update(dt, target, physics) {
       if (lock) {
         const b = lock.bounds[level]
-        aim.set(inside(target.x - Math.sin(L.yaw) * lock.lead, b.x0, b.x1), L.focusY, inside(target.z - Math.cos(L.yaw) * lock.lead, b.z0, b.z1))
+        const lead = cam.talking && lock.lead ? L.talkLead : lock.lead
+        aim.set(inside(target.x - Math.sin(L.yaw) * lead, b.x0, b.x1), L.focusY, inside(target.z - Math.cos(L.yaw) * lead, b.z0, b.z1))
         if (fresh) focus.copy(aim)
         else focus.lerp(aim, 1 - Math.exp(-dt * L.follow))
         fresh = false

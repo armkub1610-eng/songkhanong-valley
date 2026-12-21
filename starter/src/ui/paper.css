@@ -116,3 +116,23 @@
   box-shadow: 0 -6px 0 #5a3416, 0 6px 0 #5a3416, -6px 0 0 #5a3416, 6px 0 0 #5a3416, inset 0 6px 0 #e3b173, inset 0 -6px 0 #8a5427, 0 14px 0 #0003;
 }
 @media (orientation: portrait) { .hud-status { padding: 5px 8px; } .hud-status > div { gap: 5px; } .hud-status progress { width: 24px; } }
+/* ==== LOOK_GATE ข้อ 5: กรอบนาฬิกาและกล่องบทพูดพร้อมรูปหน้าใหญ่ ==== */
+.hud-clockface { padding: 0 10px 0 0; gap: 10px; }
+.hud-clockface [data-testid='weather'] { align-self: stretch; align-content: center; min-width: 52px; background: #f3dfae; box-shadow: 2px 0 0 #b98a4a; }
+.hud-dialogue, .hud-dialogue[data-portrait='1'] { min-height: 124px; padding: 16px 60px 16px 24px; }
+.hud-dialogue[data-portrait='1'] { padding-left: 232px; }
+.hud-dialogue-name { display: inline-block; margin: -4px 0 2px -4px; padding: 0 10px; background: #f3dfae; box-shadow: 0 2px 0 #b98a4a; }
+.hud-dialogue p { font-size: 19px; }
+/* รูปหน้าในกรอบกระดาษของตัวเอง สูงพ้นกล่องขึ้นไป (ภาพ 128 px) */
+.hud-dialogue-face {
+  left: 10px; bottom: 10px; width: 204px; height: 204px; background: linear-gradient(#cfe3c0 62%, #b7cf9f 62%);
+  box-shadow: 0 0 0 3px #fdf3d7, 0 0 0 6px var(--ink), inset 0 0 0 2px #b98a4a;
+}
+.hud-dialogue-face img { object-position: 50% 100%; }
+.hud-dialogue-face[data-full='1'] img { object-position: 50% 0; transform: scale(1.7); transform-origin: 50% 12%; }
+@media (orientation: portrait) { .hud-status [data-testid='zone'] { display: inline; } }
+@media (max-width: 600px) {
+  .hud-dialogue[data-portrait='1'] { padding: 16px 20px 40px; min-height: 170px; }
+  .hud-dialogue-face { bottom: calc(100% + 9px); left: 6px; width: 180px; height: 180px; }
+}
+body:has(.hud-dialogue:not([hidden])) #labels .world-label:not(.emote) { visibility: hidden; }

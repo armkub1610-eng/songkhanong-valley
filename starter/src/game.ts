@@ -2906,6 +2906,7 @@ export async function createGame(opts: GameOptions = {}) {
       arrow.position.y += Math.sin(time * 5) * 0.004
       arrow.rotation.y = time * 2
 
+      follow.talking = dialogue.isOpen()
       follow.update(dt, drawn, physics)
       // แสงรวมของแผ่นภาพ: เที่ยงวัน = ขาว กลางคืนหม่นและอมสีฟ้าตามแดดกับฟ้าของฉาก
       actorTint.copy(sky.sun.color).multiplyScalar(sky.sun.intensity / LIGHT.sunMax).lerp(WHITE, 0.45).multiplyScalar(0.35 + 0.65 * Math.min(1, sky.hemi.intensity / (LIGHT.hemiBase + LIGHT.hemiRange)))
