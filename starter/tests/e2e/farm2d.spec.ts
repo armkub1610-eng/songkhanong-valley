@@ -140,3 +140,24 @@ test('แตะตัวละครในฉากแล้วเดินไ�
   for (const l of labels.filter((l) => l.visible)) expect(Math.hypot(l.domX - l.wantX, l.domY - l.wantY), l.key).toBeLessThan(80)
   expect(errors, errors.join('\n')).toEqual([])
 })
+
+test('ป้ายชื่อในฉาก 2D ตรงตำแหน่งหลังเปลี่ยนขนาดจอ', async ({ page }) => {
+  await openGame(page, '?time=17:00&weather=sun')
+  const check = async () => {
+    // ยืนข้างมะปรางตามตำแหน่งจริงของตาราง (ป้ายแสดงในระยะ 3.2)
+    await page.evaluate(() => { const g = window.__valley!; const n = g.snapshot().npcs.find((x: { id: string }) => x.id === 'maprang')!; g.teleport(n.x + 1.2, n.z + 0.6) })
+    await page.waitForTimeout(900)
+    const labels = await page.evaluate(() => window.__valley!.labelCheck())
+    const label = labels.find((l) => l.key === 'maprang')!
+    expect(label.text).toBe('มะปราง')
+    expect(label.visible).toBe(true)
+    for (const l of labels.filter((x) => x.visible)) {
+      expect(Math.abs(l.domX - l.wantX)).toBeLessThan(6)
+      expect(Math.abs(l.domY - l.wantY)).toBeLessThan(6)
+    }
+  }
+  await check()
+  const vp = page.viewportSize()!
+  await page.setViewportSize({ width: Math.round(vp.width * 0.8), height: Math.round(vp.height * 0.85) })
+  await check()
+})
