@@ -37,7 +37,7 @@ html, body {
 
 .world-label {
   position: absolute; left: 0; top: 0; white-space: nowrap; padding: 2px 9px; border-radius: 18px;
-  background: var(--color-label); color: var(--color-ink); font-size: 13px; font-weight: 700; line-height: 1.5;
+  background: var(--color-label); color: var(--color-ink); font-size: 16px; font-weight: 700; line-height: 1.5;
   box-shadow: 0 2px 0 #61341024; will-change: transform;
 }
 
@@ -46,7 +46,7 @@ html, body {
   position: absolute; left: var(--safe-l); top: var(--safe-t); max-width: 40%; max-height: 56px; overflow: hidden;
   padding: 5px 10px; border-radius: 14px; background: color-mix(in srgb, var(--color-card) 86%, transparent);
   border: 2px solid var(--color-card-border); box-shadow: var(--shadow-card);
-  font-size: 12px; line-height: 20px; white-space: nowrap; font-variant-numeric: tabular-nums;
+  font-size: 16px; line-height: 20px; white-space: nowrap; font-variant-numeric: tabular-nums;
   transition: opacity 0.3s;
 }
 .hud-status > div { display: flex; align-items: center; gap: 8px; height: 20px; }
@@ -87,7 +87,7 @@ html, body {
 
 .hud-badge {
   position: absolute; right: -2px; bottom: -2px; min-width: 18px; padding: 0 4px; border-radius: 9px;
-  background: var(--color-dark); color: #fff; font-size: 12px; line-height: 18px; font-weight: 700; text-align: center;
+  background: var(--color-dark); color: #fff; font-size: 16px; line-height: 18px; font-weight: 700; text-align: center;
 }
 .hud-badge:empty { display: none; }
 
@@ -114,7 +114,7 @@ html, body {
 /* ---- ข้อความแจ้ง บทสนทนา แผ่นเมนู ---- */
 .hud-toast {
   position: absolute; left: 50%; top: calc(var(--safe-t) + 64px); transform: translateX(-50%); max-width: 80%;
-  padding: 4px 14px; border-radius: 999px; background: var(--color-dark); color: #fff; font-size: 14px; white-space: nowrap; pointer-events: none;
+  padding: 4px 14px; border-radius: 999px; background: var(--color-dark); color: #fff; font-size: 16px; white-space: nowrap; pointer-events: none;
 }
 .hud-dialogue {
   position: absolute; left: 50%; bottom: var(--safe-b); transform: translateX(-50%); width: min(560px, calc(100% - 24px));
@@ -122,18 +122,18 @@ html, body {
   background: var(--color-card); border: 3px solid var(--color-card-border); box-shadow: var(--shadow-card);
 }
 .hud-dialogue b { color: var(--color-heading); margin-right: 8px; }
-.hud-dialogue small { font-size: 12px; opacity: 0.8; }
+.hud-dialogue small { font-size: 16px; opacity: 0.8; }
 .hud-dialogue p { margin: 4px 0 0; font-size: 16px; line-height: 1.5; min-height: 48px; }
 .hud-dialogue-more { position: absolute; right: 14px; bottom: 6px; color: var(--color-accent); }
 .hud-backdrop { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: #143c4055; pointer-events: auto; }
 /* ระหว่างเปิดแผ่นเมนู/บทพูด ข้อความแจ้งย้ายลงล่างและอยู่เหนือแผ่น ไม่ทับหัวข้อ */
-#hud[data-modal='1'] .hud-toast { top: 2px; z-index: 6; font-size: 13px; }
+#hud[data-modal='1'] .hud-toast { top: 2px; z-index: 6; font-size: 16px; }
 .hud-panel {
   width: min(440px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; padding: 14px 16px;
   border-radius: 20px; background: var(--color-card); border: 3px solid var(--color-card-border); box-shadow: var(--shadow-card);
 }
 .hud-panel h2 { margin: 0 0 8px; font-size: 18px; color: var(--color-heading); }
-.hud-panel h3 { margin: 10px 0 4px; font-size: 14px; }
+.hud-panel h3 { margin: 10px 0 4px; font-size: 16px; }
 .hud-panel-body { display: grid; gap: 6px; }
 .hud-panel-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .hud-panel button, .hud-chip {
@@ -152,8 +152,8 @@ html, body {
   position: relative; width: min(640px, 100%); max-height: 60%; border-radius: 20px 20px 0 0;
   padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
 }
-.hud-backdrop[data-sheet='1'] h2 { font-size: 15px; margin: 0 0 2px; line-height: 36px; }
-.hud-backdrop[data-sheet='1'] h3 { font-size: 12px; margin: 2px 0; }
+.hud-backdrop[data-sheet='1'] h2 { font-size: 16px; margin: 0 0 2px; line-height: 36px; }
+.hud-backdrop[data-sheet='1'] h3 { font-size: 16px; margin: 2px 0; }
 .hud-backdrop[data-sheet='1'] .hud-panel-body { gap: 2px; }
 .hud-backdrop[data-sheet='1'] .hud-panel button:not(.hud-slot) { min-height: 40px; }
 .hud-backdrop[data-sheet='1'] .hud-panel-row { gap: 6px; }
@@ -163,29 +163,29 @@ html, body {
 .hud-panel-head [data-testid='panel-close'] { width: auto; margin: 0; min-height: 40px; }
 .hud-slot {
   position: relative; height: 48px; min-height: 48px; min-width: 52px; width: auto; padding: 0 6px; justify-content: center; flex-direction: column; gap: 0;
-  border-radius: 12px; background: var(--color-button); font-size: 12px; line-height: 1.1; white-space: nowrap;
+  border-radius: 12px; background: var(--color-button); font-size: 16px; line-height: 1.1; white-space: nowrap;
 }
 .hud-slot .hud-icon { width: 22px; height: 22px; }
 .hud-slot[data-selected='1'] { outline: 3px solid var(--color-accent); }
 .hud-slot[data-locked='1'] { opacity: 0.35; }
 .hud-slot[data-hand='1'] { background: #e6f1dc; }
-.hud-slot small { font-size: 12px; }
+.hud-slot small { font-size: 16px; }
 .hud-card { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 8px 10px; border-radius: 14px; background: #fff; }
-.hud-card b { font-size: 15px; }
-.hud-card small { font-size: 13px; opacity: 0.8; }
+.hud-card b { font-size: 16px; }
+.hud-card small { font-size: 16px; opacity: 0.8; }
 .hud-stepper { display: inline-flex; align-items: center; gap: 6px; }
 .hud-stepper output { min-width: 1.6em; text-align: center; font-weight: 700; }
 .hud-panel button[data-afford='0'] { opacity: 0.45; }
 
 /* ---- เมนูรวมและหน้าย่อย ---- */
 .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
-.menu-grid button { flex-direction: column; justify-content: center; gap: 4px; min-height: 78px; font-size: 14px; text-align: center; }
+.menu-grid button { flex-direction: column; justify-content: center; gap: 4px; min-height: 78px; font-size: 16px; text-align: center; }
 .menu-grid .hud-pic, .hud-panel .menu-grid button .hud-pic { width: 34px; height: 34px; margin: 0; }
 .hud-panel .screen-back { justify-self: start; width: auto; min-height: 44px; padding: 0 14px; }
 .hud-panel:has(.people-grid), .hud-panel:has(.cal-page), .hud-panel:has(.menu-grid) { width: min(640px, calc(100% - 24px)); }
 .people-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px; }
-.hud-panel .people-card { justify-content: flex-start; gap: 8px; padding: 4px 8px; min-height: 56px; text-align: left; font-size: 14px; }
-.people-card small { display: block; font-size: 12px; opacity: 0.8; font-weight: 400; }
+.hud-panel .people-card { justify-content: flex-start; gap: 8px; padding: 4px 8px; min-height: 56px; text-align: left; font-size: 16px; }
+.people-card small { display: block; font-size: 16px; opacity: 0.8; font-weight: 400; }
 .people-card[data-met='0'] .people-face { filter: grayscale(1); opacity: 0.5; }
 .people-face { width: 46px; height: 46px; object-fit: cover; object-position: 50% 0; border-radius: 10px; flex: none; }
 .people-face[data-full='1'] { object-view-box: inset(0 20% 40% 20%); }
@@ -195,14 +195,14 @@ html, body {
 .person-page { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; }
 .person-page p { margin: 2px 0; }
 .cal-page { display: grid; gap: 10px; }
-.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 13px; align-content: start; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 16px; align-content: start; }
 .cal-day { position: relative; min-height: 30px; padding-top: 3px; border-radius: 8px; background: #fff; }
 .cal-day[data-today='1'] { outline: 3px solid #f2b705; font-weight: 700; }
 .cal-fest, .cal-birth { display: inline-block; width: 8px; height: 8px; margin: 0 1px; border-radius: 50%; background: #e0782e; }
 .cal-birth { border-radius: 2px; background: #c23a7a; }
 .cal-day i { position: absolute; bottom: 3px; left: calc(50% - 5px); }
 .cal-day i + i { left: calc(50% + 5px); }
-.cal-page p { margin: 2px 0; font-size: 14px; }
+.cal-page p { margin: 2px 0; font-size: 16px; }
 @media (orientation: landscape) { .cal-page { grid-template-columns: 1.2fr 1fr; } }
 .fact-row { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; min-height: 40px; padding: 4px 10px; border-radius: 12px; background: #fff; }
 .fact-row .hud-pic { width: 26px; height: 26px; margin: 0; }
@@ -215,11 +215,11 @@ html, body {
 
 .hud-debug {
   position: absolute; left: var(--safe-l); bottom: var(--safe-b); pointer-events: auto; display: grid; grid-template-columns: auto 1fr;
-  gap: 2px 8px; align-items: center; width: 210px; padding: 6px 10px; font-size: 12px; border-radius: 12px;
+  gap: 2px 8px; align-items: center; width: 210px; padding: 6px 10px; font-size: 16px; border-radius: 12px;
   background: var(--color-card); border: 2px solid var(--color-card-border);
 }
 .hud-debug input, .hud-debug select { font: inherit; width: 100%; }
-.hud-stats { grid-column: 1 / -1; font-size: 11px; opacity: 0.8; font-variant-numeric: tabular-nums; }
+.hud-stats { grid-column: 1 / -1; font-size: 16px; opacity: 0.8; font-variant-numeric: tabular-nums; }
 
 /* แนวตั้ง: ผังเดิม ปุ่มรองย่อเป็น 44px แถบสถานะสองบรรทัดแคบ */
 @media (orientation: portrait) {
@@ -232,10 +232,10 @@ html, body {
 /* ---- แผนที่ (เฟส 5) ---- */
 .map-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, minmax(44px, auto)); gap: 6px; }
 .map-zone { display: grid; gap: 2px; align-content: center; min-height: 44px; text-align: center; }
-.map-zone small { opacity: .8; font-size: 11px; }
+.map-zone small { opacity: .8; font-size: 16px; }
 .map-zone[data-here='1'] { outline: 3px solid #f2b705; outline-offset: -3px; }
-.map-people { margin: 0; font-size: 13px; }
-.map-state { font-size: 12px; font-weight: 700; white-space: nowrap; }
+.map-people { margin: 0; font-size: 16px; }
+.map-state { font-size: 16px; font-weight: 700; white-space: nowrap; }
 /* จอมืดสั้น ๆ ตอนเปลี่ยนฉาก */
 .zone-fade { position: fixed; inset: 0; background: #10201c; opacity: 0; pointer-events: none; transition: opacity 220ms ease-out; z-index: 40; }
 .zone-fade[data-on='1'] { opacity: 1; transition: none; }
@@ -243,11 +243,11 @@ html, body {
 /* ---- ไอคอนรูปจริงบนปุ่ม + ชื่อสั้น (HARVEST_PLAN 3.0) ---- */
 .hud-btn .hud-thumb { width: 84%; height: 84%; object-fit: contain; grid-area: 1 / 1; pointer-events: none; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 1px 1.5px rgba(0, 0, 0, .55)); }
 .hud-btn[data-thumb='1'] > .hud-icon { display: none; }
-.hud-btn .hud-cap { position: absolute; left: 1px; right: 1px; bottom: 2px; font-size: 12px; line-height: 12px; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff; }
+.hud-btn .hud-cap { position: absolute; left: 1px; right: 1px; bottom: 2px; font-size: 16px; line-height: 12px; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff; }
 .hud-btn[data-cap='1'] .hud-thumb, .hud-btn[data-cap='1'] > .hud-icon { transform: translateY(-6px); width: 72%; height: 72%; }
 [data-testid='btn-item'] .hud-badge { top: -2px; bottom: auto; }
 .hud-btn[data-cap='1'] > .hud-icon { width: 44%; height: 44%; }
-.world-label[data-label='show'] { font-weight: 700; font-size: 14px; }
+.world-label[data-label='show'] { font-weight: 700; font-size: 16px; }
 
 /* ---- สีหน้าในกล่องบทพูด + ฟองอารมณ์ (CAST_AND_TOWN 5.1) ---- */
 .hud-dialogue[data-portrait='1'] { padding-left: 104px; min-height: 96px; }
@@ -285,7 +285,7 @@ html, body {
 
 /* แผนที่แบบมีภาพพื้นหลัง (ภาพจาก registry): ชื่อโซนเป็นป้ายวางทับตามตำแหน่ง */
 .map-grid.map-image { display: block; position: relative; background-size: cover; background-position: center; border-radius: 14px; overflow: hidden; }
-.map-grid.map-image .map-zone { position: absolute; transform: translate(-50%, -50%); min-height: 0; padding: 3px 9px; font-size: 13px; line-height: 1.2; border-radius: 12px; background: #fffbeeee; }
+.map-grid.map-image .map-zone { position: absolute; transform: translate(-50%, -50%); min-height: 0; padding: 3px 9px; font-size: 16px; line-height: 1.2; border-radius: 12px; background: #fffbeeee; }
 .map-grid.map-image .map-zone::after { content: ''; position: absolute; inset: -8px; } /* พื้นที่แตะ ≥ 44px */
 .map-grid.map-image .map-zone[aria-pressed='true'] { background: var(--color-accent); color: #fff; }
 .map-grid.map-image .map-zone { white-space: nowrap; }
@@ -298,3 +298,27 @@ html, body {
   .map-page:has(.map-image) { grid-template-columns: minmax(0, calc((100dvh - 110px) * 4 / 3)) minmax(200px, 1fr); }
   .map-page:has(.map-image) .map-image { position: sticky; top: 0; align-self: start; }
 }
+
+/* ตกปลา: แถบแรงตึงและปุ่มสาวสาย */
+.reel-bar { position: relative; height: 26px; border-radius: 13px; margin: 8px 0; }
+.reel-needle { position: absolute; top: -4px; width: 6px; height: 34px; margin-left: -3px; border-radius: 3px; background: #1f3d38; }
+.hud-panel progress { width: 100%; height: 14px; }
+.hud-panel .reel-pull { width: 100%; min-height: 72px; margin-top: 8px; touch-action: none; user-select: none; }
+
+/* แถบน้ำบนปุ่มบัว */
+.hud-water { position: absolute; left: 14%; right: 14%; top: 5px; height: 5px; border-radius: 3px; background: #1f3d3866; overflow: hidden; pointer-events: none; }
+.hud-water[hidden] { display: none; }
+.hud-water i { display: block; height: 100%; background: #3aa8e0; }
+.hud-water[data-empty='1'] { background: #d9482b; }
+
+/* ม่านเปลี่ยนฉาก + ป้ายชื่อโซน */
+.curtain { --curtain-cream: #fff4d6; position: fixed; inset: 0; z-index: 41; opacity: 0; pointer-events: none; }
+.curtain[data-shade='cream'] { background: #fff4d6; }
+.curtain[data-shade='dark'] { background: #14100d; }
+.zone-banner {
+  position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 14px); z-index: 42; transform: translateX(-50%); padding: 6px 28px; border-radius: 14px;
+  background: #fff9e7; border: 2px solid #b5843c; color: #4a3216; font-size: 20px; font-weight: 700; pointer-events: none; animation: zone-banner 2.1s ease both;
+}
+.zone-banner[hidden] { display: none; }
+.zone-banner[data-still='1'] { animation: none; }
+@keyframes zone-banner { 0% { transform: translate(-50%, -160%); opacity: 0; } 14%, 86% { transform: translate(-50%, 0); opacity: 1; } 100% { transform: translate(-50%, 0); opacity: 0; } }

@@ -157,7 +157,7 @@ test('บทจาก docs/content: บทจีบตามฤดู×สีห
     return line
   }
   // วันแรกที่เจอ: บทเดิมของเกมต้นฉบับ
-  expect(await talk('maprang')).toBe('รอยขาวที่ขอบดินคือเกลือ ลองเปิดน้ำจืดเข้าร่องสิ')
+  expect(await talk('maprang')).toBe('รอยแตกที่ขอบดินคือดินขาดน้ำ ลองรดน้ำดูสิ')
   // วันถัดไป (พุธ ใบไม้ผลิ หัวใจดำ): บทจีบของฤดูใบไม้ผลิ ช่วงดำ–ม่วง
   const d = (await snap(page)).clock.dayIndex
   await page.evaluate((x) => window.__valley!.setDay(x), d + 1)

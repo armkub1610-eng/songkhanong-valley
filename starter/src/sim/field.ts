@@ -1,5 +1,5 @@
 // ไร่ตาราง 36×28 ของสวนกลาง (HARVEST_PLAN 6.1): ไถได้ทุกช่องที่ไม่ใช่คูน้ำ (884) วันแรกถางไว้ 6×6 ที่เหลือรกแบบสุ่ม (seeded) — ฟังก์ชันล้วน
-// ช่องหนึ่งช่องใช้ PlotState ชุดเดียวกับแปลงเดิม กติกาเครื่องมือ/พืช/น้ำเค็มทั้งหมด (sim/farm, sim/crops) จึงใช้ได้ทันที
+// ช่องหนึ่งช่องใช้ PlotState ชุดเดียวกับแปลงเดิม กติกาเครื่องมือ/พืชทั้งหมด (sim/farm, sim/crops) จึงใช้ได้ทันที
 import { FIELD } from '../data/farm'
 import { createPlot, type Debris, type PlotState } from './plot'
 import { createRng, hashSeed } from './rng'
@@ -89,9 +89,14 @@ export const isCleared = (col: number, row: number): boolean => {
 /** เศษซากของช่องตอนเริ่มเกม (สุ่มแบบ seeded ต่อช่อง: seed เดิมได้ไร่หน้าตาเดิมเสมอ) */
 export function initialDebris(seed: number, col: number, row: number): Debris | null {
   if (isCleared(col, row)) return null
-  const r = createRng(hashSeed('field', seed, col, row)).next()
+  // มีเศษซากเฉพาะช่องที่ได้เลขต่ำสุดเทียบกับ 4 ช่องติดกัน: ได้ 1 ใน 5 ของช่อง และไม่มีสองชิ้นติดกัน
+  const roll = (c: number, r: number) => createRng(hashSeed('debris-at', seed, c, r)).next()
+  const mine = roll(col, row)
+  if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([c, r]) => roll(col + c, row + r) <= mine)) return null
+  const kinds = Object.entries(FIELD.debris) as [Debris, number][]
+  const r = createRng(hashSeed('field', seed, col, row)).next() * kinds.reduce((sum, [, p]) => sum + p, 0)
   let acc = 0
-  for (const [kind, p] of Object.entries(FIELD.debris) as [Debris, number][]) {
+  for (const [kind, p] of kinds) {
     acc += p
     if (r < acc) return kind
   }
@@ -132,7 +137,7 @@ export function legacyCells(legacy: { id: string; at: [number, number] }[], step
 
 /**
  * ย้ายเซฟรุ่นแปลงตายตัว (12–18 ช่อง) เข้าไร่ตาราง: สร้างไร่ใหม่จาก seed แล้ววางสถานะของแปลงเดิมลงช่องตำแหน่งเดียวกัน
- * (พืช ระยะโต ความเปียก ความเค็ม เศษซาก อยู่ครบ) — แปลงเดิมที่หาตำแหน่งไม่ได้จะถูกรายงานใน lost ไม่ทิ้งเงียบ ๆ
+ * (พืช ระยะโต ความเปียก เศษซาก อยู่ครบ) — แปลงเดิมที่หาตำแหน่งไม่ได้จะถูกรายงานใน lost ไม่ทิ้งเงียบ ๆ
  */
 export function migratePlotsToField(
   old: PlotState[],

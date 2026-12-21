@@ -1,5 +1,7 @@
 // ตัวโหลดโซน: ใช้ของจริงจาก world/zones/*.mjs ถ้ามี ไม่มีก็ใช้โซนทดสอบใน starter/
-import { INTERIOR_PREFIX, interiorZone, TOWN_ZONES } from './town'
+import { INTERIOR_PREFIX, interiorZone, MINE_PREFIX, mineZone, TOWN_ZONES } from './town'
+import { FLAT_ENABLED } from '../data/look2d'
+import { farm2dZone } from './farm2dZone'
 import type { ZoneData } from './types'
 
 const real = import.meta.glob<{ default?: ZoneData; zone?: ZoneData }>('../../../world/zones/*.mjs', {
@@ -15,8 +17,16 @@ for (const mod of Object.values(real)) {
   if (data?.id) zones.set(data.id, { data, source: 'world' })
 }
 
+/** ฟาร์ม 2D (remodel-2d-farm) ใช้แทนฉาก 3D เดิมของโซน A; ?render=3d หรือเปิด WebGL ไม่ได้ = ฉากเดิม */
+let flat = FLAT_ENABLED
+export const useFlatFarm = (on: boolean): void => {
+  flat = on
+}
+
 export function getZone(id: string): ZoneData {
+  if (flat && id === farm2dZone.id) return farm2dZone
   if (id.startsWith(INTERIOR_PREFIX)) return interiorZone(id.slice(INTERIOR_PREFIX.length)) // ฉากภายในอาคาร
+  if (id.startsWith(MINE_PREFIX)) return mineZone(id.slice(MINE_PREFIX.length)) // ชั้นเหมือง
   const z = zones.get(id)
   if (!z) throw new RangeError(`ไม่พบโซน ${id}`)
   return z.data

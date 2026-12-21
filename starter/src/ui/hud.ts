@@ -9,6 +9,8 @@ import type { Settings } from './settings'
 
 export interface HudCallbacks {
   onUse(): void
+  /** ปล่อยปุ่มใช้ (จบการชาร์จ) */
+  onUseEnd(): void
   onStow(): void
   /** กดปุ่มเก็บค้าง / ปล่อย */
   onStowHold(active: boolean): void
@@ -20,6 +22,8 @@ export interface HudCallbacks {
   onBag(): void
   onMap(): void
   onMenu(): void
+  /** กดค้างที่กรอบนาฬิกา */
+  onClockHold(): void
   onHour(hour: number): void
   onQuality(q: Quality): void
 }
@@ -32,8 +36,8 @@ export interface WheelOption {
 
 export interface Hud {
   /** นาฬิกา + น้ำขึ้นลง (hour = ชั่วโมงทศนิยมสำหรับแถบเวลาในแผงทดสอบ) */
-  setClock(text: string, hour: number, highTide: boolean, salinity: number): void
-  setDate(text: string): void
+  setClock(text: string, hour: number, highTide: boolean): void
+  setDate(text: string, weekday: string): void
   /** icon: URL ภาพอากาศ */
   setWeather(text: string, icon?: string): void
   setEnergy(energy: number, max: number): void
@@ -43,6 +47,8 @@ export interface Hud {
   /** ภาพเรนเดอร์ของชิ้นจริงบนปุ่ม (null = ใช้ไอคอนเส้น) + ชื่อสั้นใต้ภาพของปุ่มสลับ */
   setThumb(button: 'use' | 'tool' | 'item', url: string | null, caption?: string): void
   setTool(tool: ToolId | null): void
+  /** แถบน้ำเล็กบนปุ่มเครื่องมือ (0–1) — null = ไม่ได้ถือบัว */
+  setWater(ratio: number | null): void
   /** ของในมือ: ชื่อ รูป สี และจำนวน (0 = ไม่แสดงตัวเลข) */
   setItem(label: string, iconName: IconName, color: string, count: number): void
   setToolOptions(options: WheelOption[]): void
@@ -72,7 +78,7 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
     testid: string,
     label: string,
     kids: (Node | string)[],
-    opts: { tap(): void; hold?(active: boolean): void; immediate?: boolean },
+    opts: { tap(): void; hold?(active: boolean): void; immediate?: boolean; up?(): void },
   ): HTMLButtonElement {
     const b = el('button', { type: 'button', className: 'hud-btn', testid }, kids)
     b.setAttribute('aria-label', label)
@@ -83,6 +89,7 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
     const release = (fire: boolean) => {
       clearTimeout(timer)
       b.classList.remove('pressed')
+      opts.up?.()
       if (held) opts.hold?.(false)
       else if (fire && !opts.immediate) opts.tap()
       held = false
@@ -106,7 +113,11 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
     b.addEventListener('pointercancel', (e) => e.pointerId === id && release(false))
     b.addEventListener('contextmenu', (e) => e.preventDefault())
     // คีย์บอร์ด/โปรแกรมอ่านจอ: Enter หรือ Space บนปุ่ม
-    b.addEventListener('click', (e) => e.detail === 0 && opts.tap())
+    b.addEventListener('click', (e) => {
+      if (e.detail !== 0) return
+      opts.tap()
+      opts.up?.()
+    })
     return b
   }
 
@@ -121,9 +132,17 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
   const date = el('span', { testid: 'date' })
   const weather = el('span', { testid: 'weather' })
   const status = el('aside', { className: 'hud-status', testid: 'status' }, [
-    el('div', {}, [zone, date, clock, weather]),
-    el('div', {}, [money, icon('bolt', '#f08a3c'), energy, energyText, tide]),
+    el('div', {}, [zone, tide]),
+    el('div', {}, [money, icon('bolt', '#f08a3c'), energy, energyText]),
   ])
+  // ---- กรอบนาฬิกากระดาษครีม (ขวาบน): อากาศ วันที่ วันในสัปดาห์ เวลา — กดค้าง = ข้อมูลฟาร์ม ----
+  const weekday = el('span', { testid: 'weekday' })
+  const face = el('aside', { className: 'hud-clockface paper', testid: 'clockface' }, [weather, el('div', {}, [date, el('div', { className: 'hud-clockrow' }, [weekday, clock])])])
+  face.dataset.hudArea = '1'
+  let press = 0
+  face.addEventListener('pointerdown', () => (press = window.setTimeout(cb.onClockHold, CONTROLS.holdMs)))
+  for (const type of ['pointerup', 'pointercancel', 'pointerleave'] as const) face.addEventListener(type, () => clearTimeout(press))
+  face.addEventListener('contextmenu', (e) => e.preventDefault())
   status.dataset.hudArea = '1'
 
   // ---- ขวาบน: กระเป๋า แผนที่ เมนู ----
@@ -135,7 +154,7 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
 
   // ---- ขวาล่าง: ใช้ · เก็บ · สลับเครื่องมือ · สลับของ ----
   const useIcon = icon('hand')
-  const use = button('btn-use', 'ใช้', [useIcon], { tap: cb.onUse, immediate: true })
+  const use = button('btn-use', 'ใช้', [useIcon], { tap: cb.onUse, immediate: true, up: cb.onUseEnd })
   const stowIcon = icon('run')
   const stow = button('btn-stow', 'วิ่ง หรือยกเลิก', [stowIcon], { tap: cb.onStow, hold: cb.onStowHold })
   const toolIcon = icon('can')
@@ -144,6 +163,10 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
     tap: cb.onToolNext,
     hold: (on) => on && wheel(tool, toolOptions, cb.onToolPick),
   })
+  const waterFill = el('i')
+  const waterBar = el('span', { className: 'hud-water', testid: 'can-water' }, [waterFill])
+  waterBar.hidden = true
+  tool.append(waterBar)
   const itemIcon = icon('seed')
   let itemOptions: WheelOption[] = []
   const itemBadge = el('span', { className: 'hud-badge', testid: 'item-count' })
@@ -199,7 +222,7 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
   let toastTimer = 0
   let idleTimer = 0
 
-  root.append(status, top, pad, wheelBox, toast)
+  root.append(status, face, top, pad, wheelBox, toast)
 
   // ---- แผงทดสอบ (เฉพาะโหมด debug) ----
   const slider = el('input', { type: 'range', min: '0', max: '24', step: '0.25', id: 'hud-time', testid: 'time' })
@@ -222,16 +245,17 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
     )
 
   const hud: Hud = {
-    setClock(text, hour, highTide, salinity) {
+    setClock(text, hour, highTide) {
       if (clock.textContent !== text) {
         clock.textContent = text
         if (document.activeElement !== slider) slider.value = String(hour)
       }
-      const t = `${highTide ? 'น้ำสูง' : 'น้ำต่ำ'} เค็ม ${salinity}‰`
+      const t = highTide ? 'น้ำสูง' : 'น้ำต่ำ'
       if (tide.textContent !== t) tide.textContent = t
     },
-    setDate(text) {
+    setDate(text, day) {
       if (date.textContent !== text) date.textContent = text
+      if (weekday.textContent !== day) weekday.textContent = day
     },
     setWeather(text, url) {
       if (weather.textContent !== text) weather.replaceChildren(...(url ? [el('img', { src: url, alt: '', className: 'hud-pic' })] : []), text)
@@ -270,6 +294,11 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
       setIcon(toolIcon, t ? TOOL_ICON[t] : 'hand')
       tool.dataset.tool = t ?? ''
       tool.setAttribute('aria-label', `สลับเครื่องมือ (ตอนนี้: ${t ? TOOLS.find((x) => x.id === t)!.label : 'ไม่มี'})`)
+    },
+    setWater(ratio) {
+      waterBar.hidden = ratio === null
+      waterFill.style.width = `${Math.round((ratio ?? 0) * 100)}%`
+      waterBar.dataset.empty = ratio === 0 ? '1' : '0'
     },
     setToolOptions(options) {
       toolOptions = options

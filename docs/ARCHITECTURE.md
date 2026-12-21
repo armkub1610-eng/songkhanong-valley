@@ -90,8 +90,7 @@ assets.missingAssets()    // รายการที่ถูกขอแต่
 | `sim/energy.ts` | พลัง ความล้า ค่าใช้ต่อเครื่องมือ นอน/หมดสติ | `data/energy.ts` |
 | `sim/overnight.ts` | ข้ามคืน: พืชโต ดินแห้ง พายุ ค่ารักษา รอบเก็บกล่องส่งของ | — |
 | `sim/farm.ts`, `sim/plot.ts` | กติกาช่องดิน: เก็บเศษซาก ไถ หว่าน รด เก็บ ตัดต้นเหี่ยว | `data/farm.ts` |
-| `sim/crops.ts` | การโตตามวัน เก็บซ้ำ เหี่ยวตามฤดู/น้ำเค็ม ปลดล็อกเมล็ด | `data/crops.ts` |
-| `sim/salinity.ts` | ระบบน้ำเค็ม: ประตูน้ำ น้ำขึ้นลง ฝน หน้าแล้ง | ค่าคงที่ `SALINITY` ในไฟล์ |
+| `sim/crops.ts` | การโตตามวัน เก็บซ้ำ เหี่ยวตามฤดู ปลดล็อกเมล็ด | `data/crops.ts` |
 | `sim/inventory.ts` | กระเป๋า ของในมือ ตะกร้า | `data/items.ts` |
 | `sim/shipping.ts` | กล่องส่งของ รอบเก็บ 17:00 สมุดของที่เคยส่ง | `data/shops.ts` |
 | `sim/shop.ts` | เวลาเปิดร้าน สต็อกตามฤดู การซื้อ | `data/shops.ts`, `data/items.ts` |

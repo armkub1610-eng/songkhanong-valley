@@ -138,7 +138,6 @@ test('จอยลอยครึ่งซ้าย: เดินเป็นว
 test('ไถ หว่าน รด เก็บ ด้วยปุ่ม: เครื่องมือโผล่เฉพาะตอนใช้ ของที่เก็บชูเหนือหัว เก็บ/วาง/หยิบได้', async ({ page }, info) => {
   await openGame(page)
   await page.evaluate(() => {
-    window.__valley!.setGate(true) // เปิดประตูน้ำแล้ว น้ำจืดพอรด (ระบบน้ำเค็มทดสอบในเฟส 4)
     window.__valley!.teleport(-2, 6.6) // หน้าแปลง 1 (ดินว่างยังไม่พรวน)
   })
   await expect.poll(async () => (await snap(page)).target?.id).toBe('p1')
@@ -242,7 +241,7 @@ test('คุยกับชาวบ้าน: แตะที่ตัวคน
   // แตะระหว่างตัวหนังสือไหล = แสดงครบทันที, แตะเมื่อครบแล้ว = ปิด (ถ้าเครื่องช้าจนไหลจบก่อนแตะ ครั้งแรกจะปิดเลย)
   await page.getByTestId('dialogue').tap()
   if (await page.getByTestId('dialogue').isVisible()) {
-    await expect(page.getByTestId('dialogue-text')).toHaveText('รอยขาวที่ขอบดินคือเกลือ ลองเปิดน้ำจืดเข้าร่องสิ')
+    await expect(page.getByTestId('dialogue-text')).toHaveText('รอยแตกที่ขอบดินคือดินขาดน้ำ ลองรดน้ำดูสิ')
     await page.getByTestId('dialogue').tap()
   }
   await expect(page.getByTestId('dialogue')).toBeHidden()
@@ -251,7 +250,7 @@ test('คุยกับชาวบ้าน: แตะที่ตัวคน
   // ปุ่มใช้เมื่อยืนใกล้คน: ไอคอนเป็นรูปพูด แล้วเปิดบทพูดได้เช่นกัน
   await expect(page.getByTestId('btn-use')).toHaveAttribute('data-icon', 'talk')
   await page.getByTestId('btn-use').tap()
-  await expect(page.getByTestId('dialogue-text')).toHaveText('รอยขาวที่ขอบดินคือเกลือ ลองเปิดน้ำจืดเข้าร่องสิ') // รอตัวหนังสือไหลจบ
+  await expect(page.getByTestId('dialogue-text')).toHaveText('รอยแตกที่ขอบดินคือดินขาดน้ำ ลองรดน้ำดูสิ') // รอตัวหนังสือไหลจบ
   await page.getByTestId('dialogue').tap() // แตะหลังแสดงครบ = ปิด
   await expect(page.getByTestId('dialogue')).toBeHidden()
 })

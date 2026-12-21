@@ -1,0 +1,138 @@
+/* ==== หน้าตากระดาษครีม (ART_DIRECTION_V2 ข้อ 5, 5.1) — โหลดหลัง style.css ==== */
+:root { --font: 'Mali', 'IBM Plex Sans Thai', 'Noto Sans Thai', 'Leelawadee UI', Tahoma, 'Thonburi', sans-serif; --paper: #fdf3d7; --paper-ink: #4a3216; --paper-edge: #b98a4a; }
+.paper {
+  color: var(--paper-ink); background: radial-gradient(#e9d6a433 1px, transparent 1.5px) 0 0 / 9px 9px, var(--paper);
+  border: 3px solid var(--paper-edge); box-shadow: inset 0 0 0 2px #fffaf0, 0 3px 0 #61341040, 0 6px 14px #182b4022;
+}
+/* กรอบนาฬิกา: ขวาบน ปุ่มสามปุ่มขยับไปทางซ้ายของกรอบ */
+#hud { --clock-w: 192px; }
+.hud-clockface {
+  position: absolute; right: var(--safe-r); top: var(--safe-t); width: var(--clock-w); height: 56px; padding: 3px 10px 3px 6px; border-radius: 14px;
+  display: flex; align-items: center; gap: 6px; pointer-events: auto; touch-action: none; line-height: 21px; white-space: nowrap; font-size: 16px; letter-spacing: 0.02em;
+}
+.hud-clockface > div { flex: 1; min-width: 0; }
+.hud-clockface [data-testid='weather'] { display: grid; justify-items: center; font-size: 16px; line-height: 13px; min-width: 38px; }
+.hud-clockface [data-testid='weather'] .hud-pic { width: 28px; height: 28px; margin: 0; }
+.hud-clockrow { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.hud-clockface .hud-clock { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#hud[data-modal='1'] .hud-clockface { display: none; }
+[data-testid='btn-menu'] { right: calc(var(--safe-r) + var(--clock-w) + var(--gap)); }
+[data-testid='btn-map'] { right: calc(var(--safe-r) + var(--clock-w) + var(--top) + var(--gap) * 2); }
+[data-testid='btn-bag'] { right: calc(var(--safe-r) + var(--clock-w) + var(--top) * 2 + var(--gap) * 3); }
+@media (max-width: 600px) {
+  .hud-top .hud-btn { top: calc(var(--safe-t) + 64px); }
+  [data-testid='btn-menu'] { right: var(--safe-r); }
+  [data-testid='btn-map'] { right: calc(var(--safe-r) + var(--top) + var(--gap)); }
+  [data-testid='btn-bag'] { right: calc(var(--safe-r) + (var(--top) + var(--gap)) * 2); }
+}
+/* กล่องบทพูด: กระดาษเต็มความกว้าง รูปครึ่งตัวใหญ่ยืนซ้อนมุมซ้ายบน หัวใจมุมขวาล่าง */
+.hud-dialogue, .hud-dialogue[data-portrait='1'] {
+  left: var(--safe-l); right: var(--safe-r); bottom: var(--safe-b); width: auto; max-width: none; transform: none; min-height: 112px; padding: 12px 56px 16px 20px;
+  border-radius: 18px; border: 3px solid var(--paper-edge); background: radial-gradient(#e9d6a433 1px, transparent 1.5px) 0 0 / 9px 9px, var(--paper);
+}
+.hud-dialogue[data-portrait='1'] { padding-left: 190px; }
+.hud-dialogue-name b { color: #8a4b1c; font-size: 17px; }
+.hud-dialogue p { font-size: 17px; line-height: 1.6; letter-spacing: 0.02em; min-height: 54px; }
+.hud-dialogue-face { left: 10px; bottom: 0; width: 168px; height: 200px; border-radius: 0 0 0 15px; }
+.hud-dialogue-face img { object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 0 1px #fffaf0) drop-shadow(0 2px 3px #0004); }
+.hud-dialogue-face[data-full='1'] img { object-position: 50% 0; transform: scale(1.5); transform-origin: 50% 0; }
+.hud-dialogue-heart { position: absolute; right: 14px; bottom: 6px; margin: 0; font-size: 26px; line-height: 30px; }
+.hud-dialogue-more { right: 50px; bottom: 8px; color: #8a4b1c; }
+/* หน้าเริ่มเกม */
+.title-screen { background: linear-gradient(#143c4022, transparent 40%, #143c4066); }
+.title-screen .title-sign {
+  align-self: center; margin-top: 4vh; padding: 0.35em 1.1em 0.45em; border-radius: 50%; color: #fff; font-size: clamp(34px, 11vmin, 68px);
+  -webkit-text-stroke: 0.16em #4a2a12; paint-order: stroke fill; text-shadow: none; letter-spacing: 0.02em;
+  background: repeating-linear-gradient(#c98a4c 0 14px, #bd7d40 14px 16px); border: 6px solid #7a4a22; box-shadow: inset 0 0 0 4px #e3b173, 0 6px 0 #5a3416, 0 12px 24px #0005;
+}
+.title-logo { width: min(520px, 80vw, 90vh); height: auto; align-self: center; }
+.title-screen { image-rendering: pixelated; }
+.title-buttons button, .title-tap { font: inherit; }
+.title-buttons button { color: var(--paper-ink); background: var(--paper); border: 3px solid var(--paper-edge); font-weight: 700; font-size: 17px; }
+.title-buttons p { margin: 0; padding: 8px 14px; border-radius: 14px; font-size: 16px; }
+.title-row { display: flex; gap: 8px; }
+.title-row button { flex: 1; min-height: 44px; font-size: 16px; }
+.title-tap { min-height: 56px; margin-bottom: 4vh; padding: 0 32px; border: 0; background: none; color: #fff; font-size: 22px; font-weight: 700; -webkit-text-stroke: 0.2em #4a2a12; paint-order: stroke fill; animation: hud-blink 1.2s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .title-tap { animation: none; } }
+/* ตั้งชื่อ */
+.naming { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; padding: 12px; pointer-events: auto; background: #143c4055; }
+.naming-card { width: min(460px, 100%); display: grid; gap: 8px; padding: 14px 20px; border-radius: 20px; }
+.naming-card h2 { margin: 0; font-size: 20px; color: #8a4b1c; }
+.naming-card input, .naming-card select { font: inherit; font-size: 20px; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 2px solid var(--paper-edge); background: #fffdf5; color: inherit; user-select: text; -webkit-user-select: text; }
+.naming-card input { flex: 1; min-width: 0; width: 100%; }
+.naming-row { display: flex; gap: 10px; align-items: center; }
+.naming-row b { font-size: 20px; }
+.naming-row label { display: flex; align-items: center; gap: 8px; }
+.naming-card button { font: inherit; font-weight: 700; min-height: 48px; padding: 0 18px; border-radius: 14px; border: 2px solid var(--paper-edge); background: #f2e0b4; color: inherit; white-space: nowrap; }
+.naming-card .paper-main { background: var(--color-accent); border-color: #1a5b4a; color: #fff; }
+.naming-card button:disabled { opacity: 0.4; }
+.naming-foot { display: flex; justify-content: space-between; margin-top: 4px; }
+.naming-fact { display: flex; justify-content: space-between; border-bottom: 1px dashed #b98a4a88; }
+/* สมุดข้อมูลฟาร์ม */
+.hud-backdrop[data-look='farm'] { background: conic-gradient(#ffd9dc 25%, #fff3c9 0 50%, #cfeee0 0 75%, #fff3c9 0) 0 0 / 56px 56px; }
+.hud-backdrop[data-look='farm'] .hud-panel { width: min(720px, calc(100% - 24px)); background: var(--paper); border-color: var(--paper-edge); color: var(--paper-ink); }
+.hud-backdrop[data-look='farm'] .hud-panel-head { background: var(--paper); }
+.farm-pager { display: flex; align-items: center; justify-content: space-between; }
+.farm-pager button { font-size: 26px; justify-content: center; }
+.farm-owner { display: flex; align-items: center; gap: 12px; font-size: 18px; }
+.farm-owner img { width: 72px; height: 72px; object-fit: contain; object-position: 50% 0; }
+.farm-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 4px 14px; }
+#hud:has(.title-screen, .naming) .hud-status { display: none; }
+
+/* ==== UI พิกเซล (กล่องอัปเดตสุดท้าย): ไม่มีมุมโค้ง ขอบขั้นบันได 3 px จาก box-shadow 4 ด้าน ==== */
+#hud, #labels { --p: 3px; --ink: #5b3516; }
+#hud *, #labels * { border-radius: 0 !important; }
+#hud img { image-rendering: pixelated; }
+.paper, .hud-status, .hud-panel, .hud-btn, .hud-dialogue, .hud-dialogue[data-portrait='1'], .hud-debug, .title-buttons button, .naming-card button, .hud-pick, .world-label, .hud-toast {
+  border: 0; box-shadow: 0 calc(-1 * var(--p)) 0 var(--edge), 0 var(--p) 0 var(--edge), calc(-1 * var(--p)) 0 0 var(--edge), var(--p) 0 0 var(--edge), inset 0 calc(-1 * var(--p)) 0 #0000001f, inset 0 var(--p) 0 #ffffff99;
+  --edge: var(--ink);
+}
+.paper, .hud-status, .hud-panel, .hud-dialogue, .hud-dialogue[data-portrait='1'], .hud-debug, .title-buttons button, .hud-btn { background: var(--paper); color: var(--paper-ink); }
+.world-label, .hud-toast { --p: 2px; }
+.world-label { background: var(--paper); color: var(--paper-ink); padding: 0 8px; }
+.world-label.emote { box-shadow: none; }
+.hud-btn.pressed, [data-testid='btn-use'] { background: var(--color-accent); color: #fff; }
+.hud-stick, .hud-stick-knob { border-radius: 0 !important; clip-path: polygon(30% 0, 70% 0, 70% 10%, 90% 10%, 90% 30%, 100% 30%, 100% 70%, 90% 70%, 90% 90%, 70% 90%, 70% 100%, 30% 100%, 30% 90%, 10% 90%, 10% 70%, 0 70%, 0 30%, 10% 30%, 10% 10%, 30% 10%); }
+.hud-panel button, .hud-slot, .hud-card, .fact-row, .cal-day { box-shadow: inset 0 -3px 0 #0000001a, inset 0 0 0 2px #b98a4a55; }
+.hud-status { max-width: 42%; max-height: 60px; padding: 5px 12px; line-height: 24px; }
+.hud-status > div { height: 24px; }
+.hud-status progress { appearance: none; height: 12px; border: 2px solid var(--ink); background: #e5cf9b; }
+.hud-status progress::-webkit-progress-bar { background: #e5cf9b; }
+.hud-status progress::-webkit-progress-value { background: linear-gradient(#8fd04a 50%, #5a9e2f 50%); }
+#hud { --clock-w: 216px; }
+.hud-clockface { line-height: 24px; height: 58px; }
+.hud-clockface .hud-clock { font-size: 20px; }
+.hud-clockface [data-testid='weather'] { line-height: 18px; }
+.hud-dialogue-name b { font-size: 18px; }
+.hud-dialogue p { font-size: 18px; }
+.hud-dialogue-face { width: 176px; height: 176px; left: 6px; }
+.hud-dialogue-face img { filter: none; width: 100%; height: 100%; }
+.hud-btn .hud-cap { line-height: 18px; bottom: 0; left: -8px; right: -8px; overflow: visible; letter-spacing: -0.02em; }
+.map-grid.map-image { image-rendering: pixelated; }
+.farm-owner img { width: 96px; height: 96px; }
+.hud-backdrop[data-look='farm'] { background-size: 48px 48px; }
+.title-screen .title-sign {
+  border: 0; padding: 0.3em 0.9em 0.4em; background: repeating-linear-gradient(#c98a4c 0 12px, #a9682f 12px 15px);
+  box-shadow: 0 -6px 0 #5a3416, 0 6px 0 #5a3416, -6px 0 0 #5a3416, 6px 0 0 #5a3416, inset 0 6px 0 #e3b173, inset 0 -6px 0 #8a5427, 0 14px 0 #0003;
+}
+@media (orientation: portrait) { .hud-status { padding: 5px 8px; } .hud-status > div { gap: 5px; } .hud-status progress { width: 24px; } }
+/* ==== LOOK_GATE ข้อ 5: กรอบนาฬิกาและกล่องบทพูดพร้อมรูปหน้าใหญ่ ==== */
+.hud-clockface { padding: 0 10px 0 0; gap: 10px; }
+.hud-clockface [data-testid='weather'] { align-self: stretch; align-content: center; min-width: 52px; background: #f3dfae; box-shadow: 2px 0 0 #b98a4a; }
+.hud-dialogue, .hud-dialogue[data-portrait='1'] { min-height: 124px; padding: 16px 60px 16px 24px; }
+.hud-dialogue[data-portrait='1'] { padding-left: 232px; }
+.hud-dialogue-name { display: inline-block; margin: -4px 0 2px -4px; padding: 0 10px; background: #f3dfae; box-shadow: 0 2px 0 #b98a4a; }
+.hud-dialogue p { font-size: 19px; }
+/* รูปหน้าในกรอบกระดาษของตัวเอง สูงพ้นกล่องขึ้นไป (ภาพ 128 px) */
+.hud-dialogue-face {
+  left: 10px; bottom: 10px; width: 204px; height: 204px; background: linear-gradient(#cfe3c0 62%, #b7cf9f 62%);
+  box-shadow: 0 0 0 3px #fdf3d7, 0 0 0 6px var(--ink), inset 0 0 0 2px #b98a4a;
+}
+.hud-dialogue-face img { object-position: 50% 100%; }
+.hud-dialogue-face[data-full='1'] img { object-position: 50% 0; transform: scale(1.7); transform-origin: 50% 12%; }
+@media (orientation: portrait) { .hud-status [data-testid='zone'] { display: inline; } }
+@media (max-width: 600px) {
+  .hud-dialogue[data-portrait='1'] { padding: 16px 20px 40px; min-height: 170px; }
+  .hud-dialogue-face { bottom: calc(100% + 9px); left: 6px; width: 180px; height: 180px; }
+}
+body:has(.hud-dialogue:not([hidden])) #labels .world-label:not(.emote) { visibility: hidden; }

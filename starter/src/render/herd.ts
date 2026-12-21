@@ -2,10 +2,13 @@
 import * as THREE from 'three'
 import * as assets from '../assets/registry'
 import { PEN, SPECIES } from '../data/animals'
+import { animate, skin } from './actor'
 import { animalNeed, isAdult, isAway, type Animal } from '../sim/animals'
 
 export interface HerdMember {
   id: string
+  /** id ของชิ้นงานในหมวด animals */
+  asset: string
   obj: THREE.Object3D
   height: number
   rest: number
@@ -28,14 +31,15 @@ export function shownAnimals(animals: Animal[]): Animal[] {
   return here.filter((a) => keep.has(a))
 }
 
-export function penSlot(i: number): [x: number, z: number] {
+type PenLayout = { origin: readonly [number, number]; gap: readonly [number, number] }
+export function penSlot(i: number, pen: PenLayout = PEN): [x: number, z: number] {
   const col = i % PEN.cols
   const row = Math.floor(i / PEN.cols)
-  return [PEN.origin[0] + (col + (row % 2) * 0.5) * PEN.gap[0], PEN.origin[1] + row * PEN.gap[1]]
+  return [pen.origin[0] + (col + (row % 2) * 0.5) * pen.gap[0], pen.origin[1] + row * pen.gap[1]]
 }
 
-export function createHerd(parent: () => THREE.Object3D): Herd {
-  const members: (HerdMember & { asset: string })[] = []
+export function createHerd(parent: () => THREE.Object3D, pen: () => PenLayout | undefined = () => undefined): Herd {
+  const members: HerdMember[] = []
   const remove = (m: HerdMember) => {
     m.obj.removeFromParent()
     assets.dispose(m.obj)
@@ -55,12 +59,13 @@ export function createHerd(parent: () => THREE.Object3D): Herd {
         let m = members.find((x) => x.id === a.id)
         if (!m) {
           const obj = assets.make('animals', assetOf(a))
+          skin(obj, assetOf(a))
           parent().add(obj)
           m = { id: a.id, asset: assetOf(a), obj, height: assets.sizeOf(obj).height, rest: ((Number(a.id.slice(1)) * 2.4) % 6.28) - 3.14 }
           obj.rotation.y = m.rest
           members.push(m)
         }
-        const [x, z] = penSlot(i)
+        const [x, z] = penSlot(i, pen())
         m.obj.position.set(x, 0, z)
       })
     },
@@ -72,7 +77,7 @@ export function createHerd(parent: () => THREE.Object3D): Herd {
         const d = want - o.rotation.y
         o.rotation.y += Math.atan2(Math.sin(d), Math.cos(d)) * 0.06
         o.position.y = 0
-        assets.animate(o, 'idle', time + i * 1.3)
+        animate(o, 'idle', time + i * 1.3)
       })
     },
     clear() {

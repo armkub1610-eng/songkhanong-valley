@@ -131,8 +131,8 @@ describe('เครื่องมือกับช่องดิน', () => {
     p = sown.plot
     expect(p).toMatchObject({ crop: 'radish', stage: 0, growth: 0, wet: false })
     expect(sowPlot(p, 'chili', 'spring').ok).toBe(false) // มีพืชอยู่แล้ว
-    p = useToolOnPlot(p, 'can', 12).plot
-    expect(p).toMatchObject({ wet: true, wetSalt: 12 })
+    p = useToolOnPlot(p, 'can').plot
+    expect(p).toMatchObject({ wet: true })
     expect(plotNeed(p)).toBeNull() // รดแล้วยังไม่สุก = รอโต
     expect(useToolOnPlot(p, 'sickle').ok).toBe(false)
     const r = useToolOnPlot({ ...p, stage: 3, growth: 4 }, 'sickle')
@@ -164,7 +164,7 @@ describe('ข้อมูลชาวบ้านที่ย้ายจาก�
   })
   it('คนในสวนกลางมีบทเดิม', () => {
     expect(villagerByName('ลุงเข่ง')).toMatchObject({ role: 'คนเฝ้าน้ำ', line: 'กุญแจดอกนี้เคยหนักกว่าทั้งพวงเสียอีก' })
-    expect(villagerByName('มะปราง')?.line).toContain('เกลือ')
+    expect(villagerByName('มะปราง')?.line).toBe('รอยแตกที่ขอบดินคือดินขาดน้ำ ลองรดน้ำดูสิ')
     expect(villagerByName('นที')?.role).toBe('ครูพายเรือ')
   })
 })

@@ -6,12 +6,14 @@ import { BAG_SIZES, START_KIT } from '../data/items'
 import { createRanch, readRanch } from './animals'
 import { createVitals } from './energy'
 import { createHome, readHome } from './home'
+import { createGather, readGather } from './tools'
 import { addToBag, createInventory, type Inventory } from './inventory'
 import type { PlotState } from './plot'
 import { hashSeed } from './rng'
-import { createGate } from './salinity'
 import { createShipping, putInBox } from './shipping'
-import type { GameState } from './state'
+import { createGate, type GameState } from './state'
+
+import { readProfile } from './profile'
 
 export const SAVE_VERSION = 3
 
@@ -49,11 +51,14 @@ export function validateSave(raw: unknown): SaveV3 {
   for (const k of ['energy', 'energyMax', 'fatigue']) num(s.vitals[k], k)
   upgradeEarlyV3(s)
   // ฟิลด์ที่เพิ่มในเฟส 4: เซฟก่อนหน้าได้ค่าเริ่มต้น
-  if (!isObj(s.gate)) s.gate = createGate()
+  s.gate = createGate(isObj(s.gate) ? Number(s.gate.repaired) : 0) // open/flushed ของระบบน้ำเค็มเดิมทิ้งไป (ตัดออก 21 ธ.ค. 2026)
   if (!Array.isArray(s.chest)) s.chest = [...START_KIT.chest]
   if (typeof s.hay !== 'number') s.hay = 0
   s.ranch = readRanch(s.ranch) // เพิ่มในเฟส 6: เซฟก่อนหน้าได้คอกว่าง
   s.home = readHome(s.home) // เพิ่มในเฟส 7
+  s.gather = readGather(s.gather) // เพิ่มในเฟส 8
+  s.profile = readProfile(s.profile)
+  if (s.profile === undefined) delete s.profile
   if (!isObj(s.hearts)) throw new SaveError('เซฟเสียหาย: หัวใจ')
   // บทสนทนาล่าสุด (เพิ่มในเฟส 5): เซฟรุ่นก่อนไม่มี → เริ่มว่าง; รายการที่รูปร่างผิดถูกทิ้ง
   const talk: Record<string, { day: number; line: string }> = {}
@@ -96,6 +101,8 @@ export function validateSave(raw: unknown): SaveV3 {
       throw new SaveError('เซฟเสียหาย: แปลงผิดโครง')
     if (p.crop !== null && typeof p.crop !== 'string') throw new SaveError('เซฟเสียหาย: พืชในแปลง')
     num(p.stage, 'ระยะโต')
+    delete p.wetSalt // ค่าความเค็มในเซฟเก่า ไม่ใช้แล้ว
+    delete p.saltDays
   }
   if (!isObj(s.player) || typeof s.player.zone !== 'string') throw new SaveError('เซฟเสียหาย: ตำแหน่งผู้เล่น')
   num(s.player.x, 'x')
@@ -179,12 +186,13 @@ export function migrateV2(raw: unknown, savedAt = new Date().toISOString()): Sav
     money: Math.max(0, Math.floor(num(old.cash ?? 0, 'cash'))) + MONEY.migrationBonus,
     inventory,
     shipping: putInBox(createShipping(), overflow),
-    // ประตูน้ำ: เซฟเดิม open = เปิดประตูแล้ว, quest ≥ 2 = ไล่น้ำเค็มแล้ว, extra = จำนวนประตูที่ซ่อม
-    gate: { open: !!old.open, flushed: !!old.open || Number(old.quest) >= 2, repaired: Math.max(0, Math.floor(Number(old.extra) || 0)) },
+    // ประตูน้ำ: extra ของเซฟเดิม = จำนวนประตูที่ซ่อม
+    gate: createGate(Number(old.extra)),
     chest: [...START_KIT.chest],
     hay: 0,
     ranch: createRanch(),
     home: createHome(),
+    gather: createGather(),
     plots,
     player: { zone: 'z01-farm', x: num(old.x ?? 0, 'x'), z: num(old.z ?? 6, 'z') },
     hearts,

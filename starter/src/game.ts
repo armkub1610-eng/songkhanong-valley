@@ -5,6 +5,7 @@ import { createFollowCamera } from './camera/followCamera'
 import { CALENDAR, SEASONS } from './data/calendar'
 import { RANCH_ENERGY, RANCH_GEAR, SPECIES, SUPPLIES, type House } from './data/animals'
 import { BUILDS, BUILD_DAYS, BURNT, COOKWARE, DELIVERY_DAYS, GREENHOUSE_PLOTS, RECIPE, RECIPES } from './data/home'
+import { CHARGE_SECONDS, FISH, FISH_SIZE, FISH_SPOTS, MACHINE_COST, MACHINES, MINE, MINE_NAME, ORES, PATTERN, SOAK, UPGRADE_DAYS, WATER_NAME, type LevelTool, type Machine, type MineId } from './data/gather'
 import { CONTROLS, SWITCH_SHOW, TOOL_USE, TRAVEL } from './data/controls'
 import { ENERGY, MONEY } from './data/energy'
 import { CROP } from './data/crops'
@@ -27,6 +28,9 @@ import { createPhysics } from './physics/physics'
 import { createCrowd } from './render/crowd'
 import { createHerd } from './render/herd'
 import { createFieldRender, type FieldRender } from './render/fieldView'
+import { createFarm2d, type Actor, type Farm2d } from './farm2d/view'
+import type { Burst } from './farm2d/view/life'
+import { LOOK2D } from './data/look2d'
 import { createPlotView, type PlotView } from './render/plotView'
 import { createSky } from './render/sky'
 import { createAtmosphere } from './render/atmosphere'
@@ -36,6 +40,7 @@ import { SOUND } from './data/sound'
 import { TEXT_SPEED_NAME, type TextSpeed } from './data/voices'
 import { createSound } from './ui/sound'
 import { backButton, createTitle, renderCalendar, renderFacts, renderItemGrid, renderMenu, renderPeople, renderPerson, type PersonInfo } from './ui/screens'
+import { renderCards, renderReel, type Card } from './ui/gather'
 import { renderPicks, renderRecipes, togglePick, type Pick } from './ui/kitchen'
 import { actionRow, ageText, animalStatus, heartText, renderAnimals } from './ui/ranch'
 import { createThumbs } from './render/thumbs'
@@ -46,7 +51,7 @@ import { tide } from './sim/daylight'
 import { addEffort, addFatigue, collapse, condition, createVitals, sleep, spendForTool, type Wake } from './sim/energy'
 import { FACE_BY_HEART, festivalLine, fill, giftLine, romanceLines } from './sim/content'
 import { pickFrom, pickLine } from './sim/dialogue'
-import { cellAt, cellCenter, cellId, cellOf, cellsAround, createField, migratePlotsToField, packField } from './sim/field'
+import { cellAt, cellCenter, cellId, cellOf, cellsAround, createField, migratePlotsToField, moatRects, packField } from './sim/field'
 import { giveGift, heartColor, isBirthday, talkBonus } from './sim/friendship'
 import { needHint, plotNeed, sowPlot, useToolOnPlot } from './sim/farm'
 import {
@@ -68,17 +73,20 @@ import {
   type Stack,
 } from './sim/inventory'
 import { BUILD_ERROR_TEXT, canCook, cook, createHome, hasGreenhouse, hasKitchen, houseLevel, missingTools, nextBuild, pantry, readCookbook, startBuild, store, unstore } from './sim/home'
+import { fishItem, logFish, rollCatch, type Catch } from './sim/fishing'
+import { forageLeft, takeForage } from './sim/forage'
+import { descend, mineLayout, mineSeed, rockDrop, rockHits, startFloors, type Rock } from './sim/mine'
+import { areaCells, buyMachine, canCapacity, cardinal, countItem, createGather, levelName, levelOf, MACHINE_ERROR_TEXT, patternOf, practice, process, refill, startUpgrade, UPGRADE_ERROR_TEXT, upgradeCost } from './sim/tools'
 import { speedForStrength } from './sim/movement'
 import { nextMorning, type MorningReport } from './sim/overnight'
 import { createPlot, isGreenhousePlot, type PlotState } from './sim/plot'
-import { hashSeed } from './sim/rng'
-import { createGate, salinity, toggleGate } from './sim/salinity'
+import { createRng, hashSeed } from './sim/rng'
 import { canEnter, villagersInside, villagersOutside, whereIs } from './sim/schedule'
 import { boxValue, canShip, createShipping, pickupIfDue, putInBox } from './sim/shipping'
 import { BUY_ERROR_TEXT, buy, buyForHome, buyForRanch, eat, isOpen, shopOffers, shopSign } from './sim/shop'
 import { mapZones } from './sim/townMap'
 import type { SaveV3 } from './sim/save'
-import type { GameState } from './sim/state'
+import { createGate, GATES, type GameState } from './sim/state'
 import { isWet, toolCostMultiplier, weatherOn } from './sim/weather'
 import { exportSave, importSave, listSlots, readSlot, writeSlot, type SlotId } from './storage/saveStore'
 import { createHud, type WheelOption } from './ui/hud'
@@ -87,10 +95,27 @@ import { createLabels, type WorldLabel } from './ui/labels'
 import { renderMap } from './ui/map'
 import { createDialogue, createPanel, createStickRing } from './ui/overlays'
 import { loadSettings, saveSettings } from './ui/settings'
-import { INTERIOR_PREFIX } from './world/town'
+import { INTERIOR_PREFIX, mineZoneId } from './world/town'
 import { arrivalPoint, exitAt, standPoints, zoneKeyOf } from './world/travel'
 import type { ZoneData, ZoneExit, ZoneMarker } from './world/types'
-import { getZone, zoneSource } from './world/zones'
+import { getZone, zoneSource, useFlatFarm } from './world/zones'
+import { BUMP, DOOR_KIND, REFILL_SECONDS, TRANSITION, ZONE_BANNER, type DoorKind } from './data/transition'
+import { createSequence, type Step } from './engine/sequence'
+import { LIGHT } from './data/light'
+import { LOOK_V3 } from './data/look'
+import { SEASON_NAME, WEEKDAY_FULL } from './data/calendar'
+import { VILLAGERS } from './data/town'
+import { maxPoints } from './sim/friendship'
+import { FRIENDSHIP } from './data/gifts'
+import { cleanName, DOG_NAME_DEFAULT, farmTitle, type Profile } from './sim/profile'
+import { completion } from './sim/summary'
+import { createNaming } from './ui/naming'
+import './ui/fonts'
+import { animate, isSprite, skin, updateActors } from './render/actor'
+import { PIXEL_MAP, pixelate, pixelateImages, pixelFace } from './ui/pixelArt'
+import { zoneBounds } from './world/geometry'
+import { createDoorway, type Doorway } from './render/doorway'
+import { createCurtain, type Shade } from './ui/curtain'
 
 export interface GameOptions {
   zone?: string
@@ -116,6 +141,8 @@ type Target =
   /** สัตว์ในคอก (id ใน state.ranch) หรือ 'dog' = ข้าวตัง */
   | { kind: 'animal'; id: string; x: number; z: number }
   | { kind: 'spot'; id: string; x: number; z: number }
+  /** หินในเหมือง */
+  | { kind: 'rock'; id: string; x: number; z: number }
 
 interface GroundItem {
   id: string
@@ -123,11 +150,15 @@ interface GroundItem {
   obj: THREE.Object3D
   x: number
   z: number
+  /** ของป่าที่ขึ้นเอง ("โซน:จุด") */
+  forage?: string
 }
+/** ข้อความเมื่อเครื่องมือโดนหลายช่อง */
+const TOOL_DONE: Record<ToolId, string> = { hoe: 'พรวนดิน', can: 'รดน้ำ', sickle: 'เก็บเกี่ยว', axe: 'ฟัน', hammer: 'ทุบ', rod: 'ตก' }
 
 const FARM_ZONE = ZONES.A.id
 const NPC_LABEL_RANGE = 4
-const RANGE = { plot: PLAYER.interactRange, npc: 1.85, item: 1.2, animal: 1.4, spot: 1.6 } as const
+const RANGE = { plot: PLAYER.interactRange, npc: 1.85, item: 1.2, animal: 1.4, spot: 1.6, rock: 1.5 } as const
 const TOOL_CLIP: Record<ToolId | 'sow', string> = { hoe: 'hoe', sow: 'sow', can: 'can', sickle: 'sickle', axe: 'axe', hammer: 'hammer', rod: 'rod' }
 /** แปลงเดี่ยวนอกไร่ตาราง (ฉากทดลอง): หว่านรอบช่องเป้าที่ห่างไม่เกินนี้ */
 const SOW_REACH = 1.6
@@ -138,8 +169,19 @@ export async function createGame(opts: GameOptions = {}) {
   const canvas = document.querySelector<HTMLCanvasElement>('#scene')!
   const hudRoot = document.querySelector<HTMLElement>('#hud')!
   const engine = createEngine(canvas)
+  pixelateImages(hudRoot)
   const { scene, camera, renderer } = engine
   const physics = await createPhysics() // รอ Rapier ก่อนเริ่มลูป
+  // ตัววาด 2D ของฟาร์ม: โซนที่มี flat ใช้ตัวนี้แทนฉาก 3D (เปิดไม่ได้ = กลับไปฉากเดิม)
+  let flat: Farm2d | null = null
+  if (getZone(FARM_ZONE).flat)
+    try {
+      flat = await createFarm2d(canvas.parentElement!, document.querySelector('#labels'))
+      flat.resize(engine.width, engine.height)
+    } catch (e) {
+      console.warn('ตัววาด 2D เปิดไม่ได้ ใช้ฉากเดิม', e)
+      useFlatFarm(false)
+    }
   let zone = getZone(opts.zone ?? FARM_ZONE)
 
   const sky = createSky(scene)
@@ -165,7 +207,7 @@ export async function createGame(opts: GameOptions = {}) {
     inventory: createInventory(),
     /** กล่องส่งของ (sim/shipping) */
     shipping: createShipping(),
-    /** ประตูน้ำของสวน (sim/salinity) */
+    /** ประตูน้ำ 5 บานที่ซ่อมแล้ว (เนื้อเรื่อง) */
     gate: createGate(),
     /** หีบเครื่องมือที่บ้าน */
     chest: [...START_KIT.chest] as string[],
@@ -173,6 +215,7 @@ export async function createGame(opts: GameOptions = {}) {
     hay: 0,
     ranch: createRanch(),
     home: createHome(),
+    gather: createGather(),
     ground: [] as GroundItem[],
     /** ของที่วางทิ้งไว้ในโซนอื่น (กลับไปโซนนั้นแล้วยังอยู่จนถึงเช้า) */
     groundElsewhere: [] as { zone: string; stack: Stack; x: number; z: number }[],
@@ -183,6 +226,7 @@ export async function createGame(opts: GameOptions = {}) {
     /** ของที่เคยให้ → ระดับความชอบ */
     giftLog: {} as NonNullable<GameState['giftLog']>,
     /** จุดที่จะกลับไปยืนเมื่อออกจากอาคาร */
+    profile: null as Profile | null,
     returnTo: null as { zone: string; x: number; z: number; facing?: number } | null,
     target: null as Target | null,
     running: false,
@@ -192,11 +236,16 @@ export async function createGame(opts: GameOptions = {}) {
   let lastReport: MorningReport | null = null
   const hour = () => hourOf(state.clock)
   const weatherToday = (): Weather => state.forcedWeather ?? weatherOn(state.weatherSeed, state.clock.dayIndex)
-  /** ความเค็มของน้ำในร่องสวนตอนนี้ (‰) */
-  const saltNow = () => salinity(state.gate, state.clock.dayIndex, state.clock.minute, weatherToday())
   let settings = loadSettings()
   const sound = createSound(() => settings)
   let walked = 0
+  /** ชั้นเหมืองที่อยู่ตอนนี้: หินที่เหลือ จำนวนครั้งที่ทุบแต่ละก้อน และครั้งที่ขุดปากหลุม */
+  let mineRun: { rocks: Rock[]; hits: Record<string, number>; digs: number } | null = null
+  let mineVisit = 0
+  /** เปลี่ยนชั้นหลังท่าขุดจบ (เปลี่ยนฉากกลางท่าไม่ได้) */
+  let descendTo: { mine: MineId; level: number } | null = null
+  /** กำลังกดค้างชาร์จเครื่องมือ */
+  let charge: { target: Target; tool: string; start: number; level: number } | null = null
   let groundSeq = 0
   /** ตัวนับการกระทำ (ใช้ตรวจว่าไม่มีการกดพลาดระหว่างเดินกับกดปุ่ม) */
   const counts = { use: 0, tapScene: 0, orbit: 0, zoom: 0 }
@@ -209,6 +258,7 @@ export async function createGame(opts: GameOptions = {}) {
   for (const p of zone.plots.filter((x) => !isGreenhousePlot(x.id))) state.plots.set(p.id, { ...createPlot(p.id, p.crop ?? null, p.stage ?? 0, p.tilled, p.wet), debris: p.debris ?? null })
   /** ภาพของช่องหนึ่งช่องตรงกับสถานะล่าสุด */
   const drawPlot = (p: PlotState) => {
+    flat?.plot(p)
     if (cellOf(p.id)) field?.sync(p)
     else plotViews.get(p.id)?.sync(p)
   }
@@ -224,7 +274,7 @@ export async function createGame(opts: GameOptions = {}) {
     field?.dispose()
     field = null
     if (zone.field) {
-      field = createFieldRender(view.root)
+      field = zone.flat ? { sync: (p) => flat!.plot(p), update() {}, stats: () => ({ ...flat!.stats() }) as unknown as ReturnType<FieldRender['stats']>, dispose() {} } : createFieldRender(view.root)
       for (const p of state.plots.values()) field.sync(p)
     }
     plotViews.clear()
@@ -269,7 +319,7 @@ export async function createGame(opts: GameOptions = {}) {
   }
 
   // สัตว์ของผู้เล่น: อยู่ในคอกริมสวน (โซนที่มีไร่)
-  const herd = createHerd(() => view.root)
+  const herd = createHerd(() => view.root, () => zone.pen)
   const syncHerd = () => {
     for (const m of herd.members) labels.remove(`animal:${m.id}`)
     herd.sync(zone.field ? state.ranch.animals : [])
@@ -306,7 +356,12 @@ export async function createGame(opts: GameOptions = {}) {
   scene.add(ring, arrow)
 
   // ---- ผู้เล่น (มือเปล่าเป็นท่าปกติ เครื่องมือโผล่เฉพาะตอนใช้) ----
-  const player = assets.make('characters', 'playera')
+  /** ผู้เล่นชาย (ART_DIRECTION_V2 5.1) */
+  const PLAYER_MODEL = 'playerb'
+  const actorTint = new THREE.Color()
+  const WHITE = new THREE.Color(0xffffff)
+  const player = assets.make('characters', PLAYER_MODEL)
+  skin(player, PLAYER_MODEL)
   scene.add(player)
   const playerHeight = assets.sizeOf(player).height
   physics.teleportPlayer(zone.spawn.at[0], zone.spawn.at[1])
@@ -320,16 +375,51 @@ export async function createGame(opts: GameOptions = {}) {
   const toolObjs = new Map<string, THREE.Object3D>()
   const hand = { scale: 0, lastUse: -1e9 }
   /** ท่าใช้เครื่องมือที่กำลังเล่น: rem นับถอยหลังจาก TOOL_USE.duration, apply ถูกเรียกครั้งเดียวที่ applyAt */
-  let useAnim: { tool: ToolId | 'sow'; rem: number; start: number; apply: (() => void) | null } | null = null
+  let useAnim: { tool: ToolId | 'sow'; rem: number; start: number; apply: (() => void) | null; clip?: string } | null = null
   let auto: { x: number; z: number; stop: number; then: () => void; t: number } | null = null
   let simTime = 0
 
-  const follow = createFollowCamera(camera)
+  /** ท่าใหม่ของฝั่งกราฟิก: ใช้เมื่อโมเดลประกาศชื่อท่าไว้ใน userData.clips ไม่งั้นใช้ท่าสำรอง */
+  const clipOf = (want: string | undefined, fallback: string) => (want && (player.userData.clips as string[] | undefined)?.includes(want) ? want : fallback)
+  const follow = createFollowCamera(camera, () => engine.grid.h)
+  /** โซนหน้าตาใหม่ใช้กล้องล็อกมุมเฉียง โซนอื่นกล้องเดิม */
+  const applyLook = () => {
+    flat?.setActive(!!zone.flat)
+    if (zone.flat) {
+      engine.setPixel(false)
+      sky.showDome(true)
+      air.setVeilScale(1)
+      follow.setLock(null)
+      follow.yaw = 0 // กล้อง 2D ไม่หมุน: ขึ้นบนจอ = ทิศเหนือเสมอ
+      return
+    }
+    camera.updateProjectionMatrix()
+    engine.setPixel(!!zone.look)
+    sky.showDome(!zone.look)
+    air.setVeilScale(zone.look ? 12 : 1)
+    if (!zone.look) return follow.setLock(null)
+    const b = zoneBounds(zone)
+    const e = LOOK_V3.camera.edge
+    const R = LOOK_V3.camera.room
+    const box = (r: number) => ({ x0: R.shift - r, x1: R.shift + r, z0: R.shift - r, z1: R.shift + r })
+    const out = { x0: b.x0 + e, x1: b.x1 - e, z0: b.z0 + e, z1: b.z1 - e }
+    follow.setLock({
+      levels: zone.indoor ? LOOK_V3.camera.indoor : LOOK_V3.camera.outdoor,
+      // ในห้อง: มองกลางห้องเสมอ จะได้เห็นทั้งห้อง
+      bounds: zone.indoor ? [box(R.near), box(0)] : [out, out],
+      start: zone.indoor ? 1 : undefined,
+      lead: zone.indoor ? 0 : LOOK_V3.camera.lead,
+    })
+  }
+  applyLook()
   const raycaster = new THREE.Raycaster()
   const ndc = new THREE.Vector2()
   const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
 
   function teleport(x: number, z: number) {
+    // เซฟจากผังเดิมอาจอยู่ในบ้านหรือน้ำของผังใหม่: ย้ายไปจุดเริ่มของโซน
+    if (zone.flat && [...zone.water, ...(zone.blocks ?? [])].some((r) => Math.abs(x - r.at[0]) < r.size[0] / 2 + 0.2 && Math.abs(z - r.at[1]) < r.size[1] / 2 + 0.2)) [x, z] = zone.spawn.at
+    flat?.snap()
     physics.teleportPlayer(x, z)
     curr.set(x, 0, z)
     prev.copy(curr)
@@ -341,17 +431,37 @@ export async function createGame(opts: GameOptions = {}) {
   const inv = () => state.inventory
   /** ของที่ชูเหนือหัว: เฉพาะผลผลิตในมือ (เมล็ดและตะกร้าไม่ชู) */
   let lifted: { id: string; obj: THREE.Object3D } | null = null
+  /** ท่าสั้นที่ไม่ใช่เครื่องมือ (ยกของ ยื่นของขวัญ ลูบสัตว์) — ภาพอย่างเดียว ไม่ล็อกการเดิน */
+  let gesture: { clip: string; start: number; until: number } | null = null
+  const act = (clip: string, seconds: number) => {
+    gesture = { clip, start: simTime, until: simTime + seconds }
+  }
+  const fx = (kind: Burst, x: number, y: number, z: number) => (zone.flat ? flat!.burst(kind, x, z) : air.burst(kind, x, y, z))
+  /** ความเร็วของโซน 2D (เฟส 7): เดิน 2.2 วิ่ง 4.6 ม./วิ — โซนอื่นเท่าเดิม */
+  const pace = (v: number) => {
+    const P = LOOK2D.pace
+    return !zone.flat ? v : v <= PLAYER.walkSpeed ? (v * P.walk) / PLAYER.walkSpeed : P.walk + ((v - PLAYER.walkSpeed) * (P.run - P.walk)) / (PLAYER.runSpeed - PLAYER.walkSpeed)
+  }
+  let turning = 0
+  let moving = false
   let itemWheel: number[] = []
   let toolWheel: number[] = []
   // ---- สลับแล้วต้องรู้ทันทีว่าถืออะไร (HARVEST_PLAN 3.0): ชูชิ้นใหม่เหนือหัว + ป้ายชื่อ และภาพจริงบนปุ่ม ----
   const ownThumbs = createThumbs()
   // ภาพไอคอนของชิ้น: ใช้ของ registry (ฝั่งกราฟิก) ก่อน; ชิ้นที่ยังเป็นกล่องชั่วคราวใช้ภาพเรนเดอร์ของเราแทน
-  const thumbs = { get: (category: string, id: string) => assets.icon(category, id) || (category === 'seeds' && assets.icon('harvest', id)) || ownThumbs.get(category, id) }
+  const thumbs = { get: (category: string, id: string, options?: { level: number }) => (options && options.level > 1 ? ownThumbs.get(category, id, options) : '') || assets.icon(category, id) || (category === 'seeds' && assets.icon('harvest', id)) || ownThumbs.get(category, id) }
   /** หมวดและ id ใน registry ของของชิ้นหนึ่ง */
   const assetOf = (itemId: string): [string, string] =>
-    ITEMS[itemId]?.kind === 'crop' ? ['harvest', itemId] : ITEMS[itemId]?.kind === 'food' ? ['food', itemId.slice(5)] : ITEMS[itemId]?.kind === 'pantry' || ITEMS[itemId]?.kind === 'material' ? ['supplies', itemId] : ITEMS[itemId]?.kind === 'forage' ? ['forage', itemId] : ITEMS[itemId]?.kind === 'product' ? ['products', baseItem(itemId)] : itemId === BASKET.id ? ['gear', itemId] : ITEMS[itemId]?.kind === 'seed' ? ['seeds', itemId.replace('seed:', '')] : ['props', itemId]
+    ITEMS[itemId]?.kind === 'crop' ? ['harvest', itemId] : ITEMS[itemId]?.kind === 'food' ? ['food', itemId.slice(5)] : ITEMS[itemId]?.kind === 'pantry' || ITEMS[itemId]?.kind === 'material' ? ['supplies', itemId] : ITEMS[itemId]?.kind === 'forage' ? ['forage', itemId] : ITEMS[itemId]?.kind === 'ore' ? ['ore', itemId] : ITEMS[itemId]?.kind === 'fish' ? ['fish', itemId.slice(5).replace(/-[ml]$/, '')] : ITEMS[itemId]?.kind === 'product' ? ['products', baseItem(itemId)] : itemId === BASKET.id ? ['gear', itemId] : ITEMS[itemId]?.kind === 'seed' ? ['seeds', itemId.replace('seed:', '')] : ['props', itemId]
   /** เบ็ดอยู่หมวด gear ใน registry เครื่องมืออื่นอยู่หมวด tools */
   const toolAsset = (id: string): [string, string] => (id === 'rod' ? ['gear', 'rod'] : ['tools', id])
+  const toolLook = (id: string) => ({ level: levelOf(state.gather, id) })
+  const toolThumb = (id: string) => thumbs.get(...toolAsset(id), toolLook(id))
+  const showToolThumb = () => {
+    const tool = inv().handTool
+    hud.setThumb('tool', tool ? toolThumb(tool) : null, tool ? `${TOOLS.find((x) => x.id === tool)?.short ?? ''}${tool === 'can' ? ` ${state.gather.water}` : ''}` : 'ไม่มี')
+    hud.setWater(tool === 'can' ? state.gather.water / canCapacity(state.gather) : null)
+  }
   const pic = (src: string) => el('img', { src, alt: '', className: 'hud-pic' })
   const shortName = (itemId: string) => (ITEMS[itemId]?.kind === 'seed' ? 'เมล็ด' : itemName(itemId))
   let show: { kind: 'tool' | 'item'; id: string; label: string; obj: THREE.Object3D | null; t: number; at: THREE.Vector3 } | null = null
@@ -375,7 +485,7 @@ export async function createGame(opts: GameOptions = {}) {
     // ผลผลิตในมือชูเหนือหัวอยู่แล้ว (lifted) จึงโชว์เฉพาะป้ายชื่อ; มือเปล่าก็เช่นกัน
     if (id && !(kind === 'item' && ITEMS[id]?.kind === 'crop')) {
       // จัดให้ทุกชิ้นสูงเท่ากันและตั้งอยู่เหนือหัวพอดี (ชิ้นเล็กอย่างเคียวก็เห็นชัด)
-      const model = kind === 'tool' ? assets.make(...toolAsset(id)) : assets.make(...assetOf(id))
+      const model = kind === 'tool' ? assets.make(...toolAsset(id), toolLook(id)) : assets.make(...assetOf(id))
       const box = new THREE.Box3().setFromObject(model)
       const size = box.getSize(new THREE.Vector3())
       const c = box.getCenter(new THREE.Vector3())
@@ -422,6 +532,7 @@ export async function createGame(opts: GameOptions = {}) {
         obj.position.set(0, playerHeight + 0.2, 0)
         player.add(obj)
         lifted = { id: want, obj }
+        act('lift', 0.34)
       }
     }
     if (!h) hud.setItem('มือเปล่า', 'hand', '#9aa39c', 0)
@@ -438,7 +549,7 @@ export async function createGame(opts: GameOptions = {}) {
     const tool = inv().handTool as ToolId | null
     for (const [id, obj] of toolObjs) if (id !== tool) obj.visible = false
     hud.setTool(tool)
-    hud.setThumb('tool', tool ? thumbs.get(...toolAsset(tool)) : null, tool ? (TOOLS.find((x) => x.id === tool)?.short ?? '') : 'ไม่มี')
+    showToolThumb()
     toolWheel = inv().tools.map((t, i) => (t ? i : -1)).filter((i) => i >= 0)
     hud.setToolOptions(
       toolWheel.map<WheelOption>((i) => {
@@ -477,7 +588,7 @@ export async function createGame(opts: GameOptions = {}) {
     hud.toast(`วาง${itemName(h.id)}ลงพื้น`)
   }
   const dropOnGround = (stack: Stack, x: number, z: number) => {
-    const obj = ['product', 'food', 'pantry', 'forage', 'material'].includes(ITEMS[stack.id]?.kind ?? '') ? assets.make(...assetOf(stack.id)) : ITEMS[stack.id]?.kind === 'crop' ? assets.make('harvest', stack.id) : assets.make(stack.id === BASKET.id ? 'gear' : 'seeds', stack.id.replace('seed:', ''))
+    const obj = ['product', 'food', 'pantry', 'forage', 'material', 'ore', 'fish'].includes(ITEMS[stack.id]?.kind ?? '') ? assets.make(...assetOf(stack.id)) : ITEMS[stack.id]?.kind === 'crop' ? assets.make('harvest', stack.id) : assets.make(stack.id === BASKET.id ? 'gear' : 'seeds', stack.id.replace('seed:', ''))
     obj.position.set(x, 0.05, z)
     view.root.add(obj)
     state.ground.push({ id: `g${++groundSeq}`, stack, obj, x, z })
@@ -504,7 +615,7 @@ export async function createGame(opts: GameOptions = {}) {
     const id = inv().handTool!
     let obj = toolObjs.get(id)
     if (!obj) {
-      obj = assets.make(...toolAsset(id))
+      obj = assets.make(...toolAsset(id), toolLook(id))
       assets.hold(player, obj)
       obj.userData.baseScale = obj.scale.x
       toolObjs.set(id, obj)
@@ -531,6 +642,7 @@ export async function createGame(opts: GameOptions = {}) {
     const dog = view.objects.get('dog')
     if (dog) consider({ kind: 'animal', id: 'dog', x: dog.position.x, z: dog.position.z }, RANGE.animal)
     for (const m of spots) consider({ kind: 'spot', id: m.key, x: m.at[0], z: m.at[1] }, RANGE.spot)
+    if (mineRun) for (const r of mineRun.rocks) consider({ kind: 'rock', id: r.id, x: r.x, z: r.z }, RANGE.rock)
     if (best) return best
     for (const pv of plotViews.values()) consider({ kind: 'plot', id: pv.id, x: pv.position.x, z: pv.position.z }, RANGE.plot)
     if (best || !field) return best
@@ -545,31 +657,45 @@ export async function createGame(opts: GameOptions = {}) {
   const useIconFor = (t: Target | null): IconName => {
     if (!t) return 'hand'
     if (t.kind === 'npc') return 'talk'
+    if (t.kind === 'rock') return 'hammer'
+    if (t.kind === 'spot' && t.id === 'mine-down') return 'hoe'
     if (t.kind === 'item' || t.kind === 'spot' || t.kind === 'animal') return 'hand'
     // แปลง: แสดงเครื่องมือที่แปลงต้องการ (ถ้าไม่ตรงกับที่ถือ ผู้เล่นจะเห็นว่าต้องสลับเป็นอะไร)
     const need = plotNeed(state.plots.get(t.id)!)
     return need === 'sow' ? 'seed' : (need ?? (inv().handTool as ToolId | null) ?? 'hand')
   }
   const refreshTarget = () => {
-    const t = modal() ? null : findTarget()
+    const t = modal() || seq.busy() ? null : (charge?.target ?? findTarget())
     state.target = t
     ring.visible = arrow.visible = !!t
     if (t) {
       const s = t.kind === 'plot' ? (field ? 0.72 : 1) : t.kind === 'spot' ? 1 : t.kind === 'npc' || t.kind === 'animal' ? 0.75 : 0.5
       ring.scale.setScalar(s)
       ring.position.set(t.x, 0.15, t.z)
+      if (charge) {
+        // ชาร์จอยู่: วงครอบพื้นที่ที่จะโดน
+        const [across, forward] = patternOf(charge.tool, charge.level)
+        const [dx, dz] = cardinal(heading)
+        ring.scale.setScalar(Math.max(across, forward) * 0.62 + 0.1)
+        ring.position.set(t.x + (dx * (forward - 1)) / 2, 0.15, t.z + (dz * (forward - 1)) / 2)
+      }
       arrow.position.set(t.x, t.kind === 'npc' ? playerHeight + 0.45 : t.kind === 'plot' || t.kind === 'animal' ? 1.5 : 0.9, t.z)
     }
     const useIcon = useIconFor(t)
     hud.setUseIcon(useIcon)
     // ปุ่มใช้: ถ้าสิ่งที่จะทำคือใช้เครื่องมือหรือหว่านเมล็ด แสดงภาพจริงของชิ้นนั้น
     const h = inv().handItem
-    hud.setThumb('use', TOOLS.some((x) => x.id === useIcon) ? thumbs.get(...toolAsset(useIcon)) : useIcon === 'seed' && h ? thumbs.get(...assetOf(h.id)) : null)
+    hud.setThumb('use', TOOLS.some((x) => x.id === useIcon) ? toolThumb(useIcon) : useIcon === 'seed' && h ? thumbs.get(...assetOf(h.id)) : null)
   }
 
   // ---------- การกระทำ ----------
   let title: { close(): void } | null = null
   const modal = () => !!title || dialogue.isOpen() || panel.isOpen()
+  /** กำลังเปลี่ยนโซน/เข้าประตู: ปุ่มไม่ทำงาน เวลาในเกมหยุด */
+  const seq = createSequence()
+  const curtain = createCurtain()
+  /** ทิศที่ตัวละครเดินเองระหว่างเปลี่ยนฉาก */
+  let walkDir: [number, number] | null = null
   const startUse = (tool: ToolId | 'sow', apply: () => void) => {
     useAnim = {
       tool,
@@ -579,8 +705,8 @@ export async function createGame(opts: GameOptions = {}) {
         sound.sfx(tool === 'sow' ? 'brush' : tool)
         const x = curr.x + Math.sin(heading) * FIELD_REACH
         const z = curr.z + Math.cos(heading) * FIELD_REACH
-        if (tool === 'can') air.burst('splash', x, 0.3, z)
-        else if (tool === 'hoe' || tool === 'hammer' || tool === 'axe') air.burst('dust', x, 0.2, z)
+        if (tool === 'can') fx('splash', x, 0.3, z)
+        else if (tool === 'hoe' || tool === 'hammer' || tool === 'axe') fx('dust', x, 0.2, z)
         apply()
       },
     }
@@ -591,7 +717,14 @@ export async function createGame(opts: GameOptions = {}) {
     heading = Math.atan2(x - curr.x, z - curr.z)
   }
   // ---------- คุย / ให้ของขวัญ / สีหน้า / ฟองอารมณ์ (CAST_AND_TOWN 5, 5.1) ----------
-  const playerName = () => PLAYER_NAME_DEFAULT
+  const playerName = () => state.profile?.player ?? PLAYER_NAME_DEFAULT
+  const dogName = () => state.profile?.dog ?? DOG_NAME_DEFAULT
+  const zoneTitle = () => (zone.id === FARM_ZONE ? farmTitle(state.profile) : zone.name)
+  /** ชื่อที่ผู้เล่นตั้งบนป้ายในฉากและแถบสถานะ */
+  const applyNames = () => {
+    labels.setText('dog', dogName())
+    hud.setZone(zoneTitle())
+  }
   /** สั่งเปลี่ยนสีหน้าของโมเดล 3D ผ่าน registry (userData.face เป็นแผ่นหน้าของโมเดล ห้ามเขียนทับ) */
   let faced: THREE.Object3D | null = null
   const setFace = (obj: THREE.Object3D, face: Face) => {
@@ -599,16 +732,19 @@ export async function createGame(opts: GameOptions = {}) {
     faced = face === 'normal' ? null : obj
   }
   const lookOf = (def: (typeof VILLAGER)[string], face: Face) => {
-    const p = portraitFor(def.id, face)
+    // รูปหน้าพิกเซลจาก 2d/ ก่อน; คนที่ยังไม่มีใช้รูปเดิมย่อเป็นพิกเซล
+    const flat = pixelFace(def.id, face)
+    const p = flat ? undefined : portraitFor(def.id, face)
     return {
       face,
-      portrait: p?.url,
+      portrait: flat ?? p?.url,
       fullBody: p ? !p.bust : false,
       voice: def.id,
-      heart: def.candidate ? heartColor(state.hearts[def.id] ?? 0) : undefined,
+      // คนทั่วไปคะแนนเต็ม 100: เทียบเป็นสเกลเดียวกับคู่จีบก่อนเลือกสี
+      heart: heartColor((state.hearts[def.id] ?? 0) * (def.candidate ? 1 : FRIENDSHIP.maxCandidate / FRIENDSHIP.max)),
     }
   }
-  let emote: { bubble: Bubble; t: number; group: THREE.Group } | null = null
+  let emote: { bubble: Bubble; t: number; group: THREE.Group; obj: THREE.Object3D } | null = null
   const clearEmote = () => {
     if (emote) assets.disposeEmote(emote.group)
     emote = null
@@ -616,7 +752,7 @@ export async function createGame(opts: GameOptions = {}) {
   /** ฟองอารมณ์ 3D เหนือหัวจาก registry (burst = หัวใจลอยตอนชอบมาก) */
   const showEmote = (obj: THREE.Object3D, bubble: Bubble) => {
     clearEmote()
-    emote = { bubble, t: 0, group: assets.emote(obj, bubble === 'surprise' ? 'exclaim' : bubble, bubble === 'heart') }
+    emote = { bubble, t: 0, obj, group: assets.emote(obj, bubble === 'surprise' ? 'exclaim' : bubble, bubble === 'heart') }
   }
   const festivalToday = () => {
     const d = dateOf(state.clock.dayIndex)
@@ -658,6 +794,7 @@ export async function createGame(opts: GameOptions = {}) {
     setFace(obj, face)
     dialogue.open(def.name, def.role, [fill(line, playerName())], lookOf(def, face))
     hud.setModal(true)
+    if (def.id === 'saeng' && !ownsTool('rod')) giveRod()
   }
   /** กล่องยืนยันก่อนให้ของ */
   const askGift = (def: (typeof VILLAGER)[string], obj: THREE.Object3D, itemId: string) => {
@@ -690,6 +827,7 @@ export async function createGame(opts: GameOptions = {}) {
     showEmote(obj, r.bubble)
     if (r.pose) assets.animate(obj, r.pose, 0)
     if (r.taken) sound.sfx(r.delta < 0 ? 'cancel' : 'confirm')
+    act('gift', 0.9)
     lastGift = { to: def.id, item: itemId, level: r.level, delta: r.delta, face: r.face, bubble: r.bubble, birthday: r.birthday }
     // บทตอบรับ: ให้ซ้ำ = บทตามเอกสาร; คู่จีบ = docs/content/romance, คนอื่น = docs/content/gifts.json; ไม่มีบท → แจ้งผลสั้น ๆ ไม่แต่งบทแทน
     const text = !r.taken ? GIFT_REPEAT.line : (giftLine(CONTENT, def.id, r.level!) ?? '')
@@ -700,7 +838,7 @@ export async function createGame(opts: GameOptions = {}) {
     refreshTarget()
   }
   let lastGift: { to: string; item: string; level: string | null; delta: number; face: Face; bubble: Bubble; birthday: boolean } | null = null
-  const actOn = (t: Target) => {
+  const actOn = (t: Target, charged = 1) => {
     if (t.kind === 'npc') {
       const npc = npcs.find((n) => n.id === t.id)!
       faceTo(t.x, t.z)
@@ -709,7 +847,7 @@ export async function createGame(opts: GameOptions = {}) {
         // มือถือของที่ให้เป็นของขวัญได้ (ผลผลิต ดอกไม้) → ถามก่อนว่าจะให้ไหม กันกดพลาด
         const h = inv().handItem
         const kind = h ? ITEMS[h.id]?.kind : undefined
-        if (h && (kind === 'crop' || kind === 'flower' || kind === 'product' || kind === 'food' || kind === 'forage')) askGift(def, npc.obj, h.id)
+        if (h && (kind === 'crop' || kind === 'flower' || kind === 'product' || kind === 'food' || kind === 'forage' || kind === 'fish' || kind === 'ore')) askGift(def, npc.obj, h.id)
         else talkTo(def, npc.obj)
         refreshTarget()
         return
@@ -733,6 +871,11 @@ export async function createGame(opts: GameOptions = {}) {
       }
       setInventory(r.inv)
       sound.sfx('click')
+      if (g.forage) {
+        state.gather = takeForage(state.gather, state.clock.dayIndex, g.forage)
+        fx('sparkle', g.x, 0.5, g.z)
+        hud.toast(`เก็บ${itemName(g.stack.id)}`)
+      }
       return
     }
     if (t.kind === 'animal') {
@@ -740,6 +883,7 @@ export async function createGame(opts: GameOptions = {}) {
       return t.id === 'dog' ? playDog() : tendAnimal(t.id)
     }
     if (t.kind === 'spot') return useSpot(t.id)
+    if (t.kind === 'rock') return hitRock(t)
     const p = state.plots.get(t.id)!
     const need = plotNeed(p)
     if (!need) return hud.toast('กำลังโต รอให้สุกก่อน')
@@ -784,23 +928,50 @@ export async function createGame(opts: GameOptions = {}) {
       return
     }
     if (inv().handTool !== need) return hud.toast(needHint(need))
+    if (need === 'can' && state.gather.water <= 0) return canIsEmpty()
+    const level = levelOf(state.gather, need)
+    const early = useToolOnPlot(p, need, level)
+    if (!early.ok) return hud.toast(early.message)
     // เก็บผล: ต้องมีที่รับ (มือ/กระเป๋า/ตะกร้า) ก่อนลงเคียว (หญ้าเข้าไซโล ต้นเหี่ยวตัดทิ้งได้เลย)
     const yields = need === 'sickle' && p.crop && !p.withered && CROP[p.crop]?.kind !== 'fodder'
     if (yields && pickUp(inv(), p.crop!).left > 0) return hud.toast('มือและกระเป๋าเต็ม เก็บของหรือใส่กล่องส่งของก่อน')
     faceTo(t.x, t.z)
     const tool = need
     // หักพลังตามเครื่องมือ (ฝน/หมอกเปลืองขึ้น); พลังหมดแล้วฝืน = ความล้าสะสม ถึง 100 หมดสติ
-    const spend = spendForTool(state.vitals, tool, cost)
+    let spend = spendForTool(state.vitals, tool, cost)
+    if (charged > 1 && !spend.collapsed) spend = addEffort(spend.vitals, (charged - 1) * cost) // ชาร์จระดับละ +1 (4.3)
     state.vitals = spend.vitals
     if (spend.strained && !spend.collapsed) hud.toast('หมดแรงแล้ว ฝืนทำจะล้าสะสม')
+    const cells = areaCells(t.id, cardinal(heading), patternOf(tool, charged))
     startUse(tool, () => {
       if (spend.collapsed) pendingCollapse = true
-      const salt = saltNow()
-      const r = useToolOnPlot(state.plots.get(t.id)!, tool, salt)
-      setPlot(t.id, r.plot)
+      state.gather = practice(state.gather, tool)
+      // ช่องแรกคือเป้า ช่องอื่นในผังโดนเฉพาะช่องที่ต้องการเครื่องมือเดียวกัน
+      let done = 0
+      let message = ''
+      for (const id of [t.id, ...cells.filter((c) => c !== t.id)]) {
+        const now = state.plots.get(id)
+        if (!now || plotNeed(now) !== tool || (tool === 'can' && state.gather.water <= 0)) continue
+        const crop = now.crop
+        if (id !== t.id && tool === 'sickle' && crop && !now.withered && CROP[crop]?.kind !== 'fodder' && pickUp(inv(), crop).left > 0) continue
+        const text = useOn(id, tool, level, setPlot)
+        if (id === t.id) message = text
+        done++
+        if (tool === 'can') state.gather = { ...state.gather, water: state.gather.water - 1 }
+      }
+      if (tool === 'can') showToolThumb()
+      hud.toast(done > 1 ? `${TOOL_DONE[tool]} ${done} ช่อง${tool === 'can' ? ` · น้ำเหลือ ${state.gather.water}` : ''}` : message)
+      refreshTarget()
+    })
+  }
+  /** ผลของเครื่องมือกับช่องเดียว: ดิน ของที่ได้ หญ้าแห้ง — คืนข้อความ */
+  const useOn = (id: string, tool: ToolId, level: number, setPlot: (id: string, next: PlotState) => void): string => {
+      const at = plotViews.get(id)?.position
+      const cell = cellOf(id)
+      const [px, pz] = cell ? cellCenter(cell.col, cell.row) : [at?.x ?? curr.x, at?.z ?? curr.z]
+      const r = useToolOnPlot(state.plots.get(id)!, tool, level)
+      setPlot(id, r.plot)
       let message = r.message
-      if (tool === 'can' && r.ok && r.plot.crop && salt > (CROP[r.plot.crop]?.saltLimit ?? 99))
-        message = `รดแล้ว แต่น้ำเค็ม ${salt}‰ เกินที่${CROP[r.plot.crop].name}ทนได้ วันนี้จะไม่โต` // บอกเหตุผลให้ผู้เล่นรู้ในเกม
       if (r.hay) {
         state.hay += r.hay
         message += ` (ไซโล ${state.hay})`
@@ -809,24 +980,295 @@ export async function createGame(opts: GameOptions = {}) {
         state.home = { ...state.home, wood: state.home.wood + (r.itemCount ?? 1) }
         message += ` · กองไม้ ${state.home.wood}`
       } else if (r.item) {
-        air.burst('sparkle', t.x, 0.6, t.z)
+        fx('sparkle', px, 0.6, pz)
         const got = pickUp(inv(), r.item, r.itemCount ?? 1)
         setInventory(got.inv)
         if (got.where === 'bag') message += ' · เก็บเข้ากระเป๋า'
         else if (got.where === 'basket') message += ` · ใส่ตะกร้า (${basketCount(got.inv)}/${BASKET.capacity})`
         else if (got.where === 'none') message += ' · มือและกระเป๋าเต็ม ของหล่นหาย'
       }
-      hud.toast(message)
+      return message
+  }
+  // ---------- เหมือง ตกปลา บ่อน้ำอุ่น ช่างบูรณ์ (เฟส 8) ----------
+  /** ออกแรงด้วยเครื่องมือนอกไร่ แล้วทำ apply ตอนท่าลง */
+  const swing = (tool: LevelTool, x: number, z: number, apply: () => void) => {
+    faceTo(x, z)
+    const spend = spendForTool(state.vitals, tool, zone.indoor ? 1 : toolCostMultiplier(weatherToday()))
+    state.vitals = spend.vitals
+    if (spend.strained && !spend.collapsed) hud.toast('หมดแรงแล้ว ฝืนทำจะล้าสะสม')
+    startUse(tool, () => {
+      if (spend.collapsed) pendingCollapse = true
+      state.gather = practice(state.gather, tool)
+      refreshStatus()
+      apply()
+    })
+  }
+  const holding = (tool: LevelTool) => {
+    if (inv().handTool === tool) return true
+    hud.toast(needHint(tool))
+    return false
+  }
+  const hitRock = (t: Target) => {
+    const rock = mineRun?.rocks.find((r) => r.id === t.id)
+    if (!rock || !zone.mine || !holding('hammer')) return
+    const drop = rockDrop(zone.mine.id, rock, zone.mine.seed)
+    if (drop && pickUp(inv(), drop, 1).left) return hud.toast('มือและกระเป๋าเต็ม')
+    swing('hammer', t.x, t.z, () => {
+      if (!mineRun) return
+      const hits = (mineRun.hits[rock.id] = (mineRun.hits[rock.id] ?? 0) + 1)
+      const left = rockHits(levelOf(state.gather, 'hammer')) - hits
+      if (left > 0) return hud.toast(`หินยังไม่แตก (อีก ${left} ครั้ง)`)
+      mineRun.rocks = mineRun.rocks.filter((r) => r !== rock)
+      view.breakRock(rock.x, rock.z)
+      if (drop) {
+        setInventory(pickUp(inv(), drop, 1).inv)
+        fx('sparkle', rock.x, 0.6, rock.z)
+      }
+      hud.toast(drop ? `ได้${itemName(drop)}` : 'ไม่มีแร่ในหินก้อนนี้')
       refreshTarget()
     })
+  }
+  const enterMine = (mine: MineId, level: number) => {
+    panel.close()
+    if (!zone.mine) {
+      mineVisit++
+      const cave = getZone(ZONES.B.id).markers!.find((x) => x.key === 'icecave')!
+      state.returnTo = mine === 'yard' ? doorOf('mine') : { zone: ZONES.B.id, x: cave.at[0], z: cave.at[1] }
+    }
+    if (level > state.gather.mine[mine]) state.gather = { ...state.gather, mine: { ...state.gather.mine, [mine]: level } }
+    loadZone(mineZoneId(mine, level, mineSeed(state.weatherSeed, state.clock.dayIndex, mineVisit, mine, level)))
+  }
+  const digDown = () => {
+    if (!zone.mine || !holding('hoe')) return
+    const { id: mine, level, seed } = zone.mine
+    const pit = spots.find((s) => s.key === 'mine-down')!
+    swing('hoe', pit.at[0], pit.at[1], () => {
+      if (!mineRun) return
+      if (++mineRun.digs < MINE.digs) return hud.toast(`ขุดปากหลุม (อีก ${MINE.digs - mineRun.digs} ครั้ง)`)
+      const next = descend(level, seed)
+      if (next > level + 1) hud.toast(`ตกลงไปถึงชั้น ${next}!`)
+      descendTo = { mine, level: next }
+    })
+  }
+  const openMineGate = (mine: MineId) => {
+    if (mine === 'tide' && dateOf(state.clock.dayIndex).season !== 'winter') return hud.toast('น้ำท่วมปากถ้ำอยู่ เข้าได้เฉพาะฤดูหนาวตอนน้ำลด')
+    const deepest = state.gather.mine[mine]
+    panel.open(MINE_NAME[mine], (body) => {
+      body.append(
+        el('p', { textContent: `ลึกสุดที่เคยลง: ${deepest ? `ชั้น ${deepest}` : 'ยังไม่เคย'} · ค้อนทุบหิน จอบขุดปากหลุมลงชั้นถัดไป ในเหมืองเวลาหยุดเดิน` }),
+        actionRow(startFloors(deepest).map((f) => ({ id: `mine-${f}`, label: `เริ่มชั้น ${f}`, run: () => enterMine(mine, f) }))),
+      )
+    })
+    hud.setModal(true)
+  }
+  const ownsTool = (id: string) => inv().handTool === id || inv().tools.includes(id) || state.chest.includes(id) || state.gather.job?.tool === id
+  /** แสงให้เบ็ดคันแรก */
+  const giveRod = () => {
+    const r = addTool(inv(), 'rod')
+    if (r.ok) setInventory(r.inv)
+    else state.chest = [...state.chest, 'rod']
+    hud.toast(r.ok ? 'แสงให้เบ็ดตกปลา 1 คัน' : 'แสงให้เบ็ดตกปลา 1 คัน · ช่องเต็ม ฝากไว้ในหีบเครื่องมือที่บ้าน')
+  }
+  const fishAt = (key: string) => {
+    const water = FISH_SPOTS[`${zone.id}:${key}`]
+    if (!water) return
+    if (!ownsTool('rod')) return hud.toast('ต้องมีเบ็ดก่อน คุยกับแสง คนตกปลาที่ปากคลอง')
+    if (inv().handTool !== 'rod') {
+      if (!inv().tools.includes('rod')) return hud.toast('ไม่ได้พกเบ็ดมา (อยู่ในหีบที่บ้านหรือฝากช่างไว้)')
+      setTool('rod')
+    }
+    const spot = spots.find((s) => s.key === key)!
+    const rng = createRng(hashSeed('fish', state.weatherSeed, state.clock.dayIndex, state.clock.minute, simTime))
+    const got = rollCatch({ water, season: dateOf(state.clock.dayIndex).season, minute: state.clock.minute, weather: weatherToday() }, rng)
+    swing('rod', spot.at[0], spot.at[1], () => {
+      if (pendingCollapse) return
+      panel.open('ปลากินเบ็ดแล้ว!', (body) => renderReel(body, levelOf(state.gather, 'rod'), (won) => showCatch(key, won ? got : null)))
+      hud.setModal(true)
+    })
+  }
+  const showCatch = (key: string, got: Catch | null) => {
+    let title = 'ปลาหลุดไปแล้ว'
+    let note = 'สาวสั้น ๆ แล้วผ่อนเมื่อใกล้ขอบสีส้ม'
+    let icon = toolThumb('rod')
+    if (got?.kind === 'junk') {
+      title = `ได้${got.name}`
+      note = 'ไม่มีราคา ทิ้งลงถังให้แล้ว'
+    } else if (got) {
+      const id = fishItem(got.id, got.size)
+      const log = logFish(state.gather, got.id, got.size)
+      state.gather = log.gather
+      const r = pickUp(inv(), id, 1)
+      setInventory(r.inv)
+      title = `ได้${itemName(id)}`
+      note = `${log.isNew ? 'ชนิดใหม่ในสมุดปลา · ' : ''}${r.left ? 'มือและกระเป๋าเต็ม ปล่อยกลับลงน้ำ' : `ขายได้ ${ITEMS[id].sell} ฿`}`
+      icon = thumbs.get('fish', got.id)
+    }
+    sound.sfx(got ? 'confirm' : 'cancel')
+    panel.open(title, (body) => {
+      renderCards(body, [{ id: 'catch', icon, name: title, note }])
+      body.append(
+        actionRow([
+          {
+            id: 'fish-again',
+            label: 'ตกอีกครั้ง',
+            run: () => {
+              panel.close()
+              fishAt(key)
+            },
+          },
+          { id: 'fish-stop', label: 'พอแล้ว', run: () => panel.close() },
+        ]),
+      )
+    })
+    hud.setModal(true)
+  }
+  const openFishBook = () => {
+    panel.open('สมุดปลา', (body) => {
+      const known = FISH.filter((f) => state.gather.fish[f.id])
+      body.append(backButton(openMenu), el('p', { textContent: `จับได้แล้ว ${known.length}/${FISH.length} ชนิด`, testid: 'fish-count' }))
+      renderCards(
+        body,
+        FISH.map((f): Card => {
+          const got = state.gather.fish[f.id]
+          const where = f.at.map((w) => WATER_NAME[w]).join(' ')
+          return { id: `fish-${f.id}`, icon: thumbs.get('fish', f.id), dim: !got, name: got ? f.name : f.legend ? 'ปลาในตำนาน' : 'ยังไม่เคยจับ', note: got ? `${where} · ${got.count} ตัว · ใหญ่สุด: ${FISH_SIZE[got.best].name}` : where }
+        }),
+      )
+    })
+    hud.setModal(true)
+  }
+  /** บ่อน้ำอุ่น: ถือไข่ = ต้มไข่, ไม่ถือ = แช่ 30 นาที */
+  const soak = () => {
+    const h = inv().handItem
+    if (h && baseItem(h.id) === 'egg') {
+      const r = pickUp(consumeHand(inv()), foodId('springegg'), 1)
+      if (r.left) return hud.toast('มือและกระเป๋าเต็ม')
+      setInventory(r.inv)
+      sound.sfx('water')
+      return hud.toast('โยนไข่ลงบ่อ ได้ไข่ต้ม')
+    }
+    state.clock = { ...state.clock, minute: state.clock.minute + SOAK.minutes }
+    state.vitals = eat(state.vitals, SOAK.energy, SOAK.fatigue)
+    sound.sfx('water')
+    refreshStatus()
+    hud.toast(`แช่น้ำอุ่น 30 นาที · พลัง ${Math.round(state.vitals.energy)}/${state.vitals.energyMax}`)
+  }
+  const openSmith = () => {
+    const g = state.gather
+    const label = (id: string) => TOOLS.find((t) => t.id === id)!.label
+    const upgrades = TOOLS.filter((t) => ownsTool(t.id)).map((t): Card => {
+      const tool = t.id as LevelTool
+      const cost = upgradeCost(g, tool)
+      const { level, skill } = g.tools[tool]
+      const run = () => {
+        const r = startUpgrade(state.gather, inv(), state.money, tool, state.clock.dayIndex)
+        if (!r.ok) return hud.toast(UPGRADE_ERROR_TEXT[r.error])
+        state.gather = r.gather
+        state.money = r.money
+        setInventory(r.inv)
+        sound.sfx('hammer')
+        hud.toast(`ฝาก${t.label}ไว้แล้ว อีก ${UPGRADE_DAYS} วันได้คืน`)
+        openSmith()
+      }
+      const ready = !!cost && skill >= 100 && state.money >= cost.fee && countItem(inv(), cost.ore) > 0 && !g.job
+      return {
+        id: `up-${tool}`,
+        icon: toolThumb(tool),
+        name: `${t.label} · ${levelName(tool, level)}`,
+        note: cost ? `ชำนาญ ${skill}% · ${ORES.find((o) => o.id === cost.ore)!.name} 1 (มี ${countItem(inv(), cost.ore)}) · ${cost.fee} ฿` : 'ระดับสูงสุดแล้ว',
+        button: cost && g.job?.tool !== tool ? { label: 'อัปเกรด', enabled: ready, run } : undefined,
+      }
+    })
+    const machines = (Object.keys(MACHINES) as Machine[]).filter((m) => !g.machines.includes(m)).map((m): Card => {
+      const run = () => {
+        const r = buyMachine(state.gather, inv(), state.ranch, state.money, m)
+        if (!r.ok) return hud.toast(MACHINE_ERROR_TEXT[r.error])
+        state.gather = r.gather
+        state.money = r.money
+        setInventory(r.inv)
+        refreshStatus()
+        sound.sfx('confirm')
+        hud.toast(`ได้${MACHINES[m].name}แล้ว ใช้ได้ที่คอกสัตว์`)
+        openSmith()
+      }
+      return {
+        id: `machine-${m}`,
+        icon: thumbs.get(...assetOf(m)),
+        name: MACHINES[m].name,
+        note: `${MACHINE_COST.money} ฿ · แร่เกล็ดน้ำ 1 · ต้องขยาย${MACHINES[m].house === 'coop' ? 'เล้าไก่' : 'โรงนา'}ก่อน`,
+        button: { label: 'สั่งทำ', enabled: state.money >= MACHINE_COST.money && countItem(inv(), MACHINE_COST.ore) > 0 && state.ranch.level[MACHINES[m].house] > 1, run },
+      }
+    })
+    panel.open('อู่ช่างบูรณ์ · งานสั่งทำ', (body) => {
+      const status = g.job ? `กำลังทำ${label(g.job.tool)} อีก ${g.job.done - state.clock.dayIndex} วัน` : `เงิน ${state.money} ฿ · ทำครั้งละชิ้น ชิ้นละ ${UPGRADE_DAYS} วัน`
+      body.append(backButton(() => openShop('smith'), '‹ ร้าน'), el('p', { textContent: status, testid: 'smith-job' }))
+      renderCards(body, [...upgrades, ...machines])
+    })
+    hud.setModal(true)
+  }
+  /** ของป่าของโซนนี้วันนี้: วางเป็นของบนพื้นที่กดเก็บได้ */
+  const syncForage = () => {
+    for (const g of state.ground.filter((x) => x.forage)) {
+      g.obj.removeFromParent()
+      assets.dispose(g.obj)
+    }
+    state.ground = state.ground.filter((x) => !x.forage)
+    for (const f of forageLeft(state.gather, zone.id, state.clock.dayIndex, state.weatherSeed, weatherToday())) {
+      dropOnGround({ id: f.item, count: 1 }, f.at[0], f.at[1])
+      state.ground[state.ground.length - 1].forage = f.key
+    }
+  }
+  /** น้ำที่ตักใส่บัวได้จากตรงนี้: จุดบนผิวน้ำที่ใกล้ที่สุด (null = ไม่มีน้ำใกล้) */
+  const nearWater = (): [number, number] | null => {
+    for (const r of [...zone.water, ...(field ? moatRects() : [])]) {
+      const x = Math.min(r.at[0] + r.size[0] / 2, Math.max(r.at[0] - r.size[0] / 2, curr.x))
+      const z = Math.min(r.at[1] + r.size[1] / 2, Math.max(r.at[1] - r.size[1] / 2, curr.z))
+      if (Math.hypot(x - curr.x, z - curr.z) <= 1.4) return [x, z]
+    }
+    const bank = (zone.markers ?? []).find((m) => (m.action === 'fish' || m.action === 'gate' || m.action === 'soak' || m.action === 'tap') && Math.hypot(m.at[0] - curr.x, m.at[1] - curr.z) < (m.action === 'tap' ? RANGE.spot : 2.6))
+    if (bank) return bank.action === 'tap' ? [bank.at[0], bank.at[1] - 0.4] : [bank.at[0], bank.at[1]]
+    return zone.building === 'greenhouse' ? [curr.x + Math.sin(heading), curr.z + Math.cos(heading)] : null
+  }
+  /** บัวไม่มีน้ำ: เสียงหยด ไม่ใช้พลัง */
+  const canIsEmpty = () => {
+    sound.cue('canEmpty')
+    useAnim = { tool: 'can', rem: TOOL_USE.duration, start: simTime, apply: null, clip: 'canEmpty' }
+    vel.set(0, 0)
+    hud.toast('บัวรดน้ำว่าง')
+  }
+  /** ถือบัวริมน้ำแล้วกดใช้ = เติมน้ำ (ถ้าไม่ได้เล็งช่องที่ต้องรดอยู่) */
+  const tryRefill = (t: Target | null): boolean => {
+    const g = state.gather
+    if (inv().handTool !== 'can' || g.water >= canCapacity(g)) return false
+    const water = nearWater()
+    if (!water) return false
+    if (t && t.kind !== 'plot' && t.kind !== 'spot') return false
+    if (g.water > 0 && (zone.indoor || (t?.kind === 'plot' && plotNeed(state.plots.get(t.id)!) === 'can'))) return false
+    if (Math.hypot(water[0] - curr.x, water[1] - curr.z) > 0.05) faceTo(...water)
+    vel.set(0, 0)
+    useAnim = {
+      tool: 'can',
+      rem: REFILL_SECONDS,
+      start: simTime,
+      clip: 'refill',
+      apply: () => {
+        state.gather = refill(state.gather)
+        showToolThumb()
+        sound.cue('refill')
+        fx('splash', curr.x + Math.sin(heading) * FIELD_REACH, 0.25, curr.z + Math.cos(heading) * FIELD_REACH)
+        hud.toast(`เติมน้ำเต็มบัว ${state.gather.water}`)
+      },
+    }
+    return true
   }
   // ---------- สัตว์เลี้ยง ----------
   const animalIcon = (a: Animal) => thumbs.get('animals', SPECIES[a.kind].asset[isAdult(a) ? 'adult' : 'baby'])
   const playDog = () => {
-    if (state.ranch.dog.played) return hud.toast('วันนี้เล่นกับข้าวตังแล้ว')
+    if (state.ranch.dog.played) return hud.toast(`วันนี้เล่นกับ${dogName()}แล้ว`)
     setRanch(playWithDog(state.ranch))
+    act('pet', 1.3)
     sound.sfx('confirm')
-    hud.toast(`เล่นกับข้าวตัง · ${heartText(state.ranch.dog.heart)}`)
+    hud.toast(`เล่นกับ${dogName()} · ${heartText(state.ranch.dog.heart)}`)
   }
   /** งานที่ใช้แรง (รีดนม ตัดขน แปรง) */
   const ranchEffort = () => {
@@ -856,6 +1298,7 @@ export async function createGame(opts: GameOptions = {}) {
     }
     if (!a.petted) {
       setRanch(petAnimal(state.ranch, id))
+      act('pet', 1.1)
       sound.sfx('confirm')
       return hud.toast(`ลูบ${a.name} · ${heartText(state.ranch.animals.find((x) => x.id === id)!.heart)}`)
     }
@@ -965,6 +1408,19 @@ export async function createGame(opts: GameOptions = {}) {
         }
         flock('coop', of('coop'), 'ไก่')
         flock('barn', barn, barn.every((a) => a.kind === 'horse') ? 'ม้า' : 'วัว แกะ ม้า')
+        for (const m of state.gather.machines)
+          buttons.push({
+            id: `ranch-${m}`,
+            label: MACHINES[m].name,
+            run: () => {
+              const r = process(inv(), m)
+              if (!r.made) return hud.toast(`ถือหรือใส่${itemName(MACHINES[m].from)}ในกระเป๋ามาก่อน`)
+              setInventory(r.inv)
+              sound.sfx('confirm')
+              hud.toast(`ได้${itemName(m)} ${r.made} ชิ้น`)
+              openRanch()
+            },
+          })
         if (inv().handItem && baseItem(inv().handItem!.id) === 'egg')
           buttons.push({
             id: 'ranch-incubate',
@@ -996,13 +1452,14 @@ export async function createGame(opts: GameOptions = {}) {
     if (action === 'chest') return openChest()
     if (action === 'ranch') return openRanch()
     if (action === 'cook') return openKitchen()
+    if (action === 'fish') return fishAt(key)
+    if (action === 'soak') return soak()
+    if (action === 'tap') return hud.toast(inv().handTool === 'can' ? 'น้ำเต็มบัวแล้ว' : 'ถือบัวรดน้ำมาเติมที่ก๊อกนี้ได้')
+    if (action === 'tideMine') return openMineGate('tide')
+    if (action === 'mineUp') return leaveBuilding()
+    if (action === 'mineDown') return digDown()
     if (action === 'storage') return openStorage()
-    if (action === 'gate') {
-      // ประตูน้ำ: เปิดให้น้ำไหลตามน้ำขึ้นลง / ปิดเพื่อกักน้ำที่มีอยู่
-      state.gate = toggleGate(state.gate)
-      refreshStatus()
-      return hud.toast(`${state.gate.open ? 'เปิดประตูน้ำ' : 'ปิดประตูน้ำ กักน้ำไว้'} · น้ำในร่องสวนเค็ม ${saltNow()}‰`)
-    }
+    if (action === 'gate') return hud.toast(`ประตูน้ำ · ซ่อมแล้ว ${state.gate.repaired}/${GATES} บาน`)
     if (action === 'ship') {
       const h = inv().handItem
       if (h?.id === BASKET.id && basketCount(inv()) > 0) {
@@ -1027,10 +1484,78 @@ export async function createGame(opts: GameOptions = {}) {
       dialogue.advance()
       return
     }
-    if (panel.isOpen() || useAnim) return
+    if (panel.isOpen() || useAnim || charge) return
     auto = null
     const t = findTarget()
+    if (tryRefill(t)) return
+    const tool = inv().handTool
+    if (tool === 'can' && state.gather.water <= 0 && !zone.indoor && (!t || (t.kind === 'plot' && plotNeed(state.plots.get(t.id)!) === 'can'))) return canIsEmpty()
+    // เครื่องมือระดับทองแดงขึ้นไป: กดค้างเพื่อชาร์จ ปล่อยแล้วค่อยลงมือ
+    if (t?.kind === 'plot' && tool && tool in PATTERN && levelOf(state.gather, tool) > 1 && cellOf(t.id) && plotNeed(state.plots.get(t.id)!) === tool) {
+      faceTo(t.x, t.z)
+      charge = { target: t, tool, start: simTime, level: 1 }
+      return
+    }
     if (t) actOn(t)
+  }
+  /** ปล่อยปุ่มใช้: ลงมือตามระดับที่ชาร์จได้ */
+  const useEnd = () => {
+    if (!charge) return
+    const c = charge
+    charge = null
+    if (!modal()) actOn(c.target, c.level)
+  }
+  // ---------- ส่งสถานะให้ตัววาด 2D ----------
+  const CLIP_2D: Record<string, string> = { sow: 'harvest', hold: 'harvest', rod: 'fish', canEmpty: 'can', refill: 'can' }
+  /** ระยะที่เดินสะสม: จังหวะก้าวตามระยะจริง เท้าไม่ไถล */
+  let stride = 0
+  const flatFrame = (dt: number, time: number) => {
+    const run = speed > (pace(PLAYER.walkSpeed) + pace(PLAYER.runSpeed)) / 2
+    const walk = speed > 0.25 && !useAnim
+    stride = walk ? stride + (speed * dt) / (run ? LOOK2D.pace.run : LOOK2D.pace.walk) : 0
+    if (gesture && simTime >= gesture.until) gesture = null
+    const shown = show?.obj ? show : null
+    const held = lifted
+      ? { key: `item:${lifted.id}`, url: () => String(thumbs.get(...assetOf(lifted!.id))), grow: gesture?.clip === 'lift' ? Math.min(1, (simTime - gesture.start) / 0.3) : 1 }
+      : shown
+        ? { key: `${shown.kind}:${shown.id}`, url: () => String(shown.kind === 'tool' ? toolThumb(shown.id) : thumbs.get(...assetOf(shown.id))), grow: Math.min(1, shown.t / SWITCH_SHOW.up) }
+        : null
+    let clip = 'idle'
+    let t = time
+    if (useAnim) {
+      const c = useAnim.clip ?? TOOL_CLIP[useAnim.tool]
+      clip = CLIP_2D[c] ?? c
+      t = simTime - useAnim.start
+    } else if (gesture && !walk) {
+      clip = gesture.clip
+      t = simTime - gesture.start
+    } else if (walk) {
+      clip = held ? 'carrywalk' : run ? 'run' : 'walk'
+      t = stride
+    } else if (held) clip = 'carry'
+    else if (condition(state.vitals) === 'spent') clip = 'tired'
+    const night = hour() >= 20 || hour() < 5
+    const others: Actor[] = npcs.map((n) => ({ key: `npc:${n.id}`, asset: n.id, x: n.obj.position.x, z: n.obj.position.z, heading: n.obj.rotation.y, clip: (n.obj.userData.clip as string) ?? 'idle', t: (n.obj.userData.clipT as number) ?? time }))
+    herd.members.forEach((m, i) => others.push({ key: `herd:${m.id}`, asset: m.asset, x: m.obj.position.x, z: m.obj.position.z, heading: m.obj.rotation.y, clip: night ? 'sleep' : Math.sin(time * 0.31 + i * 1.9) > 0.25 ? 'eat' : 'idle', t: time + i * 1.3 }))
+    const dog = view.objects.get('dog')
+    if (dog) others.push({ key: 'dog', asset: 'dog', x: dog.position.x, z: dog.position.z, heading: Math.hypot(drawn.x - dog.position.x, drawn.z - dog.position.z) < 4 ? Math.atan2(drawn.x - dog.position.x, drawn.z - dog.position.z) : 0.5, clip: night ? 'sleep' : 'idle', t: time * 2.4 })
+    const tg = state.target
+    const bag = inv().size
+    flat!.update({
+      time,
+      dt,
+      hour: hour(),
+      season: SEASONS.indexOf(dateOf(state.clock.dayIndex).season),
+      weather: weatherToday(),
+      house: houseLevel(state.home),
+      player: { key: 'player', asset: bag === 'small' ? 'player' : `player-${bag}`, x: drawn.x, z: drawn.z, heading, clip, t, held },
+      others,
+      items: state.ground.map((g) => ({ key: `item:${g.stack.id}|${g.id}`, url: () => String(thumbs.get(...assetOf(g.stack.id))), x: g.x, z: g.z })),
+      target: tg && ring.visible ? { x: ring.position.x, z: ring.position.z, kind: tg.kind, size: charge ? Math.max(...patternOf(charge.tool, charge.level)) : 1, lift: tg.kind === 'npc' ? 74 : tg.kind === 'animal' ? 46 : tg.kind === 'spot' ? 40 : 28 } : null,
+      bubble: emote ? { name: emote.bubble, x: emote.obj.position.x, z: emote.obj.position.z, t: emote.t } : null,
+      talking: dialogue.isOpen(),
+    })
+    flat!.project(camera)
   }
   /** แตะสิ่งในฉากโดยตรง: ถ้าอยู่ไกลให้เดินไปหาก่อนแล้วใช้ */
   const tapScene = (x: number, y: number) => {
@@ -1040,6 +1565,7 @@ export async function createGame(opts: GameOptions = {}) {
       return
     }
     if (panel.isOpen() || useAnim) return
+    if (zone.flat) return tapFlat(x, y)
     ndc.set((x / engine.width) * 2 - 1, -(y / engine.height) * 2 + 1)
     raycaster.setFromCamera(ndc, camera)
     let hit: Target | null = null
@@ -1065,11 +1591,29 @@ export async function createGame(opts: GameOptions = {}) {
       const c = p && p.distanceTo(camera.position) < hitD ? cellAt(p.x, p.z) : null
       if (c) hit = cellTarget(c.col, c.row)
     }
-    const t = hit as Target | null
+    goUse(hit as Target | null)
+  }
+  const goUse = (t: Target | null) => {
     if (!t) return
     const range = RANGE[t.kind]
     if (Math.hypot(t.x - curr.x, t.z - curr.z) <= range) return actOn(t)
     auto = { x: t.x, z: t.z, stop: range * 0.8, then: () => actOn(t), t: 0 }
+  }
+  /** แตะในฉาก 2D: ตัวที่อยู่หน้าสุดใต้จุดแตะก่อน แล้วค่อยช่องในไร่ */
+  const tapFlat = (x: number, y: number) => {
+    const p = flat!.ground(x, y)
+    let hit: Target | null = null
+    const test = (t: Target, half: number, tall: number) => {
+      if (Math.abs(p.x - t.x) > half || p.z > t.z + 0.3 || p.z < t.z - tall) return
+      if (!hit || t.z > hit.z) hit = t
+    }
+    for (const n of npcs) test({ kind: 'npc', id: n.id, x: n.obj.position.x, z: n.obj.position.z }, 0.55, 2)
+    for (const m of herd.members) test({ kind: 'animal', id: m.id, x: m.obj.position.x, z: m.obj.position.z }, 0.8, 1.4)
+    const dog = view.objects.get('dog')
+    if (dog) test({ kind: 'animal', id: 'dog', x: dog.position.x, z: dog.position.z }, 0.6, 1)
+    for (const g of state.ground) test({ kind: 'item', id: g.id, x: g.x, z: g.z }, 0.45, 0.7)
+    const c = hit ? null : cellAt(p.x, p.z)
+    goUse(hit ?? (c ? cellTarget(c.col, c.row) : null))
   }
   const cancel = () => {
     if (dialogue.isOpen()) dialogue.close()
@@ -1095,7 +1639,7 @@ export async function createGame(opts: GameOptions = {}) {
         }
         const locked = () => hud.toast('ซื้อกระเป๋าใบใหญ่ขึ้นได้ที่ร้านของชำ')
         const toolKids = (t: string | null): (Node | string)[] =>
-          t ? [pic(thumbs.get(...toolAsset(t))), el('small', { textContent: TOOLS.find((x) => x.id === t)?.label ?? t })] : [el('small', { textContent: 'ว่าง' })]
+          t ? [pic(toolThumb(t)), el('small', { textContent: TOOLS.find((x) => x.id === t)?.label ?? t })] : [el('small', { textContent: 'ว่าง' })]
         const tools = el('div', { className: 'hud-panel-row' })
         tools.append(slot('bag-tool-hand', toolKids(inv().handTool), { hand: true }, () => openBag(null)))
         inv().tools.forEach((t, i) =>
@@ -1169,12 +1713,17 @@ export async function createGame(opts: GameOptions = {}) {
   // ---------- บ้าน: เข้าออก ครัว ตู้เก็บของ ต่อเติม ----------
   const homeDoor = () => {
     const m = (getZone(FARM_ZONE).markers ?? []).find((x) => x.key === 'home')!
-    return { zone: FARM_ZONE, x: m.at[0], z: m.at[1] }
+    return { zone: FARM_ZONE, x: m.at[0], z: m.at[1], facing: 0 }
+  }
+  const enterHomeNow = (room: 'home' | 'greenhouse', quiet = false) => {
+    panel.close()
+    if (!zone.indoor) state.returnTo = homeDoor()
+    loadZone(`${INTERIOR_PREFIX}${room === 'home' ? `home${houseLevel(state.home)}` : room}`, undefined, quiet)
   }
   const enterHome = (room: 'home' | 'greenhouse') => {
     panel.close()
-    if (!zone.indoor) state.returnTo = homeDoor()
-    loadZone(`${INTERIOR_PREFIX}${room === 'home' ? `home${houseLevel(state.home)}` : room}`)
+    if (zone.indoor) return enterHomeNow(room)
+    throughDoor('home', [0, -1], 'wood', () => enterHomeNow(room, true))
   }
   const ingredientName = (id: string) => (id === 'fish' ? 'ปลา' : itemName(id))
   const doCook = (picked: string[], after: () => void) => {
@@ -1290,7 +1839,7 @@ export async function createGame(opts: GameOptions = {}) {
       const inChest = el('div', { className: 'hud-panel-row', testid: 'chest-list' })
       if (!state.chest.length) inChest.append(el('span', { textContent: 'หีบว่าง' }))
       state.chest.forEach((t) => {
-        const b = el('button', { type: 'button', testid: `chest-take-${t}` }, [pic(thumbs.get(...toolAsset(t))), el('span', { textContent: label(t) })])
+        const b = el('button', { type: 'button', testid: `chest-take-${t}` }, [pic(toolThumb(t)), el('span', { textContent: label(t) })])
         b.addEventListener('click', () => {
           const r = addTool(inv(), t)
           if (!r.ok) return hud.toast('ช่องเครื่องมือเต็ม เก็บชิ้นอื่นใส่หีบก่อน')
@@ -1303,7 +1852,7 @@ export async function createGame(opts: GameOptions = {}) {
       body.append(inChest, el('h3', { textContent: 'ที่พกอยู่ (แตะเพื่อเก็บใส่หีบ)' }))
       const carried = el('div', { className: 'hud-panel-row' })
       for (const t of [inv().handTool, ...inv().tools].filter((x): x is string => !!x)) {
-        const b = el('button', { type: 'button', testid: `chest-store-${t}` }, [pic(thumbs.get(...toolAsset(t))), el('span', { textContent: label(t) })])
+        const b = el('button', { type: 'button', testid: `chest-store-${t}` }, [pic(toolThumb(t)), el('span', { textContent: label(t) })])
         b.addEventListener('click', () => {
           const r = removeTool(inv(), t)
           if (!r.ok) return
@@ -1337,6 +1886,7 @@ export async function createGame(opts: GameOptions = {}) {
     if (!isOpen(shop, state.clock.dayIndex, state.clock.minute)) return hud.toast(shopSign(shop))
     panel.open(`${shop.name} · ${shop.owner}`, (body) => {
       body.append(el('p', { textContent: `เงินของคุณ ${state.money} ฿ · ${shopSign(shop)}`, testid: 'shop-money' }))
+      if (shopId === 'smith') body.append(actionRow([{ id: 'shop-smith', label: 'อัปเกรดเครื่องมือ · เครื่องแปรรูป', run: openSmith }]))
       if (shopId === 'carpenter') body.append(actionRow([{ id: 'shop-build', label: 'ต่อเติมบ้านและฟาร์ม', run: openBuild }]))
       for (const offer of shopOffers(shopId, dateOf(state.clock.dayIndex).season, inv(), state.shipping.shipped, state.ranch, state.home)) {
         const qty = offer.single ? 1 : (shopQty.get(offer.id) ?? 1)
@@ -1426,12 +1976,13 @@ export async function createGame(opts: GameOptions = {}) {
   const fade = el('div', { className: 'zone-fade' })
   fade.style.transitionDuration = `${TRAVEL.fadeMs}ms`
   document.body.append(fade)
-  const loadZone = (id: string, at?: { x: number; z: number; facing?: number }) => {
+  /** quiet = มีม่านปิดจออยู่แล้ว; view = มุมกล้อง (เรเดียน) ถ้าไม่ใช่ด้านหลังตัวละคร */
+  const loadZone = (id: string, at?: { x: number; z: number; facing?: number; view?: number }, quiet = false) => {
     const next = getZone(id) // โยน error ถ้าไม่มีโซนนี้ ก่อนจะรื้อฉากเดิม
-    fade.dataset.on = '1'
+    if (!quiet) fade.dataset.on = '1'
     // ของที่วางบนพื้นอยู่กับโซนเดิม
     for (const g of state.ground.splice(0)) {
-      state.groundElsewhere.push({ zone: zone.id, stack: g.stack, x: g.x, z: g.z })
+      if (!g.forage) state.groundElsewhere.push({ zone: zone.id, stack: g.stack, x: g.x, z: g.z })
       g.obj.removeFromParent()
       assets.dispose(g.obj)
     }
@@ -1451,16 +2002,159 @@ export async function createGame(opts: GameOptions = {}) {
     const mine = state.groundElsewhere.filter((g) => g.zone === zone.id)
     state.groundElsewhere = state.groundElsewhere.filter((g) => g.zone !== zone.id)
     for (const g of mine) dropOnGround(g.stack, g.x, g.z)
+    mineRun = zone.mine ? { rocks: mineLayout(zone.mine.level, zone.mine.seed).rocks, hits: {}, digs: 0 } : null
+    charge = null
+    syncForage()
     const p = at ?? { x: zone.spawn.at[0], z: zone.spawn.at[1], facing: zone.spawn.facing ?? 0 }
     teleport(p.x, p.z)
     drawn.copy(curr)
     if (p.facing !== undefined) heading = (p.facing * Math.PI) / 180
-    follow.yaw = heading + Math.PI // กล้องอยู่หลังตัวละคร
+    follow.yaw = at?.view ?? heading + Math.PI // กล้องอยู่หลังตัวละคร
+    applyLook()
     useAnim = null
-    hud.setZone(zone.name)
+    auto = null
+    bumped = true // จอยที่ยังค้างอยู่ไม่พาเดินกลับเข้าประตูเดิม
+    applyNames()
     refreshTarget()
     // ปล่อยจอมืดในเฟรมถัดไป (ให้ฉากใหม่วาดก่อน)
     requestAnimationFrame(() => requestAnimationFrame(() => delete fade.dataset.on))
+  }
+  // ---- ม่านเปลี่ยนฉาก (data/transition) ----
+  /** ตำแหน่งตัวละครบนจอ = จุดศูนย์กลางของวงกลม */
+  const onScreen = (): [number, number] => {
+    const p = new THREE.Vector3(drawn.x, drawn.y + playerHeight * 0.5, drawn.z).project(camera)
+    return [((p.x + 1) / 2) * engine.width, ((1 - p.y) / 2) * engine.height]
+  }
+  const shade = (kind: Shade, k: number) => curtain.set(kind, k, ...onScreen())
+  const play = (steps: Step[]) => {
+    auto = null
+    charge = null
+    vel.set(0, 0)
+    curtain.lock(true)
+    seq.play([
+      ...steps,
+      {
+        seconds: 0,
+        start: () => {
+          walkDir = null
+          curtain.lock(false)
+        },
+      },
+    ])
+    refreshTarget()
+  }
+  /** โหมดลดการเคลื่อนไหว: จางออก โหลด จางเข้า */
+  const plainFade = (kind: Shade, load: () => void, after?: () => void) =>
+    play([
+      { seconds: TRANSITION.plain, tick: (k) => shade(kind, k), end: load },
+      { seconds: TRANSITION.settle },
+      { seconds: TRANSITION.plain, tick: (k) => shade(kind, 1 - k), end: after },
+    ])
+  /** บานประตูในแนว dir จากตัวผู้เล่น */
+  const doorway = (name: string, dir: [number, number], kind: DoorKind): Doorway =>
+    zone.flat ? flat!.door(name) : createDoorway(view.root, name, curr.x, curr.z, dir[0], dir[1], kind, [...crowd.members, ...herd.members].map((m) => m.obj))
+  /** เดินผ่านประตู: หันเข้า → บานเปิด → ก้าว → จางดำ → โหลด → บานปิดตามหลัง */
+  const throughDoor = (name: string, dir: [number, number], kind: DoorKind, load: () => void, after?: () => void) => {
+    if (seq.busy()) return
+    const cue = () => sound.cue(kind === 'glass' ? 'doorGlass' : kind === 'slide' ? 'doorSlide' : 'doorWood')
+    if (settings.reduceMotion) {
+      cue()
+      return plainFade('dark', load, after)
+    }
+    let door: Doorway | null = null
+    const T = TRANSITION
+    play([
+      {
+        seconds: T.turn,
+        start: () => {
+          heading = Math.atan2(dir[0], dir[1])
+          door = doorway(name, dir, kind)
+          door.set(0)
+        },
+      },
+      { seconds: T.doorOpen, start: cue, tick: (k) => door!.set(k) },
+      { seconds: T.step, start: () => (walkDir = dir) },
+      {
+        seconds: T.dark,
+        tick: (k) => shade('dark', k),
+        end: () => {
+          walkDir = null
+          door!.dispose()
+          load()
+          door = doorway(name, [-Math.sin(heading), -Math.cos(heading)], kind)
+          door.set(1)
+        },
+      },
+      { seconds: T.settle },
+      {
+        seconds: T.doorClose,
+        start: () => sound.cue('doorClose'),
+        tick: (k) => {
+          door!.set(1 - k)
+          shade('dark', 1 - k)
+        },
+        end: () => {
+          door!.dispose()
+          after?.()
+        },
+      },
+    ])
+  }
+  /** ประตูล็อก: ลูกบิดสั่น 2 ครั้ง แล้วบอกเวลาเปิด */
+  const lockedDoor = (name: string, dir: [number, number], kind: DoorKind, reason: string) => {
+    sound.cue('locked')
+    if (settings.reduceMotion) return hud.toast(reason)
+    heading = Math.atan2(dir[0], dir[1])
+    const door = doorway(name, dir, kind)
+    let second = false
+    play([
+      {
+        seconds: TRANSITION.rattle,
+        tick: (k) => {
+          door.rattle(k)
+          if (k > 0.5 && !second) {
+            second = true
+            sound.cue('locked')
+          }
+        },
+        end: () => {
+          door.dispose()
+          hud.toast(reason)
+        },
+      },
+    ])
+  }
+  /** ทิศเข้าประตูของจุด (null = ไม่รู้ตำแหน่งบาน) */
+  const doorDir = (key: string): [number, number] | null => {
+    const spot = spots.find((s) => s.key === key)
+    if (!spot) return null
+    if (spot.action === 'exit') return [0, 1]
+    const o = zone.objects.find((x) => x.building === spot.building && x.door)
+    if (!o) return null
+    const d = Math.hypot(o.at[0] - spot.at[0], o.at[1] - spot.at[1]) || 1
+    return [(o.at[0] - spot.at[0]) / d, (o.at[1] - spot.at[1]) / d]
+  }
+  let bumped = false
+  let bumpTime = 0
+  /** เดินชนประตูค้างไว้ = เข้า/ออกเลย ไม่ต้องกดใช้ (ปล่อยจอยก่อนถึงจะชนซ้ำได้) */
+  const bumpDoor = (dt: number, tx: number, tz: number) => {
+    const want = Math.hypot(tx, tz)
+    if (strength < CONTROLS.walkFrom || want === 0) {
+      bumped = false
+      bumpTime = 0
+      return
+    }
+    if (bumped || seq.busy()) return
+    const hit = spots.find((s) => {
+      if ((s.action !== 'enter' && s.action !== 'exit') || Math.hypot(s.at[0] - curr.x, s.at[1] - curr.z) > BUMP.range) return false
+      const d = doorDir(s.key)
+      return !!d && (d[0] * tx + d[1] * tz) / want > BUMP.facing
+    })
+    bumpTime = hit && speed < want * BUMP.slowed ? bumpTime + dt : 0
+    if (!hit || bumpTime < BUMP.seconds) return
+    bumped = true
+    bumpTime = 0
+    useSpot(hit.key)
   }
   /** เดินชนขอบโซนตรงช่องทางออก */
   const travel = (exit: ZoneExit) => {
@@ -1471,7 +2165,33 @@ export async function createGame(opts: GameOptions = {}) {
     } catch {
       return hud.toast('ทางนี้ยังไปไม่ได้')
     }
-    loadZone(dest.id, arrivalPoint(dest, from))
+    const at = arrivalPoint(dest, from)
+    const load = () => loadZone(dest.id, at, true)
+    const key = zoneKeyOf(dest.id)
+    const sign = () => curtain.banner(key === 'A' ? farmTitle(state.profile) : key ? ZONE_BANNER[key] : dest.name, settings.reduceMotion)
+    if (settings.reduceMotion) return plainFade('cream', load, sign)
+    const out: [number, number] = exit.edge === 'west' ? [-1, 0] : exit.edge === 'east' ? [1, 0] : exit.edge === 'north' ? [0, -1] : [0, 1]
+    const T = TRANSITION
+    play([
+      { seconds: T.walkOut, start: () => (walkDir = out) },
+      {
+        seconds: T.close,
+        tick: (k) => shade('circle', k),
+        end: () => {
+          walkDir = null
+          load()
+        },
+      },
+      { seconds: T.settle, tick: () => shade('circle', 1) },
+      {
+        seconds: T.open,
+        start: () => {
+          walkDir = [Math.sin(heading), Math.cos(heading)]
+          sign()
+        },
+        tick: (k) => shade('circle', 1 - k),
+      },
+    ])
   }
   /** จุดหน้าประตูของอาคารในโซนกลางแจ้ง */
   const doorOf = (buildingId: string): { zone: string; x: number; z: number; facing?: number } => {
@@ -1481,25 +2201,47 @@ export async function createGame(opts: GameOptions = {}) {
     const m = (z.markers ?? []).find((x) => x.building === buildingId)
     return m ? { zone: z.id, x: m.at[0], z: m.at[1] } : { zone: z.id, x: z.spawn.at[0], z: z.spawn.at[1] }
   }
+  /** เข้าอาคารทันที ไม่เล่นลำดับประตู (ล้มแล้วตื่นที่คลินิก / ดีบัก) */
+  const enterNow = (buildingId: string, quiet = false) => {
+    if (!BUILDING[buildingId]) return
+    state.returnTo = doorOf(buildingId)
+    loadZone(`${INTERIOR_PREFIX}${buildingId}`, undefined, quiet)
+  }
   const enterBuilding = (buildingId: string, force = false) => {
     const b = BUILDING[buildingId]
     if (!b) return
+    if (force) return enterNow(buildingId)
+    const dir = doorDir(`door:${buildingId}`) ?? [Math.sin(heading), Math.cos(heading)]
+    const kind = DOOR_KIND[b.kind]
     const check = canEnter(b, state.clock.dayIndex, state.clock.minute, weatherToday())
-    if (!force && !check.ok) return hud.toast(check.reason) // ป้ายหน้าประตูบอกเวลาเปิด
-    state.returnTo = doorOf(buildingId)
-    loadZone(`${INTERIOR_PREFIX}${buildingId}`)
+    if (!check.ok) return lockedDoor(buildingId, dir, kind, check.reason) // ป้ายหน้าประตูบอกเวลาเปิด
+    throughDoor(buildingId, dir, kind, () => enterNow(buildingId, true), () => {
+      // เจ้าของ/คนขายที่อยู่ข้างในหันมาทักด้วยฟองอารมณ์ (บทพูดรอฝั่งบท)
+      const host = crowd.members.find((m) => b.residents.includes(m.id))
+      if (host) showEmote(host.obj, 'note')
+    })
   }
+  /** เดินออกจากอาคารพร้อมลำดับประตู (เหมืองขึ้นปากถ้ำเลย ไม่มีบานประตู) */
   const leaveBuilding = () => {
+    if (!zone.indoor) return
+    if (zone.mine) return leaveNow()
+    const b = zone.building ? BUILDING[zone.building] : undefined
+    throughDoor(zone.building ?? 'home', [0, 1], b ? DOOR_KIND[b.kind] : 'wood', () => leaveNow(true))
+  }
+  const leaveNow = (quiet = false) => {
     if (!zone.indoor) return
     const r = state.returnTo ?? (zone.building && BUILDING[zone.building] ? doorOf(zone.building) : homeDoor())
     state.returnTo = null
-    loadZone(r.zone, r)
+    // ยืนหันออกจากประตู กล้องอยู่ฝั่งที่โล่ง (มองเข้าหาอาคาร) ไม่ติดผนังจนเห็นแต่หมวก
+    loadZone(r.zone, 'facing' in r && typeof r.facing === 'number' ? { ...r, view: (r.facing * Math.PI) / 180 } : r, quiet)
   }
   /** เคาน์เตอร์ในอาคาร: ร้านเปิดหน้าซื้อของ ที่อื่นบอกบริการของที่นี่ */
   const useCounter = () => {
     const id = zone.building
     if (!id) return
     if (SHOP_STOCK[id] && SHOPS[id]) return openShop(id)
+    if (id === 'mine') return openMineGate('yard')
+    if (id === 'pier' && !ownsTool('rod')) return giveRod()
     if (id === 'library') {
       const r = readCookbook(state.home, state.clock.dayIndex)
       if (r) {
@@ -1519,7 +2261,7 @@ export async function createGame(opts: GameOptions = {}) {
       'แผนที่ทรงคนอง',
       (body) =>
         renderMap(body, mapZones(here, state.clock.dayIndex, state.clock.minute, weatherToday()), selected, (key) => openMap(key), {
-          image: assets.mapImage(),
+          image: PIXEL_MAP,
           player: here ? { key: here, u: (at.x - (on.center?.[0] ?? 0)) / on.size[0] + 0.5, v: (at.z - (on.center?.[1] ?? 0)) / on.size[1] + 0.5 } : undefined,
         }),
     )
@@ -1539,8 +2281,9 @@ export async function createGame(opts: GameOptions = {}) {
     panel.open('เมนู', (body) =>
       renderMenu(body, [
         { id: 'people', label: 'ชาวบ้าน', icon: iconUrl('person'), open: () => openPeople() },
-        { id: 'farm', label: 'สรุปฟาร์ม', icon: iconUrl('farm'), open: openFarm },
+        { id: 'farm', label: 'ข้อมูลฟาร์ม', icon: iconUrl('farm'), open: () => openFarm() },
         { id: 'animals', label: 'สัตว์เลี้ยง', icon: thumbs.get('animals', 'hen'), open: () => openRanch(false) },
+        { id: 'fishbook', label: 'สมุดปลา', icon: thumbs.get('fish', 'tilapia'), open: openFishBook },
         { id: 'shipped', label: 'ของที่ส่ง', icon: iconUrl('shop'), open: openShipped },
         { id: 'calendar', label: 'ปฏิทิน', icon: iconUrl(dateOf(today).season), open: () => openCalendar() },
         { id: 'forecast', label: 'พยากรณ์อากาศ', icon: iconUrl(weatherOn(state.weatherSeed, today + 1)), open: openForecast },
@@ -1572,10 +2315,13 @@ export async function createGame(opts: GameOptions = {}) {
     panel.open(def ? def.name : 'สมุดชาวบ้าน', (body) => {
       if (def) {
         body.append(backButton(() => openPeople(), '‹ ทุกคน'))
-        renderPerson(body, personInfo(def), portraitFor(def.id, 'normal')?.url)
+        renderPerson(body, personInfo(def), pixelFace(def.id) ?? portraitFor(def.id, 'normal')?.url)
       } else {
         body.append(backButton(openMenu))
-        renderPeople(body, Object.values(VILLAGER).map(personInfo), (v) => portraitFor(v, 'normal', 128), openPeople)
+        renderPeople(body, Object.values(VILLAGER).map(personInfo), (v) => {
+          const flat = pixelFace(v)
+          return flat ? { url: flat, bust: true } : portraitFor(v, 'normal', 128)
+        }, openPeople)
       }
     })
   }
@@ -1587,7 +2333,9 @@ export async function createGame(opts: GameOptions = {}) {
       renderCalendar(body, { season, firstWeekday: first.weekday, today: season === now.season ? now.day : null, icon: iconUrl }, openCalendar)
     })
   }
-  const openFarm = () => {
+  /** สมุดข้อมูลฟาร์ม 5 หน้า (ลูกศรซ้าย-ขวา): สวน · ของที่ส่ง · ปลา · หัวใจ · พืชในไร่ */
+  const FARM_PAGES = ['สวนของเรา', 'ของที่ส่งขาย', 'ปลาที่จับได้', 'หัวใจชาวบ้าน', 'พืชในไร่']
+  const openFarm = (page = 0) => {
     const plots = [...state.plots.values()]
     const growing = new Map<string, { n: number; ripe: number }>()
     for (const p of plots) {
@@ -1598,23 +2346,59 @@ export async function createGame(opts: GameOptions = {}) {
       growing.set(p.crop, g)
     }
     const dry = plots.filter((p) => plotNeed(p) === 'can').length
-    panel.open('สรุปฟาร์ม', (body) => {
-      body.append(backButton(openMenu))
-      renderFacts(body, [
-        { icon: iconUrl('energy'), label: 'พลัง', value: `${Math.round(state.vitals.energy)}/${state.vitals.energyMax}` },
-        { icon: iconUrl('shop'), label: 'เงิน', value: `${state.money} ฿`, testid: 'farm-money' },
-        { icon: iconUrl('rain'), label: 'ช่องที่ยังต้องรดน้ำ', value: `${dry} ช่อง`, testid: 'farm-dry' },
-        { icon: iconUrl('hay') || iconUrl('farm'), label: 'หญ้าแห้งในไซโล', value: String(state.hay) },
-        { icon: thumbs.get('supplies', 'wood'), label: 'กองไม้', value: `${state.home.wood} ท่อน` },
-        ...(state.home.job ? [{ icon: iconUrl('farm'), label: BUILDS.find((b) => b.id === state.home.job!.id)!.name, value: `อีก ${state.home.job.done - state.clock.dayIndex} วันเสร็จ` }] : []),
-      ])
-      body.append(el('h3', { textContent: 'พืชในไร่' }))
+    panel.open(`${farmTitle(state.profile)} · สมบูรณ์ ${completion(state)}%`, (body) => {
+      const turn = (step: number, text: string, testid: string) => {
+        const b = el('button', { type: 'button', textContent: text, testid })
+        b.setAttribute('aria-label', step < 0 ? 'หน้าก่อน' : 'หน้าถัดไป')
+        b.addEventListener('click', () => openFarm((page + step + FARM_PAGES.length) % FARM_PAGES.length))
+        return b
+      }
+      body.append(
+        el('div', { className: 'farm-pager' }, [turn(-1, '‹', 'farm-prev'), el('b', { textContent: `${FARM_PAGES[page]} (${page + 1}/${FARM_PAGES.length})`, testid: 'farm-page' }), turn(1, '›', 'farm-next')]),
+      )
+      if (page === 0) {
+        const r = state.ranch
+        const count = (kind: Animal['kind']) => String(r.animals.filter((a) => a.kind === kind).length)
+        const horses = r.animals.filter((a) => a.kind === 'horse').map((a) => a.name)
+        const born = state.profile?.birthday
+        const face = pixelFace('player') ?? ''
+        body.append(el('div', { className: 'farm-owner' }, [el('img', { src: face, alt: '' }), el('div', {}, [el('b', { textContent: playerName(), testid: 'farm-player' }), el('br'), el('small', { textContent: born ? `เกิด ${SEASON_NAME[born.season]} ${born.day}` : 'ยังไม่ได้ตั้งวันเกิด' })])]))
+        const facts = el('div', { className: 'farm-facts' })
+        body.append(facts)
+        renderFacts(facts, [
+          { icon: iconUrl('shop'), label: 'เงิน', value: `${state.money} ฿`, testid: 'farm-money' },
+          { icon: iconUrl('farm'), label: 'ระดับบ้าน', value: String(houseLevel(state.home)) },
+          { icon: iconUrl('spring'), label: 'เล่นมาแล้ว', value: `${state.clock.dayIndex + 1} วัน` },
+          { icon: iconUrl('shop'), label: 'สูตรอาหาร', value: String(state.home.recipes.length) },
+          { icon: thumbs.get('animals', 'hen'), label: 'ไก่', value: count('hen') },
+          { icon: thumbs.get('animals', 'cow'), label: 'วัว', value: count('cow') },
+          { icon: thumbs.get('animals', 'sheep'), label: 'แกะ', value: count('sheep') },
+          { icon: thumbs.get('animals', 'horse'), label: 'ม้า', value: horses.join(' ') || 'ยังไม่มี' },
+          { icon: thumbs.get('animals', 'dog'), label: 'หมา', value: dogName(), testid: 'farm-dog' },
+          { icon: thumbs.get('fish', 'tilapia'), label: 'ปลาในบ่อ', value: String(r.pond.fish) },
+          { icon: iconUrl('farm'), label: 'อาหารไก่', value: String(r.supplies.chickenfeed) },
+          { icon: iconUrl('hay') || iconUrl('farm'), label: 'หญ้าแห้ง (วัว แกะ ม้า)', value: String(state.hay) },
+          { icon: thumbs.get('supplies', 'wood'), label: 'ไม้', value: `${state.home.wood} ท่อน` },
+          ...(state.home.job ? [{ icon: iconUrl('farm'), label: BUILDS.find((b) => b.id === state.home.job!.id)!.name, value: `อีก ${state.home.job.done - state.clock.dayIndex} วันเสร็จ` }] : []),
+        ])
+        return
+      }
+      if (page === 1) return renderItemGrid(body, Object.entries(state.shipping.shipped).map(([id, n]) => ({ icon: thumbs.get(...assetOf(id)), name: itemName(id), note: `ส่งแล้ว ${n} ชิ้น` })), 'ยังไม่เคยส่งของ')
+      if (page === 2) return renderItemGrid(body, FISH.filter((f) => state.gather.fish[f.id]).map((f) => ({ icon: thumbs.get('fish', f.id), name: f.name, note: `จับได้ ${state.gather.fish[f.id].count} ตัว` })), 'ยังจับปลาไม่ได้')
+      if (page === 3) {
+        const known = VILLAGERS.filter((v) => state.talk[v.id]).sort((a, b) => (state.hearts[b.id] ?? 0) / maxPoints(b.id) - (state.hearts[a.id] ?? 0) / maxPoints(a.id))
+        if (!known.length) return body.append(el('p', { textContent: 'ยังไม่ได้คุยกับใคร' }))
+        const facts = el('div', { className: 'farm-facts' })
+        body.append(facts)
+        return renderFacts(facts, known.map((v) => ({ icon: pixelFace(v.id) ?? portraitFor(v.id, 'normal')?.url ?? iconUrl('person'), label: v.name, value: `♥ ${Math.round(((state.hearts[v.id] ?? 0) / maxPoints(v.id)) * 100)}%` })))
+      }
+      renderFacts(body, [{ icon: iconUrl('rain'), label: 'ช่องที่ยังต้องรดน้ำ', value: `${dry} ช่อง`, testid: 'farm-dry' }])
       renderItemGrid(
         body,
         [...growing].map(([id, g]) => ({ icon: thumbs.get('harvest', id), name: CROP[id].name, note: `${g.n} ช่อง${g.ripe ? ` · สุก ${g.ripe}` : ''}` })),
         'ยังไม่ได้ปลูกอะไร',
       )
-    })
+    }, false, 'farm')
   }
   const openShipped = () => {
     const log = Object.entries(state.shipping.shipped)
@@ -1640,8 +2424,8 @@ export async function createGame(opts: GameOptions = {}) {
   }
   const openSettings = () => {
     panel.open('ตั้งค่า', (body) => {
-      body.append(backButton(openMenu))
-      const check = (label: string, testid: string, key: 'leftHanded' | 'vibrate' | 'voice' | 'hardAnimals') => {
+      body.append(backButton(() => (title ? panel.close() : openMenu()), title ? '‹ กลับ' : undefined))
+      const check = (label: string, testid: string, key: 'leftHanded' | 'vibrate' | 'voice' | 'hardAnimals' | 'reduceMotion') => {
         const input = el('input', { type: 'checkbox', checked: settings[key], testid })
         input.addEventListener('change', () => {
           settings = { ...settings, [key]: input.checked }
@@ -1674,6 +2458,7 @@ export async function createGame(opts: GameOptions = {}) {
         range('ขนาดปุ่ม', 'set-scale', 'buttonScale', B.scaleMin * 100, B.scaleMax * 100),
         range('ความชัดของปุ่ม', 'set-opacity', 'buttonOpacity', 40, 100),
         check('สั่นเบา ๆ เมื่อกดปุ่ม', 'set-vibrate', 'vibrate'),
+        check('ลดการเคลื่อนไหว (เปลี่ยนฉากแบบจางธรรมดา)', 'set-motion', 'reduceMotion'),
         check('โหมดยาก: สัตว์ป่วยเกิน 4 วันแล้วตาย', 'set-hard', 'hardAnimals'),
       )
     })
@@ -1681,8 +2466,9 @@ export async function createGame(opts: GameOptions = {}) {
 
   // ---------- UI ----------
   const refreshStatus = () => {
-    hud.setClock(formatTime(state.clock.minute), hour(), tide(hour()) > 0, saltNow())
-    hud.setDate(formatDate(state.clock.dayIndex))
+    hud.setClock(formatTime(state.clock.minute), hour(), tide(hour()) > 0)
+    const d = dateOf(state.clock.dayIndex)
+    hud.setDate(`${SEASON_NAME[d.season]} ${d.day} · ปี ${d.year}`, `วัน${WEEKDAY_FULL[d.weekday]}`)
     hud.setWeather(WEATHER_NAME[weatherToday()], iconUrl(weatherToday()))
     hud.setMoney(state.money)
     hud.setEnergy(state.vitals.energy, state.vitals.energyMax)
@@ -1706,6 +2492,7 @@ export async function createGame(opts: GameOptions = {}) {
     hay: state.hay,
     ranch: structuredClone(state.ranch),
     home: structuredClone(state.home),
+    gather: structuredClone(state.gather),
     plots: [...state.plots.values()].map((p) => ({ ...p })),
     // เซฟระหว่างอยู่ในอาคาร: จำตำแหน่งหน้าประตู
     player: zone.indoor && state.returnTo ? { zone: state.returnTo.zone, x: state.returnTo.x, z: state.returnTo.z } : { zone: zone.id, x: curr.x, z: curr.z },
@@ -1713,6 +2500,7 @@ export async function createGame(opts: GameOptions = {}) {
     talk: Object.fromEntries(Object.entries(state.talk).map(([id, t]) => [id, { day: t.day, line: t.line }])),
     gifted: { ...state.gifted },
     giftLog: structuredClone(state.giftLog),
+    ...(state.profile ? { profile: structuredClone(state.profile) } : {}),
   })
   const applyGameState = (g: GameState, movePlayer: boolean) => {
     for (const item of state.ground.splice(0)) {
@@ -1723,6 +2511,7 @@ export async function createGame(opts: GameOptions = {}) {
     state.talk = structuredClone(g.talk ?? {})
     state.gifted = { ...(g.gifted ?? {}) }
     state.giftLog = structuredClone(g.giftLog ?? {})
+    state.profile = structuredClone(g.profile ?? null)
     state.clock = { ...g.clock }
     state.weatherSeed = g.weatherSeed
     state.forcedWeather = null
@@ -1734,6 +2523,14 @@ export async function createGame(opts: GameOptions = {}) {
     state.hay = g.hay
     state.ranch = structuredClone(g.ranch)
     state.home = structuredClone(g.home)
+    state.gather = structuredClone(g.gather)
+    // ระดับเครื่องมืออาจเปลี่ยน: สร้างชิ้นในมือใหม่
+    for (const obj of toolObjs.values()) {
+      obj.removeFromParent()
+      assets.dispose(obj)
+    }
+    toolObjs.clear()
+    descendTo = charge = null
     for (const p of GREENHOUSE_PLOTS) state.plots.set(p.id, createPlot(p.id))
     state.hearts = { ...g.hearts }
     // ไร่ตาราง: เซฟเก็บเฉพาะช่องที่เปลี่ยน ช่องอื่นสร้างจาก seed; เซฟรุ่นแปลงตายตัว (p1–p18) ถูกย้ายเข้าผืนข้างบ้าน
@@ -1759,7 +2556,9 @@ export async function createGame(opts: GameOptions = {}) {
     auto = null
     hand.scale = 0
     setInventory(structuredClone(g.inventory))
+    applyNames()
     syncHerd()
+    syncForage()
     refreshStatus()
   }
   /** สถานะสำหรับเขียนไฟล์เซฟ: ไร่เก็บเฉพาะช่องที่ต่างจากวันแรก */
@@ -1786,6 +2585,7 @@ export async function createGame(opts: GameOptions = {}) {
     const wilt = report.wilted.length ? ` · พืชเหี่ยว ${report.wilted.length} ช่อง (ตัดทิ้งด้วยเคียว)` : ''
     const sold = report.shipped ? ` · ${SHIPPING.collector}เก็บของไปแล้ว ได้ ${report.shipped} ฿` : ''
     const n = report.animals
+    const forged = report.tool ? ` · ช่างบูรณ์ส่ง${TOOLS.find((t) => t.id === report.tool!.tool)!.label}${levelName(report.tool.tool, report.tool.level)}คืนแล้ว` : ''
     const work = report.home.finished ? ` · ${BUILDS.find((b) => b.id === report.home.finished)!.name}เสร็จแล้ว` : ''
     const parcel = report.home.delivered.length ? ` · ของมาส่ง: ${report.home.delivered.map((id) => COOKWARE[id].name).join(' ')}` : ''
     const who = (ids: string[], text: string) => (ids.length ? ` · ${ids.map((id) => names.get(id)).join(', ')} ${text}` : '')
@@ -1794,7 +2594,7 @@ export async function createGame(opts: GameOptions = {}) {
     hud.toast(
       reason === 'collapse'
         ? `หมดสติ… ตื่นที่คลินิก เสียค่ารักษา ${report.fee} ฿`
-        : `${formatDate(report.dayIndex)} · ${WEATHER_NAME[report.weather]}${grew}${wilt}${lost}${sold}${work}${parcel}${herdNews}`,
+        : `${formatDate(report.dayIndex)} · ${WEATHER_NAME[report.weather]}${grew}${wilt}${lost}${sold}${forged}${work}${parcel}${herdNews}`,
     )
   }
   const passOut = () => {
@@ -1842,20 +2642,45 @@ export async function createGame(opts: GameOptions = {}) {
   }
   /** หน้าเริ่มเกม: เล่นต่อจากเซฟล่าสุด / เริ่มใหม่ / เลือกเซฟ (ข้ามเมื่อมีพารามิเตอร์ดีบัก) */
   const showTitle = async () => {
-    const saves = (await listSlots()).flatMap((s) => (s.save ? [s.save] : []))
-    const latest = saves.sort((a, b) => b.savedAt.localeCompare(a.savedAt))[0]
+    const saves = (await listSlots()).flatMap((s) => (s.save ? [{ slot: s.slot, save: s.save }] : []))
+    const latest = saves.sort((a, b) => b.save.savedAt.localeCompare(a.save.savedAt))[0]
+    const p = latest?.save.state.profile
+    // ภาพหน้าเริ่มเกมของฝั่งกราฟิก (assets.ui) ย่อเป็นพิกเซลก่อนแสดง; ยังไม่มี = ป้ายไม้บนฉากฟาร์มจริง
+    const ui = (assets as unknown as { ui?: { logo?: string; titleBackground?: string } }).ui
+    const titleArt = ui && { logo: ui.logo && (await pixelate(ui.logo, 260)), backdrop: ui.titleBackground && (await pixelate(ui.titleBackground, 480)) }
+    title?.close()
     title = createTitle(hudRoot, 'ทรงคนอง Valley', {
-      latest: latest ? formatDate(latest.state.clock.dayIndex) : null,
-      onContinue: () => loadSave(latest),
-      onNew: closeTitle,
+      latest: latest ? `${p ? `${p.player} · ${farmTitle(p)} · ` : ''}${formatDate(latest.save.state.clock.dayIndex)}` : null,
+      art: titleArt,
+      onContinue: () => loadSave(latest.save, latest.slot),
+      onNew: () => askNames(() => undefined, () => void showTitle()),
+      onSettings: openSettings,
       onSaves: () => void openSaves(),
     })
     onModalChange()
   }
-  const loadSave = (save: SaveV3) => {
+  /** ตั้งชื่อ (เริ่มใหม่ หรือเซฟเก่าที่ยังไม่มีชื่อ) — เวลาในเกมหยุดจนกว่าจะเสร็จ */
+  const askNames = (after: () => void, back?: () => void) => {
+    title?.close()
+    title = createNaming(
+      hudRoot,
+      (p) => {
+        state.profile = p
+        closeTitle()
+        applyNames()
+        curtain.banner(farmTitle(p), settings.reduceMotion)
+        after()
+      },
+      back,
+    )
+    onModalChange()
+  }
+  const loadSave = (save: SaveV3, slot?: SlotId) => {
     if (title) closeTitle()
     v2Rest = save.v2
     applyGameState(save.state, true)
+    // เซฟก่อนมีระบบตั้งชื่อ: ถามครั้งเดียว แล้วจดชื่อกลับลงช่องเดิม
+    if (!state.profile) return askNames(() => slot && void writeSlot(slot, toSaveState(), v2Rest).catch((err) => console.warn('จดชื่อลงเซฟไม่สำเร็จ', err)))
     hud.toast(`โหลดแล้ว · ${formatDate(state.clock.dayIndex)}`)
   }
   /** หน้าบันทึก/โหลด: ช่องอัตโนมัติ + 3 ช่อง, ส่งออก/นำเข้าไฟล์เซฟ */
@@ -1874,7 +2699,7 @@ export async function createGame(opts: GameOptions = {}) {
           const load = el('button', { type: 'button', textContent: 'โหลด', testid: `load-${info.slot}` })
           load.addEventListener('click', () => {
             panel.close()
-            loadSave(info.save!)
+            loadSave(info.save!, info.slot)
           })
           row.append(load)
         }
@@ -1915,29 +2740,35 @@ export async function createGame(opts: GameOptions = {}) {
   hudRoot.addEventListener('click', (e) => (e.target as Element).closest?.('.hud-panel button') && sound.sfx('click'))
   const panel = createPanel(hudRoot, onModalChange)
   const stickRing = createStickRing(hudRoot)
+  /** ระหว่างเปลี่ยนฉากปุ่มไม่ทำงาน */
+  const guard = <A extends unknown[]>(fn: (...a: A) => void) => (...a: A) => {
+    if (!seq.busy()) fn(...a)
+  }
   const hud = createHud(
     hudRoot,
     {
-      onUse: use,
+      onUse: guard(use),
+      onUseEnd: useEnd,
       onStow: () => {
         if (modal()) cancel()
         else if (!stow()) auto = null
       },
       onStowHold(active) {
         if (inv().handItem) {
-          if (!active) place() // กดค้างแล้วปล่อย = วางลงพื้น
+          if (!active && !seq.busy()) place() // กดค้างแล้วปล่อย = วางลงพื้น
         } else state.running = active
       },
-      onToolNext: nextTool,
+      onToolNext: guard(nextTool),
       onToolPick: (i) => {
         setInventory(holdTool(inv(), toolWheel[i]))
         showTool()
       },
-      onItemNext: nextItem,
+      onItemNext: guard(nextItem),
       onItemPick: (i) => pickItemSlot(itemWheel[i]),
-      onBag: openBag,
-      onMap: () => openMap(),
-      onMenu: openMenu,
+      onBag: guard(openBag),
+      onMap: guard(() => openMap()),
+      onMenu: guard(openMenu),
+      onClockHold: guard(() => !modal() && openFarm()),
       onHour: setHour,
       onQuality: setQuality,
     },
@@ -1945,19 +2776,20 @@ export async function createGame(opts: GameOptions = {}) {
   )
 
   const actions = createActions(canvas, {
-    use,
-    tapScene,
-    stow: () => {
+    use: guard(use),
+    useEnd,
+    tapScene: guard(tapScene),
+    stow: guard(() => {
       if (modal()) cancel()
       else stow()
-    },
+    }),
     run: (on) => (state.running = on),
-    toolNext: nextTool,
-    toolSelect: (i) => TOOLS[i] && setTool(TOOLS[i].id),
-    itemNext: nextItem,
-    openBag: () => (panel.isOpen() ? panel.close() : openBag()),
-    openMap: () => (panel.isOpen() ? panel.close() : openMap()),
-    openMenu: () => (modal() ? cancel() : openMenu()),
+    toolNext: guard(nextTool),
+    toolSelect: guard((i: number) => TOOLS[i] && setTool(TOOLS[i].id)),
+    itemNext: guard(nextItem),
+    openBag: guard(() => (panel.isOpen() ? panel.close() : openBag())),
+    openMap: guard(() => (panel.isOpen() ? panel.close() : openMap())),
+    openMenu: guard(() => (modal() ? cancel() : openMenu())),
     orbit: (dx, dy) => {
       counts.orbit++
       follow.rotate(-dx * CONTROLS.orbitPerPx, dy * CONTROLS.orbitPerPx)
@@ -1968,6 +2800,7 @@ export async function createGame(opts: GameOptions = {}) {
     },
     cameraReset: () => follow.reset(),
     cameraBehind: () => {
+      if (follow.locked()) return
       follow.yaw = heading + Math.PI // กล้องกลับไปอยู่หลังตัวละคร
       follow.tilt = 0
     },
@@ -1983,7 +2816,7 @@ export async function createGame(opts: GameOptions = {}) {
         drawPlot(state.plots.get(id)!)
       }
   syncCrowd()
-  hud.setZone(zone.name)
+  applyNames()
   refreshStatus()
   setQuality(opts.quality ?? 'mid')
   applySettings()
@@ -1999,7 +2832,27 @@ export async function createGame(opts: GameOptions = {}) {
   const loop = createLoop({
     fixed(dt) {
       // เวลาเดินเฉพาะตอนไม่ได้เปิดเมนู/บทสนทนา และหยุดเมื่ออยู่ในอาคาร (HARVEST_PLAN 8.1)
-      if (!modal() && !zone.indoor) {
+      if (zone.mine && !modal() && !useAnim) {
+        if (pendingCollapse) passOut() // ในเหมืองเวลาหยุด แต่หมดแรงแล้วล้มได้
+        else if (descendTo) {
+          const d = descendTo
+          descendTo = null
+          enterMine(d.mine, d.level)
+        }
+      }
+      if (charge) {
+        if (modal()) charge = null
+        else {
+          const top = levelOf(state.gather, charge.tool)
+          const lv = Math.min(top, 1 + Math.floor((simTime - charge.start) / CHARGE_SECONDS))
+          if (lv !== charge.level) {
+            charge.level = lv
+            sound.sfx('click')
+            hud.toast(`ชาร์จ ${lv}/${top} · ${patternOf(charge.tool, lv).join('×')} ช่อง`)
+          }
+        }
+      }
+      if (!modal() && !zone.indoor && !seq.busy()) {
         const before = state.clock.minute
         const tick = advanceClock(state.clock, dt, opts.fast ? CALENDAR.fastMultiplier : 1)
         state.clock = tick.clock
@@ -2022,7 +2875,7 @@ export async function createGame(opts: GameOptions = {}) {
       // ทิศเดินตามมุมกล้อง; ระหว่างคุย/เปิดเมนู/เล่นท่าใช้เครื่องมือ ห้ามเดิน
       let mx = actions.state.moveX
       let my = actions.state.moveY
-      const blocked = modal() || !!useAnim
+      const blocked = modal() || !!useAnim || !!charge || seq.busy()
       strength = blocked ? 0 : Math.min(1, Math.hypot(mx, my))
       let tx = 0
       let tz = 0
@@ -2030,7 +2883,7 @@ export async function createGame(opts: GameOptions = {}) {
         auto = null
         const fx = -Math.sin(follow.yaw)
         const fz = -Math.cos(follow.yaw)
-        const top = speedForStrength(state.running ? 1 : strength)
+        const top = pace(speedForStrength(state.running ? 1 : strength))
         mx /= strength
         my /= strength
         tx = (fx * my - fz * mx) * top
@@ -2047,26 +2900,46 @@ export async function createGame(opts: GameOptions = {}) {
           then()
         } else if (auto.t > CONTROLS.autoWalkTimeout) auto = null
         else {
-          tx = (dx / dist) * PLAYER.walkSpeed
-          tz = (dz / dist) * PLAYER.walkSpeed
+          tx = (dx / dist) * pace(PLAYER.walkSpeed)
+          tz = (dz / dist) * pace(PLAYER.walkSpeed)
         }
       }
-      if (!zone.indoor && view.onPath(curr.x, curr.z)) {
+      if (walkDir) {
+        tx = walkDir[0] * pace(PLAYER.walkSpeed)
+        tz = walkDir[1] * pace(PLAYER.walkSpeed)
+      }
+      const wants = Math.hypot(tx, tz) > 0.01
+      if (zone.flat && wants && !moving && !walkDir) {
+        // เริ่มจากยืนนิ่ง: หันก่อนก้าว แตะสั้น ๆ = หันอย่างเดียว
+        const to = Math.atan2(tx, tz)
+        const off = Math.abs(Math.atan2(Math.sin(to - heading), Math.cos(to - heading)))
+        if (off > 0.4) {
+          heading = to
+          turning = LOOK2D.turnHold
+        }
+      }
+      moving = wants
+      if (turning > 0) {
+        turning -= dt
+        tx = tz = 0
+      }
+      if (!zone.indoor && !zone.flat && view.onPath(curr.x, curr.z)) {
         tx *= PLAYER.pathBoost
         tz *= PLAYER.pathBoost
       }
-      const k = 1 - Math.exp(-dt / PLAYER.accelTime)
+      const k = 1 - Math.exp(-dt / (zone.flat && !tx && !tz ? LOOK2D.stopTime : PLAYER.accelTime))
       vel.x += (tx - vel.x) * k
       vel.y += (tz - vel.y) * k
       if (vel.lengthSq() < 1e-5) vel.set(0, 0)
       prev.copy(curr)
       const p = physics.movePlayer(vel.x, vel.y)
       curr.set(p.x, p.y, p.z)
-      if (!zone.indoor && zone.exits.length) {
+      if (!zone.indoor && zone.exits.length && !seq.busy()) {
         const exit = exitAt(zone, curr.x, curr.z, vel.x, vel.y)
         if (exit) travel(exit)
       }
       speed = prev.distanceTo(curr) / dt
+      bumpDoor(dt, tx, tz)
       walked += speed * dt
       if (walked > SOUND.stride) {
         walked = 0
@@ -2099,17 +2972,19 @@ export async function createGame(opts: GameOptions = {}) {
       drawn.lerpVectors(prev, curr, alpha)
       player.position.copy(drawn)
       player.rotation.y = heading
-      const running = speed > (PLAYER.walkSpeed + PLAYER.runSpeed) / 2
+      const running = speed > (pace(PLAYER.walkSpeed) + pace(PLAYER.runSpeed)) / 2
       const clip = useAnim
-        ? TOOL_CLIP[useAnim.tool]
+        ? clipOf(useAnim.clip, TOOL_CLIP[useAnim.tool])
         : lifted
           ? 'hold'
+          : walkDir
+            ? 'walk'
           : running
             ? 'run'
             : speed > 0.25
               ? 'walk'
               : 'idle'
-      assets.animate(player, clip, useAnim ? simTime - useAnim.start : time)
+      animate(player, clip, useAnim ? simTime - useAnim.start : time)
 
       // เครื่องมือในมือ: ขยายเข้าตอนใช้ ค้างไว้ถ้าใช้ต่อเนื่อง หดออกเมื่อหยุดใช้เกิน linger หรือเริ่มวิ่ง
       const toolId = inv().handTool
@@ -2118,7 +2993,7 @@ export async function createGame(opts: GameOptions = {}) {
       hand.scale = Math.min(1, Math.max(0, hand.scale + (wantTool ? dt / TOOL_USE.showTime : -dt / TOOL_USE.hideTime)))
       if (toolId && (hand.scale > 0 || toolObjs.has(toolId))) {
         const obj = hand.scale > 0 ? toolInHand() : toolObjs.get(toolId)!
-        obj.visible = hand.scale > 0
+        obj.visible = hand.scale > 0 && !isSprite(player) // แผ่นภาพวาดเครื่องมือมาในท่าแล้ว
         obj.scale.setScalar((obj.userData.baseScale as number) * Math.max(0.001, hand.scale))
       }
 
@@ -2148,7 +3023,7 @@ export async function createGame(opts: GameOptions = {}) {
       for (let i = 0; i < view.animated.length; i++) {
         const a = view.animated[i]
         a.position.y = 0
-        assets.animate(a, 'idle', time + i * 1.3)
+        animate(a, 'idle', time + i * 1.3)
       }
       if (crowdStamp !== crowdKey()) syncCrowd() // ชาวบ้านมา/ไปตามตารางเวลา
       crowd.update(time, drawn.x, drawn.z)
@@ -2161,27 +3036,43 @@ export async function createGame(opts: GameOptions = {}) {
       arrow.position.y += Math.sin(time * 5) * 0.004
       arrow.rotation.y = time * 2
 
-      follow.update(dt, drawn, physics)
+      follow.talking = dialogue.isOpen()
+      if (zone.flat) flatFrame(dt, time)
+      else follow.update(dt, drawn, physics)
+      // แสงรวมของแผ่นภาพ: เที่ยงวัน = ขาว กลางคืนหม่นและอมสีฟ้าตามแดดกับฟ้าของฉาก
+      actorTint.copy(sky.sun.color).multiplyScalar(sky.sun.intensity / LIGHT.sunMax).lerp(WHITE, 0.45).multiplyScalar(0.35 + 0.65 * Math.min(1, sky.hemi.intensity / (LIGHT.hemiBase + LIGHT.hemiRange)))
+      updateActors(!!zone.look, follow.yaw, actorTint)
+      seq.update(dt)
       refreshStatus()
       sky.update(hour(), camera.position)
       sky.sun.target.position.copy(drawn)
       sky.sun.position.add(drawn)
       const now = { hour: hour(), season: dateOf(state.clock.dayIndex).season, weather: weatherToday(), indoor: !!zone.indoor }
       air.update(now, time, camera.position, drawn)
+      if (follow.locked()) {
+        // ภาพ 2D ไม่มีหมอกตามระยะ
+        const fog = scene.fog as THREE.Fog
+        fog.near = 900
+        fog.far = 1000
+        if (zone.indoor) (scene.background as THREE.Color).setHex(LOOK_V3.camera.outside)
+      }
       sound.update({ ...now, shop: !!zone.building && !!SHOP_STOCK[zone.building], festival: !!festivalToday() })
       view.scenery.update(time, tide(hour()))
-      renderer.render(scene, camera)
+      if (!zone.flat) engine.render()
       labels.update(camera, engine.width, engine.height, drawn)
       frames++
       if (opts.debug && time - statsAt > 0.5) {
         statsAt = time
         hud.setStats(
-          `${Math.round(loop.fps())} fps · ${renderer.info.render.calls} draw · ${renderer.info.render.triangles} tri · pr ${renderer.getPixelRatio()}`,
+          `${Math.round(loop.fps())} fps · ${renderer.info.render.calls} draw · ${renderer.info.render.triangles} tri · ${engine.grid.w}×${engine.grid.h}`,
         )
       }
     },
   })
-  engine.onResize(() => labels.update(camera, engine.width, engine.height, drawn))
+  engine.onResize(() => {
+    flat?.resize(engine.width, engine.height)
+    labels.update(camera, engine.width, engine.height, drawn)
+  })
 
   // หยุดเกมและปล่อยปุ่มที่ค้างเมื่อสลับแท็บ/หมุนจอ/มีสายเข้า
   const releaseAll = () => {
@@ -2225,12 +3116,13 @@ export async function createGame(opts: GameOptions = {}) {
         wetWeather: isWet(weatherToday()),
         vitals: { ...state.vitals, condition: condition(state.vitals) },
         money: state.money,
-        salinity: saltNow(),
         gate: { ...state.gate },
         chest: [...state.chest],
         hay: state.hay,
         ranch: structuredClone(state.ranch),
         home: structuredClone(state.home),
+        gather: structuredClone(state.gather),
+        mine: zone.mine && mineRun ? { ...zone.mine, rocks: mineRun.rocks, digs: mineRun.digs } : null,
         herd: herd.members.map((m) => ({ id: m.id, x: m.obj.position.x, z: m.obj.position.z })),
         lastReport,
         player: { x: curr.x, y: curr.y, z: curr.z, speed, heading, strength, running: state.running },
@@ -2316,13 +3208,15 @@ export async function createGame(opts: GameOptions = {}) {
     zoneData: () => zone,
     plotAt,
     fieldStats: () => field?.stats() ?? null,
+    /** ตัววาด 2D (ตรวจภาพ/วัดความเร็ว) */
+    flat: () => (zone.flat ? flat : null),
     /** ---- ดีบัก/เทสต์เฟส 5 ---- */
     gotoZone(id: string, x?: number, z?: number) {
       state.returnTo = null
       loadZone(id, x !== undefined && z !== undefined ? { x, z } : undefined)
     },
     enterBuilding: (id: string, force = true) => enterBuilding(id, force),
-    leaveBuilding,
+    leaveBuilding: () => leaveNow(),
     /** หมดสติทันที (ทางเดียวกับล้าถึง 100) */
     collapseNow: () => passOut(),
     /** ตั้งแต้มมิตรภาพตรง ๆ (เฉพาะเทสต์/ดีบัก) */
@@ -2340,11 +3234,6 @@ export async function createGame(opts: GameOptions = {}) {
     setHour,
     setQuality,
     setTool,
-    /** ตั้งประตูน้ำตรง ๆ (เฉพาะเทสต์/ดีบัก) */
-    setGate(open: boolean, flushed = open) {
-      state.gate = { ...state.gate, open, flushed }
-      refreshStatus()
-    },
     /** ตั้งกระเป๋าตรง ๆ (เฉพาะเทสต์/ดีบัก) */
     setInventory: (next: Inventory) => setInventory(structuredClone(next)),
     /** ---- ดีบัก/เทสต์เฟส 2 ---- */
@@ -2360,7 +3249,30 @@ export async function createGame(opts: GameOptions = {}) {
       state.home = { ...state.home, ...structuredClone(patch) }
     },
     openKitchen: () => openKitchen(),
-    enterHome,
+    enterHome: (room: 'home' | 'greenhouse') => enterHomeNow(room),
+    inTransition: () => seq.busy(),
+    useSpot: (key: string) => useSpot(key),
+    setProfile: (p: Profile | null) => {
+      state.profile = p && { ...p, player: cleanName(p.player) }
+      applyNames()
+    },
+    openFarm: (page?: number) => openFarm(page),
+    showTitle: () => showTitle(),
+    setCan: (water: number) => {
+      state.gather = { ...state.gather, water }
+      showToolThumb()
+    },
+    /** ตั้งเครื่องมือ/เหมือง/สมุดปลา (เฉพาะเทสต์/ดีบัก) */
+    setGather(patch: Partial<GameState['gather']>) {
+      state.gather = { ...state.gather, ...structuredClone(patch) }
+      syncForage()
+      showToolThumb()
+    },
+    enterMine,
+    openSmith: () => openSmith(),
+    give: (id: string, count = 1) => setInventory(pickUp(inv(), id, count).inv),
+    useStart: () => use(),
+    useEnd: () => useEnd(),
     setMoney(amount: number) {
       state.money = amount
     },

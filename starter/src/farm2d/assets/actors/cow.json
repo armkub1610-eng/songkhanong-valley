@@ -1,0 +1,1 @@
+{"id":"cow","cell":96,"cols":9,"rows":8,"directions":8,"span":3,"feet":0.22,"elevation":30,"clips":{"idle":{"col":0,"frames":2,"fps":1.5,"loop":true},"walk":{"col":2,"frames":4,"fps":7,"loop":true},"eat":{"col":6,"frames":2,"fps":3,"loop":true},"sleep":{"col":8,"frames":1,"fps":0,"loop":false}},"height":70}

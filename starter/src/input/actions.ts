@@ -15,6 +15,8 @@ export type InputKind = 'touch' | 'keyboard' | 'mouse' | 'gamepad'
 export interface ActionHandlers {
   /** ปุ่มใช้: ใช้เครื่องมือ/คุย/เก็บ กับสิ่งตรงหน้า */
   use(): void
+  /** ปล่อยปุ่มใช้ (จบการชาร์จเครื่องมือ) */
+  useEnd(): void
   /** แตะสิ่งในฉากโดยตรง (พิกัดจอ) — ถ้าเป็นคน สัตว์ ของ จะเดินไปหาแล้วใช้ */
   tapScene(x: number, y: number): void
   /** ปุ่มเก็บ/วาง/โยน: มีของยกอยู่ = เก็บเข้ากระเป๋า, มือเปล่า = ยกเลิก */
@@ -91,6 +93,7 @@ export function createActions(canvas: HTMLElement, h: ActionHandlers): Actions {
   })
   window.addEventListener('keyup', (e) => {
     keys.delete(e.code)
+    if (USE_KEYS.has(e.code)) h.useEnd()
     if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') h.run(false)
   })
 
@@ -196,6 +199,7 @@ export function createActions(canvas: HTMLElement, h: ActionHandlers): Actions {
             h.inputKind('gamepad')
             fn()
           }
+          else if (!now && padDown[i] && i === 0) h.useEnd()
           padDown[i] = now
         }
         press(0, () => h.use())

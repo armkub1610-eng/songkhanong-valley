@@ -1,0 +1,63 @@
+// ค่าภาพของฟาร์ม 2D (docs/tasks/remodel-2d-farm.md เฟส 1, 2, 6, 7) — ปรับตัวเลขที่นี่ที่เดียว
+/** ใช้ตัววาด 2D ไหม: ค่าตั้งต้น = ใช้; ?render=3d = ฉากเดิม (เก็บไว้จนกว่าตัวใหม่ผ่านตรวจ) */
+export const FLAT_ENABLED = typeof location === 'undefined' || new URLSearchParams(location.search).get('render') !== '3d'
+
+export const LOOK2D = {
+  /** พิกเซลภาพต่อเมตร (1 ช่อง = 32×32) */
+  px: 32,
+  /** พิกเซลต่อความสูง 1 เมตรของป้ายที่ลอยเหนือวัตถุ */
+  lift: 24,
+  /** จอเป้าหมาย: ตัวคูณจำนวนเต็มที่ใกล้ 480×270 ที่สุด — ผู้เล่น 64 px สูงราว 1/4 จอเท่าภาพมาตรฐาน v3 */
+  view: [480, 270] as const,
+  camera: { follow: 7, /** จุดกลางจออยู่เหนือเท้าผู้เล่นกี่ px: เห็นยอดไม้กับอาคารด้านบนมากกว่าพื้นด้านล่าง แบบภาพมาตรฐาน */ up: 44, lead: 0.7, talk: 2.2 },
+  /** ความเร็ว (ม./วิ) เฟส 7 */
+  pace: { walk: 2.2, run: 4.6 },
+  /** หันหน้าก่อนออกเดินจากท่ายืน (วินาที): แตะสั้น ๆ = หันอย่างเดียว */
+  turnHold: 0.07,
+  stopTime: 0.03,
+  /** ความทึบของสิ่งที่บังผู้เล่น */
+  fade: { alpha: 0.42, speed: 7 },
+  shadow: { color: 0x1c3a44, alpha: 0.3 },
+} as const
+
+export const COLOR = {
+  grass: 0x9ecf47, grassShadow: 0x578b39, foliage: 0x285e3a, water: 0x32a8b4, waterShadow: 0x176779,
+  road: 0xfdca57, sand: 0xffefd1, roof: 0xc96536, wood: 0xa86437, woodShadow: 0x633d2b, sky: 0x85dcff, ink: 0x3a2a26,
+} as const
+
+/** สีหญ้า 5 ระดับ (มืด → สว่าง) ต่อฤดู: ใบไม้ผลิ ร้อน ใบไม้ร่วง หนาว (เข้ากับ 2d-v3/tiles/seasons-grass.png) */
+export const GRASS: [number, number, number, number, number][] = [
+  [0x4c7b10, 0x80a013, 0xa5b60f, 0xbcc80e, 0xdce03a],
+  [0x2f6b1c, 0x5a9418, 0x7cb01c, 0x93c424, 0xbbdc42],
+  [0x7a4a10, 0xa8701a, 0xc88a1e, 0xdc9c28, 0xf0bc4a],
+  [0x5c8068, 0x86a68a, 0xa4c0a4, 0xb8d0b6, 0xd6e6d2],
+]
+
+/** แสงตามเวลา: [ชั่วโมง, สีคูณพื้น, ความมืด 0–1 (เปิดไฟ/หิ่งห้อย), หมอก] — ระหว่างจุดผสมต่อเนื่อง
+ * สีคูณวัดจากฉาก v3 เทียบเช้า: ทรายเย็น ×(1, .8, .72) · ทรายคืน ×(.55, .56, 1.3) */
+export const DAYLIGHT: [number, number, number, number][] = [
+  [0, 0x6272dc, 1, 0],
+  [4.6, 0x6272dc, 1, 0.1],
+  [5.4, 0xc99a94, 0.55, 0.5],
+  [6.3, 0xffdcb0, 0.12, 0.6],
+  [7.4, 0xfff4dc, 0, 0.15],
+  [9, 0xffffff, 0, 0],
+  [15.6, 0xffffff, 0, 0],
+  [17, 0xffd79c, 0, 0],
+  [18.2, 0xf6b892, 0.25, 0],
+  [18.9, 0xd094b4, 0.6, 0],
+  [20, 0x8088d4, 0.95, 0],
+  [21.5, 0x6272dc, 1, 0],
+  [24, 0x6272dc, 1, 0],
+]
+/** ของที่ตั้งบนพื้น (คน ต้นไม้ ผัก) รับสีแสงเพียงส่วนนี้ — ภาพมาตรฐานคืนยังเห็นสีตัวละครชัด */
+export const LIT = 0.7
+/** ม่านสีบนพื้นตอนมืด (คูณกับความมืด 0–1) */
+export const NIGHT_WASH = { color: 0x2c2f78, alpha: 0.36 } as const
+/** สีคูณเพิ่มตามอากาศ และความหนาแน่นฝน (เม็ดต่อจอ) */
+export const WEATHER_LOOK: Record<string, { tint: number; rain: number }> = {
+  rain: { tint: 0xa9bccb, rain: 110 },
+  storm: { tint: 0x7f93ab, rain: 220 },
+  fog: { tint: 0xdfe6e4, rain: 0 },
+  blizzard: { tint: 0xc4d2e4, rain: 0 },
+}

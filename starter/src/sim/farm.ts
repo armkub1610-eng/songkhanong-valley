@@ -3,6 +3,7 @@
 import type { Season } from '../data/calendar'
 import { CROP } from '../data/crops'
 import { FIELD, TOOL_NAME } from '../data/farm'
+import { HITS } from '../data/gather'
 import type { ToolId } from '../data/hud'
 import { canSow, clearPlot, harvestPlot, isRipe } from './crops'
 import { isGreenhousePlot, type Debris, type PlotState } from './plot'
@@ -37,16 +38,23 @@ export interface ToolResult {
   hay?: number
 }
 
-/** ใช้เครื่องมือกับช่อง — saltNow = ความเค็มของน้ำในร่องสวนตอนนี้ (บันทึกลงช่องเมื่อรดน้ำ) */
-export function useToolOnPlot(p: PlotState, tool: ToolId, saltNow = 0): ToolResult {
+/** ใช้เครื่องมือกับช่อง — level = ระดับเครื่องมือ (ไม่ระบุ = ตอไม้/หินใหญ่ลดครั้งละ 1) */
+export function useToolOnPlot(p: PlotState, tool: ToolId, level?: number): ToolResult {
   const need = plotNeed(p)
   if (!need) return { plot: p, ok: false, message: 'กำลังโต รอให้สุกก่อน' }
   if (need !== tool) return { plot: p, ok: false, message: needHint(need) }
   if (p.debris) {
     const debris = p.debris
     // ตอไม้/ก้อนหินใหญ่ต้องฟันหรือทุบหลายครั้ง
-    const left = (p.debrisHp ?? 1) - 1
-    if (left > 0) return { plot: { ...p, debrisHp: left }, ok: true, message: `${DEBRIS_NAME[debris]}ยังไม่แตก (อีก ${left} ครั้ง)` }
+    // ความแรงต่อครั้งตามระดับ (5.3); ไม่ระบุระดับ = ครั้งละ 1
+    let hit = 1
+    if (level !== undefined && (debris === 'stump' || debris === 'boulder')) {
+      const hits = HITS[debris][level]
+      if (!hits) return { plot: p, ok: false, message: `${DEBRIS_NAME[debris]}ต้องใช้${TOOL_NAME[tool]}ทองแดงขึ้นไป (อู่ช่างบูรณ์)` }
+      hit = FIELD.hits[debris] / hits
+    }
+    const left = (p.debrisHp ?? 1) - hit
+    if (left > 1e-6) return { plot: { ...p, debrisHp: left }, ok: true, message: `${DEBRIS_NAME[debris]}ยังไม่แตก (อีก ${Math.ceil(left / hit - 1e-6)} ครั้ง)` }
     const { debrisHp: _hp, ...rest } = p
     return { plot: { ...rest, debris: null }, ok: true, message: `เก็บ${DEBRIS_NAME[debris]}แล้ว`, item: debris === 'twig' || debris === 'stump' ? 'wood' : undefined, itemCount: debris === 'stump' ? FIELD.stumpWood : 1 }
   }
@@ -54,7 +62,7 @@ export function useToolOnPlot(p: PlotState, tool: ToolId, saltNow = 0): ToolResu
     case 'hoe':
       return { plot: { ...p, tilled: true }, ok: true, message: 'พรวนดินแล้ว' }
     case 'can':
-      return { plot: { ...p, wet: true, wetSalt: saltNow }, ok: true, message: 'รดน้ำแล้ว' }
+      return { plot: { ...p, wet: true }, ok: true, message: 'รดน้ำแล้ว' }
     case 'sickle': {
       const def = CROP[p.crop!]
       if (p.withered) return { plot: clearPlot(p), ok: true, message: `ตัด${def?.name ?? 'ต้น'}ที่เหี่ยวทิ้งแล้ว` }
@@ -71,5 +79,5 @@ export function sowPlot(p: PlotState, crop: string, season: Season): ToolResult 
   if (plotNeed(p) !== 'sow') return { plot: p, ok: false, message: p.crop ? 'ช่องนี้มีพืชอยู่แล้ว' : needHint(plotNeed(p) ?? 'hoe') }
   const allowed = canSow(crop, season, isGreenhousePlot(p.id))
   if (!allowed.ok) return { plot: p, ok: false, message: allowed.reason! }
-  return { plot: { ...p, crop, stage: 0, growth: 0, regrown: undefined, withered: undefined, saltDays: 0 }, ok: true, message: `ปลูก${CROP[crop].name}แล้ว` }
+  return { plot: { ...p, crop, stage: 0, growth: 0, regrown: undefined, withered: undefined }, ok: true, message: `ปลูก${CROP[crop].name}แล้ว` }
 }

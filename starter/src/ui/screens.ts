@@ -175,8 +175,11 @@ export function renderItemGrid(body: HTMLElement, items: { icon: string; name: s
 
 // ---------- หน้าเริ่มเกม ----------
 export interface TitleOptions {
-  /** ข้อความของเซฟล่าสุด (null = ยังไม่มีเซฟ) */
+  /** ข้อความของเซฟล่าสุด: ชื่อผู้เล่น · ชื่อสวน · วันในเกม (null = ยังไม่มีเซฟ) */
   latest: string | null
+  /** ภาพของฝั่งกราฟิก (ไม่มี = ป้ายไม้ CSS บนฉากฟาร์มจริง) */
+  art?: { logo?: string; backdrop?: string }
+  onSettings(): void
   onContinue(): void
   onNew(): void
   onSaves(): void
@@ -187,24 +190,33 @@ export function createTitle(root: HTMLElement, name: string, o: TitleOptions): {
     b.addEventListener('click', tap)
     return b
   }
-  const start = button('title-new', 'เริ่มเกมใหม่', () => {
-    // มีเซฟอยู่: ต้องแตะซ้ำ กันกดพลาด
-    if (o.latest && start.dataset.sure !== '1') {
-      start.dataset.sure = '1'
-      start.textContent = 'แตะอีกครั้งเพื่อเริ่มใหม่ (เซฟอัตโนมัติเดิมจะถูกทับเมื่อนอน)'
-      return
-    }
-    o.onNew()
-  })
-  const box = el('div', { className: 'title-screen', testid: 'title' }, [
-    el('h1', { textContent: name }),
-    el('div', { className: 'title-buttons' }, [
+  const buttons = el('div', { className: 'title-buttons' })
+  const main = () =>
+    buttons.replaceChildren(
       ...(o.latest ? [button('title-continue', `เล่นต่อ · ${o.latest}`, o.onContinue)] : []),
-      start,
-      ...(o.latest ? [button('title-saves', 'เลือกเซฟ', o.onSaves)] : []),
-    ]),
-  ])
+      button('title-new', 'เริ่มใหม่', () => (o.latest ? sure() : o.onNew())),
+      el('div', { className: 'title-row' }, [...(o.latest ? [button('title-saves', 'เลือกเซฟ', o.onSaves)] : []), button('title-settings', 'ตั้งค่า', o.onSettings)]),
+    )
+  // มีเซฟอยู่: ถามยืนยันก่อน
+  const sure = () =>
+    buttons.replaceChildren(
+      el('p', { className: 'paper', textContent: 'มีเกมที่เล่นค้างอยู่ ถ้าเริ่มใหม่ เซฟอัตโนมัติเดิมจะถูกทับเมื่อเข้านอนคืนแรก (ช่อง 1–3 ไม่หาย)' }),
+      button('title-new-yes', 'เริ่มใหม่ ทับของเดิม', o.onNew),
+      button('title-new-no', 'กลับ', main),
+    )
+  const logo = o.art?.logo ? el('img', { src: o.art.logo, alt: name, className: 'title-logo' }) : el('h1', { className: 'title-sign', textContent: name })
+  const tap = button('title-start', 'แตะเพื่อเริ่ม', () => undefined)
+  tap.className = 'title-tap'
+  const box = el('div', { className: 'title-screen', testid: 'title' }, [logo, tap])
+  if (o.art?.backdrop) box.style.background = `center / cover url("${o.art.backdrop}")`
   box.setAttribute('role', 'dialog')
+  // แตะตรงไหนก็เริ่มได้
+  const enter = () => {
+    box.removeEventListener('click', enter)
+    main()
+    tap.replaceWith(buttons)
+  }
+  box.addEventListener('click', enter)
   root.append(box)
   return { close: () => box.remove() }
 }
