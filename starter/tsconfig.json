@@ -15,5 +15,5 @@
     "resolveJsonModule": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["src", "tests", "vite.config.ts", "playwright.config.ts"]
+  "include": ["src", "tests", "scripts/balance", "vite.config.ts", "playwright.config.ts"]
 }

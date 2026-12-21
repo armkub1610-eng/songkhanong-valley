@@ -1,7 +1,7 @@
 // มิตรภาพและการให้ของขวัญ (CAST_AND_TOWN 5.1, HARVEST_PLAN 10.1, 10.3) — ฟังก์ชันล้วน
-import { FRIENDSHIP, GIFT_PREFS, GIFT_REACTION, GIFT_REPEAT, HATED_EXEMPT, UNIVERSAL_HATED, type Bubble, type Face, type GiftLevel } from '../data/gifts'
-import { ITEMS } from '../data/items'
-import { VILLAGER } from '../data/town'
+import { FRIEND_PERK, FRIEND_RECIPE, FRIENDSHIP, GIFT_ALIAS, GIFT_PREFS, GIFT_WRAP, GIFT_REACTION, GIFT_REPEAT, HATED_EXEMPT, UNIVERSAL_HATED, type Bubble, type Face, type GiftLevel } from '../data/gifts'
+import { baseItem, ITEMS } from '../data/items'
+import { BUILDING, VILLAGER } from '../data/town'
 import { dateOf } from './clock'
 import type { HeartColor } from './content'
 
@@ -31,14 +31,16 @@ export function isBirthday(id: string, dayIndex: number): boolean {
 export function giftLevel(id: string, itemId: string): GiftLevel {
   const prefs = GIFT_PREFS[id]
   const kind = ITEMS[itemId]?.kind
+  // ชื่อในตาราง = id ตรงตัว (เกรดใดก็ได้ถ้าเขียนไม่ระบุเกรด) หรือกลุ่มของใน GIFT_ALIAS
+  const isIn = (names: string[]) => names.some((n) => n === itemId || n === baseItem(itemId) || (GIFT_ALIAS[n] ?? []).some((a) => (a.startsWith('kind:') ? kind === a.slice(5) : a.startsWith('*') ? kind === 'fish' && itemId.endsWith(a.slice(1)) : a === itemId)))
   if (prefs) {
-    if (prefs.loved.includes(itemId)) return 'loved'
-    if (prefs.hated.includes(itemId)) return 'hated'
+    if (isIn(prefs.loved)) return 'loved'
+    if (isIn(prefs.hated)) return 'hated'
   }
-  if (UNIVERSAL_HATED.includes(itemId)) return HATED_EXEMPT.includes(id) ? 'neutral' : 'hated'
+  if (isIn(UNIVERSAL_HATED)) return HATED_EXEMPT.includes(id) ? 'neutral' : 'hated'
   if (prefs) {
-    if (prefs.liked.includes(itemId)) return 'liked'
-    if (prefs.disliked.includes(itemId)) return 'disliked'
+    if (isIn(prefs.liked)) return 'liked'
+    if (isIn(prefs.disliked)) return 'disliked'
     if (kind === 'crop' || kind === 'flower') {
       if (prefs.likedKinds?.includes(kind)) return 'liked'
       if (prefs.dislikedKinds?.includes(kind)) return 'disliked'
@@ -60,13 +62,14 @@ export interface GiftResult {
   taken: boolean
 }
 
-export function giveGift(f: Friendship, id: string, itemId: string, dayIndex: number): GiftResult {
+export function giveGift(f: Friendship, id: string, itemId: string, dayIndex: number, wrapped = false): GiftResult {
   if (f.gifted[id] === dayIndex)
     return { friendship: f, level: null, delta: 0, face: GIFT_REPEAT.face, bubble: GIFT_REPEAT.bubble, pose: null, birthday: false, taken: false }
   const level = giftLevel(id, itemId)
   const birthday = isBirthday(id, dayIndex)
   let delta = FRIENDSHIP.gift[level]
   if (birthday && delta > 0) delta *= FRIENDSHIP.birthdayMultiplier
+  if (wrapped && delta > 0) delta = Math.round(delta * GIFT_WRAP.multiplier)
   const r = GIFT_REACTION[level]
   // วันเกิด: ระดับชอบขึ้นไปใช้สีหน้าเขิน + หัวใจเสมอ
   const warm = birthday && (level === 'loved' || level === 'liked')
@@ -89,4 +92,17 @@ export function talkBonus(f: Friendship, id: string, firstToday: boolean): Frien
   if (!firstToday || !VILLAGER[id]) return f
   const add = VILLAGER[id].candidate ? FRIENDSHIP.talkCandidate : FRIENDSHIP.talk
   return { ...f, points: { ...f.points, [id]: clamp(id, (f.points[id] ?? 0) + add) } }
+}
+
+/** สนิทแค่ไหน 0–1 (คู่จีบเต็มที่ 700 คนอื่นเต็มที่ 100) */
+export const closeness = (points: Record<string, number>, id: string): number => (points[id] ?? 0) / maxPoints(id)
+/** ลดราคาในร้านของเพื่อนสนิท (คนใดคนหนึ่งในร้าน) */
+export function friendPrices<T extends { price: number }>(offers: T[], shopId: string, points: Record<string, number>): T[] {
+  const friend = BUILDING[shopId]?.residents.some((id) => closeness(points, id) >= FRIEND_PERK.discountAt)
+  return friend ? offers.map((o) => ({ ...o, price: Math.round(o.price * (1 - FRIEND_PERK.discount)) })) : offers
+}
+/** เพื่อนที่สนิทพอจะสอนสูตรซึ่งผู้เล่นยังไม่รู้ (คืนละ 1 คน) */
+export function friendRecipe(points: Record<string, number>, known: string[]): { from: string; recipe: string } | null {
+  const id = Object.keys(FRIEND_RECIPE).find((v) => closeness(points, v) >= FRIEND_PERK.recipeAt && !known.includes(FRIEND_RECIPE[v]))
+  return id ? { from: id, recipe: FRIEND_RECIPE[id] } : null
 }
