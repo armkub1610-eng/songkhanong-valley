@@ -10,6 +10,7 @@ import * as nature from './nature'
 import * as rooms from './rooms'
 import * as things from './things'
 import * as tools from './tools'
+import { flowersExtra, natureExtra } from './trees'
 
 export interface ArtModule {
   names: Record<string, string>
@@ -27,18 +28,30 @@ const gear: ArtModule = {
   dispose: (root) => (root.name.startsWith('tools/') ? tools.gear.dispose(root) : things.gearExtra.dispose(root)),
 }
 
+/** รวมโมดูลเดิมกับชิ้นเพิ่มจาก trees.ts (ต้นไม้ตามฤดู ดอกไม้ที่เหลือ) โดยชิ้นเดิมชนะถ้า id ซ้ำ */
+function withExtra(base: ArtModule, extra: typeof natureExtra): ArtModule {
+  const mine = (id: string) => !(id in base.names) && extra.has(id)
+  return {
+    ...base,
+    names: { ...extra.names, ...base.names },
+    options: (id) => (mine(id) ? extra.options(id) : (base.options?.(id) ?? {})),
+    make: (id, o) => (mine(id) ? extra.make(id, o) : base.make(id, o)),
+    dispose: (root) => (root.userData.merged ? extra.dispose(root) : base.dispose?.(root)),
+  }
+}
+
 export const artModules: Record<string, ArtModule> = {
   animals,
   buildings,
   characters,
-  flowers,
+  flowers: withExtra(flowers, flowersExtra),
   cookware: things.cookware,
   food: things.food,
   forage: things.forage,
   furniture: things.furniture,
   gear,
   harvest,
-  nature,
+  nature: withExtra(nature, natureExtra),
   ore: things.ore,
   products: things.products,
   rooms,

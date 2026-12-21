@@ -32,9 +32,9 @@
 | flowers | jasmine | มะลิ | stage=ripe/seedling/young/growing/regrowth/spent | starter/src/art/models/flowers.ts | เสร็จ |
 | flowers | cassiaflower | ดอกคูน | stage=ripe/seedling/young/growing/regrowth/spent | starter/src/art/models/flowers.ts | เสร็จ |
 | flowers | bouquet | ช่อดอกไม้ | — | starter/src/art/models/flowers.ts | เสร็จ |
-| flowers | jasmine | มะลิ | stage 1–4 · เก็บซ้ำ | starter/src/art/models/flowers.ts | ยังไม่ทำ |
-| flowers | cassia-bloom | ดอกคูน (ช่อร่วงใต้ต้นคูนใหญ่) | — | starter/src/art/models/flowers.ts | ยังไม่ทำ |
-| flowers | bouquet | ช่อดอกไม้ | ผสม 3 ดอก | starter/src/art/models/flowers.ts | ยังไม่ทำ |
+| flowers | jasmine | มะลิ | stage 1–4 · เก็บซ้ำ | starter/src/art/models/flowers.ts | เสร็จ (พอใช้) · starter/src/art/models/trees.ts |
+| flowers | cassia-bloom | ดอกคูน (ช่อร่วงใต้ต้นคูนใหญ่) | — | starter/src/art/models/flowers.ts | เสร็จ (พอใช้) · starter/src/art/models/trees.ts |
+| flowers | bouquet | ช่อดอกไม้ | ผสม 3 ดอก | starter/src/art/models/flowers.ts | เสร็จ (พอใช้) · starter/src/art/models/trees.ts |
 | animals | hen | ไก่ | color | models/animals.mjs | เสร็จ |
 | animals | chick | ลูกเจี๊ยบ | color | models/animals.mjs | เสร็จ |
 | animals | cow | วัว | color | models/animals.mjs | เสร็จ |
@@ -392,15 +392,15 @@
 | furniture | drum | กลอง | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
 | furniture | trophy | ถ้วยรางวัล | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
 | furniture | buoy | ทุ่น | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
-| nature | cassia | คูน | level 1–5 | models/nature.mjs | ยังไม่ทำ |
-| nature | nipa | ต้นจาก | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
-| nature | mango | มะม่วง | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
-| nature | tamarind | มะขาม | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
-| nature | coconut | มะพร้าว | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
-| nature | banyan | ไทร | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
-| nature | bush | พุ่มไม้ | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
-| nature | grass | หญ้าเลี้ยงสัตว์ | stage 1–3 | models/nature.mjs | ยังไม่ทำ |
-| nature | lotus | กอบัว | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
+| nature | cassia | คูน | level 1–5 | models/nature.mjs | เสร็จ (พอใช้) · starter/src/art/models/trees.ts |
+| nature | nipa | ต้นจาก | spring/summer/autumn/winter | models/nature.mjs | เสร็จ (พอใช้) · starter/src/art/models/trees.ts |
+| nature | mango | มะม่วง | spring/summer/autumn/winter | models/nature.mjs | เสร็จ (พอใช้) · starter/src/art/models/trees.ts |
+| nature | tamarind | มะขาม | spring/summer/autumn/winter | models/nature.mjs | เสร็จ (พอใช้) · starter/src/art/models/trees.ts |
+| nature | coconut | มะพร้าว | spring/summer/autumn/winter | models/nature.mjs | เสร็จ (พอใช้) · starter/src/art/models/trees.ts |
+| nature | banyan | ไทร | spring/summer/autumn/winter | models/nature.mjs | เสร็จ (พอใช้) · starter/src/art/models/trees.ts |
+| nature | bush | พุ่มไม้ | spring/summer/autumn/winter | models/nature.mjs | เสร็จ (พอใช้) · starter/src/art/models/trees.ts |
+| nature | grass | หญ้าเลี้ยงสัตว์ | stage 1–3 | models/nature.mjs | เสร็จ (พอใช้) · starter/src/art/models/trees.ts |
+| nature | lotus | กอบัว | spring/summer/autumn/winter | models/nature.mjs | เสร็จ (พอใช้) · starter/src/art/models/trees.ts |
 | nature | rock | หิน | spring/summer/autumn/winter | starter/src/art/models/nature.ts | เสร็จ |
 | nature | weed | วัชพืช | variant | starter/src/art/models/nature.ts | เสร็จ |
 | nature | twig | กิ่งไม้ | variant | starter/src/art/models/nature.ts | เสร็จ |
