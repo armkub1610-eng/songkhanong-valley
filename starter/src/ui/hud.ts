@@ -133,7 +133,7 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
   const weather = el('span', { testid: 'weather' })
   const status = el('aside', { className: 'hud-status', testid: 'status' }, [
     el('div', {}, [zone, tide]),
-    el('div', {}, [money, icon('bolt', '#f08a3c'), energy, energyText]),
+    el('div', {}, [money, el('i', { className: 'hud-sprout' }), energy, energyText]),
   ])
   // ---- กรอบนาฬิกากระดาษครีม (ขวาบน): อากาศ วันที่ วันในสัปดาห์ เวลา — กดค้าง = ข้อมูลฟาร์ม ----
   const weekday = el('span', { testid: 'weekday' })

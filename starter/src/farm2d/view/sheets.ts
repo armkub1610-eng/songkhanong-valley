@@ -81,7 +81,17 @@ function fromRows([rows, colors]: Rows, scale = 1): HTMLCanvasElement {
   return canvas
 }
 /** เงาพุ่มไม้: กลุ่มใบมนซ้อนกัน มีรูแดดลอด ขอบไม่เรียบ (ตามเงาใต้ต้นคูนในภาพมาตรฐาน) */
+/** เงาพุ่มขนาดพอดีต้น (px) — ไม่ขยายจากภาพเล็ก เม็ดพิกเซลจึงเท่าภาพอื่น */
+export function treeShadow(width: number): Frame {
+  const w = Math.round(width / 16) * 16
+  const h = Math.round(w * 0.34)
+  const name = `shadow-tree-${w}`
+  let f = frames.get(name)
+  if (!f) frames.set(name, (f = { texture: fromCanvas(dapple(w, h)), ax: w / 2, ay: h / 2 }))
+  return f
+}
 function dapple(w: number, h: number): HTMLCanvasElement {
+  const many = Math.max(1, (w * h) / (128 * 48))
   const canvas = document.createElement('canvas')
   canvas.width = w
   canvas.height = h
@@ -95,12 +105,12 @@ function dapple(w: number, h: number): HTMLCanvasElement {
     }
   }
   g.fillStyle = '#fff'
-  for (let i = 0; i < 74; i++) {
+  for (let i = 0; i < 74 * many; i++) {
     const a = r(i, 1) * Math.PI * 2
     const d = Math.sqrt(r(i, 2))
     leaf(w / 2 + Math.cos(a) * d * (w / 2 - 9), h / 2 + Math.sin(a) * d * (h / 2 - 4), 4 + Math.round(r(i, 3) * 5), 2 + Math.round(r(i, 4) * 1.5), false)
   }
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 30 * many; i++) {
     const a = r(i, 5) * Math.PI * 2
     const d = Math.sqrt(r(i, 6)) * 0.9
     leaf(w / 2 + Math.cos(a) * d * (w / 2 - 8), h / 2 + Math.sin(a) * d * (h / 2 - 4), 1 + Math.round(r(i, 7) * 2), 1, true)
@@ -199,7 +209,6 @@ function drawSmall(): void {
   // กล่องทึบ 1 px และเงารี
   add('dot', draw(1, 1, (r) => r(0, 0, 1, 1, '#ffffff')), 0, 0)
   for (const [n, w, h] of [['s', 20, 7], ['m', 34, 11], ['l', 64, 20]] as const) add(`shadow-${n}`, ellipse(w, h), w / 2, h / 2)
-  add('shadow-xl', dapple(128, 48), 64, 24)
   add('glow', glow(96), 48, 48)
 }
 function ellipse(w: number, h: number): HTMLCanvasElement {
@@ -235,7 +244,7 @@ export function loadArt(): Promise<void> {
     for (const [name, f] of Object.entries(atlasMeta.frames as Record<string, { x: number; y: number; w: number; h: number; ax: number; ay: number }>))
       frames.set(name, { texture: new Texture({ source: atlas.source, frame: new Rectangle(f.x, f.y, f.w, f.h) }), ax: f.ax, ay: f.ay })
     drawSmall()
-    await Promise.all(['player', 'crops', 'dog', 'hen', 'chick', 'cow'].map(loadSheet))
+    await Promise.all(['player', 'dog', 'hen', 'chick', 'cow'].map(loadSheet))
   })())
 }
 

@@ -61,7 +61,7 @@ const HOUSE: [number, number] = [-1, -0.7]
 const BARN: [number, number] = [-25.4, -0.9]
 const COOP: [number, number] = [-15.4, -1]
 const HUT: [number, number] = [5.4, 11]
-export const KOON: [number, number] = [-11.1, -1.2]
+export const KOON: [number, number] = [-10, -2.3]
 
 /** คอกสัตว์ของผู้เล่นข้างโรงวัว: รั้วไม้ เปิดช่องทางใต้ */
 export const PEN_BOX = box(-38.8, -4.6, -30.6, -0.4)
@@ -94,8 +94,10 @@ export const PROPS: Prop[] = [
   // แผ่นหินเป็นกลุ่ม: บันไดบ้าน เล้าไก่ ทางลงคลอง
   ...([['d', 0.6, 0.3], ['e', 1.7, 0.7], ['f', 0.5, 1], ['c', 1.4, 1.4], ['a', -13.3, 0.6], ['b', -14.1, 1.1], ['c', -14.9, 1.5], ['e', 1, 4.6], ['f', 2.4, 5.2], ['d', 4.2, 4.9]] as [string, number, number][]).map(([k, x, z]): Prop => ({ sprite: `step-${k}`, at: [x, z], flat: true, shadow: 'none' })),
   ...([['a', -12.6, 0], ['b', -11.4, 0.5], ['a', -10.2, 0], ['b', -9.4, 0.7], ['a', -11.9, 1.1], ['b', -13, 0.8], ['a', -10.7, 0.9], ['b', -12.2, 0.5]] as [string, number, number][]).map(([k, x, z]): Prop => ({ sprite: `fallen-${k}`, at: [x, z], flat: true, shadow: 'none' })),
+  // ลานไก่: เมล็ด รอยเท้าไก่ ฟาง · หน้าโรงวัว: ฟาง กองฟาง · หน้าบ้านหมา: รอยเท้าหมา · ใต้คูน: ใบร่วง
+  ...([[9, -15.6, 0.7], [9, -14, 0.2], [7, -16.6, 0.4], [7, -13.2, 1.5], [11, -17, -0.4], [11, -23.4, 0.2], [12, -28.4, 0.2], [11, -26.6, 0.6], [8, 4.6, 4.2], [8, 3.4, 4.8], [4, -9.6, 0.2], [4, -12.4, 1.2], [13, -30, -1.6]] as [number, number, number][]).map(([k, x, z]): Prop => ({ sprite: k >= 4 && k <= 8 ? `small@${k - 4}` : `decor@${k}`, at: [x, z], flat: true, shadow: 'none' })),
   // ---- ต้นไม้หลักบนเกาะ ----
-  { sprite: 'koon', at: KOON, foot: [1, 0.6], fade: true, sway: 1, shadow: 'tree' },
+  { sprite: 'koon', at: KOON, foot: [1.7, 0.9], fade: true, sway: 1, shadow: 'tree' },
   tree('coconut', -38.4, -5.6), tree('coconut', -20.6, -6.4), tree('mango', -31.6, -7.2), tree('mango', -15.6, -6.4),
   tree('coconut', 5.8, -5), tree('coconut', -7.6, -6), tree('mango', -23.6, -7.4), tree('mango', -34.8, -7.6),
   tree('coconut', 6.1, 24.2), tree('mango', 2.4, 25.8), tree('coconut', 5.2, 30.4), tree('mango', 1.2, 30.2),

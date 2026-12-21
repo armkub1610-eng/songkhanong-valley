@@ -136,3 +136,33 @@
   .hud-dialogue-face { bottom: calc(100% + 9px); left: 6px; width: 180px; height: 180px; }
 }
 body:has(.hud-dialogue:not([hidden])) #labels .world-label:not(.emote) { visibility: hidden; }
+/* ==== กรอบและปุ่มจาก 2d-v3/ui (tools/ui.mjs): กรอบไม้ครีม 9 ส่วน · กรอบแคปซูลของนาฬิกา · ช่องเครื่องมือ ==== */
+#hud { --clock-w: 232px; }
+.hud-status, .hud-clockface.paper {
+  background: none; box-shadow: none; border: 14px solid transparent; border-image: url('./pixel/v3/frames/pill.png') 16 fill / 16px stretch; image-rendering: pixelated;
+}
+.hud-status { padding: 0 8px; max-height: 68px; height: 68px; line-height: 20px; box-sizing: border-box; }
+.hud-status > div { height: 20px; }
+.hud-clockface.paper { height: 68px; padding: 0 6px 0 0; box-sizing: border-box; line-height: 20px; gap: 6px; }
+.hud-clockface [data-testid='weather'] { background: none; box-shadow: none; min-width: 42px; }
+.hud-clockface [data-testid='weather'] .hud-pic { width: 30px; height: 30px; }
+.hud-sprout { width: 24px; height: 24px; margin: -3px 0; flex: none; background: url('./pixel/v3/icons/sprout.png') 0 0 / 100% 100%; image-rendering: pixelated; }
+.hud-status progress { border-color: #a4551f; }
+.hud-status progress::-webkit-progress-value { background: linear-gradient(#5fe03a 35%, #22b41c 35% 75%, #178a16 75%); }
+.hud-btn, .hud-btn.pressed, [data-testid='btn-use'] {
+  background: none; color: var(--paper-ink); box-shadow: none; border: 0; border-image: url('./pixel/v3/frames/slot.png') 12 fill / 12px stretch; image-rendering: pixelated;
+}
+[data-testid='btn-use'] { filter: drop-shadow(0 0 0 #ffd23f) drop-shadow(0 0 3px #ffb52e); }
+.hud-btn .hud-thumb { filter: none; }
+.hud-panel, .naming-card.paper, .hud-dialogue, .hud-dialogue[data-portrait='1'] {
+  background: none !important; box-shadow: none; border: 20px solid transparent; border-image: url('./pixel/v3/frames/panel.png') 11 fill / 22px stretch; image-rendering: pixelated;
+}
+.hud-backdrop[data-look='farm'] .hud-panel-head { background: none; }
+.hud-dialogue, .hud-dialogue[data-portrait='1'] { padding: 2px 40px 2px 8px; }
+.hud-dialogue[data-portrait='1'] { padding-left: 206px; }
+.hud-dialogue::after { content: ''; position: absolute; left: -20px; bottom: -20px; width: 100px; height: 72px; background: url('./pixel/v3/frames/flower.png') 0 0 / 100% 100%; image-rendering: pixelated; pointer-events: none; }
+.hud-dialogue[data-portrait='1']::after { display: none; }
+.hud-dialogue-name { margin: -6px 0 2px; padding: 2px 16px; background: none; box-shadow: none; border-image: url('./pixel/v3/frames/tab.png') 8 fill / 8px stretch; }
+.hud-status { overflow: visible; }
+.hud-dialogue[data-portrait='1'] { padding-left: 226px; }
+.hud-panel-head { background: #fdf0d2 !important; }

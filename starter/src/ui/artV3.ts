@@ -1,0 +1,17 @@
+// ไอคอน v3 ที่เจ้าของเกมอนุมัติ (2d-v3/ui) — สร้างด้วย src/farm2d/tools/ui.mjs · ไม่มีภาพของ id นั้นคืน '' ให้ใช้ภาพเดิม
+const tools = import.meta.glob<string>('./pixel/v3/tools/*.png', { eager: true, query: '?inline', import: 'default' })
+const icons = import.meta.glob<string>('./pixel/v3/icons/*.png', { eager: true, query: '?url', import: 'default' })
+
+const icon = (id: string) => icons[`./pixel/v3/icons/${id}.png`] ?? ''
+const TOOL: Record<string, string> = { shears: 'clipper', pail: 'milker' }
+const WEATHER: Record<string, string> = { sun: 'sun', rain: 'rain', storm: 'storm', fog: 'cloud', blizzard: 'snow' }
+
+/** ภาพของชิ้นตามหมวดใน registry */
+export function artV3(category: string, id: string): string {
+  if (category === 'tools' || category === 'gear') return tools[`./pixel/v3/tools/${TOOL[id] ?? id}.png`] ?? icon(id)
+  if (category === 'fish') return icon(`fish-${id.replace(/-[ml]$/, '')}`)
+  if (category === 'forage') return icon(`forage-${id}`)
+  if (category === 'products') return icon(id.replace(/-.*$/, ''))
+  return ['harvest', 'seeds', 'ore', 'supplies', 'animals', 'flowers'].includes(category) ? icon(id) : ''
+}
+export const weatherArt = (id: string): string => (WEATHER[id] ? icon(`w-${WEATHER[id]}`) : '')
