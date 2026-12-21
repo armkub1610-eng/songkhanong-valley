@@ -1,0 +1,70 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ทรงคนอง Valley • เทียบภาพ</title>
+<style>
+body{background:#fff5df;color:#213b32;font:17px/1.5 system-ui;margin:auto;max-width:1440px;padding:16px}
+header,section{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+figure{flex:1 1 340px;margin:0}img{width:100%;display:block;border-radius:10px;background:white}
+a{color:#096557}button,select{font:inherit;background:#fffefa;border:1px solid #bdaf91;border-radius:10px;padding:10px;max-width:100%}button{cursor:pointer}
+h1{font-size:23px}figcaption{margin:12px 0}small{display:block;margin:12px 0}
+</style>
+<header><h1>ทรงคนอง Valley</h1><a href="review.html">ตรวจหมุดแผนที่</a></header>
+<header><select aria-label="ภาพที่ตรวจ">
+<option value="maps/D-map-valley.png">D-map-valley.png</option>
+<option value="maps/E-zone-A.png">E-zone-A.png</option>
+<option value="maps/E-zone-B.png">E-zone-B.png</option>
+<option value="maps/E-zone-C.png">E-zone-C.png</option>
+<option value="maps/E-zone-D.png">E-zone-D.png</option>
+<option value="maps/E-zone-E.png">E-zone-E.png</option>
+<option value="portraits/A-sheet-bua.png">A-sheet-bua.png</option>
+<option value="portraits/A-sheet-ing.png">A-sheet-ing.png</option>
+<option value="portraits/A-sheet-june.png">A-sheet-june.png</option>
+<option value="portraits/A-sheet-maprang.png">A-sheet-maprang.png</option>
+<option value="portraits/A-sheet-player.png">A-sheet-player.png</option>
+<option value="portraits/A-sheet-ploy.png">A-sheet-ploy.png</option>
+<option value="portraits/A-sheet-rin.png">A-sheet-rin.png</option>
+<option value="buildings/E-building-carpenter-front.png">E-building-carpenter-front.png</option>
+<option value="buildings/E-building-chief-front.png">E-building-chief-front.png</option>
+<option value="buildings/E-building-clinic-front.png">E-building-clinic-front.png</option>
+<option value="buildings/E-building-florist-front.png">E-building-florist-front.png</option>
+<option value="buildings/E-building-gatehut-front.png">E-building-gatehut-front.png</option>
+<option value="buildings/E-building-grocery-front.png">E-building-grocery-front.png</option>
+<option value="buildings/E-building-hall-front.png">E-building-hall-front.png</option>
+<option value="buildings/E-building-kitchen-front.png">E-building-kitchen-front.png</option>
+<option value="buildings/E-building-lab-front.png">E-building-lab-front.png</option>
+<option value="buildings/E-building-library-front.png">E-building-library-front.png</option>
+<option value="buildings/E-building-poultry-front.png">E-building-poultry-front.png</option>
+<option value="buildings/E-building-radio-front.png">E-building-radio-front.png</option>
+<option value="buildings/E-building-ranch-front.png">E-building-ranch-front.png</option>
+<option value="buildings/E-building-smithy-front.png">E-building-smithy-front.png</option>
+<option value="buildings/E-building-temple-hall-front.png">E-building-temple-hall-front.png</option>
+<option value="buildings/E-building-yainiam-front.png">E-building-yainiam-front.png</option>
+<option value="interiors/E-building-carpenter-interior.png">E-building-carpenter-interior.png</option>
+<option value="interiors/E-building-clinic-interior.png">E-building-clinic-interior.png</option>
+<option value="interiors/E-building-florist-interior.png">E-building-florist-interior.png</option>
+<option value="interiors/E-building-grocery-interior.png">E-building-grocery-interior.png</option>
+<option value="interiors/E-building-kitchen-interior.png">E-building-kitchen-interior.png</option>
+<option value="interiors/E-building-lab-interior.png">E-building-lab-interior.png</option>
+<option value="interiors/E-building-library-interior.png">E-building-library-interior.png</option>
+<option value="interiors/E-building-playerhouse-interior.png">E-building-playerhouse-interior.png</option>
+<option value="interiors/E-building-radio-interior.png">E-building-radio-interior.png</option>
+<option value="interiors/E-building-ranch-interior.png">E-building-ranch-interior.png</option>
+<option value="interiors/E-building-smithy-interior.png">E-building-smithy-interior.png</option>
+<option value="props/E-props-street.png">E-props-street.png</option>
+</select><button id="prev">ก่อนหน้า</button><button id="next">ถัดไป</button><output></output></header>
+<section><figure><figcaption>ภาพเดิม</figcaption><a target="_blank"><img alt="ภาพอ้างอิง"></a></figure>
+<figure><figcaption>ภาพใหม่</figcaption><a target="_blank"><img alt="ภาพชุด 2D"></a></figure></section>
+<small>แตะภาพเพื่อเปิดขนาดจริง ใช้ลูกศรซ้ายขวาเปลี่ยนภาพ หรือลอกที่อยู่หน้านี้เพื่อเก็บชื่อภาพที่ต้องแก้</small>
+<script>
+const pick=document.querySelector('select'),q=s=>document.querySelector(s);
+function update(offset=0){
+pick.selectedIndex=(pick.selectedIndex+offset+pick.length)%pick.length;
+const name=pick.value.split('/').pop();
+location.hash=name;
+document.querySelectorAll('img').forEach((img,i)=>{img.parentElement.href=img.src=i?pick.value:'../art2d/inbox/'+name});
+q('output').textContent=(pick.selectedIndex+1)+' / '+pick.length
+}
+function fromHash(){pick.selectedIndex=Math.max(0,Array.from(pick.options).findIndex(o=>o.text===location.hash.slice(1)));update()}
+pick.onchange=()=>update();q('#prev').onclick=()=>update(-1);q('#next').onclick=()=>update(1);
+document.onkeydown=e=>{if(e.target===pick)return;if(e.key==='ArrowLeft')update(-1);if(e.key==='ArrowRight')update(1)};
+window.onhashchange=fromHash;fromHash();
+</script></html>
