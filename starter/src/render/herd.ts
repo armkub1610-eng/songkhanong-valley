@@ -56,7 +56,7 @@ export function createHerd(parent: () => THREE.Object3D): Herd {
         let m = members.find((x) => x.id === a.id)
         if (!m) {
           const obj = assets.make('animals', assetOf(a))
-          skin(obj, 'animals', assetOf(a))
+          skin(obj, assetOf(a))
           parent().add(obj)
           m = { id: a.id, asset: assetOf(a), obj, height: assets.sizeOf(obj).height, rest: ((Number(a.id.slice(1)) * 2.4) % 6.28) - 3.14 }
           obj.rotation.y = m.rest

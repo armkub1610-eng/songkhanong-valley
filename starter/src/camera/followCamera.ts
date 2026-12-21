@@ -2,6 +2,7 @@
 import * as THREE from 'three'
 import { LOOK_V3 } from '../data/look'
 import { VISUAL } from '../data/visual'
+import type { ViewCamera } from '../engine/viewCamera'
 import type { Physics } from '../physics/physics'
 
 const C = VISUAL.camera
@@ -13,7 +14,7 @@ const smoothstep = (x: number, a: number, b: number) => {
 
 /** กล้องล็อกมุมเฉียงจากบน (ART_DIRECTION_V2 ข้อ 1) */
 export interface CameraLock {
-  /** ระยะ 2 ระดับ [ใกล้, ไกล] */
+  /** ด้านสั้นของจอกว้างกี่เมตร 2 ระดับ [ใกล้, ไกล] */
   levels: readonly [number, number]
   /** ขอบเขตของจุดที่มอง ต่อระดับซูม */
   bounds: readonly [Bounds, Bounds]
@@ -46,7 +47,7 @@ export interface FollowCamera {
   update(dt: number, target: THREE.Vector3, physics: Physics): void
 }
 
-export function createFollowCamera(camera: THREE.PerspectiveCamera): FollowCamera {
+export function createFollowCamera(camera: ViewCamera, lines: () => number): FollowCamera {
   const focus = new THREE.Vector3()
   const dir = new THREE.Vector3()
   let smoothZoom: number = C.zoom
@@ -56,12 +57,10 @@ export function createFollowCamera(camera: THREE.PerspectiveCamera): FollowCamer
   let kept: 0 | 1 = 0
   let fresh = true
   const aim = new THREE.Vector3()
+  const at = new THREE.Vector3()
   const L = LOOK_V3.camera
-  const setFov = (fov: number) => {
-    if (camera.fov === fov) return
-    camera.fov = fov
-    camera.updateProjectionMatrix()
-  }
+  const right = new THREE.Vector3()
+  const up = new THREE.Vector3()
   const inside = (v: number, a: number, b: number) => (a > b ? (a + b) / 2 : clamp(v, a, b))
 
   const cam: FollowCamera = {
@@ -77,7 +76,7 @@ export function createFollowCamera(camera: THREE.PerspectiveCamera): FollowCamer
       lock = next
       fresh = true
       level = next?.start ?? kept
-      setFov(next ? L.fov : C.fov)
+      camera.setSpan(next ? next.levels[level] : 0)
       if (next) {
         cam.yaw = L.yaw
         cam.tilt = 0
@@ -116,12 +115,25 @@ export function createFollowCamera(camera: THREE.PerspectiveCamera): FollowCamer
         fresh = false
         cam.yaw = L.yaw
         cam.pitch = L.pitch
-        smoothZoom += (lock.levels[level] - smoothZoom) * (1 - Math.exp(-dt * C.zoomResponse))
-        cam.zoom = cam.distance = smoothZoom
+        // เปลี่ยนระดับซูมทันที: ค่อย ๆ ซูมแล้วเม็ดพิกเซลไหล
+        cam.zoom = smoothZoom = lock.levels[level]
+        cam.distance = L.distance
+        camera.setSpan(smoothZoom)
         cam.occluded = false
         dir.set(Math.sin(L.yaw) * Math.cos(L.pitch), Math.sin(L.pitch), Math.cos(L.yaw) * Math.cos(L.pitch))
-        camera.position.copy(focus).addScaledVector(dir, smoothZoom)
-        camera.lookAt(focus)
+        // ขยับกล้องทีละ 1 เม็ดพิกเซลพอดี ลายพื้นจึงไม่ระยิบเวลาเดิน
+        const texel = smoothZoom / Math.max(1, lines())
+        right.set(Math.cos(L.yaw), 0, -Math.sin(L.yaw))
+        up.crossVectors(dir, right)
+        const snap = (axis: THREE.Vector3) => {
+          const s = at.dot(axis)
+          at.addScaledVector(axis, Math.round(s / texel) * texel - s)
+        }
+        at.copy(focus)
+        snap(right)
+        snap(up)
+        camera.position.copy(at).addScaledVector(dir, L.distance)
+        camera.lookAt(at)
         return
       }
       smoothZoom += (cam.zoom - smoothZoom) * (1 - Math.exp(-dt * C.zoomResponse))

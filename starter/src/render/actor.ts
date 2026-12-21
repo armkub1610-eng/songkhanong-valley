@@ -1,93 +1,72 @@
-// ตัวละคร/สัตว์แบบ sprite หันเข้ากล้อง (ART_DIRECTION_V2 3.5): ใช้เมื่อฝั่งกราฟิกมีแผ่นภาพใน registry
-// ไม่มีแผ่นภาพ หรืออยู่ในโซนที่ยังเป็นหน้าตาเดิม → ใช้โมเดล 3D เดิม
-//
-// สัญญากับฝั่งกราฟิก: export function sprite(category, id, options) ใน assets/registry.ts คืน SpriteSheet หรือ undefined
+// ตัวละคร/สัตว์แบบ sprite หันเข้ากล้อง (ART_DIRECTION_V2 3.5) จาก assets.sprites ของฝั่งกราฟิก (art/sprites)
+// ไม่มีแผ่นภาพ หรืออยู่ในโซนหน้าตาเดิม → ใช้โมเดล 3D เดิม (ในโหมดพิกเซลก็ออกมาเป็นพิกเซลเหมือนกัน)
+// พืช/เศษซากในไร่: assets.farm.createFieldView() ของฝั่งกราฟิกวาดเป็น sprite เอง
 import * as THREE from 'three'
 import * as assets from '../assets/registry'
 import { LOOK_V3 } from '../data/look'
 import { contactShadowMaterial } from './textures'
 
 export interface SpriteClip {
-  /** ลำดับเฟรมแรกของท่า (นับซ้าย→ขวา บน→ล่าง) เฟรมของทิศ d = from + d × frames */
-  from: number
+  col: number
   frames: number
   fps: number
+  loop: boolean
+  /** แถวตายตัว (ท่าที่มีทิศเดียว) */
+  row?: number
 }
-export interface SpriteSheet {
-  url: string
+export interface SpriteMeta {
   cols: number
+  /** แถว = ทิศ: 0 หันเข้ากล้อง · 2 ซ้ายจอ · 4 หันหลัง · 6 ขวาจอ */
   rows: number
-  /** ความสูง/กว้างของ 1 เฟรมในหน่วยโลก (ก่อนยืดชดเชยมุมก้ม) */
-  height: number
-  width: number
-  /** ส่วนของเฟรมที่อยู่ใต้เท้า 0–1 */
-  foot?: number
-  /** 8 = มีครบทุกทิศ, 1 = ภาพเดียวทุกทิศ (พืช เศษซาก) · ทิศ 0 = หันเข้ากล้อง 2 = หันขวาจอ 4 = หันหลัง 6 = หันซ้ายจอ */
-  dirs: 1 | 8
-  /** ต้องมี idle; ท่าที่ไม่มีใช้ idle */
+  /** ด้านของช่องในหน่วยโลก และสัดส่วนที่อยู่ใต้เท้า */
+  span: number
+  feet: number
   clips: Record<string, SpriteClip>
 }
-export type SpriteSource = (category: string, id: string, options?: assets.AssetOptions) => SpriteSheet | undefined
+interface SpriteLib {
+  sheet(id: string): { url: string; meta: SpriteMeta } | undefined
+  spriteLight?: { value: THREE.Color }
+}
+const lib = (assets as unknown as { sprites?: SpriteLib }).sprites
 
-let source: SpriteSource | undefined = (assets as unknown as { sprite?: SpriteSource }).sprite
-/** เปลี่ยนแหล่งแผ่นภาพ (เทสต์/ดีบัก) — ใช้กับตัวที่สร้างหลังจากนี้ */
-export const setSpriteSource = (s: SpriteSource | undefined): void => void (source = s)
-export const spriteOf: SpriteSource = (c, id, o) => source?.(c, id, o)
-
+/** ท่าของเกม → ชื่อท่าในแผ่นภาพ เมื่อไม่มีชื่อตรงกัน */
+const ALIAS: Record<string, string> = { hold: 'carry', show: 'carry', sow: 'can' }
 const TAU = Math.PI * 2
-/** ทิศในแผ่นภาพจากทิศที่หันในโลกและมุมกล้อง */
-export const directionOf = (heading: number, yaw: number): number => ((Math.round(((heading - yaw) / TAU) * 8) % 8) + 8) % 8
-/** เฟรมที่ต้องแสดง */
-export function frameOf(s: SpriteSheet, clip: string, t: number, dir: number): number {
-  const c = s.clips[clip] ?? s.clips.idle
-  return c.from + (s.dirs === 8 ? dir * c.frames : 0) + (Math.floor(Math.max(0, t) * c.fps) % c.frames)
-}
-/** แผ่นตั้งตรงถูกมุมก้มบีบให้เตี้ย: ยืดชดเชยให้เห็นสัดส่วนเดิม */
-export const stretchFor = (pitch: number): number => 1 / Math.max(0.35, Math.cos(pitch))
-/** ช่อง UV [u0, v0, u1, v1] ของเฟรม */
-export function frameUv(s: SpriteSheet, frame: number): [number, number, number, number] {
-  const col = frame % s.cols
-  const row = Math.floor(frame / s.cols)
-  return [col / s.cols, 1 - (row + 1) / s.rows, (col + 1) / s.cols, 1 - row / s.rows]
+/** แถวทิศจากทิศที่หันในโลกและมุมกล้อง */
+export const directionOf = (heading: number, yaw: number, rows = 8): number => ((Math.round(((yaw - heading) / TAU) * rows) % rows) + rows) % rows
+/** ช่อง [คอลัมน์, แถว] ที่ต้องแสดง */
+export function cellOfClip(m: SpriteMeta, clip: string, t: number, dir: number): [number, number] {
+  const c = m.clips[clip] ?? m.clips[ALIAS[clip]] ?? m.clips.idle
+  const f = Math.max(0, Math.floor(t * c.fps))
+  return [c.col + (c.loop ? f % c.frames : Math.min(c.frames - 1, f)), c.row ?? dir % m.rows]
 }
 
-const materials = new Map<string, THREE.MeshLambertMaterial>()
-export function spriteMaterial(url: string): THREE.MeshLambertMaterial {
+/** แผ่นตั้งตรงถูกมุมก้มบีบให้เตี้ย: ยืดชดเชย (ใช้คิดความลึก) */
+const STRETCH = 1 / Math.cos(LOOK_V3.camera.pitch)
+const materials = new Map<string, THREE.MeshBasicMaterial>()
+function spriteMaterial(url: string): THREE.MeshBasicMaterial {
   let m = materials.get(url)
   if (!m) {
     const map = new THREE.TextureLoader().load(url)
     map.colorSpace = THREE.SRGBColorSpace
     map.magFilter = map.minFilter = THREE.NearestFilter
     map.generateMipmaps = false
-    materials.set(url, (m = new THREE.MeshLambertMaterial({ map, alphaTest: LOOK_V3.sprite.alphaTest, side: THREE.DoubleSide })))
-    // วาดแผ่นขนานจอจากจุดเท้า (ไม่เอียงตามเปอร์สเปกทีฟ) แต่ใช้ความลึกของแผ่นที่ตั้งตรง จะได้ไม่จมเข้าผนังข้างหลัง
+    materials.set(url, (m = new THREE.MeshBasicMaterial({ map, alphaTest: LOOK_V3.sprite.alphaTest, side: THREE.DoubleSide })))
+    // วาดแผ่นขนานจอจากจุดเท้า แต่ใช้ความลึกของแผ่นที่ตั้งตรง จะได้ไม่จมเข้าผนังข้างหลัง
     m.onBeforeCompile = (s) => {
       s.vertexShader = s.vertexShader.replace(
         '#include <project_vertex>',
-        `vec4 upright = vec4( transformed, 1.0 );
-        vec4 foot = vec4( 0.0, 0.0, 0.0, 1.0 );
-        #ifdef USE_INSTANCING
-          upright = instanceMatrix * upright;
-          foot = instanceMatrix * foot;
-        #endif
-        vec4 mvPosition = modelViewMatrix * foot + vec4( transformed.xy, 0.0, 0.0 );
+        `vec4 mvPosition = modelViewMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ) + vec4( transformed.xy, 0.0, 0.0 );
         gl_Position = projectionMatrix * mvPosition;
-        vec4 deep = projectionMatrix * modelViewMatrix * upright;
+        vec4 deep = projectionMatrix * modelViewMatrix * vec4( transformed, 1.0 );
         gl_Position.z = deep.z / deep.w * gl_Position.w;`,
       )
     }
   }
   return m
 }
-/** แผ่นภาพ 1 เฟรม จุดหมุนที่เท้า รับแสงเหมือนพื้น (ภาพลงแสงมาแล้ว) */
-export function spriteQuad(s: SpriteSheet): THREE.PlaneGeometry {
-  const g = new THREE.PlaneGeometry(s.width, s.height).translate(0, s.height * (0.5 - (s.foot ?? 0)), 0)
-  const n = g.attributes.normal
-  for (let i = 0; i < 4; i++) n.setXYZ(i, 0, 1, 0)
-  return g
-}
-export function setQuadFrame(g: THREE.BufferGeometry, s: SpriteSheet, frame: number): void {
-  const [u0, v0, u1, v1] = frameUv(s, frame)
+function setCell(g: THREE.BufferGeometry, m: SpriteMeta, col: number, row: number): void {
+  const [u0, u1, v0, v1] = [col / m.cols, (col + 1) / m.cols, 1 - (row + 1) / m.rows, 1 - row / m.rows]
   const uv = g.attributes.uv
   uv.setXY(0, u0, v1)
   uv.setXY(1, u1, v1)
@@ -97,13 +76,13 @@ export function setQuadFrame(g: THREE.BufferGeometry, s: SpriteSheet, frame: num
 }
 
 interface Skin {
-  sheet: SpriteSheet
+  meta: SpriteMeta
   mesh: THREE.Mesh<THREE.PlaneGeometry>
   shadow: THREE.Mesh
   model: THREE.Object3D[]
   clip: string
   t: number
-  frame: number
+  cell: number
 }
 const skins = new Map<THREE.Object3D, Skin>()
 let active = false
@@ -111,18 +90,21 @@ let shadowMat: THREE.Material | null = null
 const shadowGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)
 
 /** ใส่ sprite ให้ตัวละครที่เพิ่งสร้าง (ถ้ามีแผ่นภาพ) — โมเดลเดิมยังอยู่ ใช้ในโซนหน้าตาเดิม */
-export function skin(obj: THREE.Object3D, category: string, id: string, options?: assets.AssetOptions): void {
-  const sheet = spriteOf(category, id, options)
-  if (!sheet) return
+export function skin(obj: THREE.Object3D, id: string): void {
+  const sheet = lib?.sheet(id)
+  if (!sheet || skins.has(obj)) return
+  const m = sheet.meta
   const model = [...obj.children]
-  const mesh = new THREE.Mesh(spriteQuad(sheet), spriteMaterial(sheet.url))
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(m.span, m.span).translate(0, m.span * (0.5 - m.feet), 0), spriteMaterial(sheet.url))
+  mesh.scale.y = STRETCH
   const shadow = new THREE.Mesh(shadowGeo, (shadowMat ??= contactShadowMaterial()))
-  shadow.scale.set(sheet.width * 0.5 * LOOK_V3.sprite.shadow, 1, sheet.width * 0.34 * LOOK_V3.sprite.shadow)
+  const r = m.span * 0.36 * LOOK_V3.sprite.shadow
+  shadow.scale.set(r, 1, r * 0.8)
   shadow.position.y = 0.02
   shadow.renderOrder = 1
   mesh.visible = shadow.visible = false
   obj.add(mesh, shadow)
-  skins.set(obj, { sheet, mesh, shadow, model, clip: 'idle', t: 0, frame: -1 })
+  skins.set(obj, { meta: m, mesh, shadow, model, clip: 'idle', t: 0, cell: -1 })
 }
 /** ตัวนี้กำลังแสดงเป็น sprite อยู่ไหม */
 export const isSprite = (obj: THREE.Object3D): boolean => active && skins.has(obj)
@@ -135,9 +117,13 @@ export function animate(obj: THREE.Object3D, clip: string, t: number): void {
   s.t = t
 }
 
-/** เรียกทุกเฟรมหลังขยับกล้อง: หันแผ่นเข้ากล้อง เลือกทิศและเฟรม */
-export function updateActors(on: boolean, yaw: number, pitch: number): void {
+const light = new THREE.Color()
+/** เรียกทุกเฟรมหลังขยับกล้อง: หันแผ่นเข้ากล้อง เลือกทิศและเฟรม ปรับความสว่างตามเวลา (tint = สีแสงรวม 0–1) */
+export function updateActors(on: boolean, yaw: number, tint: THREE.Color): void {
   active = on
+  light.copy(tint)
+  for (const m of materials.values()) m.color.copy(light)
+  if (lib?.spriteLight) lib.spriteLight.value.copy(on ? light : light.setHex(0xffffff))
   for (const [obj, s] of skins) {
     if (!obj.parent) {
       s.mesh.geometry.dispose()
@@ -150,10 +136,12 @@ export function updateActors(on: boolean, yaw: number, pitch: number): void {
     }
     if (!on) continue
     obj.rotation.x = obj.rotation.z = 0
-    s.mesh.rotation.y = yaw - obj.rotation.y
-    s.mesh.scale.y = stretchFor(pitch)
-    s.shadow.rotation.y = yaw - obj.rotation.y
-    const frame = frameOf(s.sheet, s.clip, s.t, directionOf(obj.rotation.y, yaw))
-    if (frame !== s.frame) setQuadFrame(s.mesh.geometry, s.sheet, (s.frame = frame))
+    s.mesh.rotation.y = s.shadow.rotation.y = yaw - obj.rotation.y
+    const [col, row] = cellOfClip(s.meta, s.clip, s.t, directionOf(obj.rotation.y, yaw, s.meta.rows))
+    const cell = row * s.meta.cols + col
+    if (cell !== s.cell) {
+      s.cell = cell
+      setCell(s.mesh.geometry, s.meta, col, row)
+    }
   }
 }

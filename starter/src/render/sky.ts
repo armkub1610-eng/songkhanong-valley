@@ -6,6 +6,8 @@ export interface Sky {
   /** ตำแหน่งโดมและทิศแดด (สี แสง หมอก ตั้งโดย render/atmosphere.ts) */
   update(hour: number, cameraPos: THREE.Vector3): void
   setColors(top: number, horizon: number): void
+  /** กล้องมองจากบนไม่เห็นฟ้า: ปิดโดม ให้เห็นสีพื้นหลังแทน */
+  showDome(on: boolean): void
   sun: THREE.DirectionalLight
   hemi: THREE.HemisphereLight
   day: number
@@ -64,6 +66,7 @@ export function createSky(scene: THREE.Scene): Sky {
     sun,
     hemi,
     day: 1,
+    showDome: (on) => void (dome.visible = on),
     setColors(top, horizon) {
       mat.uniforms.top.value.setHex(top)
       mat.uniforms.horizon.value.setHex(horizon)

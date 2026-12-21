@@ -98,6 +98,7 @@ import type { ZoneData, ZoneExit, ZoneMarker } from './world/types'
 import { getZone, zoneSource } from './world/zones'
 import { BUMP, DOOR_KIND, REFILL_SECONDS, TRANSITION, ZONE_BANNER, type DoorKind } from './data/transition'
 import { createSequence, type Step } from './engine/sequence'
+import { LIGHT } from './data/light'
 import { LOOK_V3 } from './data/look'
 import { SEASON_NAME, WEEKDAY_FULL } from './data/calendar'
 import { VILLAGERS } from './data/town'
@@ -107,7 +108,8 @@ import { cleanName, DOG_NAME_DEFAULT, farmTitle, type Profile } from './sim/prof
 import { completion } from './sim/summary'
 import { createNaming } from './ui/naming'
 import './ui/fonts'
-import { animate, isSprite, setSpriteSource, skin, updateActors, type SpriteSource } from './render/actor'
+import { animate, isSprite, skin, updateActors } from './render/actor'
+import { PIXEL_MAP, pixelate, pixelateImages, pixelFace } from './ui/pixelArt'
 import { zoneBounds } from './world/geometry'
 import { createDoorway, type Doorway } from './render/doorway'
 import { createCurtain, type Shade } from './ui/curtain'
@@ -164,6 +166,7 @@ export async function createGame(opts: GameOptions = {}) {
   const canvas = document.querySelector<HTMLCanvasElement>('#scene')!
   const hudRoot = document.querySelector<HTMLElement>('#hud')!
   const engine = createEngine(canvas)
+  pixelateImages(hudRoot)
   const { scene, camera, renderer } = engine
   const physics = await createPhysics() // รอ Rapier ก่อนเริ่มลูป
   let zone = getZone(opts.zone ?? FARM_ZONE)
@@ -339,8 +342,12 @@ export async function createGame(opts: GameOptions = {}) {
   scene.add(ring, arrow)
 
   // ---- ผู้เล่น (มือเปล่าเป็นท่าปกติ เครื่องมือโผล่เฉพาะตอนใช้) ----
-  const player = assets.make('characters', 'playera')
-  skin(player, 'characters', 'playera')
+  /** ผู้เล่นชาย (ART_DIRECTION_V2 5.1) */
+  const PLAYER_MODEL = 'playerb'
+  const actorTint = new THREE.Color()
+  const WHITE = new THREE.Color(0xffffff)
+  const player = assets.make('characters', PLAYER_MODEL)
+  skin(player, PLAYER_MODEL)
   scene.add(player)
   const playerHeight = assets.sizeOf(player).height
   physics.teleportPlayer(zone.spawn.at[0], zone.spawn.at[1])
@@ -360,9 +367,12 @@ export async function createGame(opts: GameOptions = {}) {
 
   /** ท่าใหม่ของฝั่งกราฟิก: ใช้เมื่อโมเดลประกาศชื่อท่าไว้ใน userData.clips ไม่งั้นใช้ท่าสำรอง */
   const clipOf = (want: string | undefined, fallback: string) => (want && (player.userData.clips as string[] | undefined)?.includes(want) ? want : fallback)
-  const follow = createFollowCamera(camera)
+  const follow = createFollowCamera(camera, () => Math.min(engine.grid.w, engine.grid.h))
   /** โซนหน้าตาใหม่ใช้กล้องล็อกมุมเฉียง โซนอื่นกล้องเดิม */
   const applyLook = () => {
+    engine.setPixel(!!zone.look)
+    sky.showDome(!zone.look)
+    air.setVeilScale(zone.look ? 12 : 1)
     if (!zone.look) return follow.setLock(null)
     const b = zoneBounds(zone)
     const e = LOOK_V3.camera.edge
@@ -680,10 +690,12 @@ export async function createGame(opts: GameOptions = {}) {
     faced = face === 'normal' ? null : obj
   }
   const lookOf = (def: (typeof VILLAGER)[string], face: Face) => {
-    const p = portraitFor(def.id, face)
+    // รูปหน้าพิกเซลจาก 2d/ ก่อน; คนที่ยังไม่มีใช้รูปเดิมย่อเป็นพิกเซล
+    const flat = pixelFace(def.id, face)
+    const p = flat ? undefined : portraitFor(def.id, face)
     return {
       face,
-      portrait: p?.url,
+      portrait: flat ?? p?.url,
       fullBody: p ? !p.bust : false,
       voice: def.id,
       // คนทั่วไปคะแนนเต็ม 100: เทียบเป็นสเกลเดียวกับคู่จีบก่อนเลือกสี
@@ -2133,7 +2145,7 @@ export async function createGame(opts: GameOptions = {}) {
       'แผนที่ทรงคนอง',
       (body) =>
         renderMap(body, mapZones(here, state.clock.dayIndex, state.clock.minute, weatherToday()), selected, (key) => openMap(key), {
-          image: assets.mapImage(),
+          image: PIXEL_MAP,
           player: here ? { key: here, u: (at.x - (on.center?.[0] ?? 0)) / on.size[0] + 0.5, v: (at.z - (on.center?.[1] ?? 0)) / on.size[1] + 0.5 } : undefined,
         }),
     )
@@ -2187,10 +2199,13 @@ export async function createGame(opts: GameOptions = {}) {
     panel.open(def ? def.name : 'สมุดชาวบ้าน', (body) => {
       if (def) {
         body.append(backButton(() => openPeople(), '‹ ทุกคน'))
-        renderPerson(body, personInfo(def), portraitFor(def.id, 'normal')?.url)
+        renderPerson(body, personInfo(def), pixelFace(def.id) ?? portraitFor(def.id, 'normal')?.url)
       } else {
         body.append(backButton(openMenu))
-        renderPeople(body, Object.values(VILLAGER).map(personInfo), (v) => portraitFor(v, 'normal', 128), openPeople)
+        renderPeople(body, Object.values(VILLAGER).map(personInfo), (v) => {
+          const flat = pixelFace(v)
+          return flat ? { url: flat, bust: true } : portraitFor(v, 'normal', 128)
+        }, openPeople)
       }
     })
   }
@@ -2230,7 +2245,7 @@ export async function createGame(opts: GameOptions = {}) {
         const count = (kind: Animal['kind']) => String(r.animals.filter((a) => a.kind === kind).length)
         const horses = r.animals.filter((a) => a.kind === 'horse').map((a) => a.name)
         const born = state.profile?.birthday
-        const face = portraitFor('playera')?.url || thumbs.get('characters', 'playera')
+        const face = pixelFace('player') ?? ''
         body.append(el('div', { className: 'farm-owner' }, [el('img', { src: face, alt: '' }), el('div', {}, [el('b', { textContent: playerName(), testid: 'farm-player' }), el('br'), el('small', { textContent: born ? `เกิด ${SEASON_NAME[born.season]} ${born.day}` : 'ยังไม่ได้ตั้งวันเกิด' })])]))
         const facts = el('div', { className: 'farm-facts' })
         body.append(facts)
@@ -2259,7 +2274,7 @@ export async function createGame(opts: GameOptions = {}) {
         if (!known.length) return body.append(el('p', { textContent: 'ยังไม่ได้คุยกับใคร' }))
         const facts = el('div', { className: 'farm-facts' })
         body.append(facts)
-        return renderFacts(facts, known.map((v) => ({ icon: portraitFor(v.id, 'normal')?.url ?? iconUrl('person'), label: v.name, value: `♥ ${Math.round(((state.hearts[v.id] ?? 0) / maxPoints(v.id)) * 100)}%` })))
+        return renderFacts(facts, known.map((v) => ({ icon: pixelFace(v.id) ?? portraitFor(v.id, 'normal')?.url ?? iconUrl('person'), label: v.name, value: `♥ ${Math.round(((state.hearts[v.id] ?? 0) / maxPoints(v.id)) * 100)}%` })))
       }
       renderFacts(body, [{ icon: iconUrl('rain'), label: 'ช่องที่ยังต้องรดน้ำ', value: `${dry} ช่อง`, testid: 'farm-dry' }])
       renderItemGrid(
@@ -2514,10 +2529,13 @@ export async function createGame(opts: GameOptions = {}) {
     const saves = (await listSlots()).flatMap((s) => (s.save ? [{ slot: s.slot, save: s.save }] : []))
     const latest = saves.sort((a, b) => b.save.savedAt.localeCompare(a.save.savedAt))[0]
     const p = latest?.save.state.profile
+    // ภาพหน้าเริ่มเกมของฝั่งกราฟิก (assets.ui) ย่อเป็นพิกเซลก่อนแสดง; ยังไม่มี = ป้ายไม้บนฉากฟาร์มจริง
+    const ui = (assets as unknown as { ui?: { logo?: string; titleBackground?: string } }).ui
+    const titleArt = ui && { logo: ui.logo && (await pixelate(ui.logo, 260)), backdrop: ui.titleBackground && (await pixelate(ui.titleBackground, 480)) }
     title?.close()
     title = createTitle(hudRoot, 'ทรงคนอง Valley', {
       latest: latest ? `${p ? `${p.player} · ${farmTitle(p)} · ` : ''}${formatDate(latest.save.state.clock.dayIndex)}` : null,
-      art: (assets as unknown as { titleArt?: { logo?: string; backdrop?: string } }).titleArt,
+      art: titleArt,
       onContinue: () => loadSave(latest.save, latest.slot),
       onNew: () => askNames(() => undefined, () => void showTitle()),
       onSettings: openSettings,
@@ -2888,7 +2906,9 @@ export async function createGame(opts: GameOptions = {}) {
       arrow.rotation.y = time * 2
 
       follow.update(dt, drawn, physics)
-      updateActors(!!zone.look, follow.yaw, follow.pitch)
+      // แสงรวมของแผ่นภาพ: เที่ยงวัน = ขาว กลางคืนหม่นและอมสีฟ้าตามแดดกับฟ้าของฉาก
+      actorTint.copy(sky.sun.color).multiplyScalar(sky.sun.intensity / LIGHT.sunMax).lerp(WHITE, 0.45).multiplyScalar(0.35 + 0.65 * Math.min(1, sky.hemi.intensity / (LIGHT.hemiBase + LIGHT.hemiRange)))
+      updateActors(!!zone.look, follow.yaw, actorTint)
       seq.update(dt)
       refreshStatus()
       sky.update(hour(), camera.position)
@@ -2897,21 +2917,21 @@ export async function createGame(opts: GameOptions = {}) {
       const now = { hour: hour(), season: dateOf(state.clock.dayIndex).season, weather: weatherToday(), indoor: !!zone.indoor }
       air.update(now, time, camera.position, drawn)
       if (follow.locked()) {
-        // กล้องอยู่สูงและไกลกว่าเดิม: เลื่อนหมอกออกไปเท่าระยะกล้อง สีไม่ซีด
+        // ภาพแบน 2D ไม่มีหมอกตามระยะ
         const fog = scene.fog as THREE.Fog
-        fog.near += follow.distance
-        fog.far += follow.distance
+        fog.near = 900
+        fog.far = 1000
         if (zone.indoor) (scene.background as THREE.Color).setHex(LOOK_V3.camera.outside)
       }
       sound.update({ ...now, shop: !!zone.building && !!SHOP_STOCK[zone.building], festival: !!festivalToday() })
       view.scenery.update(time, tide(hour()))
-      renderer.render(scene, camera)
+      engine.render()
       labels.update(camera, engine.width, engine.height, drawn)
       frames++
       if (opts.debug && time - statsAt > 0.5) {
         statsAt = time
         hud.setStats(
-          `${Math.round(loop.fps())} fps · ${renderer.info.render.calls} draw · ${renderer.info.render.triangles} tri · pr ${renderer.getPixelRatio()}`,
+          `${Math.round(loop.fps())} fps · ${renderer.info.render.calls} draw · ${renderer.info.render.triangles} tri · ${engine.grid.w}×${engine.grid.h}`,
         )
       }
     },
@@ -3093,12 +3113,6 @@ export async function createGame(opts: GameOptions = {}) {
     openKitchen: () => openKitchen(),
     enterHome: (room: 'home' | 'greenhouse') => enterHomeNow(room),
     inTransition: () => seq.busy(),
-    /** ลองแผ่น sprite ก่อนของจริงมา (มีผลกับตัวที่สร้างหลังจากนี้) */
-    setSprites: (s: SpriteSource | undefined) => {
-      setSpriteSource(s)
-      skin(player, 'characters', 'playera')
-      for (const p of state.plots.values()) field?.sync(p)
-    },
     useSpot: (key: string) => useSpot(key),
     setProfile: (p: Profile | null) => {
       state.profile = p && { ...p, player: cleanName(p.player) }

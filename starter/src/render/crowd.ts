@@ -45,7 +45,7 @@ export function createCrowd(parent: () => THREE.Object3D): Crowd {
         if (!m) {
           const obj = assets.make('characters', l.id)
           obj.userData.baseY = 0
-          skin(obj, 'characters', l.id)
+          skin(obj, l.id)
           parent().add(obj)
           const rest = ([...l.id].reduce((n, c) => n * 31 + c.charCodeAt(0), 7) % 628) / 100
           obj.rotation.y = rest

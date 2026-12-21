@@ -183,7 +183,7 @@ export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics):
     obj.position.set(o.at[0], 0, o.at[1])
     obj.rotation.y = ((o.rot ?? 0) * Math.PI) / 180
     obj.userData.baseY = 0
-    if (o.category === 'animals' || o.category === 'characters') skin(obj, o.category, o.id, o.options)
+    if (o.category === 'animals' || o.category === 'characters') skin(obj, o.id)
     root.add(obj)
     objects.set(o.key, obj)
     const size = assets.sizeOf(obj)
