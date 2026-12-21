@@ -1,10 +1,12 @@
 // ประมวลผลข้ามคืน (HARVEST_PLAN 4.4): พืชโต อากาศวันใหม่ ความเสียหายจากพายุ ค่ารักษา
 import { WEATHER_RULES, type Weather } from '../data/weather'
 import { CALENDAR } from '../data/calendar'
+import { ranchOvernight, type AnimalNight } from './animals'
 import { dateOf } from './clock'
 import { clearPlot, growOvernight } from './crops'
 import type { Wake } from './energy'
-import type { PlotState } from './plot'
+import { homeOvernight, type HomeNight } from './home'
+import { isGreenhousePlot, type PlotState } from './plot'
 import { createRng, hashSeed } from './rng'
 import type { GameState } from './state'
 import { pickupIfDue } from './shipping'
@@ -20,10 +22,14 @@ export interface MorningReport {
   fee: number
   /** เงินจากกล่องส่งของ ถ้าเข้านอนก่อน 17:00 (ชิดยังมาเก็บตามเวลา) */
   shipped: number
+  /** เหตุการณ์ของสัตว์เลี้ยงเมื่อคืน */
+  animals: AnimalNight
+  /** งานต่อเติมที่เสร็จและของที่มาส่ง */
+  home: HomeNight
 }
 
 /** จบวันนี้แล้วเริ่มเช้าวันใหม่ตามผลการนอน/หมดสติ (wake) */
-export function nextMorning(state: GameState, wake: Wake, forcedToday: Weather | null = null): { state: GameState; report: MorningReport } {
+export function nextMorning(state: GameState, wake: Wake, forcedToday: Weather | null = null, hardAnimals = false): { state: GameState; report: MorningReport } {
   const today = state.clock.dayIndex
   const todayWeather = forcedToday ?? weatherOn(state.weatherSeed, today) // forcedToday = อากาศที่บังคับไว้ (ดีบัก)
   const tomorrow = today + 1
@@ -37,6 +43,12 @@ export function nextMorning(state: GameState, wake: Wake, forcedToday: Weather |
   const rained = isWet(todayWeather)
   const plots = state.plots.map((p): PlotState => {
     if (!p.crop) return { ...p, wet: false, wetSalt: undefined }
+    if (isGreenhousePlot(p.id)) {
+      const r = growOvernight(p, { rained: false, nextSeason, seasonChanged: false })
+      if (r.grew) grown.push(p.id)
+      if (r.wilted) wilted.push(p.id)
+      return r.plot
+    }
     // พายุวันนี้: พืชแต่ละช่องมีโอกาสเสียหาย (สุ่มแบบ seed ต่อวันต่อช่อง)
     if (isStormy(todayWeather)) {
       const roll = createRng(hashSeed('storm', state.weatherSeed, today, p.id)).next()
@@ -55,15 +67,21 @@ export function nextMorning(state: GameState, wake: Wake, forcedToday: Weather |
   // นอนก่อน 17:00: รอบเก็บของของวันนี้ยังเกิดขึ้นตามปกติ
   const pickup = pickupIfDue(state.shipping, today, state.clock.minute, CALENDAR.midnight)
 
+  const herd = ranchOvernight(state.ranch, { weather: todayWeather, tomorrow, hard: hardAnimals })
+
+  const house = homeOvernight(state.home, herd.ranch, tomorrow)
+
   return {
     state: {
       ...state,
+      ranch: house.ranch,
+      home: house.home,
       clock: { dayIndex: tomorrow, minute: wake.wakeMinute },
       vitals: wake.vitals,
       money: state.money - wake.fee + pickup.paid,
       plots,
       shipping: pickup.shipping,
     },
-    report: { dayIndex: tomorrow, weather, grown, damaged, wilted, fee: wake.fee, shipped: pickup.paid },
+    report: { dayIndex: tomorrow, weather, grown, damaged, wilted, fee: wake.fee, shipped: pickup.paid, animals: herd.night, home: house.night },
   }
 }

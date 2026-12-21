@@ -24,6 +24,9 @@ export interface PlotState {
   debrisHp?: number
 }
 
+/** ช่องในเรือนกระจก: ปลูกได้ทุกฤดู ไม่โดนฝน พายุ หรือการเปลี่ยนฤดู */
+export const isGreenhousePlot = (id: string): boolean => id.startsWith('gh')
+
 export const createPlot = (
   id: string,
   crop: string | null = null,

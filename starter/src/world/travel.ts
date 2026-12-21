@@ -4,17 +4,29 @@ import { BUILDING, VILLAGERS, ZONES, type ZoneKey } from '../data/town'
 import { zoneBounds } from './geometry'
 import type { ZoneData, ZoneExit } from './types'
 
+/** เลยแนวทางออกไปได้ลึกเท่านี้แล้วยังนับว่าอยู่ที่ทางออก */
+const EXIT_DEPTH = 1.5
+
+/** แนวของช่องทางออก: ค่าที่ระบุไว้ (line) หรือขอบโซน */
+export function exitLine(zone: ZoneData, e: ZoneExit): number {
+  if (e.line !== undefined) return e.line
+  const b = zoneBounds(zone)
+  return e.edge === 'west' ? b.x0 : e.edge === 'east' ? b.x1 : e.edge === 'north' ? b.z0 : b.z1
+}
+
 /** ทางออกที่ผู้เล่นกำลังเดินออก (ต้องอยู่ชิดขอบในช่วง span และกำลังเดินออกนอกโซน) */
 export function exitAt(zone: ZoneData, x: number, z: number, vx: number, vz: number): ZoneExit | null {
-  const b = zoneBounds(zone)
   const m = TRAVEL.edgeMargin
   for (const e of zone.exits) {
     const along = e.edge === 'west' || e.edge === 'east' ? z : x
     if (along < e.span[0] || along > e.span[1]) continue
-    if (e.edge === 'west' && x <= b.x0 + m && vx < -TRAVEL.minSpeed) return e
-    if (e.edge === 'east' && x >= b.x1 - m && vx > TRAVEL.minSpeed) return e
-    if (e.edge === 'north' && z <= b.z0 + m && vz < -TRAVEL.minSpeed) return e
-    if (e.edge === 'south' && z >= b.z1 - m && vz > TRAVEL.minSpeed) return e
+    const at = exitLine(zone, e)
+    const across = e.edge === 'west' || e.edge === 'east' ? x : z
+    if (Math.abs(across - at) > m + EXIT_DEPTH) continue // ทางออกที่อยู่กลางโซน: ต้องอยู่ใกล้แนวนั้นจริง
+    if (e.edge === 'west' && x <= at + m && vx < -TRAVEL.minSpeed) return e
+    if (e.edge === 'east' && x >= at - m && vx > TRAVEL.minSpeed) return e
+    if (e.edge === 'north' && z <= at + m && vz < -TRAVEL.minSpeed) return e
+    if (e.edge === 'south' && z >= at - m && vz > TRAVEL.minSpeed) return e
   }
   return null
 }
@@ -30,13 +42,13 @@ export interface Arrival {
 export function arrivalPoint(dest: ZoneData, fromId: string): Arrival {
   const back = dest.exits.find((e) => e.to === fromId)
   if (!back) return { x: dest.spawn.at[0], z: dest.spawn.at[1], facing: dest.spawn.facing ?? 0 }
-  const b = zoneBounds(dest)
+  const at = exitLine(dest, back)
   const mid = (back.span[0] + back.span[1]) / 2
   const inset = TRAVEL.arriveInset
-  if (back.edge === 'west') return { x: b.x0 + inset, z: mid, facing: 90 }
-  if (back.edge === 'east') return { x: b.x1 - inset, z: mid, facing: -90 }
-  if (back.edge === 'north') return { x: mid, z: b.z0 + inset, facing: 0 }
-  return { x: mid, z: b.z1 - inset, facing: 180 }
+  if (back.edge === 'west') return { x: at + inset, z: mid, facing: 90 }
+  if (back.edge === 'east') return { x: at - inset, z: mid, facing: -90 }
+  if (back.edge === 'north') return { x: mid, z: at + inset, facing: 0 }
+  return { x: mid, z: at - inset, facing: 180 }
 }
 
 /** โซน A–E ของรหัสโซน (null = โซนทดสอบอื่นหรือฉากภายใน) */

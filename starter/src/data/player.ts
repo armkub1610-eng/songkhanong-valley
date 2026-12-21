@@ -6,6 +6,8 @@ export const PLAYER = {
   height: 2.1,
   walkSpeed: 3.6,
   runSpeed: 6,
+  /** เดินบนทางดิน ถนน ทางเท้า เร็วขึ้น (CAST_AND_TOWN 2.1) */
+  pathBoost: 1.1,
   walkBand: [0.12, 0.6] as const, // แรงโยก: ต่ำกว่า = หยุด, ในช่วง = เดิน, สูงกว่า = ไล่ขึ้นถึงวิ่ง
   accelTime: 0.09,
   turnTime: 0.07,

@@ -1,5 +1,5 @@
 // วงจรสัตว์เลี้ยง (HARVEST_PLAN 7) — ฟังก์ชันล้วน ไม่แก้ค่าที่รับเข้ามา
-import { ANIMAL_HEALTH, ANIMAL_HEART, BREEDING, HOUSE_CAPACITY, POND, RESALE, SPECIES, type AnimalKind, type Grade, type House, type Product } from '../data/animals'
+import { ANIMAL_HEALTH, ANIMAL_HEART, BREEDING, HOUSE_CAPACITY, POND, PRODUCT_GEAR, RESALE, SPECIES, type AnimalKind, type Grade, type House, type Product, type RanchGear, type Supply } from '../data/animals'
 import type { Weather } from '../data/weather'
 import { isWet } from './weather'
 
@@ -38,6 +38,9 @@ export interface Ranch {
   nextId: number
   dog: { heart: number; played: boolean }
   pond: { fish: number; fed: boolean; eventSeen: boolean }
+  /** ตู้ข้างคอก (หญ้าแห้งอยู่ในไซโล = GameState.hay) */
+  supplies: Record<Exclude<Supply, 'hay'>, number>
+  gear: Record<RanchGear, boolean>
 }
 
 export const createRanch = (): Ranch => ({
@@ -47,7 +50,79 @@ export const createRanch = (): Ranch => ({
   nextId: 1,
   dog: { heart: 0, played: false },
   pond: { fish: 0, fed: false, eventSeen: false },
+  supplies: { chickenfeed: 0, medicine: 0, breeding: 0 },
+  gear: { brush: false, pail: false, shears: false },
 })
+
+/** อ่านคอกจากไฟล์เซฟ: เซฟก่อนมีระบบสัตว์ได้คอกว่าง ตัวที่รูปร่างผิดถูกทิ้ง ค่าที่ขาดเติมค่าเริ่มต้น */
+export function readRanch(raw: unknown): Ranch {
+  const base = createRanch()
+  const obj = (v: unknown): Record<string, unknown> => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {})
+  const n = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : d)
+  const r = obj(raw)
+  const seen = new Set<string>()
+  const animals = (Array.isArray(r.animals) ? r.animals : []).map(obj).flatMap((a): Animal[] => {
+    if (typeof a.id !== 'string' || !/^a\d+$/.test(a.id) || seen.has(a.id) || typeof a.kind !== 'string' || !Object.hasOwn(SPECIES, a.kind)) return []
+    seen.add(a.id)
+    const kind = a.kind as AnimalKind
+    return [
+      {
+        id: a.id,
+        kind,
+        name: typeof a.name === 'string' && a.name ? a.name : SPECIES[kind].name,
+        age: n(a.age, 0),
+        heart: clampHeart(n(a.heart, 0)),
+        fed: a.fed === true,
+        petted: a.petted === true,
+        brushed: a.brushed === true,
+        outside: a.outside === true,
+        hungryDays: n(a.hungryDays, 0),
+        sickDays: n(a.sickDays, 0),
+        awayUntil: typeof a.awayUntil === 'number' ? a.awayUntil : null,
+        productDays: n(a.productDays, 0),
+        ready: a.ready === true,
+        pregnant: typeof a.pregnant === 'number' ? a.pregnant : null,
+        champion: a.champion === true,
+      },
+    ]
+  })
+  const level = obj(r.level), dog = obj(r.dog), pond = obj(r.pond), supplies = obj(r.supplies), gear = obj(r.gear)
+  const lv = (v: unknown) => (v === 2 ? 2 : 1)
+  return {
+    animals,
+    level: { coop: lv(level.coop), barn: lv(level.barn) },
+    incubator: (Array.isArray(r.incubator) ? r.incubator : []).filter((d): d is number => typeof d === 'number'),
+    nextId: Math.max(n(r.nextId, 1), ...animals.map((a) => Number(a.id.slice(1)) + 1)),
+    dog: { heart: clampHeart(n(dog.heart, 0)), played: dog.played === true },
+    pond: { fish: n(pond.fish, 0), fed: pond.fed === true, eventSeen: pond.eventSeen === true },
+    supplies: { chickenfeed: n(supplies.chickenfeed, base.supplies.chickenfeed), medicine: n(supplies.medicine, 0), breeding: n(supplies.breeding, 0) },
+    gear: { brush: gear.brush === true, pail: gear.pail === true, shears: gear.shears === true },
+  }
+}
+
+/** สิ่งที่ตัวนี้ต้องการที่สุดตอนนี้ */
+export type AnimalNeed = 'sick' | 'collect' | 'feed' | 'pet' | 'none'
+export const animalNeed = (a: Animal): AnimalNeed => (a.sickDays > 0 ? 'sick' : a.ready ? 'collect' : !a.fed && !a.outside ? 'feed' : !a.petted ? 'pet' : 'none')
+/** เครื่องมือที่ยังขาดสำหรับเก็บผลผลิตของตัวนี้ (null = เก็บได้เลย) */
+export function missingGear(r: Ranch, a: Animal): RanchGear | null {
+  const p = SPECIES[a.kind].product
+  const g = p && PRODUCT_GEAR[p]
+  return g && !r.gear[g] ? g : null
+}
+/** ใช้ยาในตู้กับตัวนี้ — null = ไม่มียา หรือไม่ได้ป่วย */
+export function useMedicine(r: Ranch, id: string): Ranch | null {
+  if (r.supplies.medicine < 1 || !r.animals.some((a) => a.id === id && a.sickDays > 0 && !isAway(a))) return null
+  return { ...cure(r, id), supplies: { ...r.supplies, medicine: r.supplies.medicine - 1 } }
+}
+/** ใช้ยาบำรุงแม่พันธุ์ในตู้ — null = ไม่มียา หรือผสมไม่ได้ */
+export function useBreeding(r: Ranch, id: string): Ranch | null {
+  const next = r.supplies.breeding > 0 ? breed(r, id) : null
+  return next && { ...next, supplies: { ...r.supplies, breeding: r.supplies.breeding - 1 } }
+}
+export const renameAnimal = (r: Ranch, id: string, name: string): Ranch => {
+  const clean = name.trim().slice(0, 16)
+  return clean ? { ...r, animals: r.animals.map((a) => (a.id === id ? { ...a, name: clean } : a)) } : r
+}
 
 const clampHeart = (v: number) => Math.round(Math.min(ANIMAL_HEART.max, Math.max(0, v)) * 10) / 10
 const adultAge = (kind: AnimalKind) => SPECIES[kind].growDays.reduce((a, b) => a + b, 0)
@@ -85,10 +160,13 @@ export function productItem(p: Product, g: Grade): string {
 
 function newborn(r: Ranch, kind: AnimalKind, heart: number, age: number, name?: string): Ranch {
   const id = `a${r.nextId}`
+  // ชื่อตั้งต้น: เลขแรกของชนิดนั้นที่ยังไม่มีใครใช้
+  let no = 1
+  while (r.animals.some((x) => x.name === `${SPECIES[kind].name} ${no}`)) no++
   const a: Animal = {
     id,
     kind,
-    name: name ?? `${SPECIES[kind].name} ${r.nextId}`,
+    name: name ?? `${SPECIES[kind].name} ${no}`,
     age,
     heart,
     fed: false,

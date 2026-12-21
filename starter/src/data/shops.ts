@@ -1,5 +1,7 @@
 // ร้านค้า (CAST_AND_TOWN หัวข้อ 3, HARVEST_PLAN 8.3) — เวลาเปิดปิดมาจากตารางอาคารใน data/town.ts ที่เดียว
+import type { AnimalKind, RanchGear, Supply } from './animals'
 import type { CropSource } from './crops'
+import { PANTRY } from './items'
 import { BUILDINGS, VILLAGER } from './town'
 
 export interface ShopDef {
@@ -28,15 +30,31 @@ export type StockDef =
   | { kind: 'bag' }
   | { kind: 'basket' }
   | { kind: 'item'; item: string; price: number }
+  | { kind: 'animal'; animal: AnimalKind }
+  | { kind: 'supply'; supply: Supply }
+  | { kind: 'gear'; gear: RanchGear }
+  | { kind: 'wood' }
+  /** อุปกรณ์ครัวที่ยังไม่มี (หลังต่อเติมบ้าน 1) สั่งแล้วส่งใน 3 วัน */
+  | { kind: 'cookware' }
   /** ของกินที่ร้าน: กินทันที ฟื้นพลัง ลดความล้า */
   | { kind: 'meal'; id: string; name: string; price: number; energy: number; fatigue: number }
 
 export const SHOP_STOCK: Record<string, StockDef[]> = {
-  grocery: [{ kind: 'seeds', sources: ['grocery', 'unlock'] }, { kind: 'bag' }, { kind: 'basket' }],
+  grocery: [{ kind: 'seeds', sources: ['grocery', 'unlock'] }, { kind: 'bag' }, { kind: 'basket' }, { kind: 'item', item: 'flour', price: PANTRY.flour.price }, { kind: 'item', item: 'oil', price: PANTRY.oil.price }, { kind: 'item', item: 'paste', price: PANTRY.paste.price }, { kind: 'cookware' }],
   florist: [{ kind: 'seeds', sources: ['florist'] }],
   boat: [{ kind: 'seeds', sources: ['boat'] }],
-  ranch: [{ kind: 'seeds', sources: ['ranch'] }],
-  carpenter: [{ kind: 'item', item: 'wood', price: 50 }],
+  ranch: [
+    { kind: 'animal', animal: 'horse' },
+    { kind: 'animal', animal: 'cow' },
+    { kind: 'animal', animal: 'sheep' },
+    { kind: 'supply', supply: 'hay' },
+    { kind: 'supply', supply: 'medicine' },
+    { kind: 'supply', supply: 'breeding' },
+    { kind: 'seeds', sources: ['ranch'] },
+  ],
+  coop: [{ kind: 'animal', animal: 'hen' }, { kind: 'supply', supply: 'chickenfeed' }, { kind: 'supply', supply: 'medicine' }],
+  smith: [{ kind: 'gear', gear: 'brush' }, { kind: 'gear', gear: 'pail' }, { kind: 'gear', gear: 'shears' }],
+  carpenter: [{ kind: 'wood' }],
   kitchen: [
     { kind: 'meal', id: 'meal:curry-rice', name: 'ข้าวราดแกง', price: 80, energy: 40, fatigue: 10 },
     { kind: 'meal', id: 'meal:boat-noodle', name: 'ก๋วยเตี๋ยวเรือ', price: 60, energy: 28, fatigue: 6 },
@@ -48,6 +66,17 @@ export const SHOP_STOCK: Record<string, StockDef[]> = {
     { kind: 'meal', id: 'meal:shaved-ice', name: 'น้ำแข็งไส', price: 40, energy: 15, fatigue: 5 },
     { kind: 'meal', id: 'meal:coconut', name: 'น้ำมะพร้าว', price: 35, energy: 12, fatigue: 6 },
   ],
+}
+
+/** รูปของกินที่ร้าน (id ไอคอนอาหารที่ใกล้เคียงที่สุด) */
+export const MEAL_ICON: Record<string, string> = {
+  'meal:curry-rice': 'curry',
+  'meal:boat-noodle': 'noodles',
+  'meal:lemongrass': 'tea',
+  'meal:khanom-jak': 'nipa',
+  'meal:tonic': 'warmmilk',
+  'meal:shaved-ice': 'icecream',
+  'meal:coconut': 'smoothie',
 }
 
 /** กล่องส่งของ (5.5): ชิดมาเก็บ 17:00 ทุกวัน เว้นวันเทศกาล */

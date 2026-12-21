@@ -166,7 +166,7 @@ describe('โลก 5 โซนและทางเชื่อม (HARVEST_PLA
     const farm = WORLD[0]
     const b = zoneBounds(farm)
     expect(exitAt(farm, -5.5, b.z0 + 0.3, 0, -3)?.to).toBe('z02-riverside') // เหนือ → เมือง
-    expect(exitAt(farm, b.x0 + 0.3, 2, -3, 0)?.to).toBe('z05-nipa-forest') // ตะวันตก (ซ้าย) → เนินไผ่
+    expect(exitAt(farm, -8.7, 2, -3, 0)?.to).toBe('z05-nipa-forest') // ตะวันตก (ซ้าย) → เนินไผ่
     expect(exitAt(farm, b.x1 - 0.3, -5.5, 3, 0)?.to).toBe('z07-ranch')
     expect(exitAt(farm, -5.5, b.z0 + 0.3, 0, 3)).toBeNull() // เดินกลับเข้าสวน
     expect(exitAt(farm, -5.5, b.z0 + 2, 0, -3)).toBeNull() // ยังไม่ถึงขอบ
@@ -244,8 +244,8 @@ describe('ร้านทั้งหมด (HARVEST_PLAN 8.3)', () => {
     expect(florist.length).toBeGreaterThan(0)
     expect(florist.every((o) => o.id.startsWith('seed:'))).toBe(true)
     expect(florist.some((o) => grocery.some((g) => g.id === o.id))).toBe(false) // ไม่ซ้ำกับร้านของชำ
-    expect(shopOffers('carpenter', 'spring', inv)).toEqual([{ id: 'wood', name: 'ไม้', price: 50, give: { item: 'wood', count: 1 } }])
-    expect(shopOffers('smith', 'spring', inv)).toEqual([]) // อัปเกรดเครื่องมือมาในเฟส 8
+    expect(shopOffers('carpenter', 'spring', inv)).toEqual([{ id: 'wood', name: 'ไม้ 10 ท่อน', price: 500, give: { wood: 10 } }])
+    expect(shopOffers('smith', 'spring', inv).map((o) => o.id)).toEqual(['gear:brush', 'gear:pail', 'gear:shears']) // อัปเกรดเครื่องมือมาในเฟส 8
     for (const season of ['spring', 'summer', 'autumn', 'winter'] as const)
       for (const id of Object.keys(SHOP_STOCK)) for (const o of shopOffers(id, season, inv)) expect(o.price, `${id}/${o.id}`).toBeGreaterThan(0)
   })

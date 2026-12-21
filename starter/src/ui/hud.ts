@@ -34,7 +34,8 @@ export interface Hud {
   /** นาฬิกา + น้ำขึ้นลง (hour = ชั่วโมงทศนิยมสำหรับแถบเวลาในแผงทดสอบ) */
   setClock(text: string, hour: number, highTide: boolean, salinity: number): void
   setDate(text: string): void
-  setWeather(text: string): void
+  /** icon: URL ภาพอากาศ */
+  setWeather(text: string, icon?: string): void
   setEnergy(energy: number, max: number): void
   setZone(name: string): void
   setMoney(amount: number): void
@@ -232,8 +233,8 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
     setDate(text) {
       if (date.textContent !== text) date.textContent = text
     },
-    setWeather(text) {
-      if (weather.textContent !== text) weather.textContent = text
+    setWeather(text, url) {
+      if (weather.textContent !== text) weather.replaceChildren(...(url ? [el('img', { src: url, alt: '', className: 'hud-pic' })] : []), text)
     },
     setEnergy(value, max) {
       energy.max = max

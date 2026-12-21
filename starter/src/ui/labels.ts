@@ -17,10 +17,21 @@ export interface Labels {
 }
 
 const MAX_DISTANCE = 26
+/** เว้นช่องว่างระหว่างป้าย (px) */
+const GAP = 4
 
 export function createLabels(layer: HTMLElement): Labels {
   const items = new Map<string, WorldLabel>()
   const v = new THREE.Vector3()
+  /** ขนาดป้ายวัดครั้งแรกที่โชว์ (กัน layout ทุกเฟรม) */
+  const sizes = new WeakMap<HTMLElement, { text: string | null; w: number; h: number }>()
+  const sizeOf = (el: HTMLElement) => {
+    let s = sizes.get(el)
+    if (!s || s.text !== el.textContent) sizes.set(el, (s = { text: el.textContent, w: el.offsetWidth, h: el.offsetHeight }))
+    return s
+  }
+  const placed: [x0: number, x1: number, y0: number, y1: number][] = []
+  const order: { it: WorldLabel; d: number }[] = []
   return {
     add(key, text, position, range) {
       const el = document.createElement('div')
@@ -45,7 +56,12 @@ export function createLabels(layer: HTMLElement): Labels {
       items.clear()
     },
     update(camera, width, height, player) {
-      for (const it of items.values()) {
+      // ใกล้ผู้เล่นก่อน: ป้ายที่ทับป้ายที่วางแล้วถูกซ่อน (ชื่อไม่ซ้อนกัน)
+      placed.length = 0
+      order.length = 0
+      for (const it of items.values()) order.push({ it, d: player ? Math.hypot(it.position.x - player.x, it.position.z - player.z) : 0 })
+      order.sort((a, b) => a.d - b.d)
+      for (const { it } of order) {
         const dist = v.copy(it.position).distanceTo(camera.position)
         v.project(camera)
         const near =
@@ -59,6 +75,13 @@ export function createLabels(layer: HTMLElement): Labels {
         const x = (v.x * 0.5 + 0.5) * width
         const y = (-v.y * 0.5 + 0.5) * height
         it.el.style.display = ''
+        const s = sizeOf(it.el)
+        const box: (typeof placed)[number] = [x - s.w / 2 - GAP, x + s.w / 2 + GAP, y - s.h - GAP, y + GAP]
+        if (placed.some((p) => box[0] < p[1] && box[1] > p[0] && box[2] < p[3] && box[3] > p[2])) {
+          it.el.style.display = 'none'
+          continue
+        }
+        placed.push(box)
         it.el.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`
         it.el.dataset.x = x.toFixed(1)
         it.el.dataset.y = y.toFixed(1)

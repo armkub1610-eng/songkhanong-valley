@@ -1,0 +1,95 @@
+// เสียงของเกม: โหลดตัวเล่นเสียงหลังแตะจอครั้งแรก (ข้อกำหนดเบราว์เซอร์มือถือ) แล้วเลือกเพลง/เสียงฝนตามสถานการณ์
+import type { GameAudio, MusicId, SfxId } from '../audio'
+import { SOUND } from '../data/sound'
+import { voiceOf } from '../data/voices'
+import type { Season } from '../data/calendar'
+import type { Weather } from '../data/weather'
+import type { Settings } from './settings'
+
+export interface Scene {
+  season: Season
+  hour: number
+  weather: Weather
+  indoor: boolean
+  shop: boolean
+  festival: boolean
+}
+
+/** เพลงของฉาก: พายุไม่มีเพลง (มีแต่ลมฝน) → เทศกาล → ร้าน → กลางคืน → ฤดู */
+export function musicFor(s: Scene): MusicId | null {
+  if (!s.indoor && (s.weather === 'storm' || s.weather === 'blizzard')) return null
+  if (s.festival && !s.indoor) return 'festival'
+  if (s.shop) return 'shop'
+  if (s.hour >= SOUND.nightFrom || s.hour < SOUND.nightTo) return 'night'
+  return s.season
+}
+
+export function createSound(settings: () => Settings) {
+  let audio: GameAudio | null = null
+  let loading = false
+  let rainAt = 0
+  let duck = 1
+  const applyVolume = () => {
+    const s = settings()
+    audio?.setVolume({ sfx: s.sfx, music: s.music * 0.8 * duck })
+  }
+  const unlock = () => {
+    if (loading) return
+    loading = true
+    import('../audio')
+      .then((m) => {
+        audio = m.createAudio()
+        void audio.resume()
+        applyVolume()
+      })
+      .catch((err) => console.warn('เปิดเสียงไม่ได้ เล่นต่อแบบไม่มีเสียง', err))
+  }
+  for (const type of ['pointerup', 'keydown'] as const) window.addEventListener(type, unlock, { once: true })
+  const sfx = (id: SfxId, volume = 1) => {
+    if (audio?.context.state === 'running' && settings().sfx > 0) audio.sfx(id, volume)
+  }
+  return {
+    sfx,
+    applyVolume,
+    /** เรียกทุกเฟรม: เพลงและเสียงฝน */
+    update(scene: Scene) {
+      if (!audio || audio.context.state !== 'running') return
+      const wet = !scene.indoor && (scene.weather === 'rain' || scene.weather === 'storm' || scene.weather === 'blizzard')
+      const want = scene.indoor ? SOUND.indoorMusic : wet ? SOUND.rainMusic : 1
+      if (want !== duck) {
+        duck = want
+        applyVolume()
+      }
+      audio.music(settings().music > 0 ? musicFor(scene) : null, SOUND.fade)
+      const now = audio.context.currentTime
+      if (wet && now >= rainAt) {
+        rainAt = now + SOUND.rainEvery
+        sfx('rain', SOUND.rainVolume)
+      }
+    },
+    /** เสียงติ๊ดของตัวอักษร ตามโปรไฟล์ของคนพูด */
+    blip(id: string) {
+      const s = settings()
+      if (!audio || audio.context.state !== 'running' || !s.voice || s.sfx <= 0) return
+      const v = voiceOf(id)
+      const ctx = audio.context
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      const t = ctx.currentTime
+      osc.type = v.wave
+      osc.frequency.value = v.pitch * (1 + (Math.random() * 2 - 1) * v.range)
+      gain.gain.setValueAtTime(0.0001, t)
+      gain.gain.linearRampToValueAtTime(SOUND.voiceVolume * s.sfx, t + 0.008)
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + v.length)
+      osc.connect(gain).connect(ctx.destination)
+      osc.start(t)
+      osc.stop(t + v.length + 0.01)
+      osc.onended = () => gain.disconnect()
+    },
+    /** สลับแท็บ/มีสายเข้า: หยุดเสียงทั้งหมด */
+    pause(on: boolean) {
+      if (audio) void (on ? audio.context.suspend() : audio.resume())
+    },
+    state: () => ({ ready: !!audio, music: audio?.playing() ?? null, context: audio?.context.state ?? 'none' }),
+  }
+}

@@ -5,7 +5,9 @@ import { createPlot, plotVisualKey, soilKind } from '../../src/sim/plot'
 import { createRng, hashSeed } from '../../src/sim/rng'
 import { groundCells, inBounds, isWalkable, isWater, zoneBounds } from '../../src/world/geometry'
 import ridge from '../../src/world/testZones/demo-ridge'
+import { cellAt } from '../../src/sim/field'
 import farm from '../../src/world/testZones/z01-farm'
+import { exitLine } from '../../src/world/travel'
 
 describe('daylight (สูตรเกมต้นฉบับ)', () => {
   it('กลางคืนเหลือแสงขั้นต่ำ กลางวันเต็ม', () => {
@@ -76,41 +78,37 @@ describe('zone geometry', () => {
     for (const o of ridge.objects) expect(inBounds(ridge, ...o.at)).toBe(true)
     expect(new Set(ridge.objects.map((o) => o.key)).size).toBe(ridge.objects.length)
   })
-  it('สวนกลาง: ขอบเขตและทางเดินตรงกับเกมต้นฉบับ', () => {
+  it('สวนกลาง: ลานหน้าบ้านตามเกมต้นฉบับ ขยายขอบเขตให้คลุมลานไร่', () => {
     const b = zoneBounds(farm)
-    expect([b.x0, b.x1, b.z0, b.z1].map((v) => +v.toFixed(6))).toEqual([-9, 4.95, -12, 11])
+    expect([b.x0, b.x1, b.z0, b.z1].map((v) => +v.toFixed(6))).toEqual([-37, 4.95, -12, 31])
     expect(isWalkable(farm, 0, 6)).toBe(true) // จุดเกิด
     expect(isWalkable(farm, 2.0, 5)).toBe(true) // ริมตลิ่ง
     expect(isWalkable(farm, 2.2, 5)).toBe(false) // ลงคลองไม่ได้ (x > 2.1 เมื่อ z > −3.48)
     expect(isWalkable(farm, 4.5, -5)).toBe(true) // ลานหน้าบ้านถึงประตูน้ำ
     expect(isWalkable(farm, 0, -9)).toBe(false) // ใต้ถุนบ้านปู่
     expect(isWalkable(farm, -5, -11)).toBe(true) // ทางเดินขึ้นเหนือไปถนนริมน้ำ
-    expect(isWalkable(farm, -9.5, 0)).toBe(false) // นอกขอบตะวันตก
+    expect(isWalkable(farm, -9.5, 0)).toBe(false) // นอกขอบตะวันตกของสนามหน้าบ้าน
+    expect(isWalkable(farm, -4, 3.5)).toBe(true) // ก้าวจากสนามลงไร่ได้เลย
+    expect(isWalkable(farm, 0, 12)).toBe(false) // คลองใต้บ่อปลา
   })
   it('สวนกลาง: ทางออกตาม CAST_AND_TOWN (ซ้าย→เนินไผ่ บน→เมือง ขวา→ทุ่งลมใต้)', () => {
     const to = Object.fromEntries(farm.exits.map((e) => [e.edge, e.to]))
     expect(to).toEqual({ west: 'z05-nipa-forest', north: 'z02-riverside', east: 'z07-ranch' })
-    const b = zoneBounds(farm)
     for (const e of farm.exits) {
       const mid = (e.span[0] + e.span[1]) / 2
-      const [x, z] =
-        e.edge === 'west' ? [b.x0 + 0.2, mid] : e.edge === 'east' ? [b.x1 - 0.2, mid] : e.edge === 'north' ? [mid, b.z0 + 0.2] : [mid, b.z1 - 0.2]
+      const at = exitLine(farm, e)
+      const [x, z] = e.edge === 'west' ? [at + 0.2, mid] : e.edge === 'east' ? [at - 0.2, mid] : e.edge === 'north' ? [mid, at + 0.2] : [mid, at - 0.2]
       expect(isWalkable(farm, x, z), `${e.edge} → ${e.to}`).toBe(true) // เดินไปถึงทางออกได้จริง
     }
   })
-  it('สวนกลาง: แปลง 12 ช่องตามผังเดิม', () => {
-    const legacy = farm.plots.slice(0, 12)
-    expect(farm.plots).toHaveLength(18) // 12 ช่องเดิม + 6 ช่องที่ยังรก (เฟส 4)
-    expect(farm.plots.slice(12).every((p) => p.debris && !p.crop)).toBe(true)
-    expect(farm.plots[0]).toEqual({ id: 'p1', at: [-2, 5.8] })
-    expect(farm.plots[4].at[0]).toBeCloseTo(-3.55, 6)
-    expect(farm.plots[4].at[1]).toBeCloseTo(4.28, 6)
-    expect(legacy.slice(1).every((p) => p.tilled && p.wet && p.stage === 3)).toBe(true)
-    expect(legacy.map((p) => p.crop)).toEqual([
-      undefined, 'eggplant', 'eggplant', 'chili', 'chili', 'chili', 'eggplant', 'eggplant', 'eggplant', 'lemongrass', 'lemongrass', 'lemongrass',
-    ])
-    for (const p of farm.plots) expect(isWalkable(farm, ...p.at)).toBe(true)
-    for (const o of farm.objects) expect(inBounds(farm, ...o.at)).toBe(true)
+  it('สวนกลาง: ใช้ไร่ตาราง ไม่มีแปลงตายตัว ของและจุดกดใช้ไม่ทับไร่', () => {
+    expect(farm.field).toBe(true)
+    expect(farm.plots).toEqual([])
+    for (const o of farm.objects) {
+      expect(isWalkable(farm, ...o.at), o.key).toBe(true)
+      expect(cellAt(...o.at), o.key).toBeNull()
+    }
+    for (const m of farm.markers!) expect(cellAt(...m.at), m.key).toBeNull()
     expect(new Set(farm.objects.map((o) => o.key)).size).toBe(farm.objects.length)
   })
 })

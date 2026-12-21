@@ -1,11 +1,11 @@
 import * as THREE from 'three'
 import { VISUAL } from '../data/visual'
-import { LIGHT } from '../data/light'
-import { daylight, hemiIntensity, sunIntensity } from '../sim/daylight'
+import { daylight } from '../sim/daylight'
 
 export interface Sky {
-  /** ปรับท้องฟ้า แสง หมอก ตามชั่วโมง */
+  /** ตำแหน่งโดมและทิศแดด (สี แสง หมอก ตั้งโดย render/atmosphere.ts) */
   update(hour: number, cameraPos: THREE.Vector3): void
+  setColors(top: number, horizon: number): void
   sun: THREE.DirectionalLight
   hemi: THREE.HemisphereLight
   day: number
@@ -19,7 +19,7 @@ export function createSky(scene: THREE.Scene): Sky {
       side: THREE.BackSide,
       depthWrite: false,
       fog: false,
-      uniforms: { brightness: { value: 1 } },
+      uniforms: { top: { value: new THREE.Color(0x6ab8ff) }, horizon: { value: new THREE.Color(0xcfeaff) } },
       vertexShader: /* glsl */ `
         varying vec3 vDir;
         void main() {
@@ -28,11 +28,12 @@ export function createSky(scene: THREE.Scene): Sky {
         }`,
       fragmentShader: /* glsl */ `
         varying vec3 vDir;
-        uniform float brightness;
+        uniform vec3 top;
+        uniform vec3 horizon;
         void main() {
           float h = clamp(normalize(vDir).y * 2.2, 0.0, 1.0);
-          vec3 sky = mix(vec3(0.73, 0.91, 1.0), vec3(0.16, 0.55, 0.98), pow(h, 0.65));
-          gl_FragColor = vec4(sky * brightness, 1.0);
+          gl_FragColor = vec4(mix(horizon, top, pow(h, 0.65)), 1.0);
+          #include <colorspace_fragment>
         }`,
     }),
   )
@@ -57,25 +58,21 @@ export function createSky(scene: THREE.Scene): Sky {
   const hemi = new THREE.HemisphereLight(VISUAL.hemi.sky, VISUAL.hemi.ground, VISUAL.hemi.intensity)
   scene.add(sun, sun.target, hemi)
 
-  const fog = scene.fog as THREE.Fog
-  const bg = scene.background as THREE.Color
   const mat = dome.material as THREE.ShaderMaterial
 
   const sky: Sky = {
     sun,
     hemi,
     day: 1,
+    setColors(top, horizon) {
+      mat.uniforms.top.value.setHex(top)
+      mat.uniforms.horizon.value.setHex(horizon)
+    },
     update(hour, cameraPos) {
-      const d = daylight(hour)
-      sky.day = d
-      mat.uniforms.brightness.value = Math.sqrt(d)
+      sky.day = daylight(hour)
       dome.position.copy(cameraPos)
       // ทิศแสงคงที่ตามต้นฉบับ (−12, 14, 9) เทียบกับผู้เล่น; ผู้เรียกบวกตำแหน่งผู้เล่นเข้าไป
       sun.position.set(s.position[0], s.position[1], s.position[2])
-      sun.intensity = sunIntensity(d)
-      hemi.intensity = hemiIntensity(d)
-      bg.set(LIGHT.background).multiplyScalar(d)
-      fog.color.copy(bg)
     },
   }
   return sky

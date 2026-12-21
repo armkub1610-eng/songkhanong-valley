@@ -36,6 +36,13 @@ export interface ZoneBox {
   rot?: number
 }
 
+/** ประตูรั้วคอก: เปิดเองเมื่อผู้เล่นเข้าใกล้ ปิดเองเมื่อเดินผ่าน (ไม่กันผู้เล่น) */
+export interface ZoneGate {
+  key: string
+  from: [x: number, z: number]
+  to: [x: number, z: number]
+}
+
 export interface ZoneMarker {
   key: string
   label: string
@@ -45,7 +52,7 @@ export interface ZoneMarker {
   range?: number
   /** จุดที่กดใช้ได้: sleep = เข้านอน/สมุดบันทึกข้างเตียง, ship = กล่องส่งของ, shop = ร้านค้า */
   /** gate = ประตูน้ำ (เปิด/ปิด), chest = หีบเครื่องมือ, exit = ประตูออกจากอาคาร, counter = เคาน์เตอร์ในอาคาร */
-  action?: 'sleep' | 'ship' | 'shop' | 'gate' | 'chest' | 'exit' | 'counter' | 'enter'
+  action?: 'sleep' | 'ship' | 'shop' | 'gate' | 'chest' | 'exit' | 'counter' | 'enter' | 'ranch' | 'cook' | 'storage'
   /** อาคารที่เข้า (เมื่อ action = 'enter') */
   building?: string
 }
@@ -66,6 +73,8 @@ export interface ZoneExit {
   edge: Edge
   /** ช่วงตามแนวขอบที่เดินออกได้ */
   span: [from: number, to: number]
+  /** แนวของช่องทางออก (x ของ west/east, z ของ north/south) เมื่อไม่ได้อยู่ที่ขอบโซนพอดี */
+  line?: number
 }
 
 export interface ZoneData {
@@ -77,6 +86,14 @@ export interface ZoneData {
   spawn: { at: [x: number, z: number]; facing?: number }
   /** ฉากประกอบสำเร็จรูป (id ของตัวสร้างใน render/scenery.ts) — ถ้ากำหนด ตัวสร้างจะวาดพื้นและน้ำเอง */
   scenery?: string
+  /** ฉากโซนจริงของฝั่งกราฟิก (กุญแจใน assets.zones) — ตัวสร้างวาดพื้น น้ำ สะพาน และของประกอบเอง */
+  scene?: string
+  /** ประตูรั้วที่เปิดปิดเอง */
+  gates?: ZoneGate[]
+  /** สะพานไม้ที่ฝั่งเกมเพิ่มเอง (วาดแผ่นไม้ และตัดเขตน้ำใต้สะพานออกแล้วใน water) */
+  bridges?: ZoneRect[]
+  /** ทางเดินที่เดินเร็วขึ้น สำหรับฉากที่ไม่มี mesh ทางเดินให้อ่าน */
+  paths?: ZoneRect[]
   /** ร่องน้ำ/คลองในโซน (เดินลงไม่ได้; ถ้าไม่มี scenery จะตัดพื้นหญ้าเป็นร่อง) */
   water: ZoneRect[]
   /** พื้นที่ห้ามเดิน (มองไม่เห็น ไม่บังกล้อง) */
@@ -89,6 +106,8 @@ export interface ZoneData {
   indoor?: boolean
   /** id อาคาร (สำหรับฉากภายใน) */
   building?: string
+  /** ห้องจริงของฉากภายใน (หมวด rooms ใน registry) */
+  room?: string
   /** จุดยืนประจำของชาวบ้านในโซนนี้ (id ชาวบ้าน → ตำแหน่ง) — คนที่ไม่มีจุดจะกระจายรอบจุดรวมพล */
   hangouts?: Record<string, [x: number, z: number]>
   /** จุดรวมพลกลางโซน (ลานกลางเมือง ฯลฯ) */
@@ -96,5 +115,7 @@ export interface ZoneData {
   /** ยืด/หดวงยืนรอบจุดรวมพลตามแกน x และ z */
   plazaSpread?: [sx: number, sz: number]
   plots: ZonePlot[]
+  /** โซนนี้มีไร่ตาราง (data/farm.ts FIELD) */
+  field?: boolean
   exits: ZoneExit[]
 }

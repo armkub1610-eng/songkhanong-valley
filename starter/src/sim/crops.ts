@@ -24,9 +24,10 @@ export const isRipe = (p: PlotState): boolean => !!p.crop && !p.withered && p.st
 export const inSeason = (def: CropDef, season: Season): boolean => def.seasons.includes(season) && !def.greenhouseOnly
 
 /** หว่านได้ไหมในฤดูนี้ (กลางแจ้ง): ฤดูหนาวปลูกไม่ได้ พืชต้องตรงฤดู */
-export function canSow(cropId: string, season: Season): { ok: boolean; reason?: string } {
+export function canSow(cropId: string, season: Season, greenhouse = false): { ok: boolean; reason?: string } {
   const def = CROP[cropId]
   if (!def) return { ok: false, reason: 'ไม่รู้จักเมล็ดนี้' }
+  if (greenhouse) return { ok: true }
   if (def.greenhouseOnly) return { ok: false, reason: `${def.name}ปลูกได้เฉพาะในเรือนกระจก` }
   if (season === 'winter') return { ok: false, reason: 'ฤดูหนาวปลูกกลางแจ้งไม่ได้ ต้องใช้เรือนกระจก' }
   if (!def.seasons.includes(season)) return { ok: false, reason: `${def.name}ไม่ใช่พืชของฤดูนี้` }

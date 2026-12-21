@@ -1,46 +1,84 @@
-// ไร่ตาราง 36×28 ของสวนกลาง (HARVEST_PLAN 6.1): ไถได้ทุกช่อง วันแรกถางไว้ 6×6 ที่เหลือรกแบบสุ่ม (seeded) — ฟังก์ชันล้วน
+// ไร่ตาราง 36×28 ของสวนกลาง (HARVEST_PLAN 6.1): ไถได้ทุกช่องที่ไม่ใช่คูน้ำ (884) วันแรกถางไว้ 6×6 ที่เหลือรกแบบสุ่ม (seeded) — ฟังก์ชันล้วน
 // ช่องหนึ่งช่องใช้ PlotState ชุดเดียวกับแปลงเดิม กติกาเครื่องมือ/พืช/น้ำเค็มทั้งหมด (sim/farm, sim/crops) จึงใช้ได้ทันที
 import { FIELD } from '../data/farm'
 import { createPlot, type Debris, type PlotState } from './plot'
 import { createRng, hashSeed } from './rng'
 
-export const FIELD_SIZE = FIELD.cols * FIELD.rows
+const between = (v: number, r: readonly [number, number]) => v >= r[0] && v <= r[1]
+const isMoat = (col: number, row: number) => between(col, FIELD.moatCols) || between(row, FIELD.moatRows)
 
 export const cellId = (col: number, row: number): string => `f${col}-${row}`
 export const cellIndex = (col: number, row: number): number => row * FIELD.cols + col
 export const inField = (col: number, row: number): boolean => Number.isInteger(col) && Number.isInteger(row) && col >= 0 && row >= 0 && col < FIELD.cols && row < FIELD.rows
+
+/** ช่องนี้ไถได้ไหม (อยู่ในตารางและไม่ใช่คูน้ำ) */
+export const isTillable = (col: number, row: number): boolean => inField(col, row) && !isMoat(col, row)
+/** ช่องนี้เดินได้ไหม (ผืนดินหรือสะพาน) */
+export const isFieldWalkable = (col: number, row: number): boolean =>
+  isTillable(col, row) || (inField(col, row) && FIELD.bridges.some((b) => between(col, b.cols) && between(row, b.rows)))
+
+/** จำนวนช่องที่ไถได้ */
+export const FIELD_SIZE = (() => {
+  let n = 0
+  for (let r = 0; r < FIELD.rows; r++) for (let c = 0; c < FIELD.cols; c++) if (isTillable(c, r)) n++
+  return n
+})()
 
 export function cellOf(id: string): { col: number; row: number } | null {
   const m = /^f(\d+)-(\d+)$/.exec(id)
   if (!m) return null
   const col = Number(m[1])
   const row = Number(m[2])
-  return inField(col, row) ? { col, row } : null
+  return isTillable(col, row) ? { col, row } : null
 }
 
-/** ผืนที่ช่องนี้อยู่ (0–3): ซ้ายบน ขวาบน ซ้ายล่าง ขวาล่าง — ผืนละ 18×14 */
+/** ผืนที่ช่องนี้อยู่ (0–3): ซ้ายบน ขวาบน ซ้ายล่าง ขวาล่าง — ผืนละ 17×13 */
 export const bedOf = (col: number, row: number): number => (col < FIELD.cols / 2 ? 0 : 1) + (row < FIELD.rows / 2 ? 0 : 2)
 
-/** ตำแหน่งกลางช่องเทียบกับมุมบนซ้ายของไร่ (เมตร) รวมคูน้ำที่คั่นกลางทั้งสองแกน — ฉากจริงบวกจุดตั้งของไร่ในโซน */
-export function cellOffset(col: number, row: number): [x: number, z: number] {
-  const gapX = col >= FIELD.cols / 2 ? FIELD.channel : 0
-  const gapZ = row >= FIELD.rows / 2 ? FIELD.channel : 0
-  return [(col + 0.5) * FIELD.cell + gapX, (row + 0.5) * FIELD.cell + gapZ]
+/** จุดกึ่งกลางช่องในพิกัดโลกของโซน A */
+export const cellCenter = (col: number, row: number): [x: number, z: number] => [FIELD.origin.x + (col + 0.5) * FIELD.cell, FIELD.origin.z + (row + 0.5) * FIELD.cell]
+
+/** ช่องที่ไถได้ซึ่งครอบจุดโลก (x, z) — null = นอกไร่หรืออยู่บนคูน้ำ/สะพาน */
+export function cellAt(x: number, z: number): { col: number; row: number } | null {
+  const col = Math.floor((x - FIELD.origin.x) / FIELD.cell)
+  const row = Math.floor((z - FIELD.origin.z) / FIELD.cell)
+  return isTillable(col, row) ? { col, row } : null
 }
 
-/** ช่องที่จุดนี้อยู่ (เมตรจากมุมบนซ้ายของไร่) — null = นอกไร่หรืออยู่ในคูน้ำ */
-export function cellAt(x: number, z: number): { col: number; row: number } | null {
-  const axis = (v: number, n: number): number | null => {
-    const half = (n / 2) * FIELD.cell
-    if (v < 0) return null
-    if (v < half) return Math.floor(v / FIELD.cell)
-    if (v < half + FIELD.channel) return null // คูน้ำ
-    const i = Math.floor((v - FIELD.channel) / FIELD.cell)
-    return i < n ? i : null
+/** ช่องรอบ ๆ (รวมตัวเอง) ในกรอบ (2r+1)×(2r+1) เรียงจากใกล้ไปไกล — ใช้หว่าน 3×3 */
+export function cellsAround(id: string, r = 1): string[] {
+  const c = cellOf(id)
+  if (!c) return []
+  const out: { id: string; d: number }[] = []
+  for (let dr = -r; dr <= r; dr++)
+    for (let dc = -r; dc <= r; dc++) if (isTillable(c.col + dc, c.row + dr)) out.push({ id: cellId(c.col + dc, c.row + dr), d: Math.hypot(dc, dr) })
+  return out.sort((a, b) => a.d - b.d).map((x) => x.id)
+}
+
+/** พื้นที่คูน้ำที่เดินไม่ได้ (เว้นสะพาน) เป็นสี่เหลี่ยมในพิกัดโลก — ใช้ตั้งกำแพงกันเดินของโซน A */
+export function moatRects(): { at: [number, number]; size: [number, number] }[] {
+  const { x, z } = FIELD.origin
+  const out: { at: [number, number]; size: [number, number] }[] = []
+  const add = (c0: number, c1: number, r0: number, r1: number) => {
+    if (c1 > c0 && r1 > r0) out.push({ at: [x + (c0 + c1) / 2, z + (r0 + r1) / 2], size: [c1 - c0, r1 - r0] })
   }
-  const col = axis(x, FIELD.cols)
-  const row = axis(z, FIELD.rows)
-  return col === null || row === null ? null : { col, row }
+  const [mc0, mc1] = [FIELD.moatCols[0], FIELD.moatCols[1] + 1]
+  const [mr0, mr1] = [FIELD.moatRows[0], FIELD.moatRows[1] + 1]
+  const vertical = FIELD.bridges.filter((b) => b.cols[0] === mc0).sort((a, b) => a.rows[0] - b.rows[0])
+  let from = 0
+  for (const b of vertical) {
+    add(mc0, mc1, from, b.rows[0])
+    from = b.rows[1] + 1
+  }
+  add(mc0, mc1, from, FIELD.rows)
+  const horizontal = FIELD.bridges.filter((b) => b.rows[0] === mr0).sort((a, b) => a.cols[0] - b.cols[0])
+  from = 0
+  for (const b of horizontal) {
+    add(from, b.cols[0], mr0, mr1)
+    from = b.cols[1] + 1
+  }
+  add(from, FIELD.cols, mr0, mr1)
+  return out
 }
 
 export const isCleared = (col: number, row: number): boolean => {
@@ -68,10 +106,10 @@ function wildCell(seed: number, col: number, row: number): PlotState {
   return hp ? { ...p, debris, debrisHp: hp } : { ...p, debris }
 }
 
-/** ไร่วันแรก: 1,008 ช่อง เรียงตามแถว (index = row × 36 + col) */
+/** ไร่วันแรก: ช่องที่ไถได้ 884 ช่อง เรียงตามแถว */
 export function createField(seed: number): PlotState[] {
   const out: PlotState[] = []
-  for (let row = 0; row < FIELD.rows; row++) for (let col = 0; col < FIELD.cols; col++) out.push(wildCell(seed, col, row))
+  for (let row = 0; row < FIELD.rows; row++) for (let col = 0; col < FIELD.cols; col++) if (isTillable(col, row)) out.push(wildCell(seed, col, row))
   return out
 }
 
@@ -102,6 +140,7 @@ export function migratePlotsToField(
   seed: number,
 ): { field: PlotState[]; moved: Record<string, string>; lost: string[] } {
   const field = createField(seed)
+  const slot = new Map(field.map((p, i) => [p.id, i]))
   const cells = legacyCells(legacy)
   const moved: Record<string, string> = {}
   const lost: string[] = []
@@ -109,37 +148,31 @@ export function migratePlotsToField(
   for (const p of old) {
     if (cellOf(p.id)) {
       // เป็นช่องตารางอยู่แล้ว (เซฟรุ่นใหม่): ใส่กลับที่เดิม
-      const c = cellOf(p.id)!
-      field[cellIndex(c.col, c.row)] = { ...p }
+      field[slot.get(p.id)!] = { ...p }
       continue
     }
     const c = cells.get(p.id)
-    const id = c && inField(c.col, c.row) ? cellId(c.col, c.row) : null
+    const id = c && isTillable(c.col, c.row) ? cellId(c.col, c.row) : null
     if (!c || !id || taken.has(id)) {
       lost.push(p.id)
       continue
     }
     taken.add(id)
     moved[p.id] = id
-    field[cellIndex(c.col, c.row)] = { ...p, id }
+    field[slot.get(id)!] = { ...p, id }
   }
   return { field, moved, lost }
 }
 
 /** บีบไร่สำหรับเซฟ: เก็บเฉพาะช่องที่ต่างจากสภาพวันแรกของ seed เดียวกัน */
 export function packField(field: PlotState[], seed: number): PlotState[] {
-  const fresh = createField(seed)
-  return field.filter((p, i) => JSON.stringify(p) !== JSON.stringify(fresh[i]))
+  const fresh = new Map(createField(seed).map((p) => [p.id, JSON.stringify(p)]))
+  return field.filter((p) => JSON.stringify(p) !== fresh.get(p.id))
 }
 
 /** คืนไร่เต็มจากเซฟที่บีบไว้ */
 export function unpackField(packed: PlotState[], seed: number): PlotState[] {
-  const field = createField(seed)
-  for (const p of packed) {
-    const c = cellOf(p.id)
-    if (c) field[cellIndex(c.col, c.row)] = { ...p }
-  }
-  return field
+  return migratePlotsToField(packed, [], seed).field
 }
 
 /** นับสภาพไร่ (ใช้ตรวจงบวาด: InstancedMesh แยกตามสถานะดิน และพืชแยกตามชนิด×ระยะ) */

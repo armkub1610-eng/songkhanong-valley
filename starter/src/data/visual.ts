@@ -39,20 +39,25 @@ export const VISUAL = {
   selectRing: { inner: 0.67, outer: 0.72, color: 16772981 },
 } as const
 
+/** ท้องฟ้าตามเวลา: [ชั่วโมง, ช่วงวัน] ระหว่างสองจุดผสมสีต่อเนื่อง */
+export const SKY = {
+  phases: [
+    [0, 'night'],
+    [4.5, 'night'],
+    [6, 'dawn'],
+    [8, 'noon'],
+    [16, 'noon'],
+    [18, 'dusk'],
+    [19.5, 'night'],
+    [24, 'night'],
+  ] as [number, 'dawn' | 'noon' | 'dusk' | 'night'][],
+  /** ความหนาม่านสีทับภาพ (คูณค่าของฝั่งกราฟิก) */
+  veil: 0.7,
+  burstSeconds: { splash: 0.6, dust: 0.6, sparkle: 0.8, hearts: 1.6, smoke: 1.6 },
+} as const
+
 export type Quality = keyof typeof VISUAL.quality
 export const QUALITY_ORDER: Quality[] = ['low', 'mid', 'high']
-
-/** ฉากภายในอาคารแบบมาตรฐาน (ตัวแทนจนกว่าฝั่งกราฟิกจะส่งฉากจริง) */
-export const INTERIOR_LOOK = {
-  floor: 0xb98a5e,
-  wall: 0xe9dcc3,
-  trim: 0x7a5236,
-  counter: 0x8a5a36,
-  doorMat: 0x4f7a52,
-  wallHeight: 2.6,
-  wallThickness: 0.25,
-  counterSize: [3.2, 0.95, 0.7] as [number, number, number],
-} as const
 
 /** ภาพไอคอนเรนเดอร์ของเครื่องมือ/ของ (render/thumbs.ts) */
 export const THUMB = {

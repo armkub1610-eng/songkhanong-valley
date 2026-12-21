@@ -1,10 +1,12 @@
 // บัญชีของในเกม (HARVEST_PLAN 5, 6.3) — ราคา/ชื่อ/ชนิดอยู่ที่นี่ที่เดียว
 // id ผลผลิตและเมล็ดตรงกับ docs/ASSETS.md (ผลผลิต = หมวด harvest, เมล็ด = "seed:<พืช>")
+import { PRODUCT_PRICE, type Grade, type Product } from './animals'
 import { CROPS } from './crops'
+import { BURNT, RECIPES } from './home'
 
 export { CROPS }
 
-export type ItemKind = 'crop' | 'flower' | 'seed' | 'basket' | 'material'
+export type ItemKind = 'crop' | 'flower' | 'seed' | 'basket' | 'material' | 'product' | 'food' | 'pantry' | 'forage' | 'fish'
 
 export interface ItemDef {
   id: string
@@ -17,10 +19,38 @@ export interface ItemDef {
   color: string
 }
 
+const PRODUCT_NAME: Record<Product, string> = { egg: 'ไข่', milk: 'นม', wool: 'ขนแกะ', mayo: 'มายองเนส', cheese: 'ชีส', yarn: 'ไหมพรม' }
+const PRODUCT_COLOR: Record<Product, string> = { egg: '#f3e3c3', milk: '#fdfdf6', wool: '#efe9dc', mayo: '#f7edc0', cheese: '#ffcf4a', yarn: '#f0a8c0' }
+const GRADE_NAME: Record<Grade, string> = { normal: '', good: ' (ดี)', excellent: ' (เยี่ยม)', gold: ' (ทอง)' }
+/** ผลผลิตสัตว์: เกรดธรรมดา = "milk" เกรดอื่น = "milk-good"; ไข่มีแค่ธรรมดากับทอง */
+const PRODUCT_ITEMS = (Object.keys(PRODUCT_PRICE) as Product[]).flatMap((p) =>
+  (Object.keys(GRADE_NAME) as Grade[])
+    .filter((g) => p !== 'egg' || g === 'normal' || g === 'gold')
+    .map((g): ItemDef => ({ id: g === 'normal' ? p : `${p}-${g}`, name: PRODUCT_NAME[p] + GRADE_NAME[g], kind: 'product', sell: PRODUCT_PRICE[p][g], color: PRODUCT_COLOR[p] })),
+)
+/** ชนิดของผลผลิตไม่รวมเกรด ("milk-good" → "milk") */
+export const baseItem = (id: string) => (ITEMS[id]?.kind === 'product' ? id.split('-')[0] : id)
+
+/** เครื่องปรุงจากร้านของชำ (ราคาตั้งเอง) */
+export const PANTRY = { flour: { name: 'แป้ง', price: 50 }, oil: { name: 'น้ำมัน', price: 50 }, paste: { name: 'เครื่องแกง', price: 80 } } as const
+/** ของป่า (HARVEST_PLAN 9.5, ราคาตั้งเอง) */
+const FORAGE: [id: string, name: string, sell: number, color: string][] = [
+  ['shoot', 'หน่อไม้', 50, '#c9b56a'],
+  ['mushroom', 'เห็ด', 60, '#d9a066'],
+  ['berries', 'ผลไม้ป่า', 40, '#b03a6a'],
+  ['redherb', 'สมุนไพรแดง', 35, '#d6452b'],
+  ['blueherb', 'สมุนไพรฟ้า', 45, '#4a8ac9'],
+  ['greenherb', 'สมุนไพรเขียว', 30, '#5cb536'],
+  ['honey', 'น้ำผึ้ง', 90, '#f0a020'],
+  ['nipafruit', 'ลูกจาก', 45, '#7a5a3a'],
+  ['seashell', 'เปลือกหอย', 30, '#f3d9c9'],
+]
+
 export const SEEDS_PER_POUCH = 9
 export const STACK_MAX = 99
 export const BASKET = { id: 'basket', name: 'ตะกร้า', price: 4000, capacity: 30 } as const
 
+export const foodId = (recipe: string) => `food:${recipe}`
 export const seedId = (crop: string) => `seed:${crop}`
 
 export const ITEMS: Record<string, ItemDef> = Object.fromEntries([
@@ -33,6 +63,11 @@ export const ITEMS: Record<string, ItemDef> = Object.fromEntries([
     seedId(c.id),
     { id: seedId(c.id), name: `เมล็ด${c.name}`, kind: 'seed', crop: c.id, color: c.color },
   ]),
+  ...FORAGE.map(([id, name, sell, color]): [string, ItemDef] => [id, { id, name, kind: 'forage', sell, color }]),
+  ...Object.entries(PANTRY).map(([id, p]): [string, ItemDef] => [id, { id, name: p.name, kind: 'pantry', color: '#e9d9b0' }]),
+  // อาหาร: id ขึ้นต้น food: เพราะบางชื่อซ้ำกับพืช (chili)
+  ...[...RECIPES, { ...BURNT, sell: undefined }].map((r): [string, ItemDef] => [foodId(r.id), { id: foodId(r.id), name: r.name, kind: 'food', sell: r.sell, color: '#e0a050' }]),
+  ...PRODUCT_ITEMS.map((p): [string, ItemDef] => [p.id, p]),
   [BASKET.id, { id: BASKET.id, name: BASKET.name, kind: 'basket', color: '#c49a5a' } satisfies ItemDef],
   ['wood', { id: 'wood', name: 'ไม้', kind: 'material', color: '#a9825a' } satisfies ItemDef],
 ])
