@@ -1,4 +1,4 @@
-﻿// @ts-nocheck
+// @ts-nocheck
 /* eslint-disable */
 // ฉากสวนกลางของเกมต้นฉบับ: พื้นหญ้า คลอง บ้านปู่ ต้นไม้ ดอกไม้ รั้ว ท่าน้ำ กอบัว เป็ด ฉากหลัง
 // ย้ายแบบกลไกจาก readable/game.mjs บรรทัด 24108–24553 ด้วย scripts/port-legacy.mjs — ตัวเลขทุกตัวคงตามต้นฉบับ
@@ -7,6 +7,9 @@ import * as THREE from 'three'
 import { part, leafGeometry, leafMaterial, contactShadow, grassTexture, mergeGeometries, bakeGroup, setSceneClearing, isCleared } from './kit'
 import { FARM_BOUNDS } from '../../art/farm/layout'
 import { buildFieldLand } from '../../art/farm/field'
+import { WATER_STYLE, shoreMask, waterMaterial } from '../../art/water'
+import { isWater } from '../../world/geometry'
+import { getZone } from '../../world/zones'
 
 // ลานไร่ 36×28 ช่อง (HARVEST_PLAN 6.1): ของประดับของฉากต้นฉบับที่ตกในลานถูกเคลียร์ออก (กอหญ้า ดอกหญ้า ใบกล้วยห้อย มะม่วงข้างคอก กอใบเตี้ย)
 // คอกริมสวนย้ายขึ้นไปทางเหนือ บ่อปลาและท่าตกปลาอยู่ที่เดิม
@@ -39,34 +42,15 @@ const plankMaterial = new THREE.MeshLambertMaterial({ map: plankTexture, color: 
     return ((E.material = plankMaterial), E);
   };
 addStatic(8635979, 21, -0.56, 1, 9, 1, 28);
-const river = part(scene, 4110536, 0, -0.38, 0, 230, 0.1, 230),
-  riverTime = { value: 0 };
-river.material = new THREE.MeshLambertMaterial({ color: 3319988 });
-river.material.onBeforeCompile = (g) => {
-  ((g.uniforms.time = riverTime),
-    (g.vertexShader =
-      `varying vec3 riverPos;
-` +
-      g.vertexShader.replace(
-        "#include <begin_vertex>",
-        `#include <begin_vertex>
-riverPos=(modelMatrix*vec4(position,1.)).xyz;`,
-      )),
-    (g.fragmentShader =
-      `varying vec3 riverPos; uniform float time;
-` +
-      g.fragmentShader.replace(
-        "#include <color_fragment>",
-        `#include <color_fragment>
- vec2 p=riverPos.xz;
- float w=sin(17.*p.y+sin(5.*p.x+time)+time*1.4)+.55*sin(23.*p.y-3.*p.x-time);
- float ripple=smoothstep(1.33,1.55,w);
- diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.46,.66),.34+.26*sin(3.*p.x+w*.5));
- diffuseColor.rgb+=vec3(.32,.43,.38)*ripple;
- diffuseColor.rgb*=.94+.09*w;`,
-      )));
-};
-for (let g = 0; g < 75; g++)
+// ผิวน้ำคลอง: shader น้ำชุดเดียวของทั้งเกม (art/water.ts) แทนลายคลื่น sin ของต้นฉบับ — ฟองตามตลิ่งจากเขตน้ำของโซนสวนกลาง
+const river = part(scene, 4110536, 0, -0.38, 0, 230, 0.1, 230);
+const farmZone = getZone('z01-farm');
+const riverWater = waterMaterial(
+  WATER_STYLE.canal,
+  farmZone ? shoreMask((x, z) => !isWater(farmZone, x, z), [-70, -70, 70, 70], 512) : undefined,
+);
+const riverTime = riverWater.uTime;
+river.material = riverWater.material;for (let g = 0; g < 75; g++)
   addStatic(9755091, rand() * 60 - 50, -0.21, -14 - rand() * 28, rand() * 3, 0.02, 0.16);
 for (let g = 0; g < 42; g++) {
   let A = 2 + rand() * 10;

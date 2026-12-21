@@ -7,6 +7,7 @@
 //   z=20  └ ทะเล   เรือเร่  เรือ ═ท่าเรือ═ เรือเร็ว แพตกปลา      ┘
 import type * as THREE from 'three'
 import * as props from '../props'
+import { WATER_STYLE } from '../water'
 import type { Placement, XZ } from '../scenekit'
 import type { Lot } from '../town/layout'
 import { MUD, SAND, Stage, collidersOf, doorsOf, inArea, rectOfArea, type Area, type Decor, type Fixture } from '../zonekit'
@@ -49,6 +50,8 @@ const PATHS: XZ[][] = [
 
 function build(root: THREE.Group) {
   const s = new Stage(root)
+  s.waterStyle = WATER_STYLE.sea
+  for (const [x, z] of [[-8, 9], [1.5, 6.5], [1.5, 11.5], [19, 6]] as const) s.foam(x, z, 1.3)
   s.land(WATER)
   s.ground.rect(-34, -4.5, 34, 2, 0.012, SAND)
   s.patch(12, -5, 20, 6, SAND, 0.013)

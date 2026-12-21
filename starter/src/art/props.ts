@@ -202,34 +202,74 @@ export function lotusPads(b: Builder): void {
 
 // ---------- ของประกอบโซนธรรมชาติ (รอบ blockout) ----------
 
-/** น้ำตกสามชั้นบนผาหิน หน้าหัน +Z (กว้างราว 12 ม. สูง 7 ม.) */
+/** ชั้นน้ำตก 3 ชั้น [ความสูงฐาน, z, กว้าง] — ใช้ร่วมกับสายน้ำไหลจริงใน art/water.ts (createFalls) */
+export const WATERFALL_TIERS = [[4.6, -0.6, 2.6], [2.5, 0.5, 3.4], [0.2, 1.6, 4.4]] as const
+
+/** ผาหินของน้ำตกสามชั้น หน้าหัน +Z (กว้างราว 12 ม. สูง 7 ม.) — ตัวสายน้ำ ละออง และวงกระเพื่อมเป็นชิ้นเคลื่อนไหวแยก */
 export function waterfall(b: Builder): void {
   b.q(0x8f9499, 0, 2.6, -2.5, 13, 9, 7, BALL_MID)
   b.q(0x7d8388, -5.4, 1.2, 0.2, 4.4, 4.6, 4, BALL_LOW)
   b.q(0xa4a9ad, 5.6, 1.0, 0.4, 4.2, 4.2, 3.8, BALL_LOW)
   b.q(0x5cb536, -3.6, 6.4, -2.6, 4.6, 2.2, 4, BALL_LOW)
   b.q(0x3f9a2e, 4.0, 6.2, -2.8, 4.4, 2.2, 4, BALL_LOW)
-  for (const [y, z, w] of [[4.6, -0.6, 2.6], [2.5, 0.5, 3.4], [0.2, 1.6, 4.4]] as const) {
-    b.box(0x8fe3f2, 0, y, z, w, 2.4, 0.5)
-    b.box(0xe9fbff, 0, y + 2.2, z + 0.1, w + 0.3, 0.4, 0.9)
+  for (const [y, z, w] of WATERFALL_TIERS) {
+    b.q(0x6f767c, 0, y + 1.1, z - 0.5, w + 0.8, 2.8, 1.4, BALL_LOW) // ผนังหินเปียกหลังสายน้ำ
+    b.q(0x9aa0a5, 0, y + 2.3, z - 0.1, w + 0.6, 0.5, 1.3, BALL_LOW) // ชะง่อนหินที่น้ำล้น
     b.q(0x8f9499, -w / 2 - 0.5, y + 0.4, z + 0.3, 1.4, 1.4, 1.4, BALL_LOW)
     b.q(0x8f9499, w / 2 + 0.5, y + 0.4, z + 0.3, 1.4, 1.4, 1.4, BALL_LOW)
   }
-  for (let i = 0; i < 5; i++) b.q(0xffffff, -2 + i, 0.1, 2.6 + (i % 2) * 0.4, 1.1, 0.5, 0.9, BALL_LOW)
+  for (const [x, z, s] of [[-3.2, 2.4, 1.1], [3.3, 2.5, 1.0], [-1.6, 3.0, 0.6]] as const) b.q(0x8f9499, x, -0.1, z, s, s * 0.7, s, BALL_LOW)
 }
 
-/** บ่อน้ำอุ่นวงหิน มีรางไม้ไผ่และไอน้ำ (รัศมีราว 2.6 ม.) */
+/** รัศมีผิวน้ำของบ่อน้ำอุ่น (ม.) */
+export const HOTSPRING_RADIUS = 2.25
+
+/** บ่อน้ำอุ่นวงหิน + รางไม้ไผ่ + ถังไม้ (ผิวน้ำและไอน้ำเป็นชิ้นเคลื่อนไหวแยก: art/water.ts) */
 export function hotSpring(b: Builder): void {
-  b.box(0x7fe0d8, 0, 0.02, 0, 4.6, 0.1, 4.6, POST)
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2
-    b.q(i % 2 ? 0x8f9499 : 0xa4a9ad, Math.cos(a) * 2.5, 0.25, Math.sin(a) * 2.5, 1.3, 0.8, 1.0, BALL_LOW).rotation.y = -a
+  b.box(0x6fa9a6, 0, -0.5, 0, HOTSPRING_RADIUS * 2, 0.55, HOTSPRING_RADIUS * 2, POST) // ก้นบ่อ (กันมองทะลุเมื่อมองเฉียง)
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2
+    const s = 1 + ((i * 7) % 5) * 0.07
+    b.q([0x8f9499, 0xa4a9ad, 0x9a9f9a][i % 3], Math.cos(a) * 2.55, 0.18, Math.sin(a) * 2.55, 1.25 * s, 0.75 * s, 0.95, BALL_LOW).rotation.y = -a
   }
-  b.box(0xb5743c, -1.6, 0, -2.6, 0.2, 1.7, 0.2)
-  b.beam(0xd9a25a, -1.7, 1.6, -2.7, -0.6, 1.2, -1.4, 0.24)
-  for (const [x, z, s] of [[-0.6, -0.4, 0.8], [0.7, 0.3, 0.6], [-0.2, 0.2, 0.5]] as const) b.q(0xffffff, x, 1.2 + s, z, s, s, s, BALL_LOW)
+  for (const [x, z, s] of [[-1.5, 1.1, 0.7], [1.6, -1.0, 0.6]] as const) b.q(0x9a9f9a, x, 0.0, z, s, s * 0.6, s, BALL_LOW) // หินนั่งพิงในบ่อ
+  b.box(0xb5743c, -1.9, 0, -2.5, 0.2, 1.5, 0.2)
+  b.beam(0xa9c44a, -2.0, 1.45, -2.6, -1.0, 0.9, -1.6, 0.26) // รางไม้ไผ่ปล่อยน้ำ
+  b.box(0xb5743c, 2.9, 0, 1.6, 0.5, 0.42, 0.5, POST) // ถังไม้
+  b.box(0x8a5a34, 2.9, 0.36, 1.6, 0.54, 0.06, 0.54, POST)
+  b.box(0xd9a25a, 3.2, 0.42, 1.6, 0.5, 0.06, 0.08).rotation.z = 0.5 // กระบวย
 }
 
+/** แผงรั้วไม้ไผ่ทึบ ยาว 2 ม. สูง 1.6 ม. (ล้อมบ่อน้ำอุ่น) */
+export function bambooFence(b: Builder): void {
+  b.box(0x8aa03a, -1, 0, 0, 0.22, 1.75, 0.22, POST)
+  for (let i = 0; i < 8; i++) b.box(i % 2 ? 0xc9d46a : 0xb7c653, -0.86 + i * 0.25, 0.08, 0, 0.23, 1.5 + (i % 3) * 0.05, 0.1)
+  for (const y of [0.4, 1.25]) b.box(0x7a5a2c, 0, y, 0.06, 2, 0.1, 0.07)
+}
+
+/** บานประตูไม้ไผ่ กว้าง width ม. — จุดหมุน (บานพับ) อยู่ที่ x = 0 บานยื่นไปทาง +X */
+export function bambooGate(b: Builder, width = 1.6): void {
+  const n = Math.round(width / 0.25)
+  for (let i = 0; i < n; i++) b.box(i % 2 ? 0xd6dd7c : 0xc2cf5c, 0.1 + (i + 0.5) * ((width - 0.14) / n), 0.14, 0, 0.21, 1.3, 0.09)
+  for (const y of [0.42, 1.2]) b.box(0x7a5a2c, width / 2, y, 0.05, width - 0.06, 0.1, 0.07)
+  b.beam(0x7a5a2c, 0.12, 0.46, 0.06, width - 0.1, 1.2, 0.06, 0.08) // ไม้ค้ำทแยง
+  b.q(0x4a4f57, width - 0.18, 0.86, 0.1, 0.12, 0.12, 0.08, BALL_LOW) // ห่วงจับ
+}
+
+/** เสาประตูรั้วบ่อ 2 ต้น + คานบน (ช่องกว้าง width ม. เริ่มที่ x = 0) */
+export function bambooGatePosts(b: Builder, width = 1.6): void {
+  for (const x of [-0.08, width + 0.08]) b.box(0x8aa03a, x, 0, 0, 0.26, 2.3, 0.26, POST)
+  b.box(0x7a5a2c, width / 2, 2.1, 0, width + 0.9, 0.16, 0.2)
+  b.box(0x3fb7c9, width / 2, 1.72, 0.02, 0.9, 0.36, 0.05) // ผ้าม่านสั้นสีฟ้า (สัญลักษณ์บ่อน้ำอุ่น ไม่มีตัวอักษร)
+  for (const s of [-1, 0, 1]) b.q(0xffffff, width / 2 + s * 0.2, 1.76 + Math.abs(s) * 0.03, 0.06, 0.07, 0.2, 0.03, BALL_LOW).rotation.z = s * 0.25 // ลายไอน้ำสามเส้น
+}
+
+/** ราวแขวนผ้าไม้ไผ่ + ผ้าขนหนู 3 ผืน */
+export function towelRack(b: Builder): void {
+  for (const s of [-1, 1]) b.box(0x8aa03a, s * 0.8, 0, 0, 0.12, 1.5, 0.12, POST)
+  b.box(0xb7c653, 0, 1.4, 0, 1.8, 0.09, 0.09)
+  for (const [x, c, h] of [[-0.5, 0xffffff, 0.7], [0, 0x8fd8e8, 0.55], [0.5, 0xffd1dc, 0.65]] as const) b.box(c, x, 1.45 - h, 0, 0.38, h, 0.14)
+}
 /** ศาลพระภูมิสีแดงทองบนแท่นหิน */
 export function shrine(b: Builder): void {
   b.rb(0xb9b2a6, 0, 0, 0, 1.4, 0.4, 1.4, 0.2)

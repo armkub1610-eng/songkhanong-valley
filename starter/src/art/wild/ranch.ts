@@ -33,8 +33,8 @@ const FIXTURES: Fixture[] = [
   { x: 22.5, z: -3, half: [0.2, 0.2], build: props.flagPole },
   { x: -1, z: -2, half: [0.9, 0.9], build: props.cassiaTree },
   { x: -9, z: -18, half: [0.9, 0.9], build: props.cassiaTree },
-  { x: -25.5, z: 13, y: -0.36, build: props.lotusPads },
-  { x: -25.5, z: -8, y: -0.36, rot: 80, build: props.lotusPads },
+  { x: -25.5, z: 13, y: -0.36, build: props.lotusPads, float: true },
+  { x: -25.5, z: -8, y: -0.36, rot: 80, build: props.lotusPads, float: true },
 ]
 // รั้วไม้: ทุ่งวัว ลานม้า ลานไก่ (เว้นช่องประตู)
 const FENCES: [XZ, XZ][] = [

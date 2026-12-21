@@ -2,13 +2,13 @@
 // ไม่รวมตัวอาคารที่เดินเข้าได้ (เกมวางเองจาก LOTS ผ่าน assets.make('buildings', …)) — ปั้นตาม art2d/inbox/E-zone-D.png
 // งบ: ทั้งฉากนี้ราว 16 draw calls (ไม่นับเงา) ของซ้ำใช้ InstancedMesh
 import * as THREE from 'three'
-import { createWater } from '../../render/water'
 import { Builder, mergeTree } from '../build'
 import { BALL_TINY, POST } from '../kit'
 import * as buildings from '../models/buildings'
 import { C } from '../models/buildings'
 import * as props from '../props'
 import { Flat, grassLand, hash01, instanced, placed, softHills, tileTexture, triangleCountOf, type Hill, type Placement, type XZ } from '../scenekit'
+import { WATER_STYLE, createArtWater, floatingMaterial, shoreMask } from '../water'
 import * as L from './layout'
 
 export interface TownScenery {
@@ -42,16 +42,20 @@ export function buildTownScenery(root: THREE.Group): TownScenery {
   disposables.push(vertexLambert, tiles, pavedMaterial, glowMaterial)
 
   // ---------- ผืนดินและน้ำ ----------
-  const land = grassLand([
+  const landRects: [number, number, number, number][] = [
     [-140, -140, 140, cn.eastFromZ],
     [-140, cn.eastFromZ, cn.eastX, cn.southZ],
     [-140, cn.farSouthZ, 140, 140],
     [cn.farEastX, cn.eastFromZ, 140, cn.farSouthZ],
-  ])
+  ]
+  const land = grassLand(landRects)
   root.add(land)
   disposables.push(land.geometry, land.material as THREE.Material, (land.material as THREE.MeshLambertMaterial).map!)
-  const water = createWater(root, 220)
-  disposables.push(water.mesh.geometry, water.mesh.material as THREE.Material)
+  // คลองไหลไปทางตะวันออก: ฟองตามตลิ่ง รอบเรือและเสาท่า
+  const onLand = (x: number, z: number) => landRects.some(([x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1)
+  const water = createArtWater(root, 220, WATER_STYLE.canal, shoreMask(onLand, [-72, -60, 72, 60], 512, [[27.3, 19.3, 1.4], [-11, 20, 0.9], [10.5, 21, 0.9]]))
+  disposables.push(water)
+  const floating = new THREE.Group()
 
   // ---------- พื้นปู ถนน ลาน ----------
   const paved = new Flat()
@@ -149,9 +153,14 @@ export function buildTownScenery(root: THREE.Group): TownScenery {
     b.box(C.cream, x, 0.5, z, 0.28, 0.1, 0.28, POST)
   }
   placed(fixed, 27.3, 19.3, 12, props.longtailBoat, -0.42)
-  placed(fixed, -11, 20, 0, props.lotusPads, -0.36)
-  placed(fixed, 10.5, 21, 40, props.lotusPads, -0.36)
-  placed(fixed, 32.6, 14.6, 80, props.lotusPads, -0.36)
+  placed(floating, -11, 20, 0, props.lotusPads, -0.36)
+  placed(floating, 10.5, 21, 40, props.lotusPads, -0.36)
+  placed(floating, 32.6, 14.6, 80, props.lotusPads, -0.36)
+  const floatMaterial = floatingMaterial(water.uTime)
+  const floatMesh = new THREE.Mesh(mergeTree(floating), floatMaterial)
+  floatMesh.name = 'floating'
+  root.add(floatMesh)
+  disposables.push(floatMesh.geometry, floatMaterial)
   // ขอบตลิ่งหิน
   const wall = (x0: number, z0: number, x1: number, z1: number) => b.box(0xd4c8b8, (x0 + x1) / 2, -1.0, (z0 + z1) / 2, Math.abs(x1 - x0) + 0.4, 1.04, Math.abs(z1 - z0) + 0.4)
   wall(-140, cn.southZ, cn.eastX, cn.southZ)

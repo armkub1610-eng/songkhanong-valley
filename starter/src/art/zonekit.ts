@@ -1,12 +1,12 @@
 // เวทีประกอบฉากโซนธรรมชาติ (B, C, E): ผืนดินเจาะช่องน้ำ ทางดิน ของชิ้นเดียวรวม mesh ของซ้ำเป็น InstancedMesh ป่าและเนินเขาฉากหลัง
 // ใช้ร่วมกันทุกโซนเพื่อให้แต่ละโซนเขียนสั้น ๆ เป็นรายการตำแหน่ง
 import * as THREE from 'three'
-import { createWater } from '../render/water'
 import { Builder, mergeTree } from './build'
 import * as buildings from './models/buildings'
 import * as props from './props'
 import { Flat, grassLand, hash01, instanced, softHills, triangleCountOf, type Hill, type Placement, type XZ } from './scenekit'
 import type { Box, Lot, Rect } from './town/layout'
+import { WATER_STYLE, createArtWater, createFalls, createMist, createPool, floatingMaterial, shoreMask, type ArtWater, type FallSpec, type MistSpec, type WaterStyle } from './water'
 
 export type Area = readonly [x0: number, z0: number, x1: number, z1: number]
 
@@ -17,6 +17,8 @@ export interface Fixture {
   y?: number
   rot?: number
   half?: [number, number]
+  /** ของลอยน้ำ (ใบบัว): ขยับตามคลื่น */
+  float?: boolean
   build: (b: Builder) => void
 }
 /** ของตกแต่งขนาดอาคาร (ชิ้นงานหมวด buildings ที่เดินเข้าไม่ได้) */
@@ -88,7 +90,19 @@ export class Stage {
   readonly ground = new Flat()
   readonly lambert = new THREE.MeshLambertMaterial({ vertexColors: true })
   private disposables: { dispose(): void }[] = [this.lambert]
-  private water: ReturnType<typeof createWater> | null = null
+  private water: ArtWater | null = null
+  private waterAreas: readonly Area[] = []
+  private extent = 140
+  private foamAt: [number, number, number][] = []
+  private readonly floating = new THREE.Group()
+  private fallSpecs: FallSpec[] = []
+  private mistSpecs: MistSpec[] = []
+  private pools: [number, number, number, number, WaterStyle][] = []
+  private ring: [number, number, number] | null = null
+  /** ชิ้นที่ฝั่งระบบต้องขยับเอง (เช่น ประตูรั้วบ่อ) คืนผ่าน finish().parts */
+  readonly parts: Record<string, THREE.Object3D> = {}
+  /** ชุดสีและทิศไหลของผืนน้ำหลักของโซน */
+  waterStyle: WaterStyle = WATER_STYLE.canal
 
   constructor(readonly root: THREE.Group) {}
 
@@ -107,8 +121,44 @@ export class Stage {
     const land = grassLand(rects)
     this.root.add(land)
     this.disposables.push(land.geometry, land.material as THREE.Material, (land.material as THREE.MeshLambertMaterial).map!)
-    this.water = createWater(this.root, 2 * extent - 60)
-    this.disposables.push(this.water.mesh.geometry, this.water.mesh.material as THREE.Material)
+    this.waterAreas = water
+    this.extent = extent
+  }
+
+  /** ให้มีฟองขาวล้อมสิ่งที่ตั้งอยู่ในน้ำ (หิน เสา เรือ) */
+  foam(x: number, z: number, radius: number): void {
+    this.foamAt.push([x, z, radius])
+  }
+  /** สายน้ำตก (รวมทุกสายเป็น 1 draw call) */
+  falls(...specs: FallSpec[]): void {
+    this.fallSpecs.push(...specs)
+  }
+  /** ไอน้ำ/ละอองน้ำ (รวมทั้งโซนเป็น 1 draw call ไม่เกิน 300 อนุภาค) */
+  mist(...specs: MistSpec[]): void {
+    this.mistSpecs.push(...specs)
+  }
+  /** บ่อกลมระดับคงที่ (บ่อน้ำอุ่น) */
+  pool(x: number, y: number, z: number, radius: number, style: WaterStyle): void {
+    this.pools.push([x, y, z, radius, style])
+  }
+  /** ชิ้นแยกที่ฝั่งระบบขยับเอง: จุดหมุนอยู่ที่ (x, z) รวมเป็น mesh เดียวใต้ Group ชื่อ name */
+  part(name: string, x: number, z: number, build: (b: Builder) => void, userData: Record<string, unknown> = {}): THREE.Group {
+    const pivot = new THREE.Group()
+    pivot.name = name
+    pivot.position.set(x, 0, z)
+    pivot.userData = userData
+    const tree = new THREE.Group()
+    build(new Builder(tree))
+    const mesh = new THREE.Mesh(mergeTree(tree), this.lambert)
+    mesh.castShadow = true
+    pivot.add(mesh)
+    this.disposables.push(mesh.geometry)
+    this.parts[name] = pivot
+    return pivot
+  }
+  /** วงกระเพื่อมบนผืนน้ำหลัก (ใต้น้ำตก) */
+  ripple(x: number, z: number, radius: number): void {
+    this.ring = [x, z, radius]
   }
 
   /** ทางเดินตามจุดต่อเนื่อง (มุมมนด้วยแผ่นกลมที่ข้อต่อ) */
@@ -128,7 +178,7 @@ export class Stage {
     const g = new THREE.Group()
     g.position.set(f.x, f.y ?? 0, f.z)
     g.rotation.y = ((f.rot ?? 0) * Math.PI) / 180
-    this.fixed.add(g)
+    ;(f.float ? this.floating : this.fixed).add(g)
     f.build(new Builder(g))
   }
 
@@ -205,7 +255,32 @@ export class Stage {
     }
   }
 
-  finish(): { update(time: number, tide: number): void; waterTime(): number; waterLevel(): number; dispose(): void; triangles(): number } {
+  finish(): { update(time: number, tide: number): void; waterTime(): number; waterLevel(): number; dispose(): void; triangles(): number; parts: Record<string, THREE.Object3D> } {
+    // ผืนน้ำหลัก + แผนที่ตลิ่ง (ฟองตามขอบน้ำ สะพาน และของที่ตั้งในน้ำ)
+    const areas = this.waterAreas
+    const mask = shoreMask((x, z) => !areas.some((w) => inArea(x, z, w)), [-64, -64, 64, 64], 384, this.foamAt)
+    this.water = createArtWater(this.root, 2 * this.extent - 60, this.waterStyle, mask)
+    this.disposables.push(this.water)
+    if (this.ring) this.water.setRing(...this.ring)
+    const uTime = this.water.uTime
+    for (const [x, y, z, r, style] of this.pools) this.disposables.push(createPool(this.root, x, y, z, r, style, uTime))
+    if (this.fallSpecs.length) {
+      const falls = createFalls(this.fallSpecs, uTime)
+      this.root.add(falls)
+      this.disposables.push(falls.geometry, falls.material as THREE.Material)
+    }
+    if (this.mistSpecs.length) {
+      const mist = createMist(this.mistSpecs, uTime)
+      this.root.add(mist)
+      this.disposables.push(mist.geometry, mist.material as THREE.Material)
+    }
+    if (this.floating.children.length) {
+      const material = floatingMaterial(uTime)
+      const floating = new THREE.Mesh(mergeTree(this.floating), material)
+      floating.name = 'floating'
+      this.root.add(floating)
+      this.disposables.push(floating.geometry, material)
+    }
     const ground = this.ground.build(this.lambert, 'ground')
     const fixed = new THREE.Mesh(mergeTree(this.fixed), this.lambert)
     fixed.castShadow = fixed.receiveShadow = true
@@ -216,7 +291,10 @@ export class Stage {
     const water = this.water
     const root = this.root
     const disposables = this.disposables
+    const parts = this.parts
+    for (const o of Object.values(parts)) root.add(o)
     return {
+      parts,
       update: (t, tide) => water?.update(t, tide),
       waterTime: () => water?.time() ?? 0,
       waterLevel: () => water?.mesh.position.y ?? 0,

@@ -13,6 +13,8 @@ export interface ZoneScenery {
   waterLevel(): number
   dispose(): void
   triangles(): number
+  /** ชิ้นแยกที่ฝั่งระบบขยับเอง เช่น 'hotspring-gate' (rotation.y: 0 = ปิด, userData.open = เปิด) */
+  parts?: Record<string, THREE.Object3D>
 }
 
 export interface ZoneScene {
@@ -31,6 +33,8 @@ export interface ZoneScene {
   markers: { key: string; label: string; at: [number, number]; range: number }[]
   hangouts: Record<string, [number, number]>
   plaza: [number, number]
+  /** บ่อน้ำอุ่นของโซน (มีเฉพาะโซน B): ตำแหน่ง ประตู จุดยืน ที่นั่งแช่ */
+  hotspring?: typeof import('./wild/hills').HOTSPRING
   build(root: THREE.Group): ZoneScenery
   /** กล้องมุมเดียวกับภาพแบบ (ใช้ถ่ายภาพเทียบ) */
   conceptCamera: { at: [number, number, number]; look: [number, number, number] }
