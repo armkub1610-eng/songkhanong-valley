@@ -4,9 +4,12 @@ import { CALENDAR } from '../data/calendar'
 import { ranchOvernight, type AnimalNight } from './animals'
 import { dateOf } from './clock'
 import { clearPlot, growOvernight } from './crops'
+import type { Letter } from './content'
+import { dailyMorning, type DailyNight } from './daily'
 import type { Wake } from './energy'
 import { festivalMorning } from './festival'
 import { homeOvernight, type HomeNight } from './home'
+import { lotusMorning, type SpiritNight } from './lotus'
 import { isGreenhousePlot, type PlotState } from './plot'
 import { createRng, hashSeed } from './rng'
 import type { GameState } from './state'
@@ -35,10 +38,12 @@ export interface MorningReport {
   social: SocialNight
   /** วันขอบคุณ: คนที่เอาขนมมาแขวนหน้าประตู */
   thanks: string[]
+  spirits: SpiritNight
+  daily: DailyNight
 }
 
 /** จบวันนี้แล้วเริ่มเช้าวันใหม่ตามผลการนอน/หมดสติ (wake) */
-export function nextMorning(state: GameState, wake: Wake, forcedToday: Weather | null = null, hardAnimals = false): { state: GameState; report: MorningReport } {
+export function nextMorning(state: GameState, wake: Wake, forcedToday: Weather | null = null, hardAnimals = false, letters: Letter[] = []): { state: GameState; report: MorningReport } {
   const today = state.clock.dayIndex
   const todayWeather = forcedToday ?? weatherOn(state.weatherSeed, today) // forcedToday = อากาศที่บังคับไว้ (ดีบัก)
   const tomorrow = today + 1
@@ -98,8 +103,10 @@ export function nextMorning(state: GameState, wake: Wake, forcedToday: Weather |
   // ผู้คน: คิดหลังขึ้นวันใหม่แล้ว
   const social = socialMorning(next)
   const fest = festivalMorning(social.state)
+  const lotus = lotusMorning(fest.state)
+  const daily = dailyMorning(lotus.state, letters, weather)
   return {
-    state: fest.state,
-    report: { dayIndex: tomorrow, weather, grown, damaged, wilted, fee: wake.fee, shipped: pickup.paid, animals: herd.night, home: house.night, tool: smith.done, social: social.night, thanks: fest.thanks },
+    state: daily.state,
+    report: { dayIndex: tomorrow, weather, grown, damaged, wilted, fee: wake.fee, shipped: pickup.paid, animals: herd.night, home: house.night, tool: smith.done, social: social.night, thanks: fest.thanks, spirits: lotus.night, daily: daily.night },
   }
 }

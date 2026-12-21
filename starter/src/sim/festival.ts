@@ -10,9 +10,11 @@ import { dateOf } from './clock'
 import type { Content } from './content'
 import { closeness } from './friendship'
 import { consumeHand, type Stack } from './inventory'
+import { giveSeed } from './lotus'
+import { addPoints, isCandidate, nat, obj as o, withLife } from './patch'
 import { createRng, hashSeed } from './rng'
 import { festivalOn } from './romance'
-import { addPoints, keepDate } from './social'
+import { keepDate } from './social'
 import type { GameState } from './state'
 
 export interface FestivalLog {
@@ -29,8 +31,6 @@ const blank = (day = -1): FestivalLog['today'] => ({ day, greeted: [], played: f
 export const createFestivalLog = (): FestivalLog => ({ attended: {}, wins: {}, today: blank(), coins: 0 })
 export function readFestivalLog(raw: unknown): FestivalLog {
   const out = createFestivalLog()
-  const o = (v: unknown) => (typeof v === 'object' && v !== null ? (v as Record<string, unknown>) : {})
-  const nat = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0
   const r = o(raw)
   for (const f of FESTIVALS) {
     const years = o(r.attended)[f.id]
@@ -44,10 +44,9 @@ export function readFestivalLog(raw: unknown): FestivalLog {
   return out
 }
 
-const withLog = (s: GameState, patch: Partial<FestivalLog>): GameState => ({ ...s, life: { ...s.life, festival: { ...s.life.festival, ...patch } } })
+const withLog = (s: GameState, patch: Partial<FestivalLog>): GameState => withLife(s, { festival: { ...s.life.festival, ...patch } })
 const todayLog = (s: GameState) => (s.life.festival.today.day === s.clock.dayIndex ? s.life.festival.today : blank(s.clock.dayIndex))
 const rng = (s: GameState, ...what: (string | number)[]) => createRng(hashSeed('festival', s.weatherSeed, s.clock.dayIndex, ...what))
-const isCandidate = (id: string) => !!VILLAGER[id]?.candidate
 /** บวกแต้มให้หลายคน (คู่จีบใช้สเกล 0–700 จึงได้คนละค่า) */
 const addMany = (s: GameState, ids: string[], points: number, candidate: number): GameState => ids.reduce((g, id) => addPoints(g, id, isCandidate(id) ? candidate : points), s)
 
@@ -207,6 +206,8 @@ export function enter(s: GameState, e: Entry): { ok: true; state: GameState; out
     const prize = PRIZE[id]?.[place - 1] ?? null
     if (prize) g = givePrize(g, prize)
     if (place === 1) g = withLog(g, { wins: { ...g.life.festival.wins, [id]: (g.life.festival.wins[id] ?? 0) + 1 } })
+    // ชนะว่ายข้ามคลองครั้งแรก = เมล็ดคูนทอง
+    if (place === 1 && id === 'opening') g = giveSeed(g, 'opening') ?? g
     return { ok: true as const, state: g, outcome: { rank: place, score, board, prize } }
   }
   const hand = s.inventory.handItem
@@ -265,7 +266,7 @@ export function enter(s: GameState, e: Entry): { ok: true; state: GameState; out
 }
 
 function givePrize(s: GameState, p: Prize): GameState {
-  const g = p.item ? { ...s, life: { ...s.life, porch: addStack(s.life.porch, p.item, 1) } } : s
+  const g = p.item ? withLife(s, { porch: addStack(s.life.porch, p.item, 1) }) : s
   return withLog({ ...g, money: g.money + (p.money ?? 0) }, { coins: g.life.festival.coins + (p.coins ?? 0) })
 }
 /** กองของหน้าประตูบ้าน (ของรางวัล ของฝาก ของขวัญ) ไม่มีวันหาย รอผู้เล่นหยิบ */
@@ -315,7 +316,7 @@ export function festivalMorning(s: GameState): { state: GameState; thanks: strin
     .sort((a, b) => closeness(s.hearts, b) - closeness(s.hearts, a))
     .slice(0, THANKS.max)
   const porch = friends.reduce((p, _, i) => addStack(p, THANKS.foods[i % THANKS.foods.length], 1), s.life.porch)
-  return { thanks: friends, state: { ...s, life: { ...s.life, porch } } }
+  return { thanks: friends, state: withLife(s, { porch }) }
 }
 
 /** สรุปปีบนยอดเนิน (ส่งท้ายปี) */

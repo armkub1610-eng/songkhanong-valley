@@ -50,6 +50,7 @@ import { FACE_BY_HEART, festivalLine, fill, giftLine, romanceLines } from './sim
 import { pickFrom, pickLine } from './sim/dialogue'
 import { cellAt, cellCenter, cellId, cellOf, cellsAround, createField, migratePlotsToField, moatRects, packField } from './sim/field'
 import { friendPrices, giftLevel, giveGift, heartColor, isBirthday, talkBonus } from './sim/friendship'
+import { seedLuck } from './sim/lotus'
 import { needHint, plotNeed, sowPlot, useToolOnPlot } from './sim/farm'
 import {
   addTool,
@@ -935,6 +936,7 @@ export async function createGame(opts: GameOptions = {}) {
       const r = useToolOnPlot(state.plots.get(id)!, tool, level)
       setPlot(id, r.plot)
       let message = r.message
+      if (tool === 'hoe' && r.ok && luckySeed('farm', id)) message = GOLDEN_TEXT
       if (r.hay) {
         state.hay += r.hay
         message += ` (ไซโล ${state.hay})`
@@ -953,6 +955,16 @@ export async function createGame(opts: GameOptions = {}) {
       return message
   }
   // ---------- เหมือง ตกปลา บ่อน้ำอุ่น ช่างบูรณ์ (เฟส 8) ----------
+  const GOLDEN_TEXT = 'เจอเมล็ดคูนทอง! พลังสูงสุดเพิ่มขึ้น'
+  /** ลุ้นเมล็ดคูนทองจากการไถ ขุด ตกปลา (กติกาใน sim/lotus.ts) */
+  const luckySeed = (where: 'farm' | 'yard' | 'tide' | 'mouth', at: string | number, floor = 0): boolean => {
+    const g = seedLuck(toGameState(), where, at, floor)
+    if (!g) return false
+    state.life = g.life
+    state.vitals = g.vitals
+    refreshStatus()
+    return true
+  }
   /** ออกแรงด้วยเครื่องมือนอกไร่ แล้วทำ apply ตอนท่าลง */
   const swing = (tool: LevelTool, x: number, z: number, apply: () => void) => {
     faceTo(x, z)
@@ -987,7 +999,8 @@ export async function createGame(opts: GameOptions = {}) {
         setInventory(pickUp(inv(), drop, 1).inv)
         air.burst('sparkle', rock.x, 0.6, rock.z)
       }
-      hud.toast(drop ? `ได้${itemName(drop)}` : 'ไม่มีแร่ในหินก้อนนี้')
+      const golden = !!zone.mine && luckySeed(zone.mine.id, `${zone.mine.seed}:${rock.id}`, zone.mine.level)
+      hud.toast(golden ? GOLDEN_TEXT : drop ? `ได้${itemName(drop)}` : 'ไม่มีแร่ในหินก้อนนี้')
       refreshTarget()
     })
   }
@@ -1065,6 +1078,7 @@ export async function createGame(opts: GameOptions = {}) {
       title = `ได้${itemName(id)}`
       note = `${log.isNew ? 'ชนิดใหม่ในสมุดปลา · ' : ''}${r.left ? 'มือและกระเป๋าเต็ม ปล่อยกลับลงน้ำ' : `ขายได้ ${ITEMS[id].sell} ฿`}`
       icon = thumbs.get('fish', got.id)
+      if (FISH_SPOTS[`${zone.id}:${key}`] === 'mouth' && luckySeed('mouth', state.clock.minute)) note = GOLDEN_TEXT
     }
     sound.sfx(got ? 'confirm' : 'cancel')
     panel.open(title, (body) => {
@@ -2473,7 +2487,7 @@ export async function createGame(opts: GameOptions = {}) {
   // ---------- จบวัน: นอน / หมดสติ ----------
   let pendingCollapse = false
   const endDay = (wake: Wake, reason: 'sleep' | 'collapse') => {
-    const { state: next, report } = nextMorning(toGameState(), wake, state.forcedWeather, settings.hardAnimals)
+    const { state: next, report } = nextMorning(toGameState(), wake, state.forcedWeather, settings.hardAnimals, CONTENT.letters)
     const names = new Map([...state.ranch.animals, ...next.ranch.animals].map((a) => [a.id, a.name]))
     applyGameState(next, false)
     lastReport = report

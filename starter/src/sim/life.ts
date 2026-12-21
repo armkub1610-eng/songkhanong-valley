@@ -1,7 +1,9 @@
 // ระบบที่เพิ่มหลังเฟส 8 รวมไว้ช่องเดียวของสถานะเกม (state.life) — เซฟก่อนหน้านี้ไม่มีช่องนี้ ได้ค่าเริ่มต้น
 import { ITEMS } from '../data/items'
+import { createDaily, readDaily, type Daily } from './daily'
 import { createFestivalLog, readFestivalLog, type FestivalLog } from './festival'
 import { addToBag, type Inventory, type Stack } from './inventory'
+import { createLotus, readLotus, type Lotus } from './lotus'
 import { createRomance, readRomance, type Romance } from './romance'
 import { createSpring, readSpring, type Spring } from './spring'
 
@@ -11,12 +13,16 @@ export interface Life {
   festival: FestivalLog
   /** ของที่วางรอหน้าประตูบ้าน (รางวัล ของฝาก) */
   porch: Stack[]
+  /** ศาลาบัว ภูตบัว เมล็ดคูนทอง */
+  lotus: Lotus
+  /** วิทยุ จดหมาย เหตุการณ์สุ่ม */
+  daily: Daily
 }
-export const createLife = (): Life => ({ romance: createRomance(), spring: createSpring(), festival: createFestivalLog(), porch: [] })
+export const createLife = (): Life => ({ romance: createRomance(), spring: createSpring(), festival: createFestivalLog(), porch: [], lotus: createLotus(), daily: createDaily() })
 export function readLife(raw: unknown): Life {
   const r = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>
   const porch = (Array.isArray(r.porch) ? r.porch : []).filter((s): s is Stack => !!s && typeof s === 'object' && !!ITEMS[(s as Stack).id] && Number.isInteger((s as Stack).count) && (s as Stack).count > 0)
-  return { romance: readRomance(r.romance), spring: readSpring(r.spring), festival: readFestivalLog(r.festival), porch }
+  return { romance: readRomance(r.romance), spring: readSpring(r.spring), festival: readFestivalLog(r.festival), porch, lotus: readLotus(r.lotus), daily: readDaily(r.daily) }
 }
 
 /** หยิบของหน้าประตูเข้ากระเป๋าเท่าที่ใส่ได้ ที่เหลือยังวางอยู่ */

@@ -3,15 +3,14 @@ import { JEWELRY } from '../data/gifts'
 import { DATE } from '../data/romance'
 import type { Weather } from '../data/weather'
 import type { Content } from './content'
-import { friendRecipe, maxPoints } from './friendship'
+import { friendRecipe } from './friendship'
 import { addToBag } from './inventory'
+import { addPoints, withLife } from './patch'
 import { askOut, dateOffer, findScene, morningDate, sawHeart, sawRival, type Moment, type SceneHit } from './romance'
 import type { GameState } from './state'
 import { countItem, takeItem } from './tools'
 
-/** เปลี่ยนแต้มของคนหนึ่ง (อยู่ในช่วง 0–เต็มเสมอ) */
-export const addPoints = (s: GameState, id: string, delta: number): GameState => ({ ...s, hearts: { ...s.hearts, [id]: Math.min(maxPoints(id), Math.max(0, (s.hearts[id] ?? 0) + delta)) } })
-const withRomance = (s: GameState, romance: GameState['life']['romance']): GameState => ({ ...s, life: { ...s.life, romance } })
+const withRomance = (s: GameState, romance: GameState['life']['romance']): GameState => withLife(s, { romance })
 
 /** ฉากที่ต้องเกิดตรงนี้ตอนนี้ (เรียกเมื่อผู้เล่นหยุดเดินหรือเข้าอาคาร) */
 export const sceneNow = (c: Content, s: GameState, weather: Weather, at: Pick<Moment, 'zone' | 'x' | 'z' | 'doors' | 'inside'>): SceneHit | null =>
