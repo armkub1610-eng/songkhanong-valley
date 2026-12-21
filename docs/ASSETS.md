@@ -844,21 +844,21 @@
 | screens | menu | เมนู | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
 | screens | fishbook | สมุดปลา | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
 | screens | shipping | ของที่ส่ง | 844×390 / 390×844 | ui/screens/index.mjs | ยังไม่ทำ |
-| fx | rain | ฝน | — | fx/index.mjs | ยังไม่ทำ |
-| fx | storm | พายุ | — | fx/index.mjs | ยังไม่ทำ |
-| fx | fog | หมอก | — | fx/index.mjs | ยังไม่ทำ |
-| fx | leaves | ใบไม้ร่วง | — | fx/index.mjs | ยังไม่ทำ |
-| fx | fireflies | หิ่งห้อย | — | fx/index.mjs | ยังไม่ทำ |
-| fx | fireworks | ดอกไม้ไฟ | — | fx/index.mjs | ยังไม่ทำ |
-| fx | dust | ฝุ่นดิน | — | fx/index.mjs | ยังไม่ทำ |
-| fx | splash | น้ำกระเซ็น | — | fx/index.mjs | ยังไม่ทำ |
-| fx | sparkle | ประกายเก็บของ | — | fx/index.mjs | ยังไม่ทำ |
-| fx | hearts | หัวใจลอย | — | fx/index.mjs | ยังไม่ทำ |
-| fx | smoke | ควัน | — | fx/index.mjs | ยังไม่ทำ |
-| sky | spring | ใบไม้ผลิ | dawn/noon/dusk/night × sun/rain/storm/fog/blizzard | fx/sky/index.mjs | ยังไม่ทำ |
-| sky | summer | ร้อน | dawn/noon/dusk/night × sun/rain/storm/fog/blizzard | fx/sky/index.mjs | ยังไม่ทำ |
-| sky | autumn | ใบไม้ร่วง | dawn/noon/dusk/night × sun/rain/storm/fog/blizzard | fx/sky/index.mjs | ยังไม่ทำ |
-| sky | winter | หนาว | dawn/noon/dusk/night × sun/rain/storm/fog/blizzard | fx/sky/index.mjs | ยังไม่ทำ |
+| fx | rain | ฝน | — | fx/index.mjs | เสร็จ (พอใช้) · starter/src/art/fx.ts |
+| fx | storm | พายุ | — | fx/index.mjs | เสร็จ (พอใช้) · starter/src/art/fx.ts |
+| fx | fog | หมอก | — | fx/index.mjs | เสร็จ (พอใช้) · starter/src/art/fx.ts |
+| fx | leaves | ใบไม้ร่วง | — | fx/index.mjs | เสร็จ (พอใช้) · starter/src/art/fx.ts |
+| fx | fireflies | หิ่งห้อย | — | fx/index.mjs | เสร็จ (พอใช้) · starter/src/art/fx.ts |
+| fx | fireworks | ดอกไม้ไฟ | — | fx/index.mjs | เสร็จ (พอใช้) · starter/src/art/fx.ts |
+| fx | dust | ฝุ่นดิน | — | fx/index.mjs | เสร็จ (พอใช้) · starter/src/art/fx.ts |
+| fx | splash | น้ำกระเซ็น | — | fx/index.mjs | เสร็จ (พอใช้) · starter/src/art/fx.ts |
+| fx | sparkle | ประกายเก็บของ | — | fx/index.mjs | เสร็จ (พอใช้) · starter/src/art/fx.ts |
+| fx | hearts | หัวใจลอย | — | fx/index.mjs | เสร็จ (พอใช้) · starter/src/art/fx.ts |
+| fx | smoke | ควัน | — | fx/index.mjs | เสร็จ (พอใช้) · starter/src/art/fx.ts |
+| sky | spring | ใบไม้ผลิ | dawn/noon/dusk/night × sun/rain/storm/fog/blizzard | fx/sky/index.mjs | เสร็จ (พอใช้) · starter/src/art/fx.ts |
+| sky | summer | ร้อน | dawn/noon/dusk/night × sun/rain/storm/fog/blizzard | fx/sky/index.mjs | เสร็จ (พอใช้) · starter/src/art/fx.ts |
+| sky | autumn | ใบไม้ร่วง | dawn/noon/dusk/night × sun/rain/storm/fog/blizzard | fx/sky/index.mjs | เสร็จ (พอใช้) · starter/src/art/fx.ts |
+| sky | winter | หนาว | dawn/noon/dusk/night × sun/rain/storm/fog/blizzard | fx/sky/index.mjs | เสร็จ (พอใช้) · starter/src/art/fx.ts |
 | sfx | hoe | จอบ | — | audio/index.mjs | ยังไม่ทำ |
 | sfx | can | บัวรดน้ำ | — | audio/index.mjs | ยังไม่ทำ |
 | sfx | sickle | เคียว | — | audio/index.mjs | ยังไม่ทำ |

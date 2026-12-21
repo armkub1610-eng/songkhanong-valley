@@ -8,6 +8,7 @@ import * as assets from '../../assets/registry'
 import { VISUAL } from '../../data/visual'
 import { createEngine } from '../../engine/renderer'
 import { createSky } from '../../render/sky'
+import { FX, applySkyLook, createFx, createVeil, skyLook, type Fx, type FxKind, type SkyPhase, type SkySeason, type SkyWeather } from '../fx'
 import { ZONE_SCENES, type ZoneScene } from '../zones'
 
 declare global {
@@ -160,6 +161,19 @@ export function startZoneReview(): void {
   banner.style.transform = 'translate(8px, 8px)'
   if (q.get('banner') !== '0') document.querySelector<HTMLElement>('#labels')!.append(banner)
 
+  // เอฟเฟกต์อากาศ/ท้องฟ้า: ?weather=rain&season=autumn&phase=dusk และ ?fx=hearts,smoke (วางข้างผู้เล่น) · ?ft= เวลาคงที่ของเอฟเฟกต์
+  const weather = q.get('weather') as SkyWeather | null
+  const skyState = weather ? skyLook((q.get('season') ?? 'summer') as SkySeason, (q.get('phase') ?? 'noon') as SkyPhase, weather) : null
+  const wanted = [...(skyState?.fx ?? []), ...((q.get('fx') ?? '').split(',').filter((k) => (FX as readonly string[]).includes(k)) as FxKind[])]
+  const effects: Fx[] = wanted.map((k) => createFx(k))
+  for (const e of effects) scene.add(e.object)
+  const veil = createVeil()
+  if (skyState) scene.add(veil.object)
+  const fxTime = q.has('ft') ? Number(q.get('ft')) : null
+  const fxAt = new THREE.Vector3()
+  const sunBase = sky.sun.intensity
+  const AREA = ['rain', 'storm', 'fog', 'leaves', 'fireflies']
+
   let frames = 0
   const wide = view !== 'player' || !!cam
   const frame = (ms: number) => {
@@ -170,6 +184,11 @@ export function startZoneReview(): void {
     sky.sun.position.set(focus.x + VISUAL.sun.position[0] * k, VISUAL.sun.position[1] * k, focus.z + VISUAL.sun.position[2] * k)
     sky.sun.target.position.copy(focus)
     sky.sun.target.updateMatrixWorld()
+    if (skyState) {
+      applySkyLook(scene, sky.sun, skyState, sunBase)
+      veil.apply(skyState, camera.position)
+    }
+    for (const e of effects) e.update(fxTime ?? ms / 1000, AREA.includes(e.kind) ? focus : fxAt.set(px + 1.2, e.kind === 'fireworks' ? 0 : 1, pz))
     renderer.render(scene, camera)
     if (++frames === 3) {
       const stats = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, scenery: scenery.triangles(), buildings: buildingTriangles }
