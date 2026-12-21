@@ -55,6 +55,16 @@ test('เข้าอาคารของทุกโซนได้จาก�
   expect(errors, errors.join('\n')).toEqual([])
 })
 
+test('พื้นจริงขึ้นตั้งแต่เฟรมแรก ทั้งตอนเปิดเกมและตอนเปลี่ยนโซน โดยยังไม่แตะอะไร', async ({ page }) => {
+  await openGame(page, '', '')
+  await page.evaluate(() => window.__valley!.gotoZone('z02-riverside'))
+  await expect.poll(async () => (await snap(page)).zone).toBe('z02-riverside')
+  await page.waitForTimeout(500)
+  const r = await page.evaluate(() => ({ bare: (window.__valley!.flat()!.stats() as unknown as { bare: number }).bare, frames: window.__valley!.snapshot().render.frames }))
+  expect(r.frames).toBeGreaterThan(5)
+  expect(r.bare).toBe(0)
+})
+
 test('เข้าร้านของชำทางประตูในเมือง 2D แล้วออกมาหน้าร้านเดิม', async ({ page }) => {
   const errors = await openGame(page, '?day=2&time=10:00&weather=sun&zone=z02-riverside', '')
   const door = (await snap(page)).spots.find((m) => m.key === 'door:grocery')!

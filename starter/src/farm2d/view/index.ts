@@ -13,7 +13,7 @@ import { Land, type Scene } from '../scene'
 import { sceneOf } from '../scenes'
 import { burst, createLife, createParticles, createWanderer, rand, type Burst } from './life'
 import { clipTexture, frame, fromCanvas, hasFrame, hasSheet, itemTexture, loadArt, sheet, treeShadow } from './sheets'
-import { CHUNK, loadTiles, paintSoil, paintWater } from './terrain'
+import { CHUNK, loadTiles, paintChunk, paintSoil, paintWater } from './terrain'
 
 const PX = LOOK2D.px
 const TAU = Math.PI * 2
@@ -53,7 +53,7 @@ export interface Farm2d {
   resize(width: number, height: number): void
   /** เห็นทั้งฟาร์มในภาพเดียว (ถ่ายภาพตรวจเท่านั้น) */
   overview(on: boolean): void
-  stats(): { scale: number; width: number; height: number; sprites: number; particles: number; chunks: number; chunksAll: number; frameMs: number; /** ของที่จางอยู่เพราะบังผู้เล่น */ faded: number }
+  stats(): { scale: number; width: number; height: number; sprites: number; particles: number; chunks: number; chunksAll: number; frameMs: number; /** จำนวนเฟรมที่ออกจอโดยมีพื้นในจอขาด (ต้องเป็น 0) */ bare: number; /** ของที่จางอยู่เพราะบังผู้เล่น */ faded: number }
 }
 
 const mixColor = (a: number, b: number, k: number): number => {
@@ -143,10 +143,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
   let groundSeason = -1
   let waiting = 0
   const asked = new Map<string, number>()
-  worker.onmessage = (e: MessageEvent<{ scene: string; cx: number; cy: number; season: number; data: Uint8ClampedArray<ArrayBuffer> }>) => {
-    waiting--
-    const { cx, cy, season, data } = e.data
-    if (season !== groundSeason || e.data.scene !== scene.id) return
+  const install = (cx: number, cy: number, data: Uint8ClampedArray<ArrayBuffer>) => {
     const c = document.createElement('canvas')
     c.width = c.height = CHUNK
     c.getContext('2d')!.putImageData(new ImageData(data, CHUNK, CHUNK), 0, 0)
@@ -159,6 +156,34 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
       chunks.set(key, s)
     } else s.texture.destroy(true)
     s.texture = fromCanvas(c)
+  }
+  worker.onmessage = (e: MessageEvent<{ scene: string; cx: number; cy: number; season: number; data: Uint8ClampedArray<ArrayBuffer> }>) => {
+    waiting--
+    const { cx, cy, season, data } = e.data
+    if (season !== groundSeason || e.data.scene !== scene.id) return
+    install(cx, cy, data)
+  }
+  /** ก้อนที่อยู่ในจอแต่ยังไม่มีพื้น: วาดในหน้าหลักทันที ไม่รอ worker — เฟรมแรกของฉากวาดครบทั้งจอ หลังจากนั้นเฟรมละก้อน */
+  let primed = false
+  let bare = 0
+  /** ก้อนในจอที่ยังไม่มีพื้น */
+  const missing = () => {
+    let n = 0
+    for (let cy = Math.max(cy0, Math.floor(view.y / CHUNK)); cy <= Math.min(cy1, Math.floor((view.y + view.h - 1) / CHUNK)); cy++)
+      for (let cx = Math.max(cx0, Math.floor(view.x / CHUNK)); cx <= Math.min(cx1, Math.floor((view.x + view.w - 1) / CHUNK)); cx++) if (!chunks.has(`${cx},${cy}`)) n++
+    return n
+  }
+  const fillView = (season: number) => {
+    const [vx0, vx1] = [Math.max(cx0, Math.floor(view.x / CHUNK)), Math.min(cx1, Math.floor((view.x + view.w - 1) / CHUNK))]
+    const [vy0, vy1] = [Math.max(cy0, Math.floor(view.y / CHUNK)), Math.min(cy1, Math.floor((view.y + view.h - 1) / CHUNK))]
+    for (let cy = vy0; cy <= vy1; cy++)
+      for (let cx = vx0; cx <= vx1; cx++) {
+        if (chunks.has(`${cx},${cy}`)) continue
+        install(cx, cy, paintChunk(scene, tiles, cx, cy, season))
+        asked.set(`${cx},${cy}`, season)
+        if (primed && !whole) return
+      }
+    primed = true
   }
   /** ขอก้อนที่ยังไม่ได้วาด ใกล้จุดกลางจอก่อน ครั้งละไม่เกิน 6 ก้อน */
   const askChunks = (season: number) => {
@@ -585,6 +610,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     for (const s of chunks.values()) { s.texture.destroy(true); s.destroy() }
     chunks.clear()
     asked.clear()
+    primed = false
     for (const l of lamps) l.s.destroy()
     life?.destroy()
     particles.clear()
@@ -680,12 +706,14 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
       whole = on
       resize(...css)
     },
-    stats: () => ({ scale, width: view.w, height: view.h, sprites: things.children.length + solids.length, particles: particles.count(), chunks: chunks.size, chunksAll: (cx1 - cx0 + 1) * (cy1 - cy0 + 1), frameMs, faded: solids.filter((o) => o.root.alpha < 0.45).length }),
+    stats: () => ({ scale, width: view.w, height: view.h, sprites: things.children.length + solids.length, particles: particles.count(), chunks: chunks.size, chunksAll: (cx1 - cx0 + 1) * (cy1 - cy0 + 1), frameMs, bare, faded: solids.filter((o) => o.root.alpha < 0.45).length }),
     update(f) {
       if (!active) return
       const t0 = performance.now()
       tick++
       moveCamera(f)
+      if (f.season !== groundSeason) { groundSeason = f.season; asked.clear() }
+      if (!whole) fillView(f.season)
       askChunks(f.season)
       world.position.set(-view.x, -view.y)
       lights.position.set(-view.x, -view.y)
@@ -819,6 +847,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
         const y = view.y + Math.random() * view.h
         for (const s of [-1, 1]) particles.add(frame('dot').texture, x + s * 2, y, { vx: s * 14, vy: -16, g: 160, life: 0.2, tint: 0xd8f4ff })
       }
+      if (!whole && missing()) bare++
       app.render()
       frameMs += (performance.now() - t0 - frameMs) * 0.05
     },
