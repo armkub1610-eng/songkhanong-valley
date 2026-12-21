@@ -30,6 +30,8 @@ export interface BuildingDef {
   closedDays: number[]
   /** สิ่งที่ทำได้ (ข้อความบนป้าย/แผนที่) */
   services: string
+  /** บ้านที่เข้าได้ทุกเวลา (กระท่อมประตูน้ำ: ลุงเข่งเฝ้าน้ำทั้งวันทั้งคืน) */
+  always?: boolean
   /** เปิดเฉพาะฤดู */
   onlySeason?: 'summer'
 }
@@ -69,7 +71,7 @@ export const BUILDINGS: BuildingDef[] = [
   b('carpenter', 'บ้านช่างไม้', 'B', 'carpenter', 'shop', ['tong', 'ladda'], [11, 17], [SAT, SUN], 'ไม้ ต่อเติมทุกอย่าง'),
   b('lotus', 'ศาลาบัว', 'B', 'lotus', 'public', ['yaibua'], null, [], 'ถวายของ จ้างภูตบัว'),
   b('mine', 'ปากเหมือง', 'B', 'mine', 'public', ['hin'], null, [], 'บอกชั้นเหมือง รับซื้อแร่'),
-  b('gatehut', 'กระท่อมประตูน้ำ', 'A', 'house', 'home', ['kheng'], null, [], 'สอนเล่น 3 วันแรก ประตูน้ำ'),
+  b('gatehut', 'กระท่อมประตูน้ำ', 'A', 'house', 'home', ['kheng'], null, [], 'สอนเล่น 3 วันแรก ประตูน้ำ', { always: true }),
   b('boat', 'เรือเร่', 'E', 'dock', 'shop', ['sampao'], [11, 16], [FRI], 'เมล็ดหายาก ของแปลก'),
   b('beach', 'ร้านริมหาด', 'E', 'beach', 'shop', ['khram'], [11, 19], [], 'อาหารฤดูร้อน', { onlySeason: 'summer' }),
 ]
