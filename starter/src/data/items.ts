@@ -2,12 +2,13 @@
 // id ผลผลิตและเมล็ดตรงกับ docs/ASSETS.md (ผลผลิต = หมวด harvest, เมล็ด = "seed:<พืช>")
 import { PRODUCT_PRICE, type Grade, type Product } from './animals'
 import { CROPS } from './crops'
+import { GIFT_WRAP, JEWELRY } from './gifts'
 import { FISH, FISH_SIZE, ORES } from './gather'
 import { BURNT, RECIPES } from './home'
 
 export { CROPS }
 
-export type ItemKind = 'crop' | 'flower' | 'seed' | 'basket' | 'material' | 'product' | 'food' | 'pantry' | 'forage' | 'fish' | 'ore'
+export type ItemKind = 'crop' | 'flower' | 'seed' | 'basket' | 'material' | 'product' | 'food' | 'pantry' | 'forage' | 'fish' | 'ore' | 'gift'
 
 export interface ItemDef {
   id: string
@@ -75,6 +76,8 @@ export const ITEMS: Record<string, ItemDef> = Object.fromEntries([
   ...[...RECIPES, { ...BURNT, sell: undefined }].map((r): [string, ItemDef] => [foodId(r.id), { id: foodId(r.id), name: r.name, kind: 'food', sell: r.sell, color: '#e0a050' }]),
   ...PRODUCT_ITEMS.map((p): [string, ItemDef] => [p.id, p]),
   [BASKET.id, { id: BASKET.id, name: BASKET.name, kind: 'basket', color: '#c49a5a' } satisfies ItemDef],
+  [GIFT_WRAP.id, { id: GIFT_WRAP.id, name: GIFT_WRAP.name, kind: 'material', color: '#f0a8b8' } satisfies ItemDef],
+  [JEWELRY.id, { id: JEWELRY.id, name: JEWELRY.name, kind: 'gift', sell: 1200, color: '#c9a8f0' } satisfies ItemDef],
   ['wood', { id: 'wood', name: 'ไม้', kind: 'material', color: '#a9825a' } satisfies ItemDef],
 ])
 

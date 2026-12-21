@@ -1,6 +1,7 @@
 // ร้านค้า (CAST_AND_TOWN หัวข้อ 3, HARVEST_PLAN 8.3) — เวลาเปิดปิดมาจากตารางอาคารใน data/town.ts ที่เดียว
 import type { AnimalKind, RanchGear, Supply } from './animals'
 import type { CropSource } from './crops'
+import { GIFT_WRAP } from './gifts'
 import { PANTRY } from './items'
 import { BUILDINGS, VILLAGER } from './town'
 
@@ -40,7 +41,7 @@ export type StockDef =
   | { kind: 'meal'; id: string; name: string; price: number; energy: number; fatigue: number }
 
 export const SHOP_STOCK: Record<string, StockDef[]> = {
-  grocery: [{ kind: 'seeds', sources: ['grocery', 'unlock'] }, { kind: 'bag' }, { kind: 'basket' }, { kind: 'item', item: 'flour', price: PANTRY.flour.price }, { kind: 'item', item: 'oil', price: PANTRY.oil.price }, { kind: 'item', item: 'paste', price: PANTRY.paste.price }, { kind: 'cookware' }],
+  grocery: [{ kind: 'seeds', sources: ['grocery', 'unlock'] }, { kind: 'bag' }, { kind: 'basket' }, { kind: 'item', item: 'flour', price: PANTRY.flour.price }, { kind: 'item', item: 'oil', price: PANTRY.oil.price }, { kind: 'item', item: 'paste', price: PANTRY.paste.price }, { kind: 'item', item: GIFT_WRAP.id, price: GIFT_WRAP.price }, { kind: 'cookware' }],
   florist: [{ kind: 'seeds', sources: ['florist'] }],
   boat: [{ kind: 'seeds', sources: ['boat'] }],
   ranch: [

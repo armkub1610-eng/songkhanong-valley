@@ -15,7 +15,7 @@ import { BAG_SIZES, BASKET, ITEMS, START_KIT, baseItem, foodId, itemName } from 
 import { FIXED_DT, PLAYER } from './data/player'
 import { CONTENT } from './data/content'
 import { FESTIVALS } from './data/festivals'
-import { GIFT_REACTION, GIFT_REPEAT, PLAYER_NAME_DEFAULT, type Bubble, type Face } from './data/gifts'
+import { GIFT_REACTION, GIFT_REPEAT, GIFT_WRAP, PLAYER_NAME_DEFAULT, type Bubble, type Face } from './data/gifts'
 import { SHIPPING, SHOPS, SHOP_STOCK, MEAL_ICON } from './data/shops'
 import { BUILDING, VILLAGER, ZONES } from './data/town'
 import { VISUAL, type Quality } from './data/visual'
@@ -49,7 +49,7 @@ import { addEffort, addFatigue, collapse, condition, createVitals, sleep, spendF
 import { FACE_BY_HEART, festivalLine, fill, giftLine, romanceLines } from './sim/content'
 import { pickFrom, pickLine } from './sim/dialogue'
 import { cellAt, cellCenter, cellId, cellOf, cellsAround, createField, migratePlotsToField, moatRects, packField } from './sim/field'
-import { giveGift, heartColor, isBirthday, talkBonus } from './sim/friendship'
+import { friendPrices, giftLevel, giveGift, heartColor, isBirthday, talkBonus } from './sim/friendship'
 import { needHint, plotNeed, sowPlot, useToolOnPlot } from './sim/farm'
 import {
   addTool,
@@ -73,7 +73,7 @@ import { BUILD_ERROR_TEXT, canCook, cook, createHome, hasGreenhouse, hasKitchen,
 import { fishItem, logFish, rollCatch, type Catch } from './sim/fishing'
 import { forageLeft, takeForage } from './sim/forage'
 import { descend, mineLayout, mineSeed, rockDrop, rockHits, startFloors, type Rock } from './sim/mine'
-import { areaCells, buyMachine, canCapacity, cardinal, countItem, createGather, levelName, levelOf, MACHINE_ERROR_TEXT, patternOf, practice, process, refill, startUpgrade, UPGRADE_ERROR_TEXT, upgradeCost } from './sim/tools'
+import { areaCells, buyMachine, canCapacity, cardinal, countItem, takeItem, createGather, levelName, levelOf, MACHINE_ERROR_TEXT, patternOf, practice, process, refill, startUpgrade, UPGRADE_ERROR_TEXT, upgradeCost } from './sim/tools'
 import { speedForStrength } from './sim/movement'
 import { createLife } from './sim/life'
 import { dropEgg, eggWait, springOpen, stepSoak, takeEggs } from './sim/spring'
@@ -780,10 +780,12 @@ export async function createGame(opts: GameOptions = {}) {
     hud.setModal(true)
   }
   const doGift = (def: (typeof VILLAGER)[string], obj: THREE.Object3D, itemId: string) => {
-    const r = giveGift({ points: state.hearts, gifted: state.gifted }, def.id, baseItem(itemId), state.clock.dayIndex)
+    // มีกระดาษห่อและเขาชอบของชิ้นนี้ → ห่อให้เอง (ใช้กระดาษ 1 แผ่น)
+    const wrapped = countItem(inv(), GIFT_WRAP.id) > 0 && ['loved', 'liked'].includes(giftLevel(def.id, itemId))
+    const r = giveGift({ points: state.hearts, gifted: state.gifted }, def.id, itemId, state.clock.dayIndex, wrapped)
     state.hearts = r.friendship.points
     state.gifted = r.friendship.gifted
-    if (r.taken) setInventory(consumeHand(inv()))
+    if (r.taken) setInventory(wrapped ? takeItem(consumeHand(inv()), GIFT_WRAP.id, 1) : consumeHand(inv()))
     if (r.taken && r.level) state.giftLog[def.id] = { ...state.giftLog[def.id], [baseItem(itemId)]: r.level }
     setFace(obj, r.face)
     showEmote(obj, r.bubble)
@@ -808,7 +810,7 @@ export async function createGame(opts: GameOptions = {}) {
         // มือถือของที่ให้เป็นของขวัญได้ (ผลผลิต ดอกไม้) → ถามก่อนว่าจะให้ไหม กันกดพลาด
         const h = inv().handItem
         const kind = h ? ITEMS[h.id]?.kind : undefined
-        if (h && (kind === 'crop' || kind === 'flower' || kind === 'product' || kind === 'food' || kind === 'forage' || kind === 'fish' || kind === 'ore')) askGift(def, npc.obj, h.id)
+        if (h && (kind === 'crop' || kind === 'flower' || kind === 'product' || kind === 'food' || kind === 'forage' || kind === 'fish' || kind === 'ore' || kind === 'gift')) askGift(def, npc.obj, h.id)
         else talkTo(def, npc.obj)
         refreshTarget()
         return
@@ -1784,7 +1786,7 @@ export async function createGame(opts: GameOptions = {}) {
       body.append(el('p', { textContent: `เงินของคุณ ${state.money} ฿ · ${shopSign(shop)}`, testid: 'shop-money' }))
       if (shopId === 'smith') body.append(actionRow([{ id: 'shop-smith', label: 'อัปเกรดเครื่องมือ · เครื่องแปรรูป', run: openSmith }]))
       if (shopId === 'carpenter') body.append(actionRow([{ id: 'shop-build', label: 'ต่อเติมบ้านและฟาร์ม', run: openBuild }]))
-      for (const offer of shopOffers(shopId, dateOf(state.clock.dayIndex).season, inv(), state.shipping.shipped, state.ranch, state.home)) {
+      for (const offer of friendPrices(shopOffers(shopId, dateOf(state.clock.dayIndex).season, inv(), state.shipping.shipped, state.ranch, state.home), shopId, state.hearts)) {
         const qty = offer.single ? 1 : (shopQty.get(offer.id) ?? 1)
         const total = offer.price * qty
         const give = offer.give
