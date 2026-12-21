@@ -11,8 +11,8 @@ import { cellOf } from '../../sim/field'
 import { visualStage, type PlotState } from '../../sim/plot'
 import { BOUNDS, BRIDGES, FENCES_H, FENCES_V, FIELD_BOX, footOf, islandDistance, KOON, landDepth, OUTER, pathDistance, PROPS, type Prop } from '../layout'
 import { burst, createLife, createParticles, createWanderer, rand, type Burst } from './life'
-import { cellTexture, clipTexture, frame, fromCanvas, hasFrame, hasSheet, itemTexture, loadArt, loadTiles, sheet } from './sheets'
-import { CHUNK, paintSoil, paintWater, waterTile } from './terrain'
+import { cellTexture, clipTexture, frame, fromCanvas, hasFrame, hasSheet, itemTexture, loadArt, sheet } from './sheets'
+import { CHUNK, paintSoil, paintWater } from './terrain'
 
 const PX = LOOK2D.px
 const TAU = Math.PI * 2
@@ -97,10 +97,9 @@ interface Solid { root: Container; x0: number; y0: number; x1: number; y1: numbe
 export async function createFarm2d(host: HTMLElement, before: Element | null): Promise<Farm2d> {
   TextureSource.defaultOptions.scaleMode = 'nearest'
   const app = new Application()
-  const [, , tiles] = await Promise.all([
+  await Promise.all([
     app.init({ width: 640, height: 360, antialias: false, roundPixels: true, backgroundColor: COLOR.foliage, preference: 'webgl', autoStart: false, sharedTicker: false, resolution: 1, powerPreference: 'high-performance' }),
     loadArt(),
-    loadTiles(),
   ])
   const canvas = app.canvas
   canvas.id = 'farm2d'
@@ -108,8 +107,8 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
   host.insertBefore(canvas, before)
 
   // ---------- ชั้นภาพ ----------
-  const waterBase = new TilingSprite({ texture: fromCanvas(waterTile(tiles)), width: 640, height: 360 })
-  const waterGlint = new TilingSprite({ texture: fromCanvas(paintWater()), width: 640, height: 360 })
+  const waterBase = new TilingSprite({ texture: fromCanvas(paintWater(0)), width: 640, height: 360 })
+  const waterGlint = new TilingSprite({ texture: fromCanvas(paintWater(1)), width: 640, height: 360 })
   const world = new Container()
   const under = new Container()
   const ground = new Container()
@@ -137,7 +136,6 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
   const cy1 = Math.floor((BOUNDS.z1 * PX - 1) / CHUNK)
   const chunks = new Map<string, Sprite>()
   const worker = new Worker(new URL('./terrain.worker.ts', import.meta.url), { type: 'module' })
-  worker.postMessage({ tiles })
   let groundSeason = -1
   let waiting = 0
   const asked = new Map<string, number>()
@@ -180,7 +178,9 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
   // ---------- ของในฉาก ----------
   const solids: Solid[] = []
   const homes = new Map<Sprite, number>()
-  const ALIAS: Record<string, string> = { 'palm-b': 'palm-a' } // ยังไม่มีภาพของตัวเอง: ใช้ต้นเดียวกันกลับซ้ายขวา
+  /** ฤดูของชุดภาพที่วางอยู่: ชิ้นชื่อ <ช่อง>@0..3 เลือกตามฤดู (มีน้อยกว่า 4 แบบ = ใช้แบบ 0) */
+  let decor = 0
+  const look = (name: string): string => (hasFrame(`${name}@${decor}`) || hasFrame(`${name}@${decor}.top`) ? `${name}@${decor}` : hasFrame(`${name}@0`) ? `${name}@0` : name)
   const place = (name: string, x: number, y: number): Sprite => {
     const f = frame(name)
     const s = new Sprite(f.texture)
@@ -212,15 +212,13 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     return s
   }
   const houses: Sprite[] = []
+  const placed: Prop[] = []
   const addProp = (p: Prop): void => {
     const x = Math.round(p.at[0] * PX)
     const y = Math.round(p.at[1] * PX)
     const root = new Container()
-    const alias = hasFrame(p.sprite) || hasFrame(`${p.sprite}.top`) ? undefined : ALIAS[p.sprite]
-    if (alias) {
-      p = { ...p, sprite: alias }
-      root.scale.x = -1
-    }
+    placed.push(p)
+    p = { ...p, sprite: look(p.sprite) }
     const tops: Sprite[] = []
     const skew: Sprite[] = []
     if (p.sprite === 'house') {
@@ -246,18 +244,12 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     const sort = Math.round((p.sort ?? p.at[1]) * PX)
     root.zIndex = sort
     const b = root.getLocalBounds()
-    if (alias) b.x = -b.x - b.width
     ;(p.flat ? (p.sprite.startsWith('lotus') ? under : flat) : things).addChild(root)
     solids.push({ root, x0: x + b.x, y0: y + b.y, x1: x + b.x + b.width, y1: y + b.y + b.height, sort, fade: !!p.fade, tops, sway: p.sway ?? 0, bob: p.bob ?? 0, skew, phase: (Math.abs(x * 7 + y * 3) % 100) / 10, baseY: y, shadow: castShadow(p, x, y) })
   }
   for (const b of BRIDGES) {
     const [x, y] = [Math.round(b.at[0] * PX), Math.round(b.at[1] * PX)]
-    flat.addChild(place(b.sprite, x, y))
-    if (b.sprite === 'bridge-h') {
-      const front = place('bridge-h.front', x, y)
-      front.zIndex = y - 6
-      things.addChild(front)
-    }
+    flat.addChild(place(look(b.sprite), x, y))
   }
   for (const b of FIELD.bridges) {
     const x = (FIELD.origin.x + (b.cols[0] + b.cols[1] + 1) / 2) * PX
@@ -265,21 +257,15 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     flat.addChild(place(b.cols[0] === FIELD.moatCols[0] ? 'plank-h' : 'plank-v', x, y))
   }
   for (const p of PROPS) addProp(p)
-  // รั้ว: เสาทุก ~2 ม. ราวต่อกัน
+  // รั้ว: แนวนอนใช้ท่อนรั้วจริงต่อกันให้เสาซ้อนพอดี แนวตั้งเป็นเสากับราว (ยังไม่มีภาพรั้วแนวตั้ง)
   for (const [x0, x1, z] of FENCES_H) {
-    const n = Math.max(1, Math.round((x1 - x0) / 1.6))
-    for (let i = 0; i <= n; i++) {
-      const x = Math.round((x0 + ((x1 - x0) * i) / n) * PX)
+    const w = frame('fence@0').texture.width
+    const n = Math.max(1, Math.round(((x1 - x0) * PX) / (w - 10)))
+    for (let i = 0; i < n; i++) {
       const y = Math.round(z * PX)
-      if (i < n) {
-        const rail = place('fence-rail', x, y)
-        rail.width = Math.round(((x1 - x0) / n) * PX) + 1
-        rail.zIndex = y - 1
-        things.addChild(rail)
-      }
-      const post = place('fence-post', x, y)
-      post.zIndex = y
-      things.addChild(post)
+      const s = place(`fence@${i % 5 === 1 ? 2 : i % 5 === 3 ? 3 : 0}`, Math.round((x0 + ((x1 - x0) * (i + 0.5)) / n) * PX), y)
+      s.zIndex = y
+      things.addChild(s)
     }
   }
   for (const [z0, z1, x] of FENCES_V) {
@@ -297,7 +283,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
   }
   // แนวต้นไม้ฝั่งนอก + พุ่มไม้และกอหญ้าโปรยบนเกาะ (seed คงที่: หน้าตาเดิมทุกครั้ง)
   const rng = seeded(20261221)
-  const forest = ['palm-a', 'tree-yellow', 'tree-small', 'palm-b', 'tree-small', 'bush-yellow', 'tree-yellow', 'bush-pink2', 'tree-small', 'rock-b']
+  const forest = ['coconut', 'mango', 'bamboo', 'mango', 'nipa', 'bush-green', 'mango', 'bush-flower', 'coconut', 'bamboo', 'rock-b']
   for (let z = BOUNDS.z0 + 1; z < BOUNDS.z1 + 1.5; z += 2.1)
     for (let x = BOUNDS.x0; x < BOUNDS.x1 + 1; x += 2.6) {
       const [px, pz] = [x + rng() * 1.7 - 0.8, z + rng() * 1.3 - 0.6]
@@ -305,7 +291,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
       const pick = Math.floor(rng() * forest.length)
       if (d < OUTER.forest + 0.35) {
         // ริมทางฝั่งนอก: ดอกไม้เตี้ยเป็นระยะ
-        if (d > OUTER.path[1] + 0.15 && rng() < 0.6) addProp({ sprite: rng() < 0.5 ? 'bush-pink' : 'bush-pink2', at: [px, pz], sway: 0.6, shadow: 'round' })
+        if (d > OUTER.path[1] + 0.15 && rng() < 0.6) addProp({ sprite: rng() < 0.5 ? 'bush-flower' : 'wild', at: [px, pz], sway: 0.6, shadow: 'round' })
         continue
       }
       addProp({ sprite: forest[pick], at: [px, pz], sway: 1, shadow: forest[pick].startsWith('bush') || forest[pick].startsWith('rock') ? 'round' : 'tree', foot: [0.5, 0.4] })
@@ -422,10 +408,10 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
   let plotsDirty = true
   let tileKey = ''
   const tilled = (col: number, row: number) => !!plots.get(`f${col}-${row}`)?.p.tilled
-  const soilTexture = (mask: number, wet: boolean, col: number, row: number) => {
-    const k = `${mask},${wet},${col & 3},${row & 3}`
+  const soilTexture = (mask: number, wet: boolean) => {
+    const k = `${mask},${wet}`
     let t = soilTextures.get(k)
-    if (!t) soilTextures.set(k, (t = fromCanvas(paintSoil(tiles, mask, wet, col & 3, row & 3))))
+    if (!t) soilTextures.set(k, (t = fromCanvas(paintSoil(mask, wet))))
     return t
   }
   const dropCell = (id: string) => {
@@ -466,7 +452,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
         const x = (FIELD.origin.x + col) * PX
         const y = (FIELD.origin.z + row) * PX
         if (p.tilled) {
-          made.soil = new Sprite(soilTexture(mask, p.wet, col, row))
+          made.soil = new Sprite(soilTexture(mask, p.wet))
           made.soil.position.set(x, y)
           soil.addChild(made.soil)
         }
@@ -475,7 +461,12 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
           const stage = p.crop ? visualStage(p) : ''
           const cut = p.crop && stage === 'ripe' ? CUT_CROPS[p.crop] : undefined
           const plant = new Sprite()
-          if (cut) {
+          const junk = p.debris && look(`debris-${p.debris}`)
+          if (junk && hasFrame(junk)) {
+            const f = frame(`debris-${p.debris}@${(col * 5 + row * 11) % 4}`)
+            plant.texture = f.texture
+            plant.pivot.set(f.ax, f.ay)
+          } else if (cut) {
             const f = frame(cut)
             plant.texture = f.texture
             plant.pivot.set(f.texture.width / 2, f.texture.height - 2)
@@ -678,6 +669,15 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
       const w = WEATHER_LOOK[f.weather]
       const rainy = !!w?.rain
       for (const a of wanderers) a.update(f.dt, f.player.x, f.player.z, day.dark > 0.8)
+      if (f.season !== decor) {
+        // เปลี่ยนฤดู: วางของชุดเดิมใหม่ด้วยภาพของฤดูนั้น
+        decor = f.season
+        for (const o of solids) { o.root.destroy({ children: true }); o.shadow?.destroy() }
+        solids.length = houses.length = 0
+        homes.clear()
+        for (const p of placed.splice(0)) addProp(p)
+        houses.forEach((s, i) => { s.visible = i === level - 1 })
+      }
       if (f.house !== level) {
         level = f.house
         houses.forEach((s, i) => { s.visible = i === level - 1 })

@@ -1,5 +1,6 @@
 // จิตรกรพื้นของฟาร์ม 2D: วาดพื้นทีละก้อน 8×8 ม. (256 px) ตามผังใน layout.ts
 // ชั้น 00–04 ของเฟส 4: หญ้าหลายเฉด → ขอบต่อภูมิประเทศ → ฝั่งคลอง (น้ำเจาะโปร่ง) → ทางดิน → แปลงยกร่อง
+// พื้นชั่วคราว: 2d-v3/tiles กำลังวาดใหม่ — จุดเปลี่ยนมีสี่ที่ คือสีหญ้า ทางดิน ดินในแปลง (paintChunk) ดินพรวน (paintSoil) และน้ำ (paintWater)
 // ลายทุกอย่างคิดจากพิกัดโลก (seed คงที่) ก้อนข้าง ๆ จึงต่อกันสนิท และเปลี่ยนตามฤดูด้วยสีหญ้า
 import { COLOR, GRASS } from '../../data/look2d'
 import { FIELD_BOX, islandDistance, landDepth, MOAT, moatDepth, OUTER, pathDistance } from '../layout'
@@ -43,25 +44,8 @@ const brick = (t: number, e: number): number => {
   return u < 1 || e < 1 ? BRICK[0] : e < 3 && u < 6 ? BRICK[3] : u > 6 ? BRICK[1] : BRICK[2]
 }
 
-/** ลำดับลายใน tiles.png (tools/tiles.mjs) */
-export const TILE = { grass: 0, path: 4, soil: 6, tilled: 8, water: 10 } as const
-const TS = 128
-const texel = (tiles: Uint8ClampedArray, id: number, x: number, y: number): number => {
-  const i = ((id * TS + (y & 127)) * TS + (x & 127)) * 4
-  return (tiles[i] << 16) | (tiles[i + 1] << 8) | tiles[i + 2]
-}
-/** ลายพื้นแบบสลับแผ่นปะขอบหยัก: ตัดจากตำแหน่งสุ่มของลาย จึงไม่เห็นเป็นตารางซ้ำ */
-const weave = (tiles: Uint8ClampedArray, id: number, kinds: number, X: number, Y: number): number => {
-  const jx = (noise(X / 9, Y / 9, 71) - 0.5) * 34
-  const jy = (noise(X / 9, Y / 9, 72) - 0.5) * 30
-  const px = Math.floor((X + jx) / 74)
-  const py = Math.floor((Y + jy) / 58)
-  return texel(tiles, id + Math.floor(hash(px, py, 73) * kinds), X + Math.floor(hash(px, py, 74) * TS), Y + Math.floor(hash(px, py, 75) * TS))
-}
-const shade = (c: number, k: number): number => (Math.min(255, ((c >> 16) & 255) * k) << 16) | (Math.min(255, ((c >> 8) & 255) * k) << 8) | Math.min(255, (c & 255) * k)
-
 /** วาดก้อนพื้นเป็นพิกเซล RGBA (เรียกใน worker: terrain.worker.ts) */
-export function paintChunk(tiles: Uint8ClampedArray, cx: number, cy: number, season: number): Uint8ClampedArray<ArrayBuffer> {
+export function paintChunk(cx: number, cy: number, season: number): Uint8ClampedArray<ArrayBuffer> {
   const data = new Uint8ClampedArray(CHUNK * CHUNK * 4)
   const grass = GRASS[season] ?? GRASS[0]
   const X0 = cx * CHUNK
@@ -162,7 +146,7 @@ export function paintChunk(tiles: Uint8ClampedArray, cx: number, cy: number, sea
         const grit = hash(X, Y, 33)
         if (grit > 0.985) set(i, 0xc56325)
         else if (grit < 0.02) set(i, SOIL[0])
-        else set(i, shade(weave(tiles, TILE.soil, 1, X, Y), k === 0 ? 0.62 : k === 1 ? 0.84 : k === 3 ? 1.1 : 1))
+        else set(i, SOIL[k])
         // หญ้าแซมในดินที่ยังไม่ถาง
         const tuftX = Math.floor(X / 14)
         const tuftY = Math.floor(Y / 12)
@@ -178,7 +162,10 @@ export function paintChunk(tiles: Uint8ClampedArray, cx: number, cy: number, sea
       if (pd < 0) {
         // ดินทรายอุ่น มีริ้วส้มแนวนอนบาง ๆ แบบภาพมาตรฐาน
         const n = noise(X / 12, Y / 2.6, 41) * 0.65 + noise(X / 34, Y / 13, 42) * 0.35
-        let col = shade(weave(tiles, TILE.path, 2, X, Y), n > 0.7 ? 0.95 : n < 0.26 ? 1.04 : 1)
+        let col = n > 0.72 ? 0xfcbb4a : n > 0.6 ? 0xfdc350 : n < 0.26 ? ROAD[3] : ROAD[2]
+        // รอยดินแตกโค้งบาง ๆ แบบภาพมาตรฐาน: เส้นบางตามสันของ noise สองชั้น
+        const crack = Math.abs(noise(X / 15, Y / 7, 46) - 0.5)
+        if (crack < 0.022 && noise(X / 40, Y / 24, 47) > 0.42) col = 0xeda83c
         if (pd > -0.09) col = ROAD[0]
         else if (pd > -0.16) col = ROAD[1]
         const pebble = hash(X >> 1, Y >> 1, 44)
@@ -189,7 +176,7 @@ export function paintChunk(tiles: Uint8ClampedArray, cx: number, cy: number, sea
         if (hash(fx, fy, 45) > 0.82 && pd < -0.45) {
           const lx = X - fx * 22 - 8
           const ly = Y - fy * 17 - 6
-          if ((Math.abs(lx) < 2 && Math.abs(ly) < 2.6) || (Math.abs(lx - 6) < 2 && Math.abs(ly - 5) < 2.6)) col = shade(col, 0.93)
+          if ((Math.abs(lx) < 2 && Math.abs(ly) < 2.6) || (Math.abs(lx - 6) < 2 && Math.abs(ly - 5) < 2.6)) col = 0xf3b547
         }
         set(i, col)
         continue
@@ -214,7 +201,7 @@ export function paintChunk(tiles: Uint8ClampedArray, cx: number, cy: number, sea
       if (pd < 0.07 || (bed > -0.1 && bed <= 0)) tone = 0
       else if (pd < 0.16) tone = Math.max(1, tone - 1)
       if (d < 0.32 && !mud) tone = hash(X >> 1, Y, 12) > 0.4 ? 0 : 1
-      let col = tone === 0 ? grass[0] : shade(weave(tiles, TILE.grass + season, 1, X, Y), pd < 0.16 ? 0.8 : n > 0.6 ? 1.06 : n < 0.34 ? 0.88 : 1)
+      let col = grass[tone]
       // กอหญ้าใหญ่ (หนาแน่นใกล้ขอบทาง)
       const tx = Math.floor(X / 26)
       const ty = Math.floor(Y / 22)
@@ -254,17 +241,8 @@ export function paintChunk(tiles: Uint8ClampedArray, cx: number, cy: number, sea
   return data
 }
 
-/** ลายน้ำคลองจาก 2d-v3/tiles/water-canal.png */
-export function waterTile(tiles: Uint8ClampedArray): HTMLCanvasElement {
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = TS
-  const from = TILE.water * TS * TS * 4
-  canvas.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(tiles.slice(from, from + TS * TS * 4)), TS, TS), 0, 0)
-  return canvas
-}
-
-/** ริ้วแสงโปร่งบนผิวน้ำ 128 px ต่อเนื่องทุกด้าน เลื่อนช้า ๆ ทับลายน้ำ */
-export function paintWater(): HTMLCanvasElement {
+/** ผิวน้ำ: กระเบื้อง 128 px ต่อเนื่องทุกด้าน — layer 0 = พื้นน้ำ, 1 = ริ้วแสงโปร่งที่เลื่อนช้า ๆ */
+export function paintWater(layer: 0 | 1): HTMLCanvasElement {
   const S = 128
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = S
@@ -274,22 +252,36 @@ export function paintWater(): HTMLCanvasElement {
     g.fillRect(x, y, w, 1)
     if (x + w > S) g.fillRect(x - S, y, w, 1)
   }
-  for (let i = 0; i < 22; i++) {
-    const r = hash(i, 4, 51)
-    const x = Math.floor(hash(i, 5, 51) * S)
-    const y = Math.floor(hash(i, 6, 51) * S)
-    wrap(x, y, 4 + Math.floor(r * 9), r > 0.84 ? 'rgba(225,252,250,0.85)' : 'rgba(60,205,210,0.5)')
-  }
+  if (layer === 0) {
+    g.fillStyle = '#11868b'
+    g.fillRect(0, 0, S, S)
+    // คลื่นโค้งสั้น ๆ: ท้องคลื่นเข้ม สันสว่าง
+    for (let i = 0; i < 150; i++) {
+      const r = hash(i, 1, 50)
+      const [x, y, w] = [Math.floor(hash(i, 2, 50) * S), Math.floor(hash(i, 3, 50) * S), 8 + Math.floor(r * 18)]
+      const color = r > 0.6 ? '#1a9aa0' : r > 0.3 ? '#0f7a84' : '#0c6c7a'
+      wrap(x, y, w, color)
+      wrap((x + w - 2) % S, (y + 1) % S, 6, color)
+      wrap((x + S - 4) % S, (y + 1) % S, 6, color)
+    }
+  } else
+    for (let i = 0; i < 30; i++) {
+      const r = hash(i, 4, 51)
+      const x = Math.floor(hash(i, 5, 51) * S)
+      const y = Math.floor(hash(i, 6, 51) * S)
+      wrap(x, y, 4 + Math.floor(r * 10), r > 0.84 ? 'rgba(225,252,250,0.9)' : 'rgba(40,190,196,0.62)')
+      if (r > 0.6) wrap((x + 3) % S, (y + 1) % S, 3 + Math.floor(r * 5), 'rgba(40,190,196,0.42)')
+    }
   return canvas
 }
 
 /** ดินที่พรวนแล้ว 1 ช่อง: autotile 4 บิต (1 บน 2 ขวา 4 ล่าง 8 ซ้าย = ช่องข้าง ๆ พรวนด้วย) */
-export function paintSoil(tiles: Uint8ClampedArray, mask: number, wet: boolean, col4: number, row4: number): HTMLCanvasElement {
+export function paintSoil(mask: number, wet: boolean): HTMLCanvasElement {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = PX
   const g = canvas.getContext('2d')!
   const img = g.createImageData(PX, PX)
-  const c = wet ? [0x1f0f0c, 0x371a12] : [0x3b1a10, 0x5a2817]
+  const c = wet ? [0x1f0f0c, 0x371a12, 0x4a2417, 0x643420] : [0x3b1a10, 0x5a2817, 0x7a391f, 0xb05a26]
   for (let y = 0; y < PX; y++)
     for (let x = 0; x < PX; x++) {
       const t = mask & 1 ? 99 : y
@@ -300,8 +292,16 @@ export function paintSoil(tiles: Uint8ClampedArray, mask: number, wet: boolean, 
       const corner = (p: number, q: number) => (p < 6 && q < 6 ? 6 - Math.hypot(6 - p, 6 - q) : 99)
       const e = Math.min(t, r, b, l, corner(t, l), corner(t, r), corner(b, l), corner(b, r)) - 1.4 - wob
       if (e < 0) continue
-      // ลายร่องไถจากภาพจริง: ช่องข้าง ๆ ต่อกันทุก 4 ช่อง (128 px) ขอบแปลงเข้มลง
-      const col = e < 1.4 ? c[b < 5 ? 0 : 1] : texel(tiles, TILE.tilled + (wet ? 1 : 0), col4 * PX + x, row4 * PX + y)
+      // มูลดินนูน 3 แถวต่อช่อง ขอบมนหยักเล็กน้อย: สันสว่าง ร่องมืด
+      const furrow = y % 11
+      const q = ((x + 0.5 - 16) / (15 + hash(y >> 1, mask, 64) * 1.6)) ** 4 + ((furrow - 4.6) / (4.3 + hash(x >> 2, y / 11, 61) * 1.1)) ** 2
+      let k = q > 1 ? 0 : furrow < 3 ? 3 : furrow < 7 ? 2 : 1
+      if (k === 3 && hash(x >> 1, y, 65) > 0.55) k = 2
+      const n = hash(x, y, 62 + mask)
+      if (n > 0.9) k = Math.min(3, k + 1)
+      else if (n < 0.1) k = Math.max(0, k - 1)
+      if (e < 1.4) k = b < 5 ? 0 : 1
+      const col = c[k]
       const i = (y * PX + x) * 4
       img.data[i] = (col >> 16) & 255
       img.data[i + 1] = (col >> 8) & 255

@@ -27,9 +27,11 @@ describe('ผังฟาร์ม 2D', () => {
   })
   it('จุดเริ่มไม่อยู่ในของแข็ง', () => expect(inside(...zone.spawn.at, 0.25)).toBe(false))
   it('ของทุกชิ้นในผังมีภาพใน atlas หรือวาดด้วยโค้ด', () => {
-    const code = ['mailbox', 'chest', 'tap', 'palm-b', 'house']
-    const miss = PROPS.map((p) => p.sprite).filter((s) => !(s in atlas.frames) && !(`${s}.top` in atlas.frames) && !code.includes(s))
+    const code = ['chest', 'tap', 'house']
+    const has = (s: string) => [s, `${s}.top`, `${s}@0`, `${s}@0.top`].some((n) => n in atlas.frames)
+    const miss = PROPS.map((p) => p.sprite).filter((s) => !has(s) && !code.includes(s))
     expect([...new Set(miss)]).toEqual([])
+    for (const s of ['koon', 'mango', 'coconut', 'bamboo', 'nipa', 'bush-flower', 'bush-green', 'wild', 'lotus']) for (const k of [0, 1, 2, 3]) expect(`${s}@${k}` in atlas.frames || `${s}@${k}.top` in atlas.frames, `${s} ฤดู ${k}`).toBe(true)
     for (const n of [1, 2, 3]) expect(`house-${n}` in atlas.frames).toBe(true)
   })
   it('แผ่นภาพผู้เล่นครบสามขนาดเป้และครบท่าที่เกมใช้', () => {

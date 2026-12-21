@@ -18,8 +18,34 @@ export const SLOTS_V3 = {
   fishpond: { file: 'buildings/building-fishpond.png', width: 184 },
   dock: { file: 'buildings/building-dock.png', width: 132, holes: true },
 }
-/** ชิ้นจาก 2d/ ที่เลิกใช้แล้วเพราะมีภาพ v3 แทน */
-export const RETIRED = ['house', 'watergate']
+/** แผ่น 4 ช่อง → ชิ้นชื่อ <ช่อง>@0..3 · cells = ช่องที่ใช้ตามลำดับ (ต้นไม้/พุ่ม/ดอก: ใบไม้ผลิ ร้อน ใบไม้ร่วง หนาว) · split = สัดส่วนความสูงที่พุ่มไหวได้ */
+const S4 = [0, 1, 2, 3]
+export const SHEETS_V3 = {
+  // คูนบานเหลืองทั้งใบไม้ผลิและร้อน: ภาพมาตรฐานที่อนุมัติเป็นต้นคูนบานเต็มต้น
+  koon: { file: 'props/trees-kun.png', cells: [1, 1, 2, 3], width: 286, split: 0.7 },
+  mango: { file: 'props/trees-mango.png', cells: S4, width: 176, split: 0.68 },
+  coconut: { file: 'props/trees-coconut.png', cells: S4, width: 176, split: 0.5 },
+  bamboo: { file: 'props/trees-bamboo.png', cells: S4, width: 132, split: 0.7 },
+  nipa: { file: 'props/trees-nipa.png', cells: S4, width: 112 },
+  'bush-flower': { file: 'props/bushes-flowering.png', cells: S4, width: 62 },
+  'bush-green': { file: 'props/bushes-green.png', cells: S4, width: 58 },
+  wild: { file: 'props/flowers-wild.png', cells: S4, width: 52 },
+  lotus: { file: 'props/flowers-lotus.png', cells: S4, width: 50 },
+  fence: { file: 'props/fences-wood.png', cells: S4, width: 78 },
+  bridge: { file: 'props/farm-bridge.png', cells: [0], width: 196 },
+  boat: { file: 'props/farm-boat.png', cells: [1], width: 118 },
+  shipbox: { file: 'props/farm-shipping-box.png', cells: [0, 2], width: 46 },
+  mailbox: { file: 'props/farm-mailbox.png', cells: [1], width: 34 },
+  hay: { file: 'props/farm-hay.png', cells: [0, 1], width: 60 },
+  logs: { file: 'props/farm-logs.png', cells: [1, 0], width: 54 },
+  'debris-weed': { file: 'props/debris-weeds.png', cells: S4, width: 28 },
+  'debris-stone': { file: 'props/debris-rock.png', cells: S4, width: 24 },
+  'debris-twig': { file: 'props/debris-branch.png', cells: S4, width: 32 },
+  'debris-stump': { file: 'props/debris-stump.png', cells: S4, width: 38 },
+  'debris-boulder': { file: 'props/debris-boulder.png', cells: S4, width: 42 },
+}
+/** ชิ้นที่ตัดจากฉากหรือจาก 2d/ ที่เลิกใช้แล้วเพราะมีภาพเดี่ยว v3 แทน */
+export const RETIRED = ['house', 'watergate', 'palm-a', 'tree-yellow', 'tree-small', 'bridge-h', 'bridge-h.front', 'bush-pink', 'bush-pink2', 'lotus-a', 'lotus-b', ...Object.keys(SHEETS_V3)]
 export const SLOT_HEIGHT = { house: 250, barn: 230, coop: 160, gatehut: 150, koon: 236 }
 
 export const SOURCES_V3 = { M: '2d-v3/scenes/zone-a-farm-morning.png' }

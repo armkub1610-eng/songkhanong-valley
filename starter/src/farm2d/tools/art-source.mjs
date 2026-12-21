@@ -1,6 +1,6 @@
 // หาไฟล์ภาพต้นฉบับ: ใช้ไฟล์ในโฟลเดอร์งานก่อน ถ้ายังไม่ถูก merge ให้อ่านจาก branch ภาพของ GPT (PR #93) โดยไม่คัดลอกเข้า branch นี้
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 export const repo = new URL('../../../../', import.meta.url)
@@ -17,3 +17,9 @@ export function art(path) {
   }
 }
 export const dataUrl = (buf) => 'data:image/png;base64,' + buf.toString('base64')
+/** รายชื่อไฟล์ในโฟลเดอร์ภาพ (path จากราก repo) */
+export function list(folder) {
+  const local = new URL(folder + '/', repo)
+  if (existsSync(local)) return readdirSync(local).map((f) => `${folder}/${f}`)
+  return execFileSync('git', ['ls-tree', '--name-only', ART_BRANCH, folder + '/'], { cwd: fileURLToPath(repo), encoding: 'utf8' }).split('\n').filter(Boolean)
+}

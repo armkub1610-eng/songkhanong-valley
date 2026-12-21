@@ -5,7 +5,7 @@ import { chromium } from '@playwright/test'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { art, dataUrl } from './art-source.mjs'
 import { CUTS as BASE, SOURCES } from './cut-manifest.mjs'
-import { CUTS_V3, RETIRED, SLOT_HEIGHT, SLOTS_V3, SOURCES_V3, SWAP_DIRS } from './cut-v3.mjs'
+import { CUTS_V3, RETIRED, SHEETS_V3, SLOT_HEIGHT, SLOTS_V3, SOURCES_V3, SWAP_DIRS } from './cut-v3.mjs'
 
 /** ชิ้นจาก 2d/ วัดเทียบผู้เล่น 56 px; ผู้เล่น v3 สูง 64 px */
 const GROW = 64 / 56
@@ -22,7 +22,7 @@ for (const [k, p] of Object.entries({ ...SOURCES, ...SOURCES_V3 })) {
 // ลำดับความสำคัญ: ภาพเดี่ยวใน 2d-v3/ → ตัดจากฉาก v3 → ตัดจาก 2d/ (ของชั่วคราว)
 const v3 = CUTS_V3.filter((c) => images[c.src])
 const taken = new Set([...v3.map((c) => c.name), ...RETIRED])
-const CUTS = [...v3, ...BASE.filter((c) => !taken.has(c.name)).map((c) => ({ ...c, scale: c.scale * GROW, placeholder: true }))]
+const CUTS = [...v3.filter((c) => !RETIRED.includes(c.name)), ...BASE.filter((c) => !taken.has(c.name)).map((c) => ({ ...c, scale: c.scale * GROW, placeholder: true }))]
 for (const [name, slot] of Object.entries(SLOTS_V3)) {
   const b = art('2d-v3/' + slot.file)
   if (!b) { console.log('ไม่พบ', slot.file); continue }
@@ -31,6 +31,12 @@ for (const [name, slot] of Object.entries(SLOTS_V3)) {
   const i = CUTS.findIndex((c) => c.name === name)
   if (i < 0) CUTS.push(cut)
   else CUTS[i] = cut
+}
+for (const [name, s] of Object.entries(SHEETS_V3)) {
+  const b = art('2d-v3/' + s.file)
+  if (!b) { console.log('ไม่พบ', s.file); continue }
+  images[s.file] = dataUrl(b)
+  s.cells.forEach((cell, i) => CUTS.push({ name: `${name}@${i}`, src: s.file, whole: true, cell, width: s.width, splitAt: s.split, bg: ['white', 'paper'], paperFrom: 0.72, minIsland: 120, gaps: s.split ? 14 : 40 }))
 }
 for (const [i, c] of CUTS.entries()) {
   if (c.whole) continue
@@ -42,7 +48,7 @@ for (const [i, c] of CUTS.entries()) {
 }
 
 const browser = await chromium.launch({ channel: 'msedge' })
-const page = await browser.newPage({ viewport: { width: 1500, height: 1200 } })
+const page = await browser.newPage({ viewport: { width: 2048, height: 1200 } })
 page.on('pageerror', (e) => console.log('pageerror', String(e)))
 await page.setContent('<body style="margin:0;background:#9ecf47"></body>')
 
@@ -92,12 +98,26 @@ const result = await page.evaluate(async ({ cuts, images }) => {
     const S = src[cut.src]
     if (cut.whole) {
       // ภาพเดี่ยว: ใช้ทั้งภาพ เท้าอยู่กลางล่าง สูงเท่าช่องเดิม
-      cut.poly = [[0, 0], [S.w, 0], [S.w, S.h], [0, S.h]]
+      let [cx0, cx1] = [0, S.w]
+      if (cut.cell !== undefined) {
+        // แผ่น 4 ช่อง: หาช่วงคอลัมน์ที่มีภาพ แล้วแบ่งตรงกลางช่องว่าง
+        const all = S.g.getImageData(0, 0, S.w, S.h).data
+        const ink = new Uint16Array(S.w)
+        for (let y = 0; y < S.h; y++) for (let x = 0; x < S.w; x++) { const i = (y * S.w + x) * 4; if (L(all[i], all[i + 1], all[i + 2]) < 150) ink[x]++ }
+        const runs = []
+        for (let x = 0; x < S.w; x++) if (ink[x] > 2) { const r = runs.at(-1); if (r && x - r[1] < 26) r[1] = x; else runs.push([x, x]) }
+        const big = runs.filter((r) => r[1] - r[0] > 50)
+        if (big.length !== 4) throw new Error(cut.src + ' ช่อง ' + JSON.stringify(big))
+        const i = cut.cell
+        cx0 = i ? (big[i - 1][1] + big[i][0]) >> 1 : 0
+        cx1 = i < 3 ? (big[i][1] + big[i + 1][0]) >> 1 : S.w
+      }
+      cut.poly = [[cx0, 0], [cx1, 0], [cx1, S.h], [cx0, S.h]]
       const d = S.g.getImageData(0, 0, S.w, S.h).data
       let [l, r, t, b] = [S.w, 0, S.h, 0]
       const cols = new Uint16Array(S.w)
       const rows = new Uint16Array(S.h)
-      for (let y = 0; y < S.h; y++) for (let x = 0; x < S.w; x++) {
+      for (let y = 0; y < S.h; y++) for (let x = cx0; x < cx1; x++) {
         const i = (y * S.w + x) * 4
         if (d[i + 3] < 128 || L(d[i], d[i + 1], d[i + 2]) > 150) continue
         cols[x]++; rows[y]++
@@ -105,7 +125,7 @@ const result = await page.evaluate(async ({ cuts, images }) => {
       for (let x = 0; x < S.w; x++) if (cols[x] > 5) { l = Math.min(l, x); r = Math.max(r, x) }
       for (let y = 0; y < S.h; y++) if (rows[y] > 5) { t = Math.min(t, y); b = Math.max(b, y) }
       const like = cut.like
-      if (!like) { cut.scale = cut.width / (r - l + 1); cut.anchor = [(l + r) / 2, b] } else {
+      if (!like) { cut.scale = cut.width / (r - l + 1); cut.anchor = [(l + r) / 2, b]; cut.paperY = t + (b - t) * (cut.paperFrom ?? 0); if (cut.splitAt) cut.split = t + (b - t) * cut.splitAt } else {
       const old = Math.max(...like.poly.map((p) => p[1])) - Math.min(...like.poly.map((p) => p[1]))
       cut.scale = (cut.height ?? old * like.scale) / (b - t + 1)
       cut.anchor = [(l + r) / 2, b]
@@ -212,7 +232,7 @@ const result = await page.evaluate(async ({ cuts, images }) => {
     // ไหลลบสีพื้นหลังจากขอบเข้ามา
     const preds = (cut.bg ?? []).map((n) => PRED[n])
     if (preds.length) {
-      const isBg = (i) => preds.some((f) => f(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]))
+      const isBg = (i) => preds.some((f) => (f !== PRED.paper || y0 + Math.floor(i / W) >= (cut.paperY ?? 0)) && f(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]))
       const queue = []
       for (let y = 0; y < H; y++)
         for (let x = 0; x < W; x++) {
@@ -226,6 +246,18 @@ const result = await page.evaluate(async ({ cuts, images }) => {
         if (mask[i] && isBg(i)) { mask[i] = 0; queue.push(i) }
       }
       if (cut.holes) for (let i = 0; i < W * H; i++) if (mask[i] && isBg(i)) { mask[i] = 0; queue.push(i) }
+      if (cut.gaps) {
+        // ช่องขาวที่กิ่งไม้ล้อมไว้: ลบเฉพาะก้อนขาวล้วนที่ใหญ่พอ (ดอกสีขาวเล็ก ๆ ไม่โดน)
+        const pure = (i) => px[i * 4] > 240 && px[i * 4 + 1] > 240 && px[i * 4 + 2] > 240
+        const done = new Uint8Array(W * H)
+        for (let s = 0; s < W * H; s++) {
+          if (!mask[s] || done[s] || !pure(s)) continue
+          const comp = [s]
+          done[s] = 1
+          for (let k = 0; k < comp.length; k++) for (const j of [comp[k] - 1, comp[k] + 1, comp[k] - W, comp[k] + W]) if (j >= 0 && j < W * H && mask[j] && !done[j] && pure(j)) { done[j] = 1; comp.push(j) }
+          if (comp.length >= cut.gaps) for (const i of comp) { mask[i] = 0; queue.push(i) }
+        }
+      }
       while (queue.length) {
         const i = queue.pop()
         const x = i % W
@@ -325,7 +357,7 @@ const result = await page.evaluate(async ({ cuts, images }) => {
     } else push(cut.name, 0, th)
   }
   // จัดลง atlas แบบชั้นวาง
-  const AW = 1024
+  const AW = 2048
   const order = [...sprites].sort((a, b) => b.h - a.h)
   let x = 1, y = 1, rowH = 0
   for (const sp of order) {
@@ -343,20 +375,20 @@ const result = await page.evaluate(async ({ cuts, images }) => {
   for (const sp of sprites) ag.putImageData(new ImageData(sp.data, sp.w, sp.h), sp.x, sp.y)
   // แผ่นตรวจ: ขยาย 2 เท่าบนพื้นหญ้า
   const sheet = document.createElement('canvas')
-  sheet.width = AW * 2
-  sheet.height = AH * 2
+  sheet.width = AW
+  sheet.height = AH
   sheet.id = 'sheet'
   const sg = sheet.getContext('2d')
   sg.imageSmoothingEnabled = false
   sg.fillStyle = '#fdca57'
   sg.fillRect(0, 0, sheet.width, sheet.height)
-  sg.drawImage(atlas, 0, 0, AW * 2, AH * 2)
+  sg.drawImage(atlas, 0, 0)
   sg.font = '11px sans-serif'
   for (const sp of sprites) {
     sg.fillStyle = '#000'
-    sg.fillText(`${sp.name} ${sp.w}x${sp.h}`, sp.x * 2 + 2, sp.y * 2 + 11)
+    sg.fillText(`${sp.name} ${sp.w}x${sp.h}`, sp.x + 2, sp.y + 11)
     sg.fillStyle = '#f0f'
-    sg.fillRect((sp.x + sp.ax) * 2 - 2, (sp.y + sp.ay) * 2 - 2, 4, 4)
+    sg.fillRect(sp.x + sp.ax - 1, sp.y + sp.ay - 1, 3, 3)
   }
   document.body.append(sheet)
   return { png: atlas.toDataURL('image/png'), size: [AW, AH], frames: Object.fromEntries(sprites.map((sp) => [sp.name, { x: sp.x, y: sp.y, w: sp.w, h: sp.h, ax: sp.ax, ay: sp.ay, ...(cuts.find((c) => sp.name === c.name || sp.name.startsWith(c.name + '.'))?.placeholder ? { placeholder: true } : {}) }])) }

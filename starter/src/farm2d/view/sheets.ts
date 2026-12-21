@@ -2,7 +2,6 @@
 import { Rectangle, Texture, type TextureSource } from 'pixi.js'
 import atlasMeta from '../assets/atlas.json'
 import atlasUrl from '../assets/atlas.png?url'
-import tilesUrl from '../assets/tiles.png?url'
 
 export interface Frame { texture: Texture; ax: number; ay: number }
 interface Clip { col: number; frames: number; fps: number; loop: boolean; row?: number }
@@ -25,19 +24,6 @@ export function fromCanvas(canvas: HTMLCanvasElement): Texture {
   const t = Texture.from(canvas, true)
   t.source.scaleMode = 'nearest'
   return t
-}
-
-/** ลายพื้น 128×128 เรียงลงล่าง (tools/tiles.mjs) เป็นพิกเซล RGBA — ใช้ทั้งใน worker และดินพรวน */
-export async function loadTiles(): Promise<Uint8ClampedArray> {
-  const img = new Image()
-  img.src = tilesUrl
-  await img.decode()
-  const c = document.createElement('canvas')
-  c.width = img.naturalWidth
-  c.height = img.naturalHeight
-  const g = c.getContext('2d', { willReadFrequently: true })!
-  g.drawImage(img, 0, 0)
-  return g.getImageData(0, 0, c.width, c.height).data
 }
 
 const frames = new Map<string, Frame>()
@@ -156,11 +142,6 @@ function drawSmall(): void {
   add('fence-post', draw(9, 31, (r) => post(r, 0, 0)), 4, 29)
   add('fence-rail', draw(32, 20, (r) => { rail(r, 0, 0, 32); rail(r, 0, 11, 32) }), 0, 21)
   add('fence-side', draw(9, 44, (r) => { r(3, 0, 4, 44, INK); r(4, 0, 1, 44, '#e09a55'); r(5, 0, 1, 44, '#a86437') }), 4, 34)
-  add('mailbox', draw(20, 36, (r) => {
-    r(7, 14, 6, 22, INK); r(8, 14, 4, 21, '#a86437'); r(8, 14, 1, 21, '#c98247')
-    r(1, 1, 18, 15, INK); r(2, 2, 16, 13, '#d8503c'); r(2, 2, 16, 3, '#f07a5c'); r(2, 12, 16, 3, '#a83a30')
-    r(4, 7, 9, 2, '#4a1f1c'); r(4, 9, 9, 1, '#f7b49c'); r(16, 0, 3, 8, INK); r(17, 1, 1, 6, '#ffd94a')
-  }), 10, 34)
   add('chest', draw(30, 24, (r) => {
     r(0, 0, 30, 24, INK); r(1, 1, 28, 9, '#c98247'); r(1, 1, 28, 2, '#eab06c'); r(1, 11, 28, 12, '#a86437'); r(1, 20, 28, 3, '#7c4a2b')
     for (const x of [4, 23]) { r(x, 1, 3, 22, '#6f7682'); r(x, 1, 1, 22, '#aab3bd') }
