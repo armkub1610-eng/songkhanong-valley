@@ -9,6 +9,7 @@ npm ci            # ติดตั้งตาม lockfile
 npm run dev       # http://127.0.0.1:5173
 npm run typecheck
 npm test          # unit test (vitest)
+npm run balance   # จำลองเงิน 3 ปี ผู้เล่น 3 แบบ (docs/BALANCE.md)
 npm run e2e       # Playwright ผ่าน Microsoft Edge ในเครื่อง: desktop + มือถือ touch 844×390 และ 390×844
 npm run build     # tsc + vite build → dist/
 ```

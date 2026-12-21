@@ -109,7 +109,7 @@ export const FISH_SIZE = [
   { key: '-m', name: 'กลาง', chance: 0.33, price: 1.5 },
   { key: '-l', name: 'ใหญ่', chance: 0.12, price: 2.2 },
 ] as const
-export const FISHING = { legendChance: 0.12, junkChance: 0.1, junk: ['รองเท้าเก่า', 'กระป๋อง', 'ขวดเปล่า'], nightFrom: 18, nightTo: 6, greenFrom: 27, greenTo: 76, snap: 98, seconds: 22 } as const
+export const FISHING = { legendChance: 0.04, junkChance: 0.1, junk: ['รองเท้าเก่า', 'กระป๋อง', 'ขวดเปล่า'], nightFrom: 18, nightTo: 6, greenFrom: 27, greenTo: 76, snap: 98, seconds: 22 } as const
 /** จุดตกปลาในโซน: "โซน:ป้าย" → แหล่งน้ำ */
 export const FISH_SPOTS: Record<string, Water> = {
   'z01-farm:pier': 'canal',
