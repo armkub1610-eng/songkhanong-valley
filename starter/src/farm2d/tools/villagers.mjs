@@ -101,7 +101,7 @@ const made = await page.evaluate(async (jobs) => {
         const [x, y] = [col * CELL + ((CELL - w) >> 1) + dx, row * CELL + FOOT - h + 1]
         const cut = Math.round(h * 0.45)
         g.drawImage(img, 0, 0, w, cut, x, y + dy + breathe, w, cut)
-        g.drawImage(img, 0, cut, w, hip - cut, x, y + dy, w, hip - cut)
+        g.drawImage(img, 0, cut, w, hip - cut + Math.max(0, -dy), x, y + cut + dy, w, hip - cut + Math.max(0, -dy))
         const mid = w >> 1
         if (row === 0 || row === 4) {
           // หน้า/หลัง: ยกขาสลับข้าง

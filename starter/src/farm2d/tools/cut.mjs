@@ -267,6 +267,16 @@ const result = await page.evaluate(async ({ cuts, images }) => {
           queue.push(j)
         }
       }
+      // ขอบเทาจาง (พื้นขาวผสมขอบภาพ) ของภาพเดี่ยว: ลอกออก 3 พิกเซลต้นฉบับ
+      if (cut.whole) for (let k = 0; k < 3; k++) {
+        const rim = []
+        for (let i = W; i < W * H - W; i++) {
+          if (!mask[i] || (mask[i - 1] && mask[i + 1] && mask[i - W] && mask[i + W])) continue
+          const [r, g, b] = [px[i * 4], px[i * 4 + 1], px[i * 4 + 2]]
+          if (Math.max(r, g, b) - Math.min(r, g, b) < 40 && L(r, g, b) > 120) rim.push(i)
+        }
+        for (const i of rim) mask[i] = 0
+      }
       // เก็บกวาดเศษเล็ก ๆ ที่หลุดจากตัวชิ้นงาน
       const seen = new Uint8Array(W * H)
       for (let s = 0; s < W * H; s++) {

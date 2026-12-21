@@ -44,7 +44,7 @@ export const DAYLIGHT: [number, number, number, number][] = [
   [9, 0xffffff, 0, 0],
   [15.6, 0xffffff, 0, 0],
   [17, 0xffd79c, 0, 0],
-  [18.2, 0xffbd84, 0.25, 0],
+  [18.2, 0xf6b892, 0.25, 0],
   [18.9, 0xd094b4, 0.6, 0],
   [20, 0x8088d4, 0.95, 0],
   [21.5, 0x6272dc, 1, 0],
@@ -52,6 +52,8 @@ export const DAYLIGHT: [number, number, number, number][] = [
 ]
 /** ของที่ตั้งบนพื้น (คน ต้นไม้ ผัก) รับสีแสงเพียงส่วนนี้ — ภาพมาตรฐานคืนยังเห็นสีตัวละครชัด */
 export const LIT = 0.7
+/** ม่านสีบนพื้นตอนมืด (คูณกับความมืด 0–1) */
+export const NIGHT_WASH = { color: 0x2c2f78, alpha: 0.36 } as const
 /** สีคูณเพิ่มตามอากาศ และความหนาแน่นฝน (เม็ดต่อจอ) */
 export const WEATHER_LOOK: Record<string, { tint: number; rain: number }> = {
   rain: { tint: 0xa9bccb, rain: 110 },

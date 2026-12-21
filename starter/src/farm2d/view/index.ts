@@ -4,7 +4,7 @@
 import { Application, Container, Graphics, Sprite, TextureSource, TilingSprite, type Texture } from 'pixi.js'
 import type * as THREE from 'three'
 import { CROPS } from '../../data/crops'
-import { COLOR, DAYLIGHT, LIT, LOOK2D, WEATHER_LOOK } from '../../data/look2d'
+import { COLOR, DAYLIGHT, LIT, LOOK2D, NIGHT_WASH, WEATHER_LOOK } from '../../data/look2d'
 import { FIELD } from '../../data/farm'
 import type { Doorway } from '../../render/doorway'
 import { cellOf } from '../../sim/field'
@@ -118,9 +118,12 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
   const marks = new Container()
   const dusk = new Sprite(frame('dot').texture)
   dusk.blendMode = 'multiply'
+  /** ม่านน้ำเงินบาง ๆ บนพื้นตอนกลางคืน: คูณสีอย่างเดียวทำให้ทรายเป็นน้ำตาล ไม่ใช่ม่วงน้ำเงินแบบฉากคืน v3 */
+  const night = new Sprite(frame('dot').texture)
+  night.tint = NIGHT_WASH.color
   const things = new Container({ sortableChildren: true })
   const over = new Container()
-  world.addChild(under, ground, flat, soil, shadows, dusk, marks, things, over)
+  world.addChild(under, ground, flat, soil, shadows, dusk, night, marks, things, over)
   const mist = new TilingSprite({ texture: fromCanvas(paintMist()), width: 640, height: 360 })
   const mood = new Sprite(frame('dot').texture)
   mood.blendMode = 'multiply'
@@ -760,6 +763,9 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
       dusk.tint = divide(full, lit)
       dusk.position.set(view.x, view.y)
       dusk.scale.set(view.w, view.h)
+      night.position.copyFrom(dusk.position)
+      night.scale.copyFrom(dusk.scale)
+      night.alpha = day.dark * NIGHT_WASH.alpha
       waterBase.tint = waterGlint.tint = dusk.tint
       for (const l of lamps) {
         l.s.alpha = l.base * Math.min(1, Math.max(0, day.dark * 1.35 - 0.1)) * (0.94 + 0.06 * Math.sin(f.time * 7 + l.p))
