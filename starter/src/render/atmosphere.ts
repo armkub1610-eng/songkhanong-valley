@@ -22,6 +22,8 @@ export function phaseAt(hour: number): { from: SkyPhase; to: SkyPhase; k: number
 }
 
 export interface Atmosphere {
+  /** ขยายม่านสีให้คลุมจอของกล้องออร์โธ */
+  setVeilScale(scale: number): void
   update(s: { hour: number; season: Season; weather: Weather; indoor: boolean }, time: number, camera: THREE.Vector3, focus: THREE.Vector3): void
   /** เอฟเฟกต์จุดเดียวสั้น ๆ: น้ำกระเซ็น ฝุ่น ประกาย หัวใจ */
   burst(kind: 'splash' | 'dust' | 'sparkle' | 'hearts' | 'smoke', x: number, y: number, z: number): void
@@ -49,6 +51,7 @@ export function createAtmosphere(scene: THREE.Scene, sky: Sky): Atmosphere {
   let clock = 0
 
   return {
+    setVeilScale: (scale) => void veil.object.scale.setScalar(scale),
     update(s, time, camera, focus) {
       clock = time
       const { from, to, k } = s.indoor ? { from: PHASES[1], to: PHASES[1], k: 0 } : phaseAt(s.hour)

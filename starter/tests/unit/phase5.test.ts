@@ -102,7 +102,7 @@ describe('ระบบสนทนา (CAST_AND_TOWN 5)', () => {
     expect(firstLine(VILLAGER.kheng)).toBe('กุญแจดอกนี้เคยหนักกว่าทั้งพวงเสียอีก') // บทเดิมของเกมต้นฉบับ
   })
   it('คุยครั้งแรกได้บทเดิมเสมอ; วันฝนพูดเรื่องฝน; อยู่ที่ทำงานพูดเรื่องงาน', () => {
-    expect(pickLine('maprang', { ...ctx, met: false })).toBe('รอยขาวที่ขอบดินคือเกลือ ลองเปิดน้ำจืดเข้าร่องสิ')
+    expect(pickLine('maprang', { ...ctx, met: false })).toBe('รอยแตกที่ขอบดินคือดินขาดน้ำ ลองรดน้ำดูสิ')
     expect(EXTRA_LINES.kheng.rain).toContain(pickLine('kheng', { ...ctx, weather: 'rain' }))
     expect(EXTRA_LINES.chan.work).toContain(pickLine('chan', { ...ctx, activity: 'work' }))
     expect([firstLine(VILLAGER.chan), ...EXTRA_LINES.chan.general]).toContain(pickLine('chan', ctx))

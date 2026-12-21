@@ -171,7 +171,6 @@ test('สลับดินแห้ง/เปียก และสร้าง
   await openGame(page)
   await page.evaluate(() => {
     window.__valley!.setPlot('p1', { tilled: true, crop: 'chili', stage: 1, wet: false }) // ต้นอ่อนในดินแห้ง
-    window.__valley!.setGate(true) // เปิดประตูน้ำ: น้ำในร่องสวนจืดพอรด
     window.__valley!.teleport(-2, 6.6)
   })
   await expect.poll(async () => (await snap(page)).target?.id).toBe('p1')

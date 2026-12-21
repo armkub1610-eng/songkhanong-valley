@@ -2,6 +2,7 @@
 import * as THREE from 'three'
 import * as assets from '../assets/registry'
 import { PEN, SPECIES } from '../data/animals'
+import { animate, skin } from './actor'
 import { animalNeed, isAdult, isAway, type Animal } from '../sim/animals'
 
 export interface HerdMember {
@@ -55,6 +56,7 @@ export function createHerd(parent: () => THREE.Object3D): Herd {
         let m = members.find((x) => x.id === a.id)
         if (!m) {
           const obj = assets.make('animals', assetOf(a))
+          skin(obj, assetOf(a))
           parent().add(obj)
           m = { id: a.id, asset: assetOf(a), obj, height: assets.sizeOf(obj).height, rest: ((Number(a.id.slice(1)) * 2.4) % 6.28) - 3.14 }
           obj.rotation.y = m.rest
@@ -72,7 +74,7 @@ export function createHerd(parent: () => THREE.Object3D): Herd {
         const d = want - o.rotation.y
         o.rotation.y += Math.atan2(Math.sin(d), Math.cos(d)) * 0.06
         o.position.y = 0
-        assets.animate(o, 'idle', time + i * 1.3)
+        animate(o, 'idle', time + i * 1.3)
       })
     },
     clear() {

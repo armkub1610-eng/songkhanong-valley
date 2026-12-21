@@ -1,4 +1,4 @@
-// กติกาการโตของพืช (HARVEST_PLAN 6.2–6.3): โตวันละ 1 เฉพาะวันที่ได้น้ำและน้ำไม่เค็มเกิน, เก็บซ้ำ, เหี่ยวนอกฤดู, เฉาเพราะน้ำเค็ม
+// กติกาการโตของพืช (HARVEST_PLAN 6.2–6.3): โตวันละ 1 เฉพาะวันที่รดน้ำหรือฝนตก, เก็บซ้ำ, เหี่ยวนอกฤดู
 import type { Season } from '../data/calendar'
 import { CROP, FARM_RULES, UNLOCK_SHIPPED, CROPS, type CropDef } from '../data/crops'
 import type { PlotState } from './plot'
@@ -35,7 +35,7 @@ export function canSow(cropId: string, season: Season, greenhouse = false): { ok
 }
 
 export interface GrowContext {
-  /** ฝน/หมอกรดให้วันนี้ (น้ำจืด) */
+  /** ฝน/หมอกรดให้วันนี้ */
   rained: boolean
   /** ฤดูของวันพรุ่งนี้ และฤดูเปลี่ยนคืนนี้ไหม (พืชนอกฤดูเหี่ยวตอนเปลี่ยนฤดูเท่านั้น) */
   nextSeason: Season
@@ -43,35 +43,17 @@ export interface GrowContext {
 }
 
 /** ผลของหนึ่งคืนกับแปลงที่มีพืช */
-export function growOvernight(p: PlotState, ctx: GrowContext): { plot: PlotState; grew: boolean; wilted: 'season' | 'salt' | null } {
+export function growOvernight(p: PlotState, ctx: GrowContext): { plot: PlotState; grew: boolean; wilted: 'season' | null } {
   const def = p.crop ? CROP[p.crop] : undefined
-  if (!def || p.withered) return { plot: { ...p, wet: false, wetSalt: undefined }, grew: false, wilted: null }
-  const watered = p.wet || ctx.rained
-  // ฝนเป็นน้ำจืดเสมอ; รดเองใช้น้ำในร่องสวนตามความเค็มตอนรด
-  const salty = !ctx.rained && p.wet && (p.wetSalt ?? 0) > def.saltLimit
+  if (!def || p.withered) return { plot: { ...p, wet: false }, grew: false, wilted: null }
   let growth = growthOf(p)
-  let saltDays = p.saltDays ?? 0
-  let grew = false
-  if (watered && !salty) {
-    saltDays = 0
-    if (growth < def.growDays) {
-      growth++
-      grew = true
-    }
-  } else if (salty) saltDays++
-  let withered = false
-  let wilted: 'season' | 'salt' | null = null
-  if (saltDays >= FARM_RULES.saltWiltDays) {
-    withered = true
-    wilted = 'salt' // เค็มจัดติดกัน → เฉา
-  } else if (ctx.seasonChanged && !inSeason(def, ctx.nextSeason)) {
-    withered = true
-    wilted = 'season' // เปลี่ยนฤดู พืชนอกฤดูเหี่ยวทันที
-  }
+  const grew = (p.wet || ctx.rained) && growth < def.growDays
+  if (grew) growth++
+  const withered = ctx.seasonChanged && !inSeason(def, ctx.nextSeason) // เปลี่ยนฤดู พืชนอกฤดูเหี่ยวทันที
   return {
-    plot: { ...p, growth, stage: stageFor(def, growth), saltDays, withered: withered || undefined, wet: false, wetSalt: undefined },
+    plot: { ...p, growth, stage: stageFor(def, growth), withered: withered || undefined, wet: false },
     grew,
-    wilted,
+    wilted: withered ? 'season' : null,
   }
 }
 

@@ -6,10 +6,12 @@ import { VISUAL } from '../data/visual'
 import type { Physics } from '../physics/physics'
 import { groundCells, zoneBounds } from '../world/geometry'
 import type { ZoneData, ZoneObject } from '../world/types'
+import { skin } from './actor'
 import { createGates, type Gates } from './gates'
 import { createPathMap } from './pathMap'
 import { buildScenery, type Scenery } from './scenery'
 import { contactShadowMaterial, grassTexture } from './textures'
+import { createStandIns } from './standIns'
 import { createWater } from './water'
 
 export interface ZoneLabel {
@@ -32,11 +34,15 @@ export interface ZoneView {
   gates: Gates
   /** จุดนี้อยู่บนทางเดินไหม */
   onPath(x: number, z: number): boolean
+  /** เอาหินที่ทุบแตกออกจากชั้นเหมือง */
+  breakRock(x: number, z: number): void
   dispose(): void
 }
 
 const GROUND_THICKNESS = 1
 const WALL_HEIGHT = 3
+/** รัศมีของหินในเหมือง (หินกว้าง 1.2 ม. ห่างกันอย่างน้อย 1.4 ม.) */
+const ROCK_RADIUS = 0.72
 /** ของประกอบฉากที่ครึ่งความกว้างน้อยกว่านี้ไม่บังกล้อง */
 const SOLID_MIN = 1.3
 /** ป้ายของสิ่งสูง (บ้าน/ต้นไม้) ลอยไม่เกินระดับนี้ จะได้อยู่ในจอที่กล้องมุมเฉียง */
@@ -55,15 +61,29 @@ export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics):
   const cz = (b.z0 + b.z1) / 2
   const disposers: (() => void)[] = []
   let scenery: Scenery
+  let breakRock = (_x: number, _z: number): void => {}
 
   if (zone.indoor) {
     // ฉากภายในอาคาร: ห้องจริงจาก registry (รวมเคาน์เตอร์และเฟอร์นิเจอร์) ไม่มีน้ำ
-    const room = assets.make('rooms', zone.room ?? 'housea')
+    const room = zone.mine ? assets.make('mines', zone.mine.id, { level: zone.mine.level, seed: zone.mine.seed }) : assets.make('rooms', zone.room ?? 'housea')
+    if (zone.look) cutWall(room, w / 2)
     root.add(room)
     disposers.push(() => assets.dispose(room))
     physics.addBox({ x: cx, y: -0.2, z: cz }, { x: w / 2 + 0.5, y: 0.2, z: d / 2 + 0.5 }, 0, 'solid')
-    for (const s of (room.userData.solids ?? []) as { at: [number, number]; half: [number, number]; rot: number }[])
-      physics.addBox({ x: s.at[0], y: 0.6, z: s.at[1] }, { x: s.half[0], y: 0.6, z: s.half[1] }, s.rot, 'block')
+    const boxes = ((room.userData.solids ?? []) as { at: [number, number]; half: [number, number]; rot: number }[]).map((s) => ({
+      at: s.at,
+      remove: physics.addBox({ x: s.at[0], y: 0.6, z: s.at[1] }, { x: s.half[0], y: 0.6, z: s.half[1] }, s.rot, 'block'),
+    }))
+    // หินรวมอยู่ใน mesh เดียวของชั้น: ทุบแล้วจมจุดยอดในวงของก้อนนั้นลงใต้พื้น และถอด collider
+    breakRock = (x, z) => {
+      boxes.find((s) => Math.hypot(s.at[0] - x, s.at[1] - z) < 0.05)?.remove()
+      room.traverse((o) => {
+        const pos = (o as THREE.Mesh).geometry?.attributes.position
+        if (!pos) return
+        for (let i = 0; i < pos.count; i++) if (pos.getY(i) > -0.15 && Math.hypot(pos.getX(i) - x, pos.getZ(i) - z) < ROCK_RADIUS && !(Math.abs(pos.getY(i)) < 0.03 && zone.mine?.id === 'tide')) pos.setY(i, -3)
+        pos.needsUpdate = true
+      })
+    }
     scenery = { update() {}, waterTime: () => 0, waterLevel: () => -1, dispose() {} }
   } else if (zone.scene) {
     // ฉากโซนจริง: พื้น น้ำ สะพาน ของประกอบ จากฝั่งกราฟิก
@@ -163,6 +183,7 @@ export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics):
     obj.position.set(o.at[0], 0, o.at[1])
     obj.rotation.y = ((o.rot ?? 0) * Math.PI) / 180
     obj.userData.baseY = 0
+    if (o.category === 'animals' || o.category === 'characters') skin(obj, o.id)
     root.add(obj)
     objects.set(o.key, obj)
     const size = assets.sizeOf(obj)
@@ -197,6 +218,8 @@ export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics):
 
   const gates = createGates(zone, root)
   disposers.push(() => gates.dispose())
+  const standIns = createStandIns(zone, root)
+  disposers.push(() => standIns.dispose())
   const onPath = createPathMap(zone, root)
 
   scene.add(root)
@@ -209,6 +232,7 @@ export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics):
     scenery,
     gates,
     onPath,
+    breakRock: (x, z) => breakRock(x, z),
     dispose() {
       for (const obj of objects.values()) assets.dispose(obj)
       for (const fn of disposers) fn()
@@ -219,6 +243,23 @@ export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics):
       physics.clear()
     },
   }
+}
+
+/** ตัดผนังด้านที่กล้องล็อกมองผ่าน (ด้าน +x; ด้าน +z ห้องไม่มีผนังอยู่แล้ว) ให้เห็นทั้งห้อง */
+function cutWall(room: THREE.Object3D, wallX: number) {
+  room.traverse((o) => {
+    const g = (o as THREE.Mesh).geometry
+    if (!g) return
+    const pos = g.attributes.position
+    const index = g.index ? [...g.index.array] : [...Array(pos.count).keys()]
+    const keep: number[] = []
+    for (let i = 0; i < index.length; i += 3) {
+      const tri = index.slice(i, i + 3)
+      if (tri.every((v) => pos.getX(v) >= wallX - 0.1) && tri.some((v) => pos.getY(v) > 0.05)) continue
+      keep.push(...tri)
+    }
+    g.setIndex(keep)
+  })
 }
 
 function addCollider(physics: Physics, o: ZoneObject, obj: THREE.Object3D) {

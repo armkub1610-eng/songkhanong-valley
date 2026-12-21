@@ -1,6 +1,7 @@
 // รูปแบบข้อมูลโซน — ใช้ร่วมกันทั้งโซนทดสอบใน starter/ และโซนจริงใน world/zones/*.mjs
 // พิกัดเป็นหน่วยโลกบนระนาบ XZ; −Z คือทิศเหนือ (ไกลจากกล้องตั้งต้น)
 import type { AssetOptions } from '../assets/registry'
+import type { MineId } from '../data/gather'
 
 export type Edge = 'north' | 'south' | 'east' | 'west'
 
@@ -51,8 +52,8 @@ export interface ZoneMarker {
   /** ระยะที่ป้ายเริ่มแสดง (ค่าตั้งต้น 3.2 ตามเกมต้นฉบับ) */
   range?: number
   /** จุดที่กดใช้ได้: sleep = เข้านอน/สมุดบันทึกข้างเตียง, ship = กล่องส่งของ, shop = ร้านค้า */
-  /** gate = ประตูน้ำ (เปิด/ปิด), chest = หีบเครื่องมือ, exit = ประตูออกจากอาคาร, counter = เคาน์เตอร์ในอาคาร */
-  action?: 'sleep' | 'ship' | 'shop' | 'gate' | 'chest' | 'exit' | 'counter' | 'enter' | 'ranch' | 'cook' | 'storage'
+  /** gate = ประตูน้ำ (ดูสถานะการซ่อม), chest = หีบเครื่องมือ, exit = ประตูออกจากอาคาร, counter = เคาน์เตอร์ในอาคาร */
+  action?: 'sleep' | 'ship' | 'shop' | 'gate' | 'chest' | 'exit' | 'counter' | 'enter' | 'ranch' | 'cook' | 'storage' | 'fish' | 'soak' | 'tideMine' | 'mineUp' | 'mineDown' | 'tap'
   /** อาคารที่เข้า (เมื่อ action = 'enter') */
   building?: string
 }
@@ -91,6 +92,8 @@ export interface ZoneData {
   /** ประตูรั้วที่เปิดปิดเอง */
   gates?: ZoneGate[]
   /** สะพานไม้ที่ฝั่งเกมเพิ่มเอง (วาดแผ่นไม้ และตัดเขตน้ำใต้สะพานออกแล้วใน water) */
+  /** หน้าตาแบบใหม่: กล้องล็อกมุมเฉียง + sprite (data/look) */
+  look?: 'v3'
   bridges?: ZoneRect[]
   /** ทางเดินที่เดินเร็วขึ้น สำหรับฉากที่ไม่มี mesh ทางเดินให้อ่าน */
   paths?: ZoneRect[]
@@ -106,6 +109,8 @@ export interface ZoneData {
   indoor?: boolean
   /** id อาคาร (สำหรับฉากภายใน) */
   building?: string
+  /** ชั้นเหมือง (หมวด mines ใน registry) */
+  mine?: { id: MineId; level: number; seed: number }
   /** ห้องจริงของฉากภายใน (หมวด rooms ใน registry) */
   room?: string
   /** จุดยืนประจำของชาวบ้านในโซนนี้ (id ชาวบ้าน → ตำแหน่ง) — คนที่ไม่มีจุดจะกระจายรอบจุดรวมพล */

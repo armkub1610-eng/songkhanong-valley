@@ -7,14 +7,14 @@ import { el } from './icons'
 const CELL: Record<ZoneKey, string> = { B: '1 / 1 / 3 / 2', D: '1 / 2 / 2 / 3', E: '1 / 3 / 2 / 4', A: '2 / 2 / 3 / 3', C: '2 / 3 / 3 / 4' }
 
 /** ตำแหน่งชื่อโซนบนภาพแผนที่ (สัดส่วนของภาพ ซ้าย/บน %) */
-export const MAP_PIN: Record<ZoneKey, [number, number]> = { B: [14, 46], D: [58, 9], E: [36, 90], A: [48, 65], C: [83, 60] }
+export const MAP_PIN: Record<ZoneKey, [number, number]> = { B: [15, 50], D: [50, 7], E: [50, 93], A: [50, 63], C: [82, 24] }
 /** กรอบของแต่ละโซนบนภาพ [ซ้าย บน ขวา ล่าง] % — ใช้วางจุดผู้เล่นตามตำแหน่งในโซน */
 export const MAP_AREA: Record<ZoneKey, [number, number, number, number]> = {
-  B: [3, 14, 24, 72],
-  D: [28, 12, 96, 29],
-  E: [4, 74, 96, 95],
-  A: [30, 34, 66, 68],
-  C: [70, 35, 96, 68],
+  B: [5, 17, 33, 73],
+  D: [27, 10, 77, 31],
+  E: [24, 75, 76, 95],
+  A: [34, 38, 66, 61],
+  C: [67, 28, 92, 67],
 }
 /** ตำแหน่งบนภาพ (%) ของผู้เล่นที่อยู่ในโซน key ที่สัดส่วน u, v (0–1 จากซ้าย/บนของโซน) */
 export function mapDot(key: ZoneKey, u: number, v: number): [number, number] {
@@ -53,7 +53,7 @@ export function renderMap(
       b.style.left = `${MAP_PIN[z.key][0]}%`
       b.style.top = `${MAP_PIN[z.key][1]}%`
     } else b.style.gridArea = CELL[z.key]
-    if (opts.image && !z.here) b.lastElementChild!.remove() // บนภาพแสดงแค่ชื่อ
+    if (opts.image) b.lastElementChild!.remove() // บนภาพแสดงแค่ชื่อ (จุดแดงบอกตำแหน่งแล้ว)
     b.setAttribute('aria-pressed', String(z.key === selected))
     if (z.here) b.dataset.here = '1'
     b.addEventListener('click', () => onSelect(z.key))

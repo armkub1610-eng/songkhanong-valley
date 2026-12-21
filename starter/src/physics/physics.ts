@@ -23,7 +23,7 @@ export interface Physics {
     half: Vec3Like,
     rotYDeg: number,
     kind: 'solid' | 'block',
-  ): void
+  ): () => void
   /** ขยับผู้เล่นตามความเร็ว (ม./วิ) หนึ่งก้าว fixed แล้วคืนตำแหน่งเท้า */
   movePlayer(vx: number, vz: number): Vec3Like
   teleportPlayer(x: number, z: number): void
@@ -75,8 +75,16 @@ export async function createPhysics(): Promise<Physics> {
         .setTranslation(center.x, center.y, center.z)
         .setRotation({ x: 0, y: Math.sin(a), z: 0, w: Math.cos(a) })
         .setCollisionGroups(kind === 'solid' ? G_SOLID : G_BLOCK)
-      statics.push(world.createCollider(desc))
+      const made = world.createCollider(desc)
+      statics.push(made)
       world.step() // ให้ query pipeline เห็น collider ใหม่ทันที
+      return () => {
+        const i = statics.indexOf(made)
+        if (i < 0) return
+        statics.splice(i, 1)
+        world.removeCollider(made, false)
+        world.step()
+      }
     },
     movePlayer(vx, vz) {
       desired.x = vx * FIXED_DT

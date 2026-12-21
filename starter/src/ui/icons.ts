@@ -40,6 +40,28 @@ export function setIcon(svg: SVGSVGElement, name: IconName, color = 'currentColo
   p.setAttribute('fill', color)
 }
 
+const grids = new Map<string, string>()
+/** เส้นโค้งของไอคอน → ช่องสี่เหลี่ยมบนตาราง 16×16 (ไอคอนพิกเซล ยังเปลี่ยนสีด้วย CSS ได้) */
+function pixelPath(d: string): string {
+  let out = grids.get(d)
+  if (out !== undefined) return out
+  const x = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+  if (!x || typeof Path2D === 'undefined') return d
+  x.canvas.width = x.canvas.height = 16
+  x.fill(new Path2D(d))
+  const a = x.getImageData(0, 0, 16, 16).data
+  out = ''
+  for (let y = 0; y < 16; y++)
+    for (let i = 0; i < 16; i++) {
+      let n = 0
+      while (i + n < 16 && a[(y * 16 + i + n) * 4 + 3] > 115) n++
+      if (n) out += `M${i} ${y}h${n}v1h-${n}z`
+      i += n
+    }
+  grids.set(d, out)
+  return out
+}
+
 export function icon(name: IconName, color = 'currentColor'): SVGSVGElement {
   const svg = document.createElementNS(SVG, 'svg')
   svg.setAttribute('viewBox', '0 0 16 16')
@@ -47,8 +69,9 @@ export function icon(name: IconName, color = 'currentColor'): SVGSVGElement {
   svg.classList.add('hud-icon')
   svg.dataset.icon = name
   const p = document.createElementNS(SVG, 'path')
-  p.setAttribute('d', ICON_PATHS[name])
+  p.setAttribute('d', pixelPath(ICON_PATHS[name]))
   p.setAttribute('fill', color)
+  p.setAttribute('shape-rendering', 'crispEdges')
   svg.append(p)
   return svg
 }

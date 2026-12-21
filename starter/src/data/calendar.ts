@@ -19,6 +19,8 @@ export const SEASON_NAME: Record<Season, string> = { spring: 'ใบไม้ผ
 /** วันแรกของเกม (ปี 1 ใบไม้ผลิ 1) เป็นวันจันทร์ */
 export const WEEKDAY_NAME = ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา'] as const
 
+export const WEEKDAY_FULL = ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสฯ', 'ศุกร์', 'เสาร์', 'อาทิตย์'] as const
+
 /** วันเทศกาล (HARVEST_PLAN 11): อากาศบังคับแดด — รายละเอียดงานอยู่เฟส 10 */
 export const FESTIVAL_DAYS: Record<Season, number[]> = {
   spring: [1, 7, 9, 15, 19, 23],
