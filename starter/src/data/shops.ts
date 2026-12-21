@@ -50,5 +50,16 @@ export const SHOP_STOCK: Record<string, StockDef[]> = {
   ],
 }
 
+/** รูปของกินที่ร้าน (id ไอคอนอาหารที่ใกล้เคียงที่สุด) */
+export const MEAL_ICON: Record<string, string> = {
+  'meal:curry-rice': 'curry',
+  'meal:boat-noodle': 'noodles',
+  'meal:lemongrass': 'tea',
+  'meal:khanom-jak': 'nipa',
+  'meal:tonic': 'warmmilk',
+  'meal:shaved-ice': 'icecream',
+  'meal:coconut': 'smoothie',
+}
+
 /** กล่องส่งของ (5.5): ชิดมาเก็บ 17:00 ทุกวัน เว้นวันเทศกาล */
 export const SHIPPING = { pickupMinute: 17 * 60, collector: 'ชิด' } as const

@@ -13,7 +13,7 @@ import { FIXED_DT, PLAYER } from './data/player'
 import { CONTENT } from './data/content'
 import { FESTIVALS } from './data/festivals'
 import { GIFT_REACTION, GIFT_REPEAT, PLAYER_NAME_DEFAULT, type Bubble, type Face } from './data/gifts'
-import { SHIPPING, SHOPS, SHOP_STOCK } from './data/shops'
+import { SHIPPING, SHOPS, SHOP_STOCK, MEAL_ICON } from './data/shops'
 import { BUILDING, VILLAGER, ZONES } from './data/town'
 import { VISUAL, type Quality } from './data/visual'
 import { WEATHER_NAME, type Weather } from './data/weather'
@@ -26,6 +26,12 @@ import { createCrowd } from './render/crowd'
 import { createFieldRender, type FieldRender } from './render/fieldView'
 import { createPlotView, type PlotView } from './render/plotView'
 import { createSky } from './render/sky'
+import { createAtmosphere } from './render/atmosphere'
+import { iconUrl } from './art/icons'
+import { portraitFor } from './art/portraits3d'
+import { SOUND } from './data/sound'
+import { TEXT_SPEED_NAME, type TextSpeed } from './data/voices'
+import { createSound } from './ui/sound'
 import { createThumbs } from './render/thumbs'
 import { buildZone } from './render/zoneView'
 import { advanceClock, dateOf, dayIndexOf, formatDate, formatTime, hourOf, type Clock } from './sim/clock'
@@ -68,7 +74,7 @@ import type { GameState } from './sim/state'
 import { isWet, toolCostMultiplier, weatherOn } from './sim/weather'
 import { exportSave, importSave, listSlots, readSlot, writeSlot, type SlotId } from './storage/saveStore'
 import { createHud, type WheelOption } from './ui/hud'
-import { el, icon, type IconName } from './ui/icons'
+import { el, type IconName } from './ui/icons'
 import { createLabels, type WorldLabel } from './ui/labels'
 import { renderMap } from './ui/map'
 import { createDialogue, createPanel, createStickRing } from './ui/overlays'
@@ -127,6 +133,7 @@ export async function createGame(opts: GameOptions = {}) {
   let zone = getZone(opts.zone ?? FARM_ZONE)
 
   const sky = createSky(scene)
+  const air = createAtmosphere(scene, sky)
   let view = buildZone(zone, scene, physics)
   const labels = createLabels(document.querySelector<HTMLElement>('#labels')!)
   for (const l of view.labels) labels.add(l.key, l.text, l.position, l.range)
@@ -174,6 +181,8 @@ export async function createGame(opts: GameOptions = {}) {
   /** ความเค็มของน้ำในร่องสวนตอนนี้ (‰) */
   const saltNow = () => salinity(state.gate, state.clock.dayIndex, state.clock.minute, weatherToday())
   let settings = loadSettings()
+  const sound = createSound(() => settings)
+  let walked = 0
   let groundSeq = 0
   /** ตัวนับการกระทำ (ใช้ตรวจว่าไม่มีการกดพลาดระหว่างเดินกับกดปุ่ม) */
   const counts = { use: 0, tapScene: 0, orbit: 0, zoom: 0 }
@@ -307,12 +316,13 @@ export async function createGame(opts: GameOptions = {}) {
   // ---- สลับแล้วต้องรู้ทันทีว่าถืออะไร (HARVEST_PLAN 3.0): ชูชิ้นใหม่เหนือหัว + ป้ายชื่อ และภาพจริงบนปุ่ม ----
   const ownThumbs = createThumbs()
   // ภาพไอคอนของชิ้น: ใช้ของ registry (ฝั่งกราฟิก) ก่อน; ชิ้นที่ยังเป็นกล่องชั่วคราวใช้ภาพเรนเดอร์ของเราแทน
-  const thumbs = { get: (category: string, id: string) => assets.icon(category, id) || ownThumbs.get(category, id) }
+  const thumbs = { get: (category: string, id: string) => assets.icon(category, id) || (category === 'seeds' && assets.icon('harvest', id)) || ownThumbs.get(category, id) }
   /** หมวดและ id ใน registry ของของชิ้นหนึ่ง */
   const assetOf = (itemId: string): [string, string] =>
     ITEMS[itemId]?.kind === 'crop' ? ['harvest', itemId] : itemId === BASKET.id ? ['gear', itemId] : ITEMS[itemId]?.kind === 'seed' ? ['seeds', itemId.replace('seed:', '')] : ['props', itemId]
   /** เบ็ดอยู่หมวด gear ใน registry เครื่องมืออื่นอยู่หมวด tools */
   const toolAsset = (id: string): [string, string] => (id === 'rod' ? ['gear', 'rod'] : ['tools', id])
+  const pic = (src: string) => el('img', { src, alt: '', className: 'hud-pic' })
   const shortName = (itemId: string) => (ITEMS[itemId]?.kind === 'seed' ? 'เมล็ด' : itemName(itemId))
   let show: { kind: 'tool' | 'item'; id: string; label: string; obj: THREE.Object3D | null; t: number; at: THREE.Vector3 } | null = null
   let showHeld = false
@@ -476,17 +486,17 @@ export async function createGame(opts: GameOptions = {}) {
   const findTarget = (): Target | null => {
     let best: Target | null = null
     let bestD = Infinity
-    const consider = (t: Target, range: number) => {
+    const consider = (t: Target, range: number, bias = 0) => {
       const d = Math.hypot(t.x - curr.x, t.z - curr.z)
-      if (d <= range && d < bestD) {
-        bestD = d
+      if (d <= range && d - bias < bestD) {
+        bestD = d - bias
         best = t
       }
     }
     // ลำดับความสำคัญ: ของบนพื้น → คนหรือจุดใช้งาน (เอาอันที่ใกล้กว่า) → แปลง
     for (const g of state.ground) consider({ kind: 'item', id: g.id, x: g.x, z: g.z }, RANGE.item)
     if (best) return best
-    for (const n of npcs) consider({ kind: 'npc', id: n.id, x: n.obj.position.x, z: n.obj.position.z }, RANGE.npc)
+    for (const n of npcs) consider({ kind: 'npc', id: n.id, x: n.obj.position.x, z: n.obj.position.z }, RANGE.npc, 0.3) // คนยืนชิดประตู/ป้าย ให้คุยกับคนก่อน
     for (const m of spots) consider({ kind: 'spot', id: m.key, x: m.at[0], z: m.at[1] }, RANGE.spot)
     if (best) return best
     for (const pv of plotViews.values()) consider({ kind: 'plot', id: pv.id, x: pv.position.x, z: pv.position.z }, RANGE.plot)
@@ -527,7 +537,19 @@ export async function createGame(opts: GameOptions = {}) {
   // ---------- การกระทำ ----------
   const modal = () => dialogue.isOpen() || panel.isOpen()
   const startUse = (tool: ToolId | 'sow', apply: () => void) => {
-    useAnim = { tool, rem: TOOL_USE.duration, start: simTime, apply }
+    useAnim = {
+      tool,
+      rem: TOOL_USE.duration,
+      start: simTime,
+      apply: () => {
+        sound.sfx(tool === 'sow' ? 'brush' : tool)
+        const x = curr.x + Math.sin(heading) * FIELD_REACH
+        const z = curr.z + Math.cos(heading) * FIELD_REACH
+        if (tool === 'can') air.burst('splash', x, 0.3, z)
+        else if (tool === 'hoe' || tool === 'hammer' || tool === 'axe') air.burst('dust', x, 0.2, z)
+        apply()
+      },
+    }
     hand.lastUse = simTime
     vel.set(0, 0)
   }
@@ -536,18 +558,22 @@ export async function createGame(opts: GameOptions = {}) {
   }
   // ---------- คุย / ให้ของขวัญ / สีหน้า / ฟองอารมณ์ (CAST_AND_TOWN 5, 5.1) ----------
   const playerName = () => PLAYER_NAME_DEFAULT
-  /** สั่งเปลี่ยนสีหน้าของโมเดล 3D ผ่าน registry และจดไว้ที่ userData.face */
+  /** สั่งเปลี่ยนสีหน้าของโมเดล 3D ผ่าน registry (userData.face เป็นแผ่นหน้าของโมเดล ห้ามเขียนทับ) */
   let faced: THREE.Object3D | null = null
   const setFace = (obj: THREE.Object3D, face: Face) => {
-    obj.userData.face = face
     assets.setExpression(obj, face)
     faced = face === 'normal' ? null : obj
   }
-  const lookOf = (def: (typeof VILLAGER)[string], face: Face) => ({
-    face,
-    portrait: assets.portrait(def.id, face),
-    heart: def.candidate ? heartColor(state.hearts[def.id] ?? 0) : undefined,
-  })
+  const lookOf = (def: (typeof VILLAGER)[string], face: Face) => {
+    const p = portraitFor(def.id, face)
+    return {
+      face,
+      portrait: p?.url,
+      fullBody: p ? !p.bust : false,
+      voice: def.id,
+      heart: def.candidate ? heartColor(state.hearts[def.id] ?? 0) : undefined,
+    }
+  }
   let emote: { bubble: Bubble; t: number; group: THREE.Group } | null = null
   const clearEmote = () => {
     if (emote) assets.disposeEmote(emote.group)
@@ -628,6 +654,7 @@ export async function createGame(opts: GameOptions = {}) {
     setFace(obj, r.face)
     showEmote(obj, r.bubble)
     if (r.pose) assets.animate(obj, r.pose, 0)
+    if (r.taken) sound.sfx(r.delta < 0 ? 'cancel' : 'confirm')
     lastGift = { to: def.id, item: itemId, level: r.level, delta: r.delta, face: r.face, bubble: r.bubble, birthday: r.birthday }
     // บทตอบรับ: ให้ซ้ำ = บทตามเอกสาร; คู่จีบ = docs/content/romance, คนอื่น = docs/content/gifts.json; ไม่มีบท → แจ้งผลสั้น ๆ ไม่แต่งบทแทน
     const text = !r.taken ? GIFT_REPEAT.line : (giftLine(CONTENT, def.id, r.level!) ?? '')
@@ -670,6 +697,7 @@ export async function createGame(opts: GameOptions = {}) {
         assets.dispose(g.obj)
       }
       setInventory(r.inv)
+      sound.sfx('click')
       return
     }
     if (t.kind === 'spot') return useSpot(t.id)
@@ -739,6 +767,7 @@ export async function createGame(opts: GameOptions = {}) {
         message += ` (ไซโล ${state.hay})`
       }
       if (r.item) {
+        air.burst('sparkle', t.x, 0.6, t.z)
         const got = pickUp(inv(), r.item, r.itemCount ?? 1)
         setInventory(got.inv)
         if (got.where === 'bag') message += ' · เก็บเข้ากระเป๋า'
@@ -854,7 +883,7 @@ export async function createGame(opts: GameOptions = {}) {
         }
         const locked = () => hud.toast('ซื้อกระเป๋าใบใหญ่ขึ้นได้ที่ร้านของชำ')
         const toolKids = (t: string | null): (Node | string)[] =>
-          t ? [icon(t as IconName), el('small', { textContent: TOOLS.find((x) => x.id === t)?.label ?? t })] : [el('small', { textContent: 'ว่าง' })]
+          t ? [pic(thumbs.get(...toolAsset(t))), el('small', { textContent: TOOLS.find((x) => x.id === t)?.label ?? t })] : [el('small', { textContent: 'ว่าง' })]
         const tools = el('div', { className: 'hud-panel-row' })
         tools.append(slot('bag-tool-hand', toolKids(inv().handTool), { hand: true }, () => openBag(null)))
         inv().tools.forEach((t, i) =>
@@ -862,7 +891,7 @@ export async function createGame(opts: GameOptions = {}) {
         )
         for (let i = inv().tools.length; i < BAG_SIZES.large.tools; i++) tools.append(slot(`bag-lock-tool-${i}`, [el('small', { textContent: 'ล็อก' })], { locked: true }, locked))
         const itemKids = (st: Stack | null): (Node | string)[] =>
-          st ? [icon(iconOf(st.id), ITEMS[st.id]?.color), el('small', { textContent: `×${st.id === BASKET.id ? basketCount(inv()) : st.count}` })] : [el('small', { textContent: 'ว่าง' })]
+          st ? [pic(thumbs.get(...assetOf(st.id))), el('small', { textContent: `×${st.id === BASKET.id ? basketCount(inv()) : st.count}` })] : [el('small', { textContent: 'ว่าง' })]
         const items = el('div', { className: 'hud-panel-row' })
         items.append(slot('bag-item-hand', itemKids(inv().handItem), { hand: true }, () => openBag(null)))
         inv().items.forEach((st, i) =>
@@ -907,7 +936,7 @@ export async function createGame(opts: GameOptions = {}) {
       const inChest = el('div', { className: 'hud-panel-row', testid: 'chest-list' })
       if (!state.chest.length) inChest.append(el('span', { textContent: 'หีบว่าง' }))
       state.chest.forEach((t) => {
-        const b = el('button', { type: 'button', testid: `chest-take-${t}` }, [icon(t as IconName), el('span', { textContent: label(t) })])
+        const b = el('button', { type: 'button', testid: `chest-take-${t}` }, [pic(thumbs.get(...toolAsset(t))), el('span', { textContent: label(t) })])
         b.addEventListener('click', () => {
           const r = addTool(inv(), t)
           if (!r.ok) return hud.toast('ช่องเครื่องมือเต็ม เก็บชิ้นอื่นใส่หีบก่อน')
@@ -920,7 +949,7 @@ export async function createGame(opts: GameOptions = {}) {
       body.append(inChest, el('h3', { textContent: 'ที่พกอยู่ (แตะเพื่อเก็บใส่หีบ)' }))
       const carried = el('div', { className: 'hud-panel-row' })
       for (const t of [inv().handTool, ...inv().tools].filter((x): x is string => !!x)) {
-        const b = el('button', { type: 'button', testid: `chest-store-${t}` }, [icon(t as IconName), el('span', { textContent: label(t) })])
+        const b = el('button', { type: 'button', testid: `chest-store-${t}` }, [pic(thumbs.get(...toolAsset(t))), el('span', { textContent: label(t) })])
         b.addEventListener('click', () => {
           const r = removeTool(inv(), t)
           if (!r.ok) return
@@ -940,7 +969,7 @@ export async function createGame(opts: GameOptions = {}) {
       body.append(el('p', { textContent: `${SHIPPING.collector}มาเก็บ 17:00 ทุกวัน (เว้นวันเทศกาล) — ถือผลผลิตไว้ในมือแล้วกดใช้ที่กล่องเพื่อใส่` }))
       const list = el('div', { testid: 'box-list' })
       if (!box.length) list.append(el('p', { textContent: 'ยังไม่มีของในกล่อง' }))
-      for (const b of box) list.append(el('p', { textContent: `${itemName(b.id)} ×${b.count} · ${b.count * (ITEMS[b.id]?.sell ?? 0)} ฿` }))
+      for (const b of box) list.append(el('p', {}, [pic(thumbs.get(...assetOf(b.id))), `${itemName(b.id)} ×${b.count} · ${b.count * (ITEMS[b.id]?.sell ?? 0)} ฿`]))
       body.append(list, el('p', { textContent: `รวม ${boxValue(state.shipping)} ฿`, testid: 'box-total' }))
       const log = Object.entries(state.shipping.shipped)
       body.append(el('h3', { textContent: 'สมุดของที่เคยส่ง' }))
@@ -965,6 +994,7 @@ export async function createGame(opts: GameOptions = {}) {
           const r = buy(offer, qty, inv(), state.money)
           if (!r.ok) return hud.toast(BUY_ERROR_TEXT[r.error!])
           state.money = r.money
+          sound.sfx('confirm')
           setInventory(r.inv)
           shopQty.delete(offer.id)
           if (r.eaten) {
@@ -991,6 +1021,7 @@ export async function createGame(opts: GameOptions = {}) {
         controls.append(buyBtn)
         body.append(
           el('div', { className: 'hud-card', testid: `offer-${offer.id}` }, [
+            pic('item' in offer.give ? thumbs.get(...assetOf(offer.give.item)) : iconUrl(MEAL_ICON[offer.id] ?? 'shop')),
             el('div', {}, [el('b', { textContent: offer.name }), el('br'), el('small', { textContent: `${offer.price} ฿${'item' in offer.give ? ` · มีอยู่ ${have}` : ''}` })]),
             controls,
           ]),
@@ -1095,11 +1126,12 @@ export async function createGame(opts: GameOptions = {}) {
   const applySettings = () => {
     hud.applySettings(settings)
     actions.setMirrored(settings.leftHanded)
+    sound.applyVolume()
     saveSettings(settings)
   }
   const openMenu = () => {
     panel.open('เมนู · ตั้งค่า', (body) => {
-      const check = (label: string, testid: string, key: 'leftHanded' | 'vibrate') => {
+      const check = (label: string, testid: string, key: 'leftHanded' | 'vibrate' | 'voice') => {
         const input = el('input', { type: 'checkbox', checked: settings[key], testid })
         input.addEventListener('change', () => {
           settings = { ...settings, [key]: input.checked }
@@ -1107,7 +1139,7 @@ export async function createGame(opts: GameOptions = {}) {
         })
         return el('label', {}, [input, label])
       }
-      const range = (label: string, testid: string, key: 'buttonScale' | 'buttonOpacity', min: number, max: number) => {
+      const range = (label: string, testid: string, key: 'buttonScale' | 'buttonOpacity' | 'music' | 'sfx', min: number, max: number) => {
         const input = el('input', { type: 'range', min: String(min), max: String(max), step: '5', testid })
         input.value = String(Math.round(settings[key] * 100))
         input.addEventListener('input', () => {
@@ -1117,7 +1149,17 @@ export async function createGame(opts: GameOptions = {}) {
         return el('label', {}, [label, input])
       }
       const B = CONTROLS.buttons
+      const speed = el('select', { testid: 'set-text' }, Object.entries(TEXT_SPEED_NAME).map(([value, textContent]) => el('option', { value, textContent })))
+      speed.value = settings.textSpeed
+      speed.addEventListener('change', () => {
+        settings = { ...settings, textSpeed: speed.value as TextSpeed }
+        applySettings()
+      })
       body.append(
+        range('เพลง', 'set-music', 'music', 0, 100),
+        range('เสียงประกอบ', 'set-sfx', 'sfx', 0, 100),
+        check('เสียงพูดตอนตัวหนังสือไหล', 'set-voice', 'voice'),
+        el('label', {}, ['ความเร็วตัวหนังสือ', speed]),
         check('สลับมือ (ปุ่มอยู่ซ้าย จอยอยู่ขวา)', 'set-hand', 'leftHanded'),
         range('ขนาดปุ่ม', 'set-scale', 'buttonScale', B.scaleMin * 100, B.scaleMax * 100),
         range('ความชัดของปุ่ม', 'set-opacity', 'buttonOpacity', 40, 100),
@@ -1133,7 +1175,7 @@ export async function createGame(opts: GameOptions = {}) {
   const refreshStatus = () => {
     hud.setClock(formatTime(state.clock.minute), hour(), tide(hour()) > 0, saltNow())
     hud.setDate(formatDate(state.clock.dayIndex))
-    hud.setWeather(WEATHER_NAME[weatherToday()])
+    hud.setWeather(WEATHER_NAME[weatherToday()], iconUrl(weatherToday()))
     hud.setMoney(state.money)
     hud.setEnergy(state.vitals.energy, state.vitals.energyMax)
   }
@@ -1219,6 +1261,7 @@ export async function createGame(opts: GameOptions = {}) {
     const { state: next, report } = nextMorning(toGameState(), wake, state.forcedWeather)
     applyGameState(next, false)
     lastReport = report
+    sound.sfx('bell', 0.6) // ระฆังวัด 06:00
     if (reason === 'collapse') enterBuilding('clinic', true) // ตื่นที่คลินิก
     autosave() // autosave ตอนเช้า
     const grew = report.grown.length ? ` · พืชโต ${report.grown.length} แปลง` : ''
@@ -1318,7 +1361,9 @@ export async function createGame(opts: GameOptions = {}) {
     hud.setModal(modal())
     refreshTarget()
   }
-  const dialogue = createDialogue(hudRoot, onModalChange)
+  const dialogue = createDialogue(hudRoot, onModalChange, { speed: () => settings.textSpeed, onLetter: (id) => sound.blip(id) })
+  // เสียงกดปุ่มของทุกปุ่ม/ช่องในหน้าจอ
+  hudRoot.addEventListener('click', (e) => (e.target as Element).closest?.('.hud-panel button') && sound.sfx('click'))
   const panel = createPanel(hudRoot, onModalChange)
   const stickRing = createStickRing(hudRoot)
   const hud = createHud(
@@ -1411,6 +1456,7 @@ export async function createGame(opts: GameOptions = {}) {
         if (pickup.shipping !== state.shipping) {
           state.shipping = pickup.shipping
           state.money += pickup.paid
+          if (pickup.paid > 0) sound.sfx('confirm')
           if (pickup.paid > 0) hud.toast(`${SHIPPING.collector}มาเก็บของแล้ว ได้ ${pickup.paid} ฿`)
         }
         if (tick.lateHours) {
@@ -1469,6 +1515,11 @@ export async function createGame(opts: GameOptions = {}) {
         if (exit) travel(exit)
       }
       speed = prev.distanceTo(curr) / dt
+      walked += speed * dt
+      if (walked > SOUND.stride) {
+        walked = 0
+        sound.sfx('step', SOUND.stepVolume)
+      }
       if (speed > 0.25) {
         const want = Math.atan2(curr.x - prev.x, curr.z - prev.z)
         let diff = want - heading
@@ -1562,6 +1613,9 @@ export async function createGame(opts: GameOptions = {}) {
       sky.update(hour(), camera.position)
       sky.sun.target.position.copy(drawn)
       sky.sun.position.add(drawn)
+      const now = { hour: hour(), season: dateOf(state.clock.dayIndex).season, weather: weatherToday(), indoor: !!zone.indoor }
+      air.update(now, time, camera.position, drawn)
+      sound.update({ ...now, shop: !!zone.building && !!SHOP_STOCK[zone.building], festival: !!festivalToday() })
       view.scenery.update(time, tide(hour()))
       renderer.render(scene, camera)
       labels.update(camera, engine.width, engine.height, drawn)
@@ -1583,6 +1637,7 @@ export async function createGame(opts: GameOptions = {}) {
   }
   document.addEventListener('visibilitychange', () => {
     releaseAll()
+    sound.pause(document.hidden)
     if (document.hidden) loop.stop()
     else loop.start()
   })
@@ -1609,7 +1664,7 @@ export async function createGame(opts: GameOptions = {}) {
         gifted: { ...state.gifted },
         lastGift,
         emote: emote?.bubble ?? null,
-        faces: Object.fromEntries(npcs.map((m) => [m.id, (m.obj.userData.face as string | undefined) ?? 'normal'])),
+        faces: Object.fromEntries(npcs.map((m) => [m.id, (m.obj.userData.expression as string | undefined) ?? 'normal'])),
         content: { problems: CONTENT.problems.length, missing: CONTENT.missing },
         hour: hour(),
         clock: { ...state.clock, time: formatTime(state.clock.minute), ...dateOf(state.clock.dayIndex) },
@@ -1634,6 +1689,8 @@ export async function createGame(opts: GameOptions = {}) {
           distance: follow.distance,
           occluded: follow.occluded,
         },
+        air: air.active(),
+        sound: sound.state(),
         light: { day: sky.day, sun: sky.sun.intensity, hemi: sky.hemi.intensity },
         water: { time: view.scenery.waterTime(), level: view.scenery.waterLevel() },
         quality: engine.quality,

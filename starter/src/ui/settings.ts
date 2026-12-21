@@ -1,4 +1,6 @@
 // ค่าตั้งของผู้เล่น เก็บใน localStorage (HARVEST_PLAN 3.0, 3.3)
+import type { TextSpeed } from '../data/voices'
+
 export interface Settings {
   /** สลับมือ: ปุ่มไปอยู่ซ้าย จอยไปอยู่ขวา */
   leftHanded: boolean
@@ -7,10 +9,16 @@ export interface Settings {
   /** ความโปร่งของปุ่ม 0.4–1 (ค่าเริ่ม 0.7) */
   buttonOpacity: number
   vibrate: boolean
+  /** ระดับเสียง 0–1 */
+  music: number
+  sfx: number
+  /** เสียงติ๊ดตอนตัวอักษรไหล */
+  voice: boolean
+  textSpeed: TextSpeed
 }
 
 const KEY = 'songkhanong.settings.v2'
-const DEFAULTS: Settings = { leftHanded: false, buttonScale: 1, buttonOpacity: 0.7, vibrate: true }
+const DEFAULTS: Settings = { leftHanded: false, buttonScale: 1, buttonOpacity: 0.7, vibrate: true, music: 0.6, sfx: 0.8, voice: true, textSpeed: 'mid' }
 
 export function loadSettings(): Settings {
   try {
