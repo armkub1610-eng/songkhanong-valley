@@ -859,33 +859,33 @@
 | sky | summer | ร้อน | dawn/noon/dusk/night × sun/rain/storm/fog/blizzard | fx/sky/index.mjs | เสร็จ (พอใช้) · starter/src/art/fx.ts |
 | sky | autumn | ใบไม้ร่วง | dawn/noon/dusk/night × sun/rain/storm/fog/blizzard | fx/sky/index.mjs | เสร็จ (พอใช้) · starter/src/art/fx.ts |
 | sky | winter | หนาว | dawn/noon/dusk/night × sun/rain/storm/fog/blizzard | fx/sky/index.mjs | เสร็จ (พอใช้) · starter/src/art/fx.ts |
-| sfx | hoe | จอบ | — | audio/index.mjs | ยังไม่ทำ |
-| sfx | can | บัวรดน้ำ | — | audio/index.mjs | ยังไม่ทำ |
-| sfx | sickle | เคียว | — | audio/index.mjs | ยังไม่ทำ |
-| sfx | axe | ขวาน | — | audio/index.mjs | ยังไม่ทำ |
-| sfx | hammer | ค้อน | — | audio/index.mjs | ยังไม่ทำ |
-| sfx | step | ฝีเท้า | — | audio/index.mjs | ยังไม่ทำ |
-| sfx | hen | ไก่ | — | audio/index.mjs | ยังไม่ทำ |
-| sfx | chick | ลูกเจี๊ยบ | — | audio/index.mjs | ยังไม่ทำ |
-| sfx | cow | วัว | — | audio/index.mjs | ยังไม่ทำ |
-| sfx | sheep | แกะ | — | audio/index.mjs | ยังไม่ทำ |
-| sfx | horse | ม้า | — | audio/index.mjs | ยังไม่ทำ |
-| sfx | dog | สุนัข | — | audio/index.mjs | ยังไม่ทำ |
-| sfx | water | น้ำ | — | audio/index.mjs | ยังไม่ทำ |
-| sfx | rain | ฝน | — | audio/index.mjs | ยังไม่ทำ |
-| sfx | bell | ระฆัง | — | audio/index.mjs | ยังไม่ทำ |
-| sfx | click | กดปุ่ม | — | audio/index.mjs | ยังไม่ทำ |
-| sfx | confirm | ยืนยัน | — | audio/index.mjs | ยังไม่ทำ |
-| sfx | cancel | ย้อนกลับ | — | audio/index.mjs | ยังไม่ทำ |
-| sfx | rod | เบ็ด | — | audio/index.mjs | ยังไม่ทำ |
-| sfx | brush | แปรง | — | audio/index.mjs | ยังไม่ทำ |
-| sfx | pail | รีดนม | — | audio/index.mjs | ยังไม่ทำ |
-| sfx | shears | กรรไกร | — | audio/index.mjs | ยังไม่ทำ |
-| sfx | whistle | ผิวปาก | — | audio/index.mjs | ยังไม่ทำ |
-| music | spring | เช้ากล้าอ่อน | — | audio/index.mjs | ยังไม่ทำ |
-| music | summer | ลมจากท่า | — | audio/index.mjs | ยังไม่ทำ |
-| music | autumn | รวงส้ม | — | audio/index.mjs | ยังไม่ทำ |
-| music | winter | ม่านคลอง | — | audio/index.mjs | ยังไม่ทำ |
-| music | night | เงาจันทร์ | — | audio/index.mjs | ยังไม่ทำ |
-| music | festival | ลานเรือ | — | audio/index.mjs | ยังไม่ทำ |
-| music | shop | ร้านริมทาง | — | audio/index.mjs | ยังไม่ทำ |
+| sfx | hoe | จอบ | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| sfx | can | บัวรดน้ำ | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| sfx | sickle | เคียว | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| sfx | axe | ขวาน | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| sfx | hammer | ค้อน | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| sfx | step | ฝีเท้า | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| sfx | hen | ไก่ | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| sfx | chick | ลูกเจี๊ยบ | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| sfx | cow | วัว | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| sfx | sheep | แกะ | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| sfx | horse | ม้า | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| sfx | dog | สุนัข | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| sfx | water | น้ำ | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| sfx | rain | ฝน | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| sfx | bell | ระฆัง | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| sfx | click | กดปุ่ม | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| sfx | confirm | ยืนยัน | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| sfx | cancel | ย้อนกลับ | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| sfx | rod | เบ็ด | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| sfx | brush | แปรง | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| sfx | pail | รีดนม | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| sfx | shears | กรรไกร | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| sfx | whistle | ผิวปาก | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| music | spring | เช้ากล้าอ่อน | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| music | summer | ลมจากท่า | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| music | autumn | รวงส้ม | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| music | winter | ม่านคลอง | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| music | night | เงาจันทร์ | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| music | festival | ลานเรือ | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
+| music | shop | ร้านริมทาง | — | audio/index.mjs | เสร็จ (พอใช้ · สังเคราะห์สด ยังไม่ได้ฟังด้วยหู) · starter/src/audio/index.ts |
