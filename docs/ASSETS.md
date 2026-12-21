@@ -417,14 +417,14 @@
 | forage | seashell | เปลือกหอย | — | models/nature.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
 | zones | z01-farm | สวนกลาง | 4 ฤดู | world/zones/z01-farm.mjs | เสร็จ (บล็อกเอาต์) · starter/src/art/farm |
 | zones | z02-riverside | ถนนริมน้ำ | 4 ฤดู | world/zones/z02-riverside.mjs | เสร็จ (บล็อกเอาต์) · starter/src/art/town (โซน D) |
-| zones | z03-market | ตลาดท่าน้ำ | 4 ฤดู | world/zones/z03-market.mjs | ยังไม่ทำ |
-| zones | z04-temple | ลานวัด | 4 ฤดู | world/zones/z04-temple.mjs | ยังไม่ทำ |
+| zones | z03-market | ตลาดท่าน้ำ | 4 ฤดู | world/zones/z03-market.mjs | รวมอยู่ในฉากโซน D (บล็อกเอาต์ · ยังไม่แยก 4 ฤดู) · starter/src/art/zones.ts |
+| zones | z04-temple | ลานวัด | 4 ฤดู | world/zones/z04-temple.mjs | รวมอยู่ในฉากโซน D (บล็อกเอาต์ · ยังไม่แยก 4 ฤดู) · starter/src/art/zones.ts |
 | zones | z05-nipa-forest | ป่าจาก (เชิงเนินไผ่) | 4 ฤดู | world/zones/z05-nipa-forest.mjs | เสร็จ (บล็อกเอาต์) · starter/src/art/wild/hills.ts (โซน B) |
-| zones | z06-boatyard | อู่เรือเก่า | 4 ฤดู | world/zones/z06-boatyard.mjs | ยังไม่ทำ |
+| zones | z06-boatyard | อู่เรือเก่า | 4 ฤดู | world/zones/z06-boatyard.mjs | รวมอยู่ในฉากโซน E (บล็อกเอาต์ · ยังไม่แยก 4 ฤดู) · starter/src/art/zones.ts |
 | zones | z07-ranch | ทุ่งลมใต้ | 4 ฤดู | world/zones/z07-ranch.mjs | เสร็จ (บล็อกเอาต์) · starter/src/art/wild/ranch.ts (โซน C) |
 | zones | z08-mudflat | หาดเลน | 4 ฤดู | world/zones/z08-mudflat.mjs | เสร็จ (บล็อกเอาต์) · starter/src/art/wild/mudflat.ts (โซน E) |
-| zones | z09-radio-roof | บ่อน้ำอุ่นและยอดเนินไผ่ (id เดิม) | 4 ฤดู | world/zones/z09-radio-roof.mjs | ยังไม่ทำ |
-| zones | z10-low-tide-mine | สระบัวบนเนิน + เหมืองน้ำลดหน้าหนาว (id เดิม) | 4 ฤดู | world/zones/z10-low-tide-mine.mjs | ยังไม่ทำ |
+| zones | z09-radio-roof | บ่อน้ำอุ่นและยอดเนินไผ่ (id เดิม) | 4 ฤดู | world/zones/z09-radio-roof.mjs | รวมอยู่ในฉากโซน B (บล็อกเอาต์ · ยังไม่แยก 4 ฤดู) · starter/src/art/zones.ts |
+| zones | z10-low-tide-mine | สระบัวบนเนิน + เหมืองน้ำลดหน้าหนาว (id เดิม) | 4 ฤดู | world/zones/z10-low-tide-mine.mjs | รวมอยู่ในฉากโซน B (บล็อกเอาต์ · ยังไม่แยก 4 ฤดู) · starter/src/art/zones.ts |
 | rooms | grandpa | บ้านปู่ | level 1–3 | world/interiors/grandpa.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
 | rooms | coop | เล้าไก่ | level 1–2 | world/interiors/coop.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
 | rooms | barn | โรงนา | level 1–2 | world/interiors/barn.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
@@ -461,28 +461,28 @@
 | rooms | housec | บ้านแบบc | — | world/interiors/housec.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
 | rooms | housed | บ้านแบบd | — | world/interiors/housed.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
 | rooms | merchant | เรือเร่ | — | world/interiors/merchant.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
-| mines | yard | เหมืองท้ายอู่ | seed / 1–30 | world/mines.mjs | ยังไม่ทำ |
-| mines | tide | เหมืองน้ำลด | seed / 1–30 | world/mines.mjs | ยังไม่ทำ |
-| festivals | newyear | เช้าปีใหม่ริมคลอง | ผลิ 1 | world/festivals/newyear.mjs | ยังไม่ทำ |
-| festivals | tea | งานน้ำชาใต้ใบบัว | ผลิ 7 | world/festivals/tea.mjs | ยังไม่ทำ |
-| festivals | flowers | เทศกาลดอกไม้ (เดิม) | ผลิ 9 | world/festivals/flowers.mjs | ยังไม่ทำ |
-| festivals | sweets | วันขนมแทนใจ | ผลิ 15 | world/festivals/sweets.mjs | ยังไม่ทำ |
-| festivals | rowing | แข่งเรือพายชิงธง (รอบต้นปี) | ผลิ 19 | world/festivals/rowing.mjs | ยังไม่ทำ |
-| festivals | feast | ประชันสำรับ | ผลิ 23 | world/festivals/feast.mjs | ยังไม่ทำ |
-| festivals | opening | วันเปิดคลอง | ร้อน 1 | world/festivals/opening.mjs | ยังไม่ทำ |
-| festivals | hen | ประกวดไก่งาม | ร้อน 8 | world/festivals/hen.mjs | ยังไม่ทำ |
-| festivals | mud | ศึกปาโคลน | ร้อน 13 | world/festivals/mud.mjs | ยังไม่ทำ |
-| festivals | cow | ประกวดโคนม | ร้อน 20 | world/festivals/cow.mjs | ยังไม่ทำ |
-| festivals | fireworks | คืนดอกไม้ไฟ (เดิม) | ร้อน 24 | world/festivals/fireworks.mjs | ยังไม่ทำ |
-| festivals | bells | คืนเสียงระฆัง (เดิม) | ร่วง 4 | world/festivals/bells.mjs | ยังไม่ทำ |
-| festivals | harvest | งานเก็บเกี่ยว แกงหม้อรวม (เดิม) | ร่วง 10 | world/festivals/harvest.mjs | ยังไม่ทำ |
-| festivals | moon | คืนชมจันทร์ | ร่วง 13 | world/festivals/moon.mjs | ยังไม่ทำ |
-| festivals | regatta | แข่งเรือพายชิงธง (รอบปลายปี) | ร่วง 19 | world/festivals/regatta.mjs | ยังไม่ทำ |
-| festivals | sheep | ประกวดแกะขนฟู | ร่วง 22 | world/festivals/sheep.mjs | ยังไม่ทำ |
-| festivals | dog | วันหมาสวน | หนาว 10 | world/festivals/dog.mjs | ยังไม่ทำ |
-| festivals | thanks | วันขอบคุณ (เดิม) | หนาว 14 | world/festivals/thanks.mjs | ยังไม่ทำ |
-| festivals | stars | คืนโคมดาว | หนาว 24 | world/festivals/stars.mjs | ยังไม่ทำ |
-| festivals | farewell | ส่งท้ายปี | หนาว 30 | world/festivals/farewell.mjs | ยังไม่ทำ |
+| mines | yard | เหมืองท้ายอู่ | seed / 1–30 | world/mines.mjs | เสร็จ (พอใช้) · starter/src/art/models/venues.ts |
+| mines | tide | เหมืองน้ำลด | seed / 1–30 | world/mines.mjs | เสร็จ (พอใช้) · starter/src/art/models/venues.ts |
+| festivals | newyear | เช้าปีใหม่ริมคลอง | ผลิ 1 | world/festivals/newyear.mjs | เสร็จ (พอใช้) · starter/src/art/models/venues.ts |
+| festivals | tea | งานน้ำชาใต้ใบบัว | ผลิ 7 | world/festivals/tea.mjs | เสร็จ (พอใช้) · starter/src/art/models/venues.ts |
+| festivals | flowers | เทศกาลดอกไม้ (เดิม) | ผลิ 9 | world/festivals/flowers.mjs | เสร็จ (พอใช้) · starter/src/art/models/venues.ts |
+| festivals | sweets | วันขนมแทนใจ | ผลิ 15 | world/festivals/sweets.mjs | เสร็จ (พอใช้) · starter/src/art/models/venues.ts |
+| festivals | rowing | แข่งเรือพายชิงธง (รอบต้นปี) | ผลิ 19 | world/festivals/rowing.mjs | เสร็จ (พอใช้) · starter/src/art/models/venues.ts |
+| festivals | feast | ประชันสำรับ | ผลิ 23 | world/festivals/feast.mjs | เสร็จ (พอใช้) · starter/src/art/models/venues.ts |
+| festivals | opening | วันเปิดคลอง | ร้อน 1 | world/festivals/opening.mjs | เสร็จ (พอใช้) · starter/src/art/models/venues.ts |
+| festivals | hen | ประกวดไก่งาม | ร้อน 8 | world/festivals/hen.mjs | เสร็จ (พอใช้) · starter/src/art/models/venues.ts |
+| festivals | mud | ศึกปาโคลน | ร้อน 13 | world/festivals/mud.mjs | เสร็จ (พอใช้) · starter/src/art/models/venues.ts |
+| festivals | cow | ประกวดโคนม | ร้อน 20 | world/festivals/cow.mjs | เสร็จ (พอใช้) · starter/src/art/models/venues.ts |
+| festivals | fireworks | คืนดอกไม้ไฟ (เดิม) | ร้อน 24 | world/festivals/fireworks.mjs | เสร็จ (พอใช้) · starter/src/art/models/venues.ts |
+| festivals | bells | คืนเสียงระฆัง (เดิม) | ร่วง 4 | world/festivals/bells.mjs | เสร็จ (พอใช้) · starter/src/art/models/venues.ts |
+| festivals | harvest | งานเก็บเกี่ยว แกงหม้อรวม (เดิม) | ร่วง 10 | world/festivals/harvest.mjs | เสร็จ (พอใช้) · starter/src/art/models/venues.ts |
+| festivals | moon | คืนชมจันทร์ | ร่วง 13 | world/festivals/moon.mjs | เสร็จ (พอใช้) · starter/src/art/models/venues.ts |
+| festivals | regatta | แข่งเรือพายชิงธง (รอบปลายปี) | ร่วง 19 | world/festivals/regatta.mjs | เสร็จ (พอใช้) · starter/src/art/models/venues.ts |
+| festivals | sheep | ประกวดแกะขนฟู | ร่วง 22 | world/festivals/sheep.mjs | เสร็จ (พอใช้) · starter/src/art/models/venues.ts |
+| festivals | dog | วันหมาสวน | หนาว 10 | world/festivals/dog.mjs | เสร็จ (พอใช้) · starter/src/art/models/venues.ts |
+| festivals | thanks | วันขอบคุณ (เดิม) | หนาว 14 | world/festivals/thanks.mjs | เสร็จ (พอใช้) · starter/src/art/models/venues.ts |
+| festivals | stars | คืนโคมดาว | หนาว 24 | world/festivals/stars.mjs | เสร็จ (พอใช้) · starter/src/art/models/venues.ts |
+| festivals | farewell | ส่งท้ายปี | หนาว 30 | world/festivals/farewell.mjs | เสร็จ (พอใช้) · starter/src/art/models/venues.ts |
 | map | valley | ผังทรงคนอง | map/minimap | world/map.mjs | เสร็จ · starter/src/art/map/valley.webp |
 | icons | turnip | หัวผักกาด | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |
 | icons | potato | มันฝรั่ง | — | ui/icons.mjs | เสร็จ (พอใช้) · starter/src/art/icons.ts |

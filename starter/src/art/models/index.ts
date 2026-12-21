@@ -11,6 +11,7 @@ import * as rooms from './rooms'
 import * as things from './things'
 import * as tools from './tools'
 import { flowersExtra, natureExtra } from './trees'
+import { festivals, mines } from './venues'
 
 export interface ArtModule {
   names: Record<string, string>
@@ -46,11 +47,13 @@ export const artModules: Record<string, ArtModule> = {
   characters,
   flowers: withExtra(flowers, flowersExtra),
   cookware: things.cookware,
+  festivals,
   food: things.food,
   forage: things.forage,
   furniture: things.furniture,
   gear,
   harvest,
+  mines,
   nature: withExtra(nature, natureExtra),
   ore: things.ore,
   products: things.products,

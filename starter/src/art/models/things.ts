@@ -267,3 +267,6 @@ export const food = moduleOf('food', FOOD)
 export const supplies = moduleOf('supplies', SUPPLIES)
 export const furniture = moduleOf('furniture', FURNITURE)
 export const gearExtra = moduleOf('gear', GEAR)
+
+/** ตัวสร้างชิ้นเฟอร์นิเจอร์/ของจัดงาน ให้ไฟล์อื่นประกอบฉากใหญ่ได้ (เช่น ชุดตกแต่งเทศกาล) */
+export const furnitureParts: Record<string, (b: Builder) => void> = Object.fromEntries(Object.entries(FURNITURE).map(([id, row]) => [id, row[1]]))
