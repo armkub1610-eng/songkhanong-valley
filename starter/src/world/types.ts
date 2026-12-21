@@ -106,6 +106,8 @@ export interface ZoneData {
   indoor?: boolean
   /** id อาคาร (สำหรับฉากภายใน) */
   building?: string
+  /** ห้องจริงของฉากภายใน (หมวด rooms ใน registry) */
+  room?: string
   /** จุดยืนประจำของชาวบ้านในโซนนี้ (id ชาวบ้าน → ตำแหน่ง) — คนที่ไม่มีจุดจะกระจายรอบจุดรวมพล */
   hangouts?: Record<string, [x: number, z: number]>
   /** จุดรวมพลกลางโซน (ลานกลางเมือง ฯลฯ) */

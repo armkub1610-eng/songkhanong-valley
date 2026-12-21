@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import * as assets from '../../src/assets/registry'
+import { BUILDINGS } from '../../src/data/town'
 import { PLAYER } from '../../src/data/player'
 import { isWalkable, zoneBounds } from '../../src/world/geometry'
 import { villagersOutside } from '../../src/sim/schedule'
@@ -8,7 +9,9 @@ import type { ZoneData } from '../../src/world/types'
 import { getZone } from '../../src/world/zones'
 
 // CAST_AND_TOWN 2.1: ทุกที่ที่ต้องไปถึงต้องเดินถึงได้จากทุกทางเข้า และไม่มีเกาะที่เดินเข้าไปแล้วติด
+;(globalThis as { document?: unknown }).document ??= {} // ให้ registry คืนโมเดลจริง (ขนาดอาคาร/เฟอร์นิเจอร์จริง) แทนกล่องชั่วคราว
 const STEP = 0.25
+const ROOMS = BUILDINGS.map((b) => `in:${b.id}`)
 const IDS = ['z01-farm', 'z05-nipa-forest', 'z07-ranch', 'z02-riverside', 'z08-mudflat']
 
 function grid(zone: ZoneData) {
@@ -20,6 +23,7 @@ function grid(zone: ZoneData) {
       const s = assets.sizeOf(assets.make(o.category, o.id, o.options))
       boxes.push({ x: o.at[0], z: o.at[1], hx: s.width / 2, hz: s.depth / 2, rot: o.rot ?? 0 })
     }
+  if (zone.room) for (const q of assets.make('rooms', zone.room).userData.solids) boxes.push({ x: q.at[0], z: q.at[1], hx: q.half[0], hz: q.half[1], rot: q.rot })
   const free = (x: number, z: number) => {
     for (const [dx, dz] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) if (!isWalkable(zone, x + dx, z + dz)) return false
     return boxes.every((q) => {
@@ -59,7 +63,7 @@ function grid(zone: ZoneData) {
 }
 
 describe('เดินได้ทั่วโซน (CAST_AND_TOWN 2.1)', () => {
-  for (const id of IDS)
+  for (const id of [...IDS, ...ROOMS])
     it(`${id}: จากจุดเกิดเดินถึงประตูทุกหลัง ป้าย ทางออก และจุดโผล่ทุกจุด`, () => {
       const zone = getZone(id)
       const g = grid(zone)

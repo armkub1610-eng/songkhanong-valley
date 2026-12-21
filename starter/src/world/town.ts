@@ -18,6 +18,8 @@ interface SceneExtra {
   hangouts: Record<string, [number, number]>
   gates?: ZoneGate[]
   bridges?: ZoneRect[]
+  /** ขยับอาคารจากตำแหน่งในฉาก */
+  move?: Record<string, [number, number]>
   /** อาคารเปิดโล่งที่เดินผ่านได้: ใช้กล่องเสาแทนกล่องเต็มหลัง */
   open?: Record<string, ZoneBox[]>
   /** จุดหน้าประตูที่ปรับจากค่าของฉาก (ตัวอาคารลึกกว่าระยะมาตรฐาน) */
@@ -34,7 +36,7 @@ function sceneZone(key: Exclude<ZoneKey, 'A'>, extra: SceneExtra): ZoneData {
       key: `b:${id}`,
       category: 'buildings',
       id: lot.asset,
-      at: lot.at,
+      at: extra.move?.[id] ?? lot.at,
       rot: lot.rot,
       solid: !extra.open?.[id],
       label: def?.name ?? LOT_LABEL[lot.id],
@@ -84,12 +86,14 @@ const town = sceneZone('D', {
 
 /** C ทุ่งลมใต้: ฉากมีทางไปเมืองและหาด — ทางกลับสวนกลางอยู่ปลายตลิ่งตะวันตกด้านใต้ (หลังข้ามสะพาน) */
 const ranch = sceneZone('C', {
+  // ขยับเล้าไปทางซ้าย 0.5 ม. ให้ช่องประตูลานไก่กว้างพอเดิน (เดิมเหลือข้างละ 0.8 ม.)
+  move: { coop: [19.5, 13] },
+  doors: { coop: [19.5, 16.6] },
   hangouts: { bua: [-9.6, 14], taphan: [-12.4, -4.4], jet: [1, 5.2] },
   gates: [
     { key: 'pasture', from: [3, -8], to: [6, -8] },
-    { key: 'horses', from: [-3.4, 11], to: [-2, 11] },
-    { key: 'hens-w', from: [16.5, 11], to: [18, 11] },
-    { key: 'hens-e', from: [23.5, 11], to: [22, 11] },
+    { key: 'horses', from: [-2, 11], to: [-3.7, 11] },
+    { key: 'hens', from: [23.5, 11], to: [22.3, 11] },
     { key: 'arena', from: [11.53, 6.37], to: [16.47, 6.37] },
   ],
   exits: [{ to: ZONES.A.id, edge: 'south', span: [-31.5, -28.5] }],
@@ -118,7 +122,9 @@ const beach = sceneZone('E', {
 
 export const TOWN_ZONES: ZoneData[] = [town, ranch, hill, beach]
 
-/** ฉากภายในอาคารแบบมาตรฐาน: ห้องเดียว มีเคาน์เตอร์และประตูออก (ฝั่งกราฟิกจะแทนด้วยฉากจริงทีละหลัง) */
+/** อาคารที่ห้องใน registry ใช้ชื่ออื่น */
+const ROOM: Record<string, string> = { pier: 'pierhouse', boat: 'merchant' }
+/** ฉากภายในอาคาร: ห้องจริง assets.make('rooms', id) ทุกห้องขนาดเดียวกัน เคาน์เตอร์และประตูออกอยู่จุดเดียวกัน */
 export const INTERIOR_PREFIX = 'in:'
 export const INTERIOR = { size: [10, 8] as [number, number], exit: [0, 3.2] as [number, number], counter: [0, -1.6] as [number, number] }
 
@@ -128,8 +134,7 @@ export function interiorZone(buildingId: string): ZoneData {
   // คนในอาคารยืนที่หัวเคาน์เตอร์และมุมห้อง (เดินเข้าไปคุยได้ ไม่ถูกเคาน์เตอร์กั้น)
   const slots: [number, number][] = [
     [2.5, -1.5],
-    [-2.9, -2.2],
-    [3.6, 0.6],
+    [-2.6, -0.6],
   ]
   return {
     id: `${INTERIOR_PREFIX}${b.id}`,
@@ -146,6 +151,7 @@ export function interiorZone(buildingId: string): ZoneData {
     exits: [],
     indoor: true,
     building: b.id,
+    room: ROOM[b.id] ?? b.id,
     plaza: [0, 0.5],
     hangouts: Object.fromEntries(b.residents.map((id, i) => [id, slots[i % slots.length]])),
   }

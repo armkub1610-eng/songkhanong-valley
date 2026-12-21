@@ -7,7 +7,6 @@ import type { Physics } from '../physics/physics'
 import { groundCells, zoneBounds } from '../world/geometry'
 import type { ZoneData, ZoneObject } from '../world/types'
 import { createGates, type Gates } from './gates'
-import { buildInterior } from './interior'
 import { createPathMap } from './pathMap'
 import { buildScenery, type Scenery } from './scenery'
 import { contactShadowMaterial, grassTexture } from './textures'
@@ -58,8 +57,13 @@ export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics):
   let scenery: Scenery
 
   if (zone.indoor) {
-    // ฉากภายในอาคาร: ห้องมาตรฐาน ไม่มีน้ำ
-    disposers.push(buildInterior(zone, root, physics))
+    // ฉากภายในอาคาร: ห้องจริงจาก registry (รวมเคาน์เตอร์และเฟอร์นิเจอร์) ไม่มีน้ำ
+    const room = assets.make('rooms', zone.room ?? 'housea')
+    root.add(room)
+    disposers.push(() => assets.dispose(room))
+    physics.addBox({ x: cx, y: -0.2, z: cz }, { x: w / 2 + 0.5, y: 0.2, z: d / 2 + 0.5 }, 0, 'solid')
+    for (const s of (room.userData.solids ?? []) as { at: [number, number]; half: [number, number]; rot: number }[])
+      physics.addBox({ x: s.at[0], y: 0.6, z: s.at[1] }, { x: s.half[0], y: 0.6, z: s.half[1] }, s.rot, 'block')
     scenery = { update() {}, waterTime: () => 0, waterLevel: () => -1, dispose() {} }
   } else if (zone.scene) {
     // ฉากโซนจริง: พื้น น้ำ สะพาน ของประกอบ จากฝั่งกราฟิก
