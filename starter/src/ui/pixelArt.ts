@@ -48,7 +48,7 @@ export function pixelateImages(root: HTMLElement): void {
     'load',
     (e) => {
       const img = e.target
-      if (!(img instanceof HTMLImageElement) || img.src === img.dataset.px || img.src.includes('/pixel/')) return
+      if (!(img instanceof HTMLImageElement) || img.src === img.dataset.px || img.src.includes('/pixel/') || img.classList.contains('title-logo')) return
       const src = img.src
       const size = Math.min(160, Math.max(14, Math.round(Math.max(img.clientWidth, img.clientHeight) / 2)))
       if (!img.clientWidth || Math.max(img.naturalWidth, img.naturalHeight) <= size) return
