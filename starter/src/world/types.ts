@@ -36,6 +36,13 @@ export interface ZoneBox {
   rot?: number
 }
 
+/** ประตูรั้วคอก: เปิดเองเมื่อผู้เล่นเข้าใกล้ ปิดเองเมื่อเดินผ่าน (ไม่กันผู้เล่น) */
+export interface ZoneGate {
+  key: string
+  from: [x: number, z: number]
+  to: [x: number, z: number]
+}
+
 export interface ZoneMarker {
   key: string
   label: string
@@ -79,6 +86,14 @@ export interface ZoneData {
   spawn: { at: [x: number, z: number]; facing?: number }
   /** ฉากประกอบสำเร็จรูป (id ของตัวสร้างใน render/scenery.ts) — ถ้ากำหนด ตัวสร้างจะวาดพื้นและน้ำเอง */
   scenery?: string
+  /** ฉากโซนจริงของฝั่งกราฟิก (กุญแจใน assets.zones) — ตัวสร้างวาดพื้น น้ำ สะพาน และของประกอบเอง */
+  scene?: string
+  /** ประตูรั้วที่เปิดปิดเอง */
+  gates?: ZoneGate[]
+  /** สะพานไม้ที่ฝั่งเกมเพิ่มเอง (วาดแผ่นไม้ และตัดเขตน้ำใต้สะพานออกแล้วใน water) */
+  bridges?: ZoneRect[]
+  /** ทางเดินที่เดินเร็วขึ้น สำหรับฉากที่ไม่มี mesh ทางเดินให้อ่าน */
+  paths?: ZoneRect[]
   /** ร่องน้ำ/คลองในโซน (เดินลงไม่ได้; ถ้าไม่มี scenery จะตัดพื้นหญ้าเป็นร่อง) */
   water: ZoneRect[]
   /** พื้นที่ห้ามเดิน (มองไม่เห็น ไม่บังกล้อง) */

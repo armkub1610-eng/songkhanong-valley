@@ -41,6 +41,18 @@ export function groundCells(zone: ZoneData): Cell[] {
   return cells
 }
 
+/** ตัดสี่เหลี่ยม hole ออกจากรายการสี่เหลี่ยม (เช่น เปิดช่องสะพานในเขตน้ำ) */
+export function cutRects(rects: ZoneRect[], hole: ZoneRect): ZoneRect[] {
+  const [hx0, hx1, hz0, hz1] = [hole.at[0] - hole.size[0] / 2, hole.at[0] + hole.size[0] / 2, hole.at[1] - hole.size[1] / 2, hole.at[1] + hole.size[1] / 2]
+  return rects.flatMap((r) => {
+    const [x0, x1, z0, z1] = [r.at[0] - r.size[0] / 2, r.at[0] + r.size[0] / 2, r.at[1] - r.size[1] / 2, r.at[1] + r.size[1] / 2]
+    if (hx0 >= x1 || hx1 <= x0 || hz0 >= z1 || hz1 <= z0) return [r]
+    const mz0 = Math.max(z0, hz0), mz1 = Math.min(z1, hz1)
+    const out: [number, number, number, number][] = [[x0, z0, x1, mz0], [x0, mz1, x1, z1], [x0, mz0, Math.max(x0, hx0), mz1], [Math.min(x1, hx1), mz0, x1, mz1]]
+    return out.filter(([a, b, c, d]) => c - a > 1e-6 && d - b > 1e-6).map(([a, b, c, d]): ZoneRect => ({ at: [(a + c) / 2, (b + d) / 2], size: [c - a, d - b] }))
+  })
+}
+
 export function isWater(zone: ZoneData, x: number, z: number): boolean {
   return zone.water.some((r) => inside(r, x, z))
 }

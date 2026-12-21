@@ -38,6 +38,7 @@ const zone: ZoneData = {
     { at: [3.5, 2.6, -10.5], half: [4.4, 2.6, 2.8] }, // ตัวบ้าน: กันกล้องทะลุ
     { at: [-6.8, 0.5, -1.8], half: [4.2, 0.5, 0.12] }, // รั้วคอกริมสวน
   ],
+  paths: [rect(-7.4, NORTH, -3.6, -5)], // ทางดินไปเมือง
   objects: [
     { key: 'dog', category: 'animals', id: 'dog', at: [0.4, 7.1], rot: 150, label: 'ข้าวตัง' },
     { key: 'horse', category: 'animals', id: 'horse', at: [-7.4, -4.6], rot: 80, facePlayer: true },

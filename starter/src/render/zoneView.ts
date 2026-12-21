@@ -6,7 +6,9 @@ import { VISUAL } from '../data/visual'
 import type { Physics } from '../physics/physics'
 import { groundCells, zoneBounds } from '../world/geometry'
 import type { ZoneData, ZoneObject } from '../world/types'
+import { createGates, type Gates } from './gates'
 import { buildInterior } from './interior'
+import { createPathMap } from './pathMap'
 import { buildScenery, type Scenery } from './scenery'
 import { contactShadowMaterial, grassTexture } from './textures'
 import { createWater } from './water'
@@ -27,14 +29,22 @@ export interface ZoneView {
   /** วัตถุที่หันหน้าตามผู้เล่น */
   facers: THREE.Object3D[]
   scenery: Scenery
+  /** ประตูรั้วที่เปิดปิดเอง */
+  gates: Gates
+  /** จุดนี้อยู่บนทางเดินไหม */
+  onPath(x: number, z: number): boolean
   dispose(): void
 }
 
 const GROUND_THICKNESS = 1
 const WALL_HEIGHT = 3
+/** ของประกอบฉากที่ครึ่งความกว้างน้อยกว่านี้ไม่บังกล้อง */
+const SOLID_MIN = 1.3
 /** ป้ายของสิ่งสูง (บ้าน/ต้นไม้) ลอยไม่เกินระดับนี้ จะได้อยู่ในจอที่กล้องมุมเฉียง */
 const LABEL_MAX_HEIGHT = 2.4
 const MARKER_RANGE = 3.2
+/** ป้ายชื่ออาคารขึ้นเมื่อเข้าใกล้เท่านี้ (วัดจากกลางอาคาร) */
+const BUILDING_LABEL_RANGE = 6.5
 
 export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics): ZoneView {
   const root = new THREE.Group()
@@ -51,6 +61,15 @@ export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics):
     // ฉากภายในอาคาร: ห้องมาตรฐาน ไม่มีน้ำ
     disposers.push(buildInterior(zone, root, physics))
     scenery = { update() {}, waterTime: () => 0, waterLevel: () => -1, dispose() {} }
+  } else if (zone.scene) {
+    // ฉากโซนจริง: พื้น น้ำ สะพาน ของประกอบ จากฝั่งกราฟิก
+    const art = assets.zones[zone.scene]
+    const stage = new THREE.Group()
+    root.add(stage)
+    scenery = art.build(stage)
+    disposers.push(() => scenery.dispose())
+    const g = art.ground
+    physics.addBox({ x: g.at[0], y: g.at[1], z: g.at[2] }, { x: g.half[0], y: g.half[1], z: g.half[2] }, 0, 'solid')
   } else if (zone.scenery) {
     scenery = buildScenery(zone.scenery, root)
     disposers.push(() => scenery.dispose())
@@ -124,7 +143,8 @@ export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics):
       { x: s.at[0], y: s.at[1], z: s.at[2] },
       { x: s.half[0], y: s.half[1], z: s.half[2] },
       s.rot ?? 0,
-      'solid',
+      // ของผอมหรือเตี้ย (เสา ต้นไม้ รั้ว ม้านั่ง) กันเดินแต่ไม่ดึงกล้องเข้ามา
+      Math.min(s.half[0], s.half[2]) >= SOLID_MIN && s.half[1] >= 1 || !zone.scene ? 'solid' : 'block',
     )
 
   const shadowMat = contactShadowMaterial()
@@ -158,7 +178,7 @@ export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics):
         key: o.key,
         text: o.label,
         position: new THREE.Vector3(o.at[0], Math.min(size.height, LABEL_MAX_HEIGHT) + 0.35, o.at[1]),
-        range: zone.scenery ? MARKER_RANGE : undefined,
+        range: zone.scenery ? MARKER_RANGE : zone.scene ? BUILDING_LABEL_RANGE : undefined,
       })
     if (o.category === 'animals' || o.category === 'characters') animated.push(obj)
     if (o.facePlayer) facers.push(obj)
@@ -171,6 +191,10 @@ export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics):
       range: m.range ?? MARKER_RANGE,
     })
 
+  const gates = createGates(zone, root)
+  disposers.push(() => gates.dispose())
+  const onPath = createPathMap(zone, root)
+
   scene.add(root)
   return {
     root,
@@ -179,6 +203,8 @@ export function buildZone(zone: ZoneData, scene: THREE.Scene, physics: Physics):
     animated,
     facers,
     scenery,
+    gates,
+    onPath,
     dispose() {
       for (const obj of objects.values()) assets.dispose(obj)
       for (const fn of disposers) fn()

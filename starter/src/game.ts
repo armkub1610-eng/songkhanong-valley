@@ -110,7 +110,7 @@ interface GroundItem {
 }
 
 const FARM_ZONE = ZONES.A.id
-const NPC_LABEL_RANGE = 9
+const NPC_LABEL_RANGE = 4
 const RANGE = { plot: PLAYER.interactRange, npc: 1.85, item: 1.2, spot: 1.6 } as const
 const TOOL_CLIP: Record<ToolId | 'sow', string> = { hoe: 'hoe', sow: 'sow', can: 'can', sickle: 'sickle', axe: 'axe', hammer: 'hammer', rod: 'rod' }
 /** แปลงเดี่ยวนอกไร่ตาราง (ฉากทดลอง): หว่านรอบช่องเป้าที่ห่างไม่เกินนี้ */
@@ -1453,6 +1453,10 @@ export async function createGame(opts: GameOptions = {}) {
           tz = (dz / dist) * PLAYER.walkSpeed
         }
       }
+      if (!zone.indoor && view.onPath(curr.x, curr.z)) {
+        tx *= PLAYER.pathBoost
+        tz *= PLAYER.pathBoost
+      }
       const k = 1 - Math.exp(-dt / PLAYER.accelTime)
       vel.x += (tx - vel.x) * k
       vel.y += (tz - vel.y) * k
@@ -1545,6 +1549,7 @@ export async function createGame(opts: GameOptions = {}) {
       }
       if (crowdStamp !== crowdKey()) syncCrowd() // ชาวบ้านมา/ไปตามตารางเวลา
       crowd.update(time, drawn.x, drawn.z)
+      view.gates.update(dt, drawn.x, drawn.z)
       for (const pv of plotViews.values()) pv.sway(time)
       field?.update(drawn.x, drawn.z)
       for (const g of state.ground) g.obj.rotation.y = time * 0.8

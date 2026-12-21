@@ -8,6 +8,8 @@ export interface CrowdMember {
   name: string
   obj: THREE.Object3D
   height: number
+  /** ทิศที่ยืนหันเมื่อไม่มีผู้เล่นใกล้ (เรเดียน) */
+  rest: number
 }
 
 export interface Crowd {
@@ -43,7 +45,9 @@ export function createCrowd(parent: () => THREE.Object3D): Crowd {
           const obj = assets.make('characters', l.id)
           obj.userData.baseY = 0
           parent().add(obj)
-          m = { id: l.id, name: l.name, obj, height: assets.sizeOf(obj).height }
+          const rest = ([...l.id].reduce((n, c) => n * 31 + c.charCodeAt(0), 7) % 628) / 100
+          obj.rotation.y = rest
+          m = { id: l.id, name: l.name, obj, height: assets.sizeOf(obj).height, rest }
           members.push(m)
           added.push(m)
         }
@@ -58,7 +62,11 @@ export function createCrowd(parent: () => THREE.Object3D): Crowd {
         o.visible = Math.hypot(px - o.position.x, pz - o.position.z) < TRAVEL.crowdVisible
         if (!o.visible) continue
         o.position.y = 0
-        o.rotation.y = Math.atan2(px - o.position.x, pz - o.position.z)
+        // หันหาผู้เล่นเมื่ออยู่ใกล้ ไม่งั้นหันทิศประจำของตัวเอง
+        const near = Math.hypot(px - o.position.x, pz - o.position.z) < TRAVEL.crowdNotice
+        const want = near ? Math.atan2(px - o.position.x, pz - o.position.z) : members[i].rest
+        const d = want - o.rotation.y
+        o.rotation.y += Math.atan2(Math.sin(d), Math.cos(d)) * 0.12
         assets.animate(o, 'idle', time + i * 1.7)
       }
     },

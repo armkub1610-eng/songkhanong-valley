@@ -1,169 +1,120 @@
-// ผังโซน B–E (โซนทดสอบจนกว่าฝั่งกราฟิกจะส่งฉากจริง) + ฉากภายในอาคารแบบมาตรฐาน — ข้อมูลล้วน
-// ผังและตำแหน่งออกแบบเองตาม docs/CAST_AND_TOWN.md หัวข้อ 2–3: ฟาร์มล่างกลาง เนินซ้าย เมืองบน ทุ่งสัตว์ขวา หาดขวาสุด
+// ข้อมูลโซน B–E ประกอบจากฉากจริงของฝั่งกราฟิก (assets.zones) + ฉากภายในอาคาร — ข้อมูลล้วน
+import * as assets from '../assets/registry'
 import { BUILDING, BUILDINGS, ZONES, type ZoneKey } from '../data/town'
-import type { ZoneData, ZoneExit, ZoneMarker, ZoneObject } from './types'
+import { cutRects } from './geometry'
+import type { ZoneBox, ZoneData, ZoneExit, ZoneGate, ZoneMarker, ZoneObject, ZoneRect } from './types'
 
-/** ระยะจากกลางอาคารถึงจุดหน้าประตู */
-const DOOR_OUT = 3.4
+/** อาคารในฉากที่ใช้ชื่ออื่นใน data/town.ts */
+const LOT_BUILDING: Record<string, string> = { dock: 'boat' }
+/** อาคารในฉากที่ไม่ใช่ 22 แห่งของเมือง (เข้าไม่ได้ มีแค่ป้าย) */
+const LOT_LABEL: Record<string, string> = { barn: 'โรงวัว', stable: 'คอกม้า' }
 
-interface Lot {
-  id: string
-  at: [number, number]
-  /** หมุน (องศา): 0 = หน้าบ้านหัน +Z, 180 = หัน −Z, 90 = หัน +X, −90 = หัน −X */
-  rot?: number
+/** ส่วนที่เป็นกติกาเกม เติมบนฉากของฝั่งกราฟิก */
+interface SceneExtra {
+  exits?: ZoneExit[]
+  markers?: ZoneMarker[]
+  /** ป้ายในฉากที่ไม่ใช้ */
+  dropMarkers?: string[]
+  hangouts: Record<string, [number, number]>
+  gates?: ZoneGate[]
+  bridges?: ZoneRect[]
+  /** อาคารเปิดโล่งที่เดินผ่านได้: ใช้กล่องเสาแทนกล่องเต็มหลัง */
+  open?: Record<string, ZoneBox[]>
+  /** จุดหน้าประตูที่ปรับจากค่าของฉาก (ตัวอาคารลึกกว่าระยะมาตรฐาน) */
+  doors?: Record<string, [number, number]>
 }
 
-function buildingObject(lot: Lot): ZoneObject {
-  const b = BUILDING[lot.id]
-  const r = ((lot.rot ?? 0) * Math.PI) / 180
-  return {
-    key: `b:${lot.id}`,
-    category: 'buildings',
-    id: b.asset,
-    at: lot.at,
-    rot: lot.rot ?? 0,
-    solid: true,
-    label: b.name,
-    building: lot.id,
-    door: [lot.at[0] + Math.sin(r) * DOOR_OUT, lot.at[1] + Math.cos(r) * DOOR_OUT],
-  }
-}
-
-function townZone(
-  key: ZoneKey,
-  size: [number, number],
-  spawn: [number, number],
-  lots: Lot[],
-  exits: ZoneExit[],
-  markers: ZoneMarker[],
-  plaza: [number, number],
-  hangouts: Record<string, [number, number]> = {},
-  plazaSpread: [number, number] = [1, 1],
-): ZoneData {
+/** ข้อมูลโซนจากฉากจริงของฝั่งกราฟิก (assets.zones) + ส่วนที่เป็นกติกาเกม (ทางออกเพิ่ม จุดยืนของชาวบ้าน) */
+function sceneZone(key: Exclude<ZoneKey, 'A'>, extra: SceneExtra): ZoneData {
+  const s = assets.zones[key]
+  const objects = s.lots.map((lot): ZoneObject => {
+    const id = LOT_BUILDING[lot.id] ?? lot.id
+    const def = BUILDING[id]
+    return {
+      key: `b:${id}`,
+      category: 'buildings',
+      id: lot.asset,
+      at: lot.at,
+      rot: lot.rot,
+      solid: !extra.open?.[id],
+      label: def?.name ?? LOT_LABEL[lot.id],
+      ...(def ? { building: id, door: extra.doors?.[id] ?? s.doors[lot.id] } : {}),
+    }
+  })
   return {
     id: ZONES[key].id,
     name: ZONES[key].name,
-    size,
-    spawn: { at: spawn, facing: 180 },
-    water: [],
-    objects: lots.map(buildingObject),
-    markers,
+    size: s.size,
+    spawn: { at: s.spawn, facing: 180 },
+    scene: key,
+    water: (extra.bridges ?? []).reduce<ZoneRect[]>((w, b) => cutRects(w, b), s.water),
+    solids: [...s.colliders, ...Object.values(extra.open ?? {}).flat()],
+    bridges: extra.bridges,
+    objects,
+    markers: [...s.markers.filter((m) => !extra.dropMarkers?.includes(m.key)), ...(extra.markers ?? [])],
     plots: [],
-    exits,
-    plaza,
-    plazaSpread,
-    hangouts,
+    exits: [...s.exits, ...(extra.exits ?? [])],
+    gates: extra.gates,
+    plaza: s.plaza,
+    hangouts: extra.hangouts,
   }
 }
 
-const A = ZONES.A.id, C = ZONES.C.id, D = ZONES.D.id, E = ZONES.E.id
+/** D เมืองทรงคนอง: ถนนวงแหวนรอบลานกลาง อาคาร 14 หลัง คลองใต้และตะวันออก */
+const town = sceneZone('D', {
+  doors: { temple: [23, -13.9] },
+  // จุดยืนแยกตามที่ทำงาน/ที่ประจำ: จุดละไม่เกิน 3 คน ลานกลางไม่เกิน 4 คน (มีเทสต์คุม)
+  hangouts: {
+    // ลานกลาง
+    chan: [4.6, -7.6], nueng: [3.6, 0.6], sombat: [-2.2, 4.4], niam: [-10.8, -4.6],
+    // ริมคลองและป้ายรถเมล์
+    pen: [-12.4, 9.8], phanadet: [9.8, 11.6],
+    // หน้าเรือนครัวเพ็ญ
+    boon: [-24.9, -8.2], arunee: [-24.6, -11.4], tong: [-22, -9.4],
+    // หน้าห้องสมุดและใต้ต้นคูน
+    it: [24.9, 0.6], dao: [24.6, 5], waew: [21.4, 3.2], ploy: [23, 9.4],
+    // ลานวัด
+    busaba: [27.2, -12], phakin: [17.4, -12.4], lamiet: [20.6, -11],
+    // อู่ช่างบูรณ์
+    piak: [-24.4, 4], hin: [-24.6, 7],
+    // ท่าเรือเมือง
+    saeng: [24.3, 20], rin: [24.3, 17], chit: [20.6, 11],
+  },
+})
 
-/** D เมืองทรงคนอง: ถนนวนรอบลานกลาง อาคาร 14 หลัง ศาลาวัดมุมบนขวา */
-const town = townZone(
-  'D',
-  [60, 44],
-  [0, 18],
-  [
-    { id: 'library', at: [-23, -14] },
-    { id: 'hall', at: [-13, -14] },
-    { id: 'lab', at: [-3, -14] },
-    { id: 'clinic', at: [7, -14] },
-    { id: 'temple', at: [20, -14] },
-    { id: 'grocery', at: [-23, 13], rot: 180 },
-    { id: 'smith', at: [-13, 13], rot: 180 },
-    { id: 'florist', at: [10, 13], rot: 180 },
-    { id: 'radio', at: [20, 13], rot: 180 },
-    { id: 'chief', at: [-25, 3], rot: 90 },
-    { id: 'niam', at: [-25, -5], rot: 90 },
-    { id: 'kitchen', at: [25, -4], rot: -90 },
-    { id: 'pier', at: [25, 4], rot: -90 },
-    { id: 'market', at: [0, -3] },
+/** C ทุ่งลมใต้: ฉากมีทางไปเมืองและหาด — ทางกลับสวนกลางอยู่ปลายตลิ่งตะวันตกด้านใต้ (หลังข้ามสะพาน) */
+const ranch = sceneZone('C', {
+  hangouts: { bua: [-9.6, 14], taphan: [-12.4, -4.4], jet: [1, 5.2] },
+  gates: [
+    { key: 'pasture', from: [3, -8], to: [6, -8] },
+    { key: 'horses', from: [-3.4, 11], to: [-2, 11] },
+    { key: 'hens-w', from: [16.5, 11], to: [18, 11] },
+    { key: 'hens-e', from: [23.5, 11], to: [22, 11] },
+    { key: 'arena', from: [11.53, 6.37], to: [16.47, 6.37] },
   ],
-  [
-    { to: A, edge: 'south', span: [-3, 3] },
-    { to: E, edge: 'east', span: [-11, -8] },
-    { to: C, edge: 'east', span: [9, 12] },
-  ],
-  [
-    { key: 'plaza', label: 'ลานกลางเมือง', at: [0, 4], range: 6 },
-    { key: 'to-farm', label: 'ไปสวนกลาง', at: [0, 20.5], range: 5 },
-    { key: 'to-beach', label: 'ไปหาดเลน', at: [28.5, -9.5], range: 5 },
-    { key: 'to-ranch', label: 'ไปทุ่งลมใต้', at: [28.5, 10.5], range: 5 },
-  ],
-  [0, 5],
-  { ploy: [-23, -8.5], saeng: [21.5, 6.5], chit: [19, 0] },
-  [1.7, 0.7],
-)
+  exits: [{ to: ZONES.A.id, edge: 'south', span: [-31.5, -28.5] }],
+  markers: [{ key: 'to-farm', label: 'ไปสวนกลาง', at: [-30, 20.5], range: 5 }],
+})
 
-/** C ทุ่งลมใต้: คอกบัวผัน เล้าเดช ลานประกวดสัตว์ */
-const ranch = townZone(
-  'C',
-  [40, 28],
-  [-17, 0],
-  [
-    { id: 'ranch', at: [-6, -8] },
-    { id: 'coop', at: [8, -8] },
-  ],
-  [
-    { to: A, edge: 'west', span: [-3, 3] },
-    { to: D, edge: 'north', span: [12, 16] },
-    { to: E, edge: 'east', span: [-3, 3] },
-  ],
-  [
-    { key: 'ring', label: 'ลานประกวดสัตว์', at: [0, 6], range: 6 },
-    { key: 'to-farm', label: 'ไปสวนกลาง', at: [-18.5, 0], range: 5 },
-    { key: 'to-town', label: 'ไปเมือง', at: [14, -12.5], range: 5 },
-    { key: 'to-beach', label: 'ไปหาดเลน', at: [18.5, 0], range: 5 },
-  ],
-  [0, 4],
-  { taphan: [-3, -3.5] },
-)
-
-/** B เนินไผ่: ป่าจากป่าไผ่ บ้านช่างไม้ บ่อน้ำอุ่น น้ำตก (ฉากสวยอย่างเดียว) สระบัวและศาลาบัว ปากเหมือง ยอดเนิน */
-const hill = townZone(
-  'B',
-  [48, 36],
-  [21, 0],
-  [
-    { id: 'carpenter', at: [10, -9] },
-    { id: 'lotus', at: [-12, -10] },
-    { id: 'mine', at: [-19, 7], rot: 90 },
-  ],
-  [{ to: A, edge: 'east', span: [-3, 3] }],
-  [
-    { key: 'spring', label: 'บ่อน้ำอุ่น', at: [0, 9], range: 5 },
-    { key: 'waterfall', label: 'น้ำตก', at: [-20, -14], range: 6 },
-    { key: 'hilltop', label: 'ยอดเนิน', at: [-3, -15], range: 6 },
-    { key: 'bamboo', label: 'ป่าไผ่', at: [8, 9], range: 5 },
-    { key: 'pond', label: 'สระบัว', at: [-12, -3], range: 5 },
-    { key: 'to-farm', label: 'ไปสวนกลาง', at: [22.5, 0], range: 5 },
-  ],
-  [4, 2],
-  { ing: [1.5, 8], nuan: [-6, -15], pan: [-3, -13.5], ladda: [9, 9.5], yaibua: [-11, -4] },
-)
+/** B เนินไผ่: ป่าไผ่ บ้านช่างไม้ บ่อน้ำอุ่น น้ำตก สระบัว ปากเหมือง ยอดเนิน */
+const hill = sceneZone('B', {
+  hangouts: { ing: [5.4, 0.6], nuan: [-9, 4.6], pan: [-10.4, -16.4], ladda: [-18.6, 1.6], yaibua: [-8, 16.4] },
+})
 
 /** E หาดเลนปากคลอง: ท่าเรือ เรือเร่ ร้านริมหาด จุดตกปลา */
-const beach = townZone(
-  'E',
-  [40, 24],
-  [-17, 0],
-  [
-    { id: 'boat', at: [0, -5] },
-    { id: 'beach', at: [12, -5] },
-  ],
-  [
-    { to: C, edge: 'west', span: [-3, 3] },
-    { to: D, edge: 'north', span: [-16, -12] },
-  ],
-  [
-    { key: 'fishing', label: 'จุดตกปลาปากคลอง', at: [6, 8], range: 5 },
-    { key: 'shells', label: 'หาดเลน', at: [-6, 8], range: 5 },
-    { key: 'to-ranch', label: 'ไปทุ่งลมใต้', at: [-18.5, 0], range: 5 },
-    { key: 'to-town', label: 'ไปเมือง', at: [-14, -10.5], range: 5 },
-  ],
-  [0, 3],
-  { natee: [-3, 7], june: [-7, 8.5], saeng: [6.5, 8.5], khram: [10, 6] },
-)
+const beach = sceneZone('E', {
+  dropMarkers: ['boat-vendor'], // เรือเร่ = ศาลาท่าเรือ (กดเข้าที่ศาลา)
+  // ลำธารตัดหาดออกเป็นสองฝั่ง: สะพานไม้ไปหาดเลนและป่าโกงกาง
+  bridges: [{ at: [-4.5, -5], size: [4.4, 2.4] }],
+  // ศาลาท่าเรือเปิดโล่ง เดินทะลุไปบนท่าเรือได้
+  open: {
+    boat: [
+      ...[-1.3, 1.3].flatMap((dx) => [-1.3, 1.3].map((dz): ZoneBox => ({ at: [6 + dx, 1.2, -0.6 + dz], half: [0.13, 1.2, 0.13] }))),
+      ...[-1.2, 1.2].map((dx): ZoneBox => ({ at: [6 + dx, 0.3, -0.6], half: [0.22, 0.3, 1.1] })),
+    ],
+  },
+  hangouts: { natee: [6, 8], saeng: [14.4, 11.6], june: [-14, -1.4], sampao: [8.6, -3.6], khram: [20.6, -6] },
+})
 
 export const TOWN_ZONES: ZoneData[] = [town, ranch, hill, beach]
 
