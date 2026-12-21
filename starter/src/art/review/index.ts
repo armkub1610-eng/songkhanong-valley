@@ -61,6 +61,10 @@ export function startReview(): void {
     void import('./farm').then((m) => m.startFarmReview())
     return
   }
+  if (q.get('review') === 'zone') {
+    void import('./zone').then((m) => m.startZoneReview())
+    return
+  }
   if (q.get('review') === 'icons') {
     void import('./icons').then((m) => m.startIconReview())
     return
