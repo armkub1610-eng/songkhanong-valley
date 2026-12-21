@@ -367,6 +367,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
   let [hx, hy] = [0, 0]
   let lamps: ReturnType<typeof lamp>[] = []
   const panes = new Graphics()
+  const panesOut: Sprite[] = []
   let level = 1
   const paintPanes = () => {
     const h = HOUSES[level - 1]
@@ -627,6 +628,19 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     const home = scene.props.find((p) => p.sprite === 'house')
     ;[hx, hy] = home ? [home.at[0] * PX, home.at[1] * PX] : [0, 0]
     lamps = scene.lamps.map(([x, z, up, r, tint, base]) => lamp(x * PX, z * PX - up, r, tint, base))
+    for (const p of panesOut.splice(0)) p.destroy()
+    for (const p of scene.props) {
+      if (!p.solid || !(p.sprite === 'house' || p.sprite.startsWith('b-'))) continue
+      // แสงลอดหน้าต่างเป็นตารางทอดบนพื้นหน้าอาคาร
+      for (const dx of [-0.27, 0.27]) {
+        const s = new Sprite(frame('lattice').texture)
+        s.anchor.set(0.5, 0)
+        s.position.set(Math.round((p.at[0] + dx * (p.solid.x1 - p.solid.x0)) * PX), Math.round(p.at[1] * PX) + 5)
+        s.blendMode = 'add'
+        s.alpha = 0
+        panesOut.push(marks.addChild(s))
+      }
+    }
     paintPanes()
     houses.forEach((s, i) => { s.visible = i === level - 1 })
     life = createLife({ under, over, glowing: lights, particles, flowers: [...scene.props.filter((p) => p.sprite.startsWith('bush')).map((p): [number, number] => p.at), ...flowerSpots].slice(0, 34), scene })
@@ -821,7 +835,9 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
       night.position.copyFrom(dusk.position)
       night.scale.copyFrom(dusk.scale)
       night.alpha = day.dark * NIGHT_WASH.alpha
-      waterBase.tint = waterGlint.tint = dusk.tint
+      // น้ำกลางคืนยังเป็นน้ำเงินสะท้อนฟ้า ไม่เป็นน้ำตาลตามพื้น
+      waterBase.tint = waterGlint.tint = mixColor(dusk.tint, 0x6f8fd8, day.dark * 0.7)
+      for (const p of panesOut) p.alpha = day.dark * 0.62
       for (const l of lamps) {
         l.s.alpha = l.base * Math.min(1, Math.max(0, day.dark * 1.35 - 0.1)) * (0.94 + 0.06 * Math.sin(f.time * 7 + l.p))
         l.s.visible = l.s.alpha > 0.01

@@ -225,6 +225,7 @@ function drawSmall(): void {
   add('dot', draw(1, 1, (r) => r(0, 0, 1, 1, '#ffffff')), 0, 0)
   for (const [n, w, h] of [['s', 20, 7], ['m', 34, 11], ['l', 64, 20]] as const) add(`shadow-${n}`, ellipse(w, h), w / 2, h / 2)
   add('glow', glow(96), 48, 48)
+  add('lattice', lattice(), 34, 0)
 }
 function ellipse(w: number, h: number): HTMLCanvasElement {
   return draw(w, h, (r) => {
@@ -235,6 +236,18 @@ function ellipse(w: number, h: number): HTMLCanvasElement {
   })
 }
 /** แสงโคม: วงซ้อนเป็นขั้น ๆ (ไม่ใช่ไล่สีเรียบ) */
+/** แสงหน้าต่างบนพื้น: บานกระจก 4×2 ช่องเอียงตามแสง จางลงเมื่อไกลอาคาร */
+function lattice(): HTMLCanvasElement {
+  const c = document.createElement('canvas')
+  c.width = 68
+  c.height = 34
+  const g = c.getContext('2d')!
+  for (let r = 0; r < 2; r++) for (let q = 0; q < 4; q++) for (let y = 0; y < 13; y++) {
+    g.fillStyle = `rgba(255,${168 - r * 14},62,${(r ? 0.5 : 0.85) - y * 0.014})`
+    g.fillRect(q * 14 + 9 - Math.round((r * 15 + y) * 0.28), r * 15 + y, 12, 1)
+  }
+  return c
+}
 function glow(size: number): HTMLCanvasElement {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = size
