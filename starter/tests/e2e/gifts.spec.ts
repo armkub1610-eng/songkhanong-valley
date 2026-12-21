@@ -50,7 +50,7 @@ test('ให้ของโปรดกับมะปราง: ยืนยั
   const face = page.getByTestId('dialogue-face')
   await expect(face).toBeVisible()
   const shySrc = (await face.getAttribute('src'))!
-  expect(shySrc).toMatch(/maprang-shy/)
+  expect(shySrc).toMatch(/maprang[-/]shy/)
   expect(await face.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true) // รูปโหลดได้จริง
   await expect(page.getByTestId('dialogue-heart')).toHaveAttribute('data-heart', 'purple')
   let s = await snap(page)
@@ -109,7 +109,7 @@ test('แผ่นยืนยันของขวัญไม่ปิดห�
   await expect(page.getByTestId('panel')).toBeHidden()
 })
 
-test('คนที่ยังไม่มีรูปหน้า: แสดงชื่ออย่างเดียว; เลือก "แค่คุย" ได้; ให้ของคนทั่วไปแจ้งผลสั้น ๆ ไม่แต่งบทแทน', async ({ page }, info) => {
+test('คนทั่วไป: มีรูปหน้าแต่ไม่มีหัวใจ; เลือก "แค่คุย" ได้; ให้ของคนทั่วไปแจ้งผลสั้น ๆ ไม่แต่งบทแทน', async ({ page }, info) => {
   const errors = await openGame(page, '?day=2&time=10:00&weather=sun')
   await hold(page, 'carrot', 2)
   await near(page, 'kheng')
@@ -118,8 +118,8 @@ test('คนที่ยังไม่มีรูปหน้า: แสดง
   await page.getByTestId('gift-talk').tap()
   await expect(page.getByTestId('dialogue-name')).toHaveText('ลุงเข่ง')
   await expect(page.getByTestId('dialogue-text')).toHaveText('กุญแจดอกนี้เคยหนักกว่าทั้งพวงเสียอีก') // บทเดิมของเกมต้นฉบับ
-  await expect(page.getByTestId('dialogue-face')).toBeHidden() // ไม่มีรูปหน้า = ไม่มีกล่องว่าง
-  await expect(page.getByTestId('dialogue')).toHaveAttribute('data-portrait', '0')
+  await expect(page.getByTestId('dialogue-face')).toHaveAttribute('src', /kheng/) // ชาวบ้านทั้ง 42 คนมีรูปหน้าพิกเซลแล้ว
+  await expect(page.getByTestId('dialogue')).toHaveAttribute('data-portrait', '1')
   await expect(page.getByTestId('dialogue-heart')).toHaveText('') // ไม่ใช่คู่จีบ ไม่แสดงหัวใจ
   let s = await snap(page)
   expect(s.friendship.kheng).toBe(1) // คุยครั้งแรกของวัน +1

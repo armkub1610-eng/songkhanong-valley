@@ -20,6 +20,9 @@ export function heartColor(points: number): HeartColor {
   return order.find((c) => points >= FRIENDSHIP.heartAt[c])!
 }
 
+/** สีหัวใจที่แสดงบนจอ: เฉพาะคู่จีบ (CAST_AND_TOWN อัปเดต 21 ธ.ค. 17:38) — คนอื่นไม่มีหัวใจ แต้มยังเก็บไว้เบื้องหลัง */
+export const heartOf = (points: Record<string, number>, id: string): HeartColor | undefined => (VILLAGER[id]?.candidate ? heartColor(points[id] ?? 0) : undefined)
+
 export function isBirthday(id: string, dayIndex: number): boolean {
   const b = GIFT_PREFS[id]?.birthday
   if (!b) return false

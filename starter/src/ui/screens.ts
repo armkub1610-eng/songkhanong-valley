@@ -47,15 +47,32 @@ export interface PersonInfo {
   name: string
   role: string
   met: boolean
-  /** สีหัวใจและแต้ม (คู่จีบ) */
+  /** สีหัวใจ (เฉพาะคู่จีบ — คนอื่นไม่มี) */
   heart?: string
   points: number
+  /** ความสนิท 0–1 สำหรับแถบมิตรภาพของคนที่ไม่ใช่คู่จีบ */
+  friendship: number
   /** อยู่ที่ไหนตอนนี้ */
   place: string
   talkedToday: boolean
   giftedToday: boolean
   /** ของที่เคยให้ → ระดับความชอบ */
   gifts: { name: string; level: GiftLevel }[]
+}
+/** คู่จีบ = หัวใจสี · คนอื่น = แถบมิตรภาพเรียบ ๆ ไม่มีหัวใจและไม่บอกแต้ม */
+export function closenessMark(p: { heart?: string; friendship: number }): HTMLElement {
+  const s = el('span', { className: p.heart ? 'hud-dialogue-heart' : 'friend-bar' })
+  if (p.heart) {
+    s.textContent = '♥'
+    s.dataset.heart = p.heart
+  } else {
+    const fill = el('i')
+    fill.style.width = `${Math.round(Math.min(1, Math.max(0, p.friendship)) * 100)}%`
+    s.setAttribute('role', 'img')
+    s.setAttribute('aria-label', 'แถบมิตรภาพ')
+    s.append(fill)
+  }
+  return s
 }
 export function birthdayText(id: string): string | null {
   const b = GIFT_PREFS[id]?.birthday
@@ -73,11 +90,11 @@ export function renderPeople(body: HTMLElement, people: PersonInfo[], portrait: 
       face,
       el('span', {}, [
         el('b', { textContent: p.name }),
-        ...(p.heart ? [Object.assign(el('span', { className: 'hud-dialogue-heart', textContent: '♥' }), {})] : []),
+        ...(p.heart ? [closenessMark(p)] : []),
         el('small', { textContent: p.met ? p.role : 'ยังไม่ได้คุย' }),
+        ...(!p.heart && p.met ? [closenessMark(p)] : []),
       ]),
     ])
-    if (p.heart) b.querySelector<HTMLElement>('.hud-dialogue-heart')!.dataset.heart = p.heart
     b.dataset.met = p.met ? '1' : '0'
     b.addEventListener('click', () => onPick(p.id))
     grid.append(b)
@@ -107,7 +124,7 @@ export function renderPerson(body: HTMLElement, p: PersonInfo, face: string | un
         ...(birthday ? [line('วันเกิด', birthday)] : []),
         line('ตอนนี้อยู่', p.place, 'person-place'),
         line('วันนี้', `${p.talkedToday ? 'คุยแล้ว' : 'ยังไม่ได้คุย'} · ${p.giftedToday ? 'ให้ของแล้ว' : 'ยังไม่ได้ให้ของ'}`),
-        line('ความสนิท', `${p.points} แต้ม`),
+        p.heart ? el('p', { testid: 'person-closeness' }, [el('b', { textContent: 'ความสนิท ' }), closenessMark(p), ` ${p.points} แต้ม`]) : el('p', { testid: 'person-closeness' }, [el('b', { textContent: 'มิตรภาพ ' }), closenessMark(p)]),
       ]),
     ]),
     el('h3', { textContent: 'ของที่เคยให้' }),
@@ -166,8 +183,8 @@ export function renderCalendar(
 }
 
 // ---------- สรุปฟาร์ม / ของที่ส่ง / พยากรณ์ ----------
-export function renderFacts(body: HTMLElement, rows: { icon?: string; label: string; value: string; testid?: string }[]): void {
-  for (const r of rows) body.append(el('div', { className: 'fact-row', testid: r.testid }, [img(r.icon), el('span', { textContent: r.label }), el('b', { textContent: r.value })]))
+export function renderFacts(body: HTMLElement, rows: { icon?: string; label: string; value: string | HTMLElement; testid?: string }[]): void {
+  for (const r of rows) body.append(el('div', { className: 'fact-row', testid: r.testid }, [img(r.icon), el('span', { textContent: r.label }), el('b', {}, [r.value])]))
 }
 export function renderItemGrid(body: HTMLElement, items: { icon: string; name: string; note: string }[], empty: string): void {
   if (!items.length) return body.append(el('p', { textContent: empty }))

@@ -36,7 +36,7 @@
 .hud-dialogue-face { left: 10px; bottom: 0; width: 168px; height: 200px; border-radius: 0 0 0 15px; }
 .hud-dialogue-face img { object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 0 1px #fffaf0) drop-shadow(0 2px 3px #0004); }
 .hud-dialogue-face[data-full='1'] img { object-position: 50% 0; transform: scale(1.5); transform-origin: 50% 0; }
-.hud-dialogue-heart { position: absolute; right: 14px; bottom: 6px; margin: 0; font-size: 26px; line-height: 30px; }
+.hud-dialogue > .hud-dialogue-heart { position: absolute; right: 14px; bottom: 6px; margin: 0; font-size: 26px; line-height: 30px; }
 .hud-dialogue-more { right: 50px; bottom: 8px; color: #8a4b1c; }
 /* หน้าเริ่มเกม */
 .title-screen { background: linear-gradient(#143c4022, transparent 40%, #143c4066); }
