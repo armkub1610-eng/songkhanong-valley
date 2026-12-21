@@ -302,6 +302,17 @@ export type { CropStage, Debris, FieldCell, FieldStats, FieldView, Ground } from
  */
 export const farm = { layout: farmLayout, createFieldView, buildLand: buildFieldLand }
 
+/**
+ * ฉากโซนจริงของฝั่งงานภาพ (CAST_AND_TOWN หัวข้อ 2 และ 2.1) — ตอนนี้มีโซน D เมืองทรงคนอง: zones.D
+ *   size, spawn              ขนาดโซนและจุดเกิด
+ *   lots, doors              ที่ตั้งอาคาร (id, asset, at, rot องศา) และจุดยืนหน้าประตูของแต่ละอาคาร
+ *   water, colliders, ground เขตน้ำ กล่องชนของของประกอบฉาก (กล่องเรียบ ไม่รวมอาคารใน lots) และพื้น
+ *   exits, markers, hangouts, plaza  ทางออก จุดกดใช้ จุดยืนของชาวบ้าน
+ *   build(root)              สร้างฉาก 3D (พื้น ถนน คลอง สะพาน ของประกอบ) คืน { update, waterTime, waterLevel, dispose } แบบเดียวกับ render/scenery.ts
+ */
+export { ZONE_SCENES as zones } from '../art/zones'
+export type { ZoneScene, ZoneScenery } from '../art/zones'
+
 const iconCache = new Map<string, string>()
 /** หมวดที่เป็นของมีด้าม: ไอคอนเอียงทแยงแบบเครื่องมือ */
 const HANDLED = new Set(['tools/hoe', 'tools/sickle', 'tools/axe', 'tools/hammer', 'gear/rod'])
