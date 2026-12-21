@@ -4,6 +4,8 @@ import type * as THREE from 'three'
 import * as town from './town/layout'
 import { buildTownScenery } from './town/scene'
 import { HILLS } from './wild/hills'
+import { MUDFLAT } from './wild/mudflat'
+import { RANCH } from './wild/ranch'
 
 export interface ZoneScenery {
   update(time: number, tide: number): void
@@ -36,6 +38,8 @@ export interface ZoneScene {
 
 export const ZONE_SCENES: Record<string, ZoneScene> = {
   B: HILLS,
+  C: RANCH,
+  E: MUDFLAT,
   D: {
     id: town.TOWN.id,
     name: 'เมืองทรงคนอง',
