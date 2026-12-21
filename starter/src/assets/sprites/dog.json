@@ -1,10 +1,10 @@
 {
  "id": "dog",
- "cell": 32,
+ "cell": 38,
  "cols": 13,
  "rows": 8,
  "directions": 8,
- "span": 1.4545454545454546,
+ "span": 0.95,
  "feet": 0.16,
  "elevation": 35,
  "clips": {

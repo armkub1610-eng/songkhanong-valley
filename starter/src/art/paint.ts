@@ -1,19 +1,19 @@
 // ลายพื้นแบบพิกเซล (ART_DIRECTION_V2 กล่องอัปเดตสุดท้าย ข้อ 4) — วาดทีละพิกเซลด้วยโค้ด สีจากพาเลตของเกม ไม่มีไฟล์ภาพ ไม่ลอกของใคร
-// ความละเอียด 16 พิกเซลต่อเมตร (1 ช่องไร่ = 16×16 px) ขยายแบบ nearest ไม่เกลี่ยสี
+// เรียบ นุ่ม ลายน้อย (LOOK_GATE ข้อ 2) ความละเอียด 32 พิกเซลต่อเมตร (1 ช่องไร่ = 32×32 px) ขยายแบบ nearest ไม่เกลี่ยสี
 // ดินไร่เหลือง · หญ้าเขียวสดมีกอใบ · ช่องไถสี่เหลี่ยมเข้มมีร่อง · พื้นไร่ทั้งผืนที่ขอบหญ้าโค้งไม่สม่ำเสมอ · ลายไม้กระดาน
 // ทุกฟังก์ชันต้องมี DOM (เรียกจากฉากเท่านั้น)
 import * as THREE from 'three'
 
 /** พิกเซลของลายพื้นต่อเมตร */
-export const GROUND_PX = 16
+export const GROUND_PX = 32
 
 type RGB = readonly [number, number, number]
 const rgb = (hex: number): RGB => [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255]
 // สีจากพาเลต (art/palette.ts)
 const C = {
-  soil: rgb(0xdab268), soilLight: rgb(0xfcc988), soilDark: rgb(0xbe924e), soilSpeck: rgb(0xb0743e), pebble: rgb(0xb8b4ac),
-  grass: rgb(0x7ab222), grassLight: rgb(0x94c30e), grassDark: rgb(0x5ea317), grassEdge: rgb(0x2d6b0c), flower: rgb(0xfbf4e1), flowerPink: rgb(0xf9b69a), flowerGold: rgb(0xfae836),
-  tilled: rgb(0x813f18), tilledDark: rgb(0x672a16), tilledLight: rgb(0xbd4924), tilledEdge: rgb(0x34110b),
+  soil: rgb(0xc9a96e), soilLight: rgb(0xd4b67c), soilDark: rgb(0xbb995f), soilSpeck: rgb(0xa5824c),
+  grass: rgb(0x9aab4f), grassLight: rgb(0xa9b95c), grassDark: rgb(0x889b44), grassEdge: rgb(0x64763a), flower: rgb(0xefe4cc), flowerPink: rgb(0xe0b8a4), flowerGold: rgb(0xe8c85a),
+  tilled: rgb(0x8a6440), tilledDark: rgb(0x765434), tilledLight: rgb(0x9a7450), tilledEdge: rgb(0x5c4230),
 }
 
 /** ตัวสุ่มคงที่ (ภาพเหมือนเดิมทุกครั้ง) */
@@ -68,14 +68,11 @@ class Pixels {
 
 /** สีดินที่จุด (x, y) ของลายดิน — ใช้ทั้งลายปูซ้ำและพื้นไร่ทั้งผืน */
 function soilAt(x: number, y: number): RGB {
-  const h = hash2(x, y)
-  const band = noise(x / 9, y / 5)
-  if (h < 0.012) return C.pebble
-  if (h < 0.05) return C.soilSpeck
-  if (h < 0.12) return C.soilLight
-  // ริ้วดินแนวนอนสั้น ๆ
-  if (band > 0.66 && hash2(x >> 2, y) < 0.5) return C.soilDark
-  if (band < 0.3 && hash2(x >> 1, y + 7) < 0.35) return C.soilLight
+  // หย่อมกว้างสองโทนใกล้กัน + ขีดดินสั้น ๆ ห่าง ๆ
+  if (hash2(x >> 2, y) < 0.006) return C.soilSpeck
+  const patch = noise(x / 34, y / 20)
+  if (patch > 0.7) return C.soilDark
+  if (patch < 0.27) return C.soilLight
   return C.soil
 }
 
@@ -87,23 +84,22 @@ function flower(p: Pixels, x: number, y: number, petal: RGB): void {
   p.set(x - 1, y, petal); p.set(x + 1, y, petal); p.set(x, y - 1, petal); p.set(x, y + 1, petal); p.set(x, y, C.flowerGold)
 }
 
-/** หญ้าปูซ้ำ 64×64 px (4 ม.): พื้นเขียวสด หย่อมอ่อน/เข้ม กอใบ ดอกเล็ก 3 ดอก */
-function grassPixels(size = 64): Pixels {
+/** หญ้าปูซ้ำ 128×128 px (4 ม.): พื้นเขียวสด หย่อมอ่อน/เข้ม กอใบ ดอกเล็ก 3 ดอก */
+function grassPixels(size = 128): Pixels {
   const p = new Pixels(size, size)
   const r = rng(23)
   for (let y = 0; y < size; y++)
     for (let x = 0; x < size; x++) {
       // noise แบบปูซ้ำ: ผสมสองคาบ
       const n = (Math.sin((x / size) * Math.PI * 2 * 2 + Math.sin((y / size) * Math.PI * 2) * 1.3) + Math.sin((y / size) * Math.PI * 2 * 3 + Math.cos((x / size) * Math.PI * 2) * 1.7)) / 4 + 0.5
-      const h = hash2(x, y)
-      p.set(x, y, n > 0.74 && (x + y) % 2 === 0 ? C.grassLight : n < 0.24 && (x + y) % 2 === 0 ? C.grassDark : h < 0.03 ? C.grassLight : C.grass)
+      p.set(x, y, n > 0.78 ? C.grassLight : n < 0.16 ? C.grassDark : C.grass)
     }
-  for (let i = 0; i < 26; i++) tuft(p, Math.floor(r() * size), Math.floor(r() * size), i % 3 ? C.grassDark : C.grassLight)
+  for (let i = 0; i < 20; i++) tuft(p, Math.floor(r() * size), Math.floor(r() * size), i % 3 ? C.grassDark : C.grassLight)
   for (let i = 0; i < 3; i++) flower(p, Math.floor(r() * size), Math.floor(r() * size), i % 2 ? C.flower : C.flowerPink)
   return p
 }
 
-function soilPixels(size = 64): Pixels {
+function soilPixels(size = 128): Pixels {
   const p = new Pixels(size, size)
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) p.set(x, y, soilAt(x, y))
   return p
@@ -127,17 +123,18 @@ export const paintedGrass = (): THREE.CanvasTexture => textureOf(grassCanvas())
 /** ลายดินไร่พิกเซล (ปูซ้ำ; 1 รอบ = 4 ม.) */
 export const paintedSoil = (): THREE.CanvasTexture => textureOf(soilCanvas())
 
-/** ช่องที่ไถแล้ว 16×16 px: สี่เหลี่ยมเข้มมุมตัด ขอบเข้ม 1 พิกเซล มีร่องไถ 3 แนว (ช่องรดน้ำแล้วใช้ภาพเดียวกันย้อมสีเข้มขึ้น) */
-export function tilledTexture(size = 16): THREE.CanvasTexture {
+/** ช่องที่ไถแล้ว 32×32 px: มุมมน ร่องไถนุ่ม 4 แนว (ช่องรดน้ำแล้วใช้ภาพเดียวกันย้อมสีเข้มขึ้น) */
+export function tilledTexture(size = 32): THREE.CanvasTexture {
   const p = new Pixels(size, size, false)
-  const last = size - 1
+  const half = size / 2
   for (let y = 0; y < size; y++)
     for (let x = 0; x < size; x++) {
-      const corner = (x === 0 || x === last) && (y === 0 || y === last)
-      if (corner) continue
-      const edge = x === 0 || y === 0 || x === last || y === last || ((x === 1 || x === last - 1) && (y === 1 || y === last - 1))
-      const ridge = y % 4
-      p.set(x, y, edge ? C.tilledEdge : ridge === 2 ? (hash2(x, y) < 0.8 ? C.tilledLight : C.tilled) : ridge === 3 ? C.tilledDark : hash2(x + 3, y) < 0.1 ? C.tilledDark : C.tilled)
+      const ax = Math.abs(x + 0.5 - half), ay = Math.abs(y + 0.5 - half)
+      // สี่เหลี่ยมมุมมนรัศมี 5 เว้นขอบ 1 พิกเซล
+      const d = Math.hypot(Math.max(0, ax - (half - 6)), Math.max(0, ay - (half - 6)))
+      if (d > 5) continue
+      const wave = (y + Math.round(Math.sin(x * 0.4) * 0.8)) & 7
+      p.set(x, y, d > 4 ? C.tilledEdge : wave === 1 || wave === 2 ? C.tilledLight : wave === 5 ? C.tilledDark : C.tilled)
     }
   return textureOf(p.canvas(), false)
 }
@@ -198,7 +195,7 @@ export function plankTexture(base = '#c98a4c', size = 32): THREE.CanvasTexture {
       for (let x = 0; x < size; x++) {
         const gy = row * hgt + y
         const grain = hash2(x >> 2, gy * 3 + row) < 0.16
-        p.set(x, gy, y === 0 || x === joint ? shade(0.62) : y === 1 ? shade(1.12) : y === hgt - 1 ? shade(0.86) : grain ? shade(0.9) : row % 2 ? shade(1.04) : b)
+        p.set(x, gy, y === 0 || x === joint ? shade(0.76) : grain && y > 2 ? shade(0.94) : row % 2 ? shade(1.05) : b)
       }
     const kx = Math.floor(hash2(row, 5) * (size - 4)) + 2
     const ky = row * hgt + 4

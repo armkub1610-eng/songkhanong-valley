@@ -27,6 +27,103 @@ function shell(b: Builder, floor: number, wall: number, band: number, trim: numb
   b.box(0x4f7a52, 0, 0, 3.2, 1.6, 0.03, 1) // พรมหน้าประตู
 }
 
+/** ผนังบ้านผู้เล่นสำหรับกล้องแนวทแยง: ผนังหลังและซ้ายสูง ไม่มีผนังขวา (กล้องมองผ่าน) มีเสาและคานไม้ */
+const HOME_H = 3.7
+function homeShell(b: Builder, floor: number, wall: number): void {
+  const wood = 0x8a5f3c
+  b.box(floor, 0, -0.4, 0, W + 0.5, 0.4, D + 0.5)
+  b.box(wall, 0, 0, -D / 2 - 0.125, W + 0.5, HOME_H, 0.25)
+  b.box(wall, -W / 2 - 0.125, 0, 0, 0.25, HOME_H, D + 0.5)
+  b.box(wood, 0, 1.25, -D / 2 + 0.04, W, 0.12, 0.08)
+  b.box(wood, -W / 2 + 0.04, 1.25, 0, 0.08, 0.12, D)
+  for (const x of [-W / 2 + 0.1, -1.75, 1.75, W / 2 - 0.1]) b.box(wood, x, 0, -D / 2 + 0.06, 0.2, HOME_H, 0.14)
+  for (const z of [-0.9, 2.0, D / 2 - 0.1]) b.box(wood, -W / 2 + 0.06, 0, z, 0.14, HOME_H, 0.2)
+  b.box(wood, 0, HOME_H, -D / 2 - 0.1, W + 0.6, 0.2, 0.36)
+  b.box(wood, -W / 2 - 0.1, HOME_H, 0, 0.36, 0.2, D + 0.6)
+  b.box(0x7c8a58, 0, 0, 3.2, 1.6, 0.03, 1) // พรมหน้าประตู
+}
+
+/** หน้าต่างบานสูงมีม่านสองข้าง */
+function curtainWindow(b: Builder, w = 2): void {
+  b.box(0x8a5f3c, 0, 1.55, 0, w + 0.2, 1.5, 0.08)
+  b.box(0xb8d0c4, 0, 1.65, 0.03, w, 1.3, 0.08)
+  b.box(0x9ab070, 0, 1.65, 0.04, w, 0.5, 0.08)
+  b.box(0x8a5f3c, 0, 1.65, 0.06, 0.08, 1.3, 0.08)
+  b.box(0x8a5f3c, 0, 2.3, 0.06, w, 0.07, 0.08)
+  for (const s of [-1, 1]) b.rb(0x6fa09a, s * (w / 2 + 0.12), 1.4, 0.1, 0.42, 1.75, 0.14, 0.06)
+  b.box(0xc49a5c, 0, 3.12, 0.1, w + 0.9, 0.08, 0.1)
+}
+/** ผ้าทอแขวนผนัง */
+function hanging(b: Builder): void {
+  b.box(0xc49a5c, 0, 2.95, 0, 1.5, 0.08, 0.1)
+  b.box(0xb0584a, 0, 1.85, 0, 1.3, 1.1, 0.05)
+  for (let i = 0; i < 3; i++) b.box(0xe0bc6c, 0, 2.0 + i * 0.34, 0.02, 1.3, 0.12, 0.05)
+}
+function picture(b: Builder, color: number): void {
+  b.box(0x8a5f3c, 0, 1.9, 0, 0.8, 0.95, 0.06)
+  b.box(0xefe4cc, 0, 1.97, 0.02, 0.66, 0.8, 0.06)
+  b.box(color, 0, 2.2, 0.04, 0.4, 0.4, 0.06)
+}
+function fridge(b: Builder): void {
+  b.box(0xd8d2c2, 0, 0, 0, 0.85, 1.9, 0.7)
+  b.box(0x8f8a80, 0, 1.2, 0.35, 0.85, 0.05, 0.03)
+  for (const y of [0.75, 1.4]) b.box(0x8f8a80, -0.3, y, 0.37, 0.06, 0.3, 0.05)
+}
+function vase(b: Builder, y: number, color: number): void {
+  b.box(0xefe4cc, 0, y, 0, 0.2, 0.26, 0.2)
+  for (const [x, z] of [[-0.12, 0], [0.12, 0.04], [0, -0.1], [0, 0.12]]) b.q(color, x, y + 0.42, z, 0.24, 0.22, 0.24, BALL_LOW)
+}
+function bigPlant(b: Builder): void {
+  b.box(0xa8683e, 0, 0, 0, 0.55, 0.5, 0.55, POST).rotation.x = Math.PI
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2
+    const leaf = b.q(i % 2 ? 0x8fa84a : 0x6b8638, Math.cos(a) * 0.32, 0.95 + (i % 3) * 0.14, Math.sin(a) * 0.32, 0.26, 0.95, 0.14, BLADE)
+    leaf.rotation.set(Math.sin(a) * 0.75, 0, -Math.cos(a) * 0.75)
+  }
+}
+
+/** บ้านผู้เล่นทุกระดับ: เตียง ครัว โต๊ะกินข้าว มุมนั่งเล่น — จุดกดใช้ (เตียง เตา ตู้ ประตู) อยู่ที่เดิม */
+function furnishHome(put: Put, cover: number, options: { kitchen: boolean; double?: boolean }): void {
+  const back = -3.92
+  // มุมนอน
+  put(-3.7, -2.7, 0, (b) => { rug(b, 2.6, 3, 0xc9a96e); bed(b, cover) }, [0.9, 1.1])
+  if (options.double) put(-2.0, -2.7, 0, (b) => bed(b, cover), [0.9, 1.1])
+  put(-3.7, back, 0, hanging)
+  if (!options.double) put(-2.35, -3.5, 0, (b) => { table(b, 0.65, 0.55, C.wood, 0.6); b.box(0xefd9a0, 0, 0.72, 0, 0.34, 0.36, 0.34, POST); b.box(0x8a5f3c, 0, 0.6, 0, 0.14, 0.12, 0.14) }, [0.3, 0.25])
+  // ผนังหลัง: ตู้ลิ้นชักใต้หน้าต่าง
+  put(0, back, 0, (b) => curtainWindow(b, 2.1))
+  put(0, -3.55, 0, (b) => { cabinet(b, 2.0, 0xa8743f, 0xc49a5c, 0.85); vase(b, 0.92, 0xd59a94) }, [1.0, 0.3])
+  if (options.kitchen) {
+    put(3.7, -3.5, 0, (b) => { stove(b); b.box(0xb9b2a4, 0, 2.4, -0.1, 0.7, 1.2, 0.4) }, [1.2, 0.35])
+    put(2.0, -3.5, 0, fridge, [0.45, 0.35])
+  } else {
+    put(3.5, -3.6, 0, (b) => shelf(b, 2.4, [0xb0584a, 0x5f8a94, 0x8fa84a, 0xe0bc6c, 0x8a6f8e], C.wood, 2.3), [1.2, 0.3])
+  }
+  // ผนังซ้าย: ชั้นหนังสือ รูป หน้าต่าง ตู้ทีวี
+  put(-4.62, -0.2, 90, (b) => shelf(b, 1.3, [0x5f8a94, 0xb0584a, 0xe0bc6c, 0x8fa84a], C.wood, 1.7), [0.65, 0.3])
+  put(-4.92, 0.6, 90, (b) => picture(b, 0xd59a94))
+  put(-4.92, 3.0, 90, (b) => curtainWindow(b, 1.0))
+  put(-4.6, 2.4, 90, (b) => { cabinet(b, 1.9, 0xa8743f, 0xc49a5c, 0.6); b.box(0x3c3630, -0.1, 0.7, -0.05, 1.1, 0.72, 0.1); b.q(0xe8c85a, 0.8, 0.85, 0, 0.26, 0.3, 0.26, BALL_LOW) }, [0.95, 0.3])
+  // โต๊ะกินข้าว 4 ที่
+  put(2.0, -1.0, 0, (b) => {
+    rug(b, 3.0, 2.5, 0xb98a54, 0xdcc692)
+    table(b, 1.6, 1.0, 0xb98a54)
+    vase(b, 0.75, 0xe8c85a)
+    for (const s of [-1, 1]) { const g = s * 1.1; b.box(0xa8743f, g, 0.4, 0, 0.42, 0.08, 0.46); b.box(0xa8743f, g + s * 0.19, 0.48, 0, 0.07, 0.5, 0.46); for (const z of [-0.18, 0.18]) b.box(0x8a5f3c, g, 0, z, 0.36, 0.4, 0.07) }
+    b.box(0xa8743f, 0, 0.4, -0.78, 0.46, 0.08, 0.42); b.box(0xa8743f, 0, 0.48, -0.96, 0.46, 0.5, 0.07); b.box(0x8a5f3c, 0, 0, -0.78, 0.4, 0.4, 0.3)
+    b.box(0xa8743f, 0, 0.36, 0.8, 0.44, 0.1, 0.4, POST); b.box(0x8a5f3c, 0, 0, 0.8, 0.3, 0.36, 0.3, POST)
+  }, [0.8, 0.5])
+  // มุมนั่งเล่น
+  put(-2.2, 1.5, 0, (b) => rug(b, 3.6, 3.2, 0xa8743f, 0xd9bf88))
+  put(-2.2, 0.7, 0, (b) => { sofa(b, 0xe6d6b4, 2.3); b.q(0x9aab4f, 0.55, 0.64, 0, 0.4, 0.34, 0.22, BALL_LOW) }, [1.15, 0.45])
+  put(-2.2, 2.1, 0, (b) => { table(b, 1.3, 0.7, 0xb98a54, 0.45); vase(b, 0.45, 0xd59a94) }, [0.65, 0.35])
+  put(-0.6, 1.5, 0, (b) => b.box(0xcba765, 0, 0, 0, 0.7, 0.42, 0.7, POST), [0.3, 0.3])
+  // ด้านขวา (เตี้ย ไม่บังห้อง)
+  put(4.5, 1.4, -90, (b) => { cabinet(b, 1.8, 0xa8743f, 0xc49a5c, 0.8); vase(b, 0.87, 0xefe4cc) }, [0.9, 0.35])
+  put(3.0, 2.9, 0, (b) => crate(b, C.wood, 0xd98f4a), [0.45, 0.35])
+  for (const [x, z] of [[4.5, 3.2], [4.55, -1.6], [-1.6, -3.4]]) if (!(options.double && x < 0)) put(x, z, 0, bigPlant, [0.28, 0.28])
+}
+
 function counter(b: Builder, body: number, top: number, icon: number): void {
   b.rb(body, 0, 0, 0, 3.2, 0.85, 0.7, 0.3)
   b.rb(top, 0, 0.85, 0, 3.4, 0.1, 0.9, 0.35)
@@ -556,20 +653,9 @@ const ROOMS: Record<string, Room> = {
     },
   },
   playerhouse: {
-    name: 'บ้านผู้เล่น', floor: 0xe0b070, wall: 0xd7a468, band: 0x8a5a36,
+    name: 'บ้านผู้เล่น', floor: 0xc49a5c, wall: 0xe6d3a8, band: 0x8a5a36,
     build(put) {
-      put(1.2, -3.94, 0, (b) => windowPane(b, 2.6, 0x9fd65a))
-      put(-3.7, -2.7, 0, (b) => bed(b, 0xf07ba8), [0.9, 1.1])
-      put(-1.9, -3.5, 0, (b) => { table(b, 0.6, 0.5, C.wood, 0.5); b.q(0xffe6a8, 0, 0.75, 0, 0.3, 0.4, 0.3, BLADE) }, [0.3, 0.25])
-      put(3.6, -3.5, 0, stove, [1.2, 0.35])
-      put(1.4, -1.4, 0, (b) => { rug(b, 2.4, 2, 0xe9c98a); diningSet(b) }, [0.7, 0.5])
-      put(-2.8, 1.6, 0, (b) => sofa(b, 0xe9d8b8, 2.0), [1.0, 0.45])
-      put(-2.8, 2.9, 0, (b) => table(b, 1.0, 0.5, C.woodLight, 0.4), [0.5, 0.25])
-      put(4.5, 1.4, -90, (b) => { cabinet(b, 1.8, C.wood); b.box(C.dark, 0, 1.0, 0, 1.2, 0.7, 0.06) }, [0.9, 0.35]) // ทีวี
-      put(-4.6, -0.2, 90, (b) => shelf(b, 1.6, BOOKS, C.wood), [0.8, 0.3])
-      plantAt(put, 4.5, 3.2)
-      plantAt(put, 0, -3.5)
-      lamps(put)
+      furnishHome(put, 0xc07a70, { kitchen: true })
     },
   },
   grandpa: {
@@ -659,10 +745,14 @@ const ROOMS: Record<string, Room> = {
   homeit: home('บ้านอิฐ', 0xe0d8d0, 0xc8553d, 0xd9793f, 'tools'),
   homejune: home('บ้านจูน', 0xfff3c4, 0xffc93c, 0xffd43b, 'desk'),
   homejet: home('บ้านเจ็ท', 0xd8e0f0, 0x3a4fb8, 0x4f6ad8, 'tools'),
-  housea: home('บ้านผู้เล่น ระดับ 1', 0xd7a468, 0x8a5a36, 0xf07ba8, 'none'),
-  houseb: home('บ้านผู้เล่น ระดับ 2', 0xe9d2a0, 0x8a5a36, 0xf07ba8, 'kitchen'),
-  housec: home('บ้านผู้เล่น ระดับ 3', 0xf2e6c8, 0x3fa9a0, 0xf07ba8, 'kitchen', true),
-  housed: home('บ้านผู้เล่น ระดับ 4', 0xf7ecd8, C.gold, 0xf07ba8, 'kitchen', true, true),
+  housea: playerHome('บ้านผู้เล่น ระดับ 1', 0xc07a70, { kitchen: false }),
+  houseb: playerHome('บ้านผู้เล่น ระดับ 2', 0xc07a70, { kitchen: true }),
+  housec: playerHome('บ้านผู้เล่น ระดับ 3', 0x6fa09a, { kitchen: true }),
+  housed: playerHome('บ้านผู้เล่น ระดับ 4', 0xb0584a, { kitchen: true, double: true }),
+}
+
+function playerHome(name: string, cover: number, options: { kitchen: boolean; double?: boolean }): Room {
+  return { name, floor: 0xc49a5c, wall: 0xe6d3a8, band: 0x8a5a36, build: (put) => furnishHome(put, cover, options) }
 }
 
 type Hobby = 'flowers' | 'boat' | 'books' | 'desk' | 'kitchen' | 'tools' | 'none'
@@ -698,29 +788,32 @@ export const names: Record<string, string> = Object.fromEntries(Object.entries(R
 const material = new THREE.MeshLambertMaterial({ vertexColors: true })
 
 /** ห้องในโซนฟาร์มที่ปูลายไม้กระดานพิกเซล (พื้น, ผนัง) */
-const PLANKS: Record<string, readonly [floor: string, wall: string]> = { playerhouse: ['#d9a05c', '#dab268'], grandpa: ['#b0743e', '#dab268'] }
+const HOME_PLANKS = ['#c49a5c', '#b98a54'] as const
+const PLANKS: Record<string, readonly [floor: string, wall: string]> = { playerhouse: HOME_PLANKS, housea: HOME_PLANKS, houseb: HOME_PLANKS, housec: HOME_PLANKS, housed: HOME_PLANKS, grandpa: ['#a8743f', '#c9a96e'] }
+const isHome = (id: string) => id === 'playerhouse' || /^house[a-d]$/.test(id)
 const plankMaterials = new Map<string, THREE.MeshLambertMaterial>()
-function plankMaterial(color: string, width: number, height: number): THREE.MeshLambertMaterial {
-  const key = `${color}/${width}x${height}`
+function plankMaterial(color: string, width: number, height: number, upright = false): THREE.MeshLambertMaterial {
+  const key = `${color}/${width}x${height}/${upright}`
   let m = plankMaterials.get(key)
   if (!m) {
     const map = plankTexture(color)
-    map.repeat.set(width / 2, height / 2)
+    // upright = ไม้ฝาตั้งแนวดิ่ง (ผนัง)
+    if (upright) { map.rotation = Math.PI / 2; map.repeat.set(height / 2, width / 2) } else map.repeat.set(width / 2, height / 2)
     plankMaterials.set(key, (m = new THREE.MeshLambertMaterial({ map })))
   }
   return m
 }
 /** แผ่นลายไม้บาง ๆ ทับพื้นและผนังในของห้อง */
-function plankSkin(root: THREE.Group, floor: string, wall: string): void {
+function plankSkin(root: THREE.Group, floor: string, wall: string, sides: readonly number[], h: number): void {
   const add = (w: number, h: number, color: string, place: (m: THREE.Mesh) => void) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), plankMaterial(color, w, h))
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), plankMaterial(color, w, h, color === wall && isHome(root.userData.id)))
     m.receiveShadow = true
     place(m)
     root.add(m)
   }
   add(W, D, floor, (m) => { m.rotation.x = -Math.PI / 2; m.position.y = 0.012 })
-  add(W, 1.5, wall, (m) => m.position.set(0, 0.75, -D / 2 + 0.01))
-  for (const s of [-1, 1]) add(D, 1.5, wall, (m) => { m.rotation.y = (-s * Math.PI) / 2; m.position.set(s * (W / 2 - 0.01), 0.75, 0) })
+  add(W, h, wall, (m) => m.position.set(0, h / 2, -D / 2 + 0.01))
+  for (const s of sides) add(D, h, wall, (m) => { m.rotation.y = (-s * Math.PI) / 2; m.position.set(s * (W / 2 - 0.01), h / 2, 0) })
 }
 
 export function make(id: string, _options: Record<string, string | number | boolean> = {}): THREE.Group {
@@ -736,7 +829,7 @@ export function make(id: string, _options: Record<string, string | number | bool
     build(new Builder(g))
     if (half) solids.push({ at: [x, z], half, rot })
   }
-  put(0, 0, 0, (b) => shell(b, room.floor, room.wall, room.band))
+  put(0, 0, 0, (b) => (isHome(id) ? homeShell(b, room.floor, room.wall) : shell(b, room.floor, room.wall, room.band)))
   if (room.counter) {
     const [body, top, icon] = room.counter
     put(0, -1.6, 0, (b) => counter(b, body, top, icon), [1.7, 0.45])
@@ -748,8 +841,9 @@ export function make(id: string, _options: Record<string, string | number | bool
   const root = new THREE.Group()
   root.name = `rooms/${id}`
   root.add(mesh)
+  root.userData.id = id
   const planks = PLANKS[id]
-  if (planks && typeof document !== 'undefined') plankSkin(root, planks[0], planks[1])
+  if (planks && typeof document !== 'undefined') plankSkin(root, planks[0], planks[1], isHome(id) ? [-1] : [-1, 1], isHome(id) ? 1.25 : 1.5)
   root.userData = { id, options: {}, size: { width: W, depth: D, height: H }, anchors: { exit: [0, 0, 3.2], counter: [0, 0, -1.6] }, solids, kind: 'room' }
   return root
 }

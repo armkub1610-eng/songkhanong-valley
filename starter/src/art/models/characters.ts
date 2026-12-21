@@ -42,6 +42,8 @@ interface Look {
   /** ความสูงโดยรวม (1 = เท่าผู้เล่น) */
   scale: number
   outfit: (rig: CharacterRig, look: Look) => void
+  /** มีเป้สะพายหลัง เลือกขนาดด้วย options.bag (ผู้เล่น) */
+  backpack?: boolean
 }
 
 const ringGeometry = new Map<string, THREE.TorusGeometry>()
@@ -233,7 +235,7 @@ function soilScientist(rig: CharacterRig) {
   boots(rig, 0x5b4636)
 }
 
-/** ผู้เล่นของต้นฉบับ: หมวกสานปีกกว้างผูกโบว์ส้ม เสื้อเขียวน้ำทะเล เข็มขัดกระเป๋าเครื่องมือ (มือเปล่า) */
+/** ผู้เล่นของต้นฉบับ: หมวกสานปีกกว้างผูกโบว์ส้ม เสื้อเขียวน้ำทะเล เข็มขัด (มือเปล่า) — เป้หลังใส่แยกใน make ตามขนาดกระเป๋า */
 function farmer(rig: CharacterRig, look: Look) {
   rig.onHead(0xffc245, 0, 1.83, 0, 1.48, 0.11, 1.42, POST)
   rig.onHead(0xffbe44, 0, 1.98, 0, 0.94, 0.43, 0.93, BALL_MID)
@@ -246,13 +248,42 @@ function farmer(rig: CharacterRig, look: Look) {
     rig.body(0x389d96, side * 0.329, 0.894, 0, 0.223, 0.086, 0.26, POST) // ขลิบแขนเสื้อ
   }
   rig.body(0x99502d, 0, 0.62, 0, 0.64, 0.1, 0.51, POST) // เข็มขัด
-  rig.body(0xba6a30, 0.26, 0.57, -0.13, 0.25, 0.24, 0.22) // กระเป๋าเครื่องมือ
-  rig.body(0xa85826, 0.28, 0.59, -0.205, 0.27, 0.26, 0.13)
-  rig.body(0xe08a3c, 0.28, 0.65, -0.281, 0.28, 0.1, 0.044)
-  rig.body(0xf3c792, 0, 0.623, -0.26, 0.11, 0.077, 0.03)
   if (look.hairStyle === 'tied') {
     rig.onHead(0xf76a17, 0, 1.39, -0.51, 0.4, 0.08, 0.34, BALL_LOW) // ที่รัดผม
     for (let i = 0; i < 3; i++) rig.onHead(look.hair, (i - 1) * 0.105, 1.15, -0.55, 0.19, 0.48, 0.24, BALL_MID).rotation.z = (i - 1) * 0.18 // หางม้า
+  }
+}
+
+/** ขนาดเป้ตามกระเป๋าที่ซื้อ (ART_DIRECTION_V2 ข้อ 3.7) — ชื่อตรงกับ BAG_SIZES ใน data/items.ts */
+export const BAGS = ['small', 'medium', 'large'] as const
+const PACK = { small: [0.44, 0.4, 0.24], medium: [0.54, 0.5, 0.3], large: [0.62, 0.58, 0.36] } as const
+
+/** เป้สีน้ำตาลสะพายหลัง: สายสองข้างพาดไหล่ ฝามีหัวเข็มขัด ใบใหญ่มีม้วนผ้าห่มผูกด้านบน */
+function backpack(rig: CharacterRig, size: (typeof BAGS)[number]) {
+  const [w, h, d] = PACK[size]
+  const LEATHER = 0xc48248
+  const FLAP = 0xa8683a
+  const STRAP = 0x6b3c20
+  const BRASS = 0xf0c060
+  const top = 1.06
+  const y = top - h / 2
+  const z = -0.24 - d / 2
+  const back = z - d / 2
+  rig.body(LEATHER, 0, y, z, w, h, d)
+  rig.body(FLAP, 0, top - h * 0.2, z - 0.015, w + 0.05, h * 0.46, d + 0.04) // ฝาเป้
+  rig.body(STRAP, 0, top - h * 0.45, back - 0.03, 0.09, h * 0.36, 0.05) // สายรัดฝา
+  rig.body(BRASS, 0, top - h * 0.48, back - 0.055, 0.14, 0.11, 0.04) // หัวเข็มขัด
+  if (size !== 'small') for (const side of [-1, 1]) rig.body(FLAP, side * (w / 2 + 0.05), y - h * 0.16, z, 0.12, h * 0.46, d * 0.7) // กระเป๋าข้าง
+  if (size === 'large') {
+    rig.body(0xc9a96e, 0, top + 0.1, z, w + 0.2, 0.2, 0.22) // ม้วนผ้าห่ม
+    for (const side of [-1, 1]) {
+      rig.body(0xe6d3a8, side * (w / 2 + 0.11), top + 0.1, z, 0.03, 0.12, 0.13)
+      rig.body(STRAP, side * 0.17, top + 0.1, z, 0.07, 0.23, 0.25)
+    }
+  }
+  for (const side of [-1, 1]) {
+    rig.body(STRAP, side * 0.19, 0.87, 0.27, 0.1, 0.44, 0.07) // สายด้านหน้า
+    rig.body(STRAP, side * 0.19, 1.1, 0.01, 0.1, 0.07, 0.54) // พาดไหล่
   }
 }
 
@@ -486,8 +517,8 @@ function villagerLook(v: Villager): Look {
   }
 }
 const LOOKS: Record<string, Look> = {
-  playera: { name: 'ผู้เล่นหนึ่ง', hatted: true, hair: 0x45282a, hairStyle: 'tied', shirt: 0x168e90, scale: 1, outfit: farmer },
-  playerb: { name: 'ผู้เล่นสอง', hatted: true, hair: 0x45282a, hairStyle: 'short', shirt: 0x168e90, scale: 1, outfit: farmer },
+  playera: { name: 'ผู้เล่นหนึ่ง', hatted: true, hair: 0x45282a, hairStyle: 'tied', shirt: 0x168e90, scale: 1, outfit: farmer, backpack: true },
+  playerb: { name: 'ผู้เล่นสอง', hatted: true, hair: 0x45282a, hairStyle: 'short', shirt: 0x168e90, scale: 1, outfit: farmer, backpack: true },
   ploy: { name: 'พลอย', longSleeves: true, hair: 0x5b3a2e, hairStyle: 'long', shirt: 0xfaf3e3, scale: 0.96, outfit: librarian },
   ing: { name: 'อิง', hair: 0x2b2330, hairStyle: 'bob', shirt: 0xa9d8f0, scale: 0.94, outfit: nurse },
   rin: { name: 'หมอริน', longSleeves: true, hair: 0x3a2a3c, hairStyle: 'tied', shirt: 0x4b8f9c, trousers: 0x2f3f52, scale: 1.02, outfit: doctor },
@@ -506,16 +537,19 @@ export const names: Record<string, string> = Object.fromEntries(Object.entries(L
 
 const OUTFITS = ['work'] as const
 
-export function options(_id: string) {
-  return { outfit: [...OUTFITS] }
+export function options(id: string): Record<string, string[]> {
+  return LOOKS[id]?.backpack ? { outfit: [...OUTFITS], bag: [...BAGS] } : { outfit: [...OUTFITS] }
 }
 
 export function make(id: string, options: Record<string, string | number | boolean> = {}): THREE.Group {
   const look = LOOKS[id]
   const outfit = String(options.outfit ?? 'work')
   if (!look || !(OUTFITS as readonly string[]).includes(outfit)) throw new RangeError(`characters/${id} outfit=${outfit}`)
+  const bag = String(options.bag ?? 'small') as (typeof BAGS)[number]
+  if (look.backpack && !BAGS.includes(bag)) throw new RangeError(`characters/${id} bag=${bag}`)
   const rig = buildBase(look)
   look.outfit(rig, look)
+  if (look.backpack) backpack(rig, bag)
   bakeDeep(rig.root)
   const face = FACE_DECAL ? addFace(rig.head, HEAD_PIVOT, look.hair) : undefined
   rig.root.name = `characters/${id}`
@@ -524,7 +558,7 @@ export function make(id: string, options: Record<string, string | number | boole
   const hat = !!look.hatted
   rig.root.userData = {
     id,
-    options: { outfit },
+    options: look.backpack ? { outfit, bag } : { outfit },
     rig,
     face,
     expression: 'normal',

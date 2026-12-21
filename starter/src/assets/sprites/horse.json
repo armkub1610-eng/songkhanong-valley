@@ -1,10 +1,10 @@
 {
  "id": "horse",
- "cell": 72,
+ "cell": 66,
  "cols": 12,
  "rows": 8,
  "directions": 8,
- "span": 3.272727272727273,
+ "span": 1.65,
  "feet": 0.16,
  "elevation": 35,
  "clips": {

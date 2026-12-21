@@ -12,6 +12,7 @@ import {
   type PlaceholderSpec,
 } from '../data/assets'
 import { artModules } from '../art/models'
+import { sparseDebris } from '../art/farm/debris'
 import { buildFieldLand, createFieldView } from '../art/farm/field'
 import * as farmLayout from '../art/farm/layout'
 import { setExpression as setArtExpression } from '../art/models/characters'
@@ -300,7 +301,8 @@ export type { CropStage, Debris, FieldCell, FieldStats, FieldView, Ground } from
  *                          ใส่ view.root ลงฉากครั้งเดียว; view.stats() คืน draw calls / สามเหลี่ยมของไร่
  *   farm.buildLand()       ผืนดิน สะพาน กก (ฉาก legacy-garden ใส่ให้แล้ว ไม่ต้องเรียกซ้ำ)
  */
-export const farm = { layout: farmLayout, createFieldView, buildLand: buildFieldLand }
+/** sparseDebris(index): ผังเศษซากวันแรกแบบโปร่ง ~12% ของช่อง ไม่มีสองชิ้นติดกัน (LOOK_GATE ข้อ 2) */
+export const farm = { layout: farmLayout, createFieldView, buildLand: buildFieldLand, sparseDebris }
 
 /**
  * ฉากโซนจริงของฝั่งงานภาพ (CAST_AND_TOWN หัวข้อ 2 และ 2.1) — ตอนนี้มีโซน D เมืองทรงคนอง: zones.D
@@ -311,7 +313,7 @@ export const farm = { layout: farmLayout, createFieldView, buildLand: buildField
  *   build(root)              สร้างฉาก 3D (พื้น ถนน คลอง สะพาน ของประกอบ) คืน { update, waterTime, waterLevel, dispose } แบบเดียวกับ render/scenery.ts
  */
 /**
- * sprite sheet ที่ถ่ายจากโมเดล 3D ของเรา (ART_DIRECTION_V2 ข้อ 3.5) — id: playerb kheng dog hen horse field
+ * sprite sheet ที่ถ่ายจากโมเดล 3D ของเรา (ART_DIRECTION_V2 ข้อ 3.5) — id: playerb playerb-medium playerb-large (เป้หลังตามขนาดกระเป๋า) kheng dog hen horse field
  *   sprites.sheet(id) → { url, meta }  (meta.clips[ท่า] = { col, frames, fps, loop }, แถว = ทิศ 8 ทิศ)
  *   sprites.createBillboard(id) → แผ่นภาพหันเข้ากล้อง: board.set(ท่า, sprites.directionRow(หันx, หันz, กล้องx − ตัวx, กล้องz − ตัวz), วินาที)
  *   พืช/เศษซากในไร่วาดเป็นแผ่นภาพเองใน farm.createFieldView() แล้ว (ปิดด้วย { sprites: false })
@@ -325,8 +327,8 @@ export const ui = { logo: logoUrl, titleBackground: titleBgUrl, summaryBackgroun
 /**
  * ภาพพิกเซล 2D ทั้งจอ (ART_DIRECTION_V2 กล่องอัปเดตสุดท้าย)
  *   const pass = pixel.createPixelPass(renderer) → pass.render(scene, camera) แทน renderer.render · pass.resize() เมื่อจอเปลี่ยนขนาด
- *   pixel.pixelCamera(orthoCamera, จุดมอง, กว้าง/สูง, pass.height, ก้ม 55, หัน 45) → 1 พิกเซล sprite = 1 พิกเซลภาพ
- *   ต้องปิดหมอก (scene.fog = null): กล้องอยู่ไกล 120 ม. หมอกตามระยะจะกลบสีทั้งจอ
+ *   pixel.lookCamera(perspectiveCamera, จุดเท้าผู้เล่น, กว้าง/สูง, pixel.LOOK_CAMERA.outdoor.view หรือ indoor.view) = ค่ากล้องของ LOOK_GATE ข้อ 1
+ *   ต้องปิดหมอก (scene.fog = null): หมอกตามระยะทำให้สีซีดและไล่แสงแบบ 3D
  */
 export * as pixel from '../art/pixel'
 export { ZONE_SCENES as zones } from '../art/zones'

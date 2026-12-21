@@ -48,7 +48,7 @@ export const NEAR_RADIUS = 8
 /** เพดาน draw call ของพืชรุ่นใกล้: ดิน 1 + เศษซาก 5 + รุ่นไกล 2 + รุ่นใกล้ 16 = 24 (งบ 25) */
 export const MAX_NEAR_BATCHES = 16
 const STAGE_SCALE: Record<CropStage, number> = { seedling: 0.22, young: 0.5, growing: 0.76, ripe: 1, regrowth: 1, spent: 0.82 }
-const SOIL_TINT = { tilled: 0xffffff, wet: 0x9c8472 }
+const SOIL_TINT = { tilled: 0xffffff, wet: 0xa8947e }
 const WILTED = new THREE.Color(0xc2a04a)
 
 /** สีใบและสีผลของพืชที่ตัวแทนต้นฉบับของเกมวาดให้ (ไม่มีใน flowers.ts) และสีผลของพืชทุกชนิดสำหรับรุ่นหยาบ */
@@ -377,7 +377,7 @@ export function createFieldView(options: { sprites?: boolean } = {}): FieldView 
         if (cell.debris) {
           matrix.position.set(x + (h - 0.5) * 0.3, FARM.surfaceY, z + (hash(index + 7) - 0.5) * 0.3)
           matrix.rotation.y = h * Math.PI * 2
-          matrix.scale.setScalar(0.85 + h * 0.4)
+          if (!spriteBatch) matrix.scale.setScalar(0.85 + h * 0.4) // แผ่นภาพพิกเซลไม่ย่อขยาย (เม็ดพิกเซลเท่ากันทุกชิ้น)
           const kind = cell.debris
           if (!pushSprite('debris', DEBRIS_COLUMN[kind])) push(batch(`debris:${kind}`, () => debrisGeometry(kind), cropMaterial, kind === 'stump' || kind === 'rock'))
         }

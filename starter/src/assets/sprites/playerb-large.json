@@ -1,0 +1,78 @@
+{
+ "id": "playerb-large",
+ "cell": 58,
+ "cols": 31,
+ "rows": 8,
+ "directions": 8,
+ "span": 1.45,
+ "feet": 0.16,
+ "elevation": 35,
+ "clips": {
+  "idle": {
+   "col": 0,
+   "frames": 2,
+   "fps": 1.5,
+   "loop": true
+  },
+  "walk": {
+   "col": 2,
+   "frames": 4,
+   "fps": 8,
+   "loop": true
+  },
+  "run": {
+   "col": 6,
+   "frames": 4,
+   "fps": 11,
+   "loop": true
+  },
+  "hoe": {
+   "col": 10,
+   "frames": 3,
+   "fps": 6,
+   "loop": false
+  },
+  "can": {
+   "col": 13,
+   "frames": 3,
+   "fps": 6,
+   "loop": false
+  },
+  "sickle": {
+   "col": 16,
+   "frames": 3,
+   "fps": 6,
+   "loop": false
+  },
+  "axe": {
+   "col": 19,
+   "frames": 3,
+   "fps": 6,
+   "loop": false
+  },
+  "hammer": {
+   "col": 22,
+   "frames": 3,
+   "fps": 6,
+   "loop": false
+  },
+  "carry": {
+   "col": 25,
+   "frames": 1,
+   "fps": 0,
+   "loop": false
+  },
+  "carrywalk": {
+   "col": 26,
+   "frames": 4,
+   "fps": 8,
+   "loop": true
+  },
+  "rest": {
+   "col": 30,
+   "frames": 1,
+   "fps": 0,
+   "loop": false
+  }
+ }
+}

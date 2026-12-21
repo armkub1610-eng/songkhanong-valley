@@ -75,8 +75,15 @@ export interface Billboard {
   dispose(): void
 }
 
-/** แผ่นภาพตัวเดียวหันเข้ากล้อง (ตัวละคร สัตว์) — จุดกำเนิดอยู่ที่เท้า สูงเท่าของจริงในโลก */
-export function createBillboard(id: string): Billboard | undefined {
+/** เงาวงรีขอบแข็งใต้ sprite (LOOK_GATE ข้อ 0: ไม่มีเงาไล่แสง) กว้าง × ลึก เมตร */
+export function spriteShadow(width: number, depth: number): THREE.Mesh {
+  const mesh = new THREE.Mesh(new THREE.CircleGeometry(0.5, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x3a2614, transparent: true, opacity: 0.32, depthWrite: false }))
+  mesh.scale.set(width, 1, depth)
+  return mesh
+}
+
+/** แผ่นภาพตัวเดียวหันเข้ากล้อง (ตัวละคร สัตว์) — จุดกำเนิดอยู่ที่เท้า · scale = LOOK_CAMERA.indoor.actorScale เมื่ออยู่ในบ้าน */
+export function createBillboard(id: string, scale = 1): Billboard | undefined {
   const s = SHEETS[id]
   const shared = sheetTexture(id)
   if (!s || !shared) return undefined
@@ -84,6 +91,8 @@ export function createBillboard(id: string): Billboard | undefined {
   map.repeat.set(1 / s.meta.cols, 1 / s.meta.rows)
   const material = new THREE.SpriteMaterial({ map, alphaTest: 0.5, transparent: false })
   material.onBeforeCompile = (shader) => {
+    // alpha 0.5 = ป้ายบอก pixel pass ว่าเป็น sprite (ไม่ผสมสี เพราะวัสดุไม่โปร่งใส)
+    shader.fragmentShader = shader.fragmentShader.replace('#include <fog_fragment>', '#include <fog_fragment>\n gl_FragColor.a = 0.5;')
     shader.vertexShader = shader.vertexShader.replace(
       'gl_Position = projectionMatrix * mvPosition;',
       `gl_Position = projectionMatrix * mvPosition;
@@ -93,7 +102,7 @@ export function createBillboard(id: string): Billboard | undefined {
   }
   const object = new THREE.Sprite(material)
   object.center.set(0.5, s.meta.feet)
-  object.scale.set(s.meta.span, s.meta.span, 1)
+  object.scale.set(s.meta.span * scale, s.meta.span * scale, 1)
   object.name = `sprite:${id}`
   const board: Billboard = {
     object,
@@ -150,6 +159,7 @@ export function billboardMaterial(map: THREE.Texture, span: number): THREE.Shade
         gl_FragColor = vec4(c.rgb * uLight, 1.0);
         #include <colorspace_fragment>
         #include <fog_fragment>
+        gl_FragColor.a = 0.5; // ป้ายบอก pixel pass ว่าเป็น sprite
       }`,
   })
   material.uniforms.uMap = { value: map }

@@ -54,6 +54,8 @@ export interface SheetSpec {
   id: string
   /** ขนาดช่อง (px) — ความสูงในโลก span = cell / PX_PER_METRE เสมอ เพื่อให้ 1 พิกเซล sprite = 1 พิกเซลจอ */
   cell: number
+  /** พิกเซลต่อเมตรของโมเดลตอนถ่าย (ค่าตั้งต้น PX_PER_METRE = ขนาดจริงในโลก) */
+  density?: number
   elevation?: number
   /** จุดเท้าสูงจากขอบล่างของช่อง (สัดส่วน; ค่าตั้งต้น 0.16) */
   feet?: number
@@ -69,7 +71,7 @@ const OUT = [(OUTLINE_COLOR >> 16) & 255, (OUTLINE_COLOR >> 8) & 255, OUTLINE_CO
 let gradient: THREE.DataTexture | null = null
 function toonGradient(): THREE.DataTexture {
   if (!gradient) {
-    gradient = new THREE.DataTexture(new Uint8Array([150, 215, 255]), 3, 1, THREE.RedFormat)
+    gradient = new THREE.DataTexture(new Uint8Array([188, 255]), 2, 1, THREE.RedFormat)
     gradient.minFilter = gradient.magFilter = THREE.NearestFilter
     gradient.needsUpdate = true
   }
@@ -131,12 +133,14 @@ export function bakeSheet(spec: SheetSpec): { canvas: HTMLCanvasElement; meta: S
   const sun = new THREE.DirectionalLight(0xfff1d6, 2.1)
   sun.position.set(-3, 6, 4)
   scene.add(sun)
-  const half = span / 2
+  // ขนาดภาพที่ถ่าย (เมตรของโมเดล) อาจต่างจากขนาดในโลก
+  const shot = cell / (spec.density ?? PX_PER_METRE)
+  const half = shot / 2
   const camera = new THREE.OrthographicCamera(-half, half, half, -half, 0.1, 100)
   const el = THREE.MathUtils.degToRad(elevation)
   // จุดเท้าอยู่ต่ำกว่ากลางช่อง: เล็งกล้องไปที่ความสูง lookY เหนือพื้น
   const feet = spec.feet ?? 0.16
-  const lookY = (0.5 - feet) * span / Math.cos(el)
+  const lookY = (0.5 - feet) * shot / Math.cos(el)
   camera.position.set(0, lookY + Math.sin(el) * 20, Math.cos(el) * 20)
   camera.lookAt(0, lookY, 0)
 
@@ -171,6 +175,21 @@ export function bakeSheet(spec: SheetSpec): { canvas: HTMLCanvasElement; meta: S
         px[o] = r / n; px[o + 1] = g / n; px[o + 2] = b / n; px[o + 3] = 255
       }
     quantizePixels(px)
+    // ลบจุดเดี่ยวที่สีเพี้ยนจากเพื่อนบ้านนิดเดียว (รอยแสงของโมเดล) ให้เป็นปื้นสีเรียบแบบภาพวาด — จุดที่ต่างชัด เช่น ตา เก็บไว้
+    const flat = px.slice()
+    for (let y = 1; y < cell - 1; y++)
+      for (let x = 1; x < cell - 1; x++) {
+        const o = (y * cell + x) * 4
+        if (!flat[o + 3]) continue
+        const key = (at: number) => (flat[at + 3] ? (flat[at] << 16) | (flat[at + 1] << 8) | flat[at + 2] : -1)
+        const around = [o - 4, o + 4, o - cell * 4, o + cell * 4].map(key)
+        const own = key(o)
+        if (around.includes(own)) continue
+        const common = around.find((k) => k >= 0 && around.filter((v) => v === k).length >= 2)
+        if (common === undefined) continue
+        const lum = (k: number) => ((k >> 16) & 255) * 0.3 + ((k >> 8) & 255) * 0.59 + (k & 255) * 0.11
+        if (Math.abs(lum(common) - lum(own)) < 45) { px[o] = (common >> 16) & 255; px[o + 1] = (common >> 8) & 255; px[o + 2] = common & 255 }
+      }
     const solid = new Uint8Array(cell * cell)
     for (let p = 0; p < solid.length; p++) solid[p] = px[p * 4 + 3] ? 1 : 0
     for (let y = 0; y < cell; y++)

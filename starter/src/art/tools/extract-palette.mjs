@@ -65,7 +65,17 @@ const lum = (c) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11
 // ตัดสีม่วงหม่นออก (เงาบนไม้และดินถูกปัดไปเป็นม่วง) แล้วเติมน้ำตาลไม้ ดินเหลือง และเขียวหญ้าให้ครบช่วง
 const muddy = ([r, g, b]) => r > g && b >= g - 14 && r - Math.min(g, b) < 85 && lum([r, g, b]) > 70 && lum([r, g, b]) < 190
 const EXTRA = [[92, 90, 92], [141, 138, 134], [184, 180, 172], [112, 72, 40], [150, 92, 48], [176, 116, 62], [190, 146, 78], [218, 178, 104], [122, 178, 34], [58, 88, 52], [104, 144, 88]]
-const all = [[43, 27, 23], ...[...colors.filter((c) => !muddy(c)), ...EXTRA].sort((a, b) => lum(a) - lum(b)), [255, 250, 236]]
+// หม่นสีตาม LOOK_GATE ข้อ 3 (สูตรเดียวกับ tone ใน art/pixel.ts)
+const tone = ([r, g, b]) => {
+  const l = r * 0.3 + g * 0.59 + b * 0.11
+  const x = (Math.max(r, g, b) - Math.min(r, g, b)) / 255
+  const k = x <= 0.22 ? 1 : (0.22 + (x - 0.22) * 0.5) / x
+  const f = (v, warm) => Math.round(Math.min(255, Math.max(0, 128 + (l + (v - l) * k - 128) * 0.92 + 4 + warm)))
+  return [f(r, 3), f(g, 0), f(b, -4)]
+}
+// สีหลักของพื้นและพืชที่ใช้ตรง ๆ (paint.ts, sprites/crops.ts)
+const FIXED = [0xc9a96e, 0xd4b67c, 0xbb995f, 0xa5824c, 0x9aab4f, 0xa9b95c, 0x889b44, 0x64763a, 0x8a6440, 0x9a7450, 0x765434, 0x5c4230, 0xb4c464, 0x8fa84a, 0x6b8638, 0x44582a, 0x9cb458, 0x74924a, 0x56743a, 0x3a4e2a, 0xefe4cc, 0xcfc0a0, 0xcdd68c, 0xe6eab4, 0xe8c85a, 0x7a664a].map((h) => [h >> 16, (h >> 8) & 255, h & 255])
+const all = [[43, 27, 23], ...[...[...colors.filter((c) => !muddy(c)), ...EXTRA].map(tone), ...FIXED].sort((a, b) => lum(a) - lum(b)), [255, 250, 236]]
 const hex = all.map((c) => '0x' + c.map((v) => v.toString(16).padStart(2, '0')).join(''))
 const lines = []
 for (let i = 0; i < hex.length; i += 8) lines.push('  ' + hex.slice(i, i + 8).join(', ') + ',')

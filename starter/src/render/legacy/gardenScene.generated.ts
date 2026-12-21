@@ -410,14 +410,10 @@ for (let g of [0.27, 1.12]) {
 }
 for (let g of [5, 10])
   for (let A of [0.15, 1.87]) addStatic(4278097, g, A, -3, 0.48, 0.23, 0.51);
-part(scene, 5422545, -0.991, -0.005, 3.55, 0.524, 0.044, 6.9);
+// ร่องน้ำเล็กริมแปลงของต้นฉบับ (x −1) เอาออก: อยู่ใต้สนามหญ้าลายใหม่ โผล่เป็นขีดขาว — ยังเรียก rand() เท่าเดิมให้ของอื่นอยู่ที่เดิม
 for (let g of [-1, 1])
   for (let A = 0; A < 42; A++) {
-    let I = -0.99 + 0.302 * g,
-      C = 0.15 + A * 0.165;
-    (addStatic(A % 3 ? 9616177 : 8760638, I, 0.035, C, 0.111, 0.101, 0.205, 1),
-      A % 3 === 0 &&
-        addStatic(11792106, -1 + rand() * 0.2, 0.025, C, 0.14, 0.012, 0.035));
+    if (A % 3 === 0) rand();
   }
 for (let g = 0; g < 190; g++) {
   let A = rand() * 9 - 3,
@@ -437,7 +433,7 @@ for (let g = 0; g < 140; g++) {
   let A = rand() * 13 - 7,
     I = -6 - rand() * 2,
     C = new THREE.Mesh(leafGeometry(0.12, 0.38, 0.74, 0.45, g % 2 ? 6667323 : 8567840), leafMaterial);
-  (C.position.set(I, 0, A), (C.rotation.y = rand() * 6), isCleared(I, 0, A) || scene.add(C));
+  (C.position.set(I, 0, A), (C.rotation.y = rand() * 6), C.geometry.dispose()); // กอใบไม้ 3D บนสนามเอาออก (LOOK_GATE ข้อ 0) — เรียก rand() เท่าเดิม
 }
 const staticGeometries = staticGroup.children.map((g) => {
     let A = g;

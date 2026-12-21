@@ -1,12 +1,12 @@
 {
  "id": "field",
- "cell": 42,
+ "cell": 64,
  "cols": 6,
  "rows": 5,
  "directions": 1,
- "span": 1.9090909090909092,
- "feet": 0.3,
- "elevation": 48,
+ "span": 1.6,
+ "feet": 0.28,
+ "elevation": 45,
  "clips": {
   "crop:radish": {
    "col": 0,
