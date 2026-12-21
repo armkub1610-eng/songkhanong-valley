@@ -65,6 +65,10 @@ export function startReview(): void {
     void import('./zone').then((m) => m.startZoneReview())
     return
   }
+  if (q.get('review') === 'audio') {
+    void import('./audio').then((m) => m.startAudioReview())
+    return
+  }
   if (q.get('review') === 'icons') {
     void import('./icons').then((m) => m.startIconReview())
     return
