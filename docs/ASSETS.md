@@ -226,22 +226,22 @@
 | tools | axe | ขวาน | level 1–5/cursed/6 | starter/src/art/models/tools.ts | เสร็จ |
 | tools | hammer | ค้อน | level 1–5/cursed/6 | starter/src/art/models/tools.ts | เสร็จ |
 | gear | rod | เบ็ด | level 1–3 (รองรับ 1–6, cursed) | starter/src/art/models/tools.ts | เสร็จ |
-| gear | brush | แปรง | — | models/props.mjs | ยังไม่ทำ |
-| gear | pail | ถังรีดนม | — | models/props.mjs | ยังไม่ทำ |
-| gear | shears | กรรไกร | — | models/props.mjs | ยังไม่ทำ |
-| gear | basket | ตะกร้า | — | models/props.mjs | ยังไม่ทำ |
-| gear | bag | กระเป๋า | level 1–3 | models/props.mjs | ยังไม่ทำ |
-| gear | bell | กระดิ่ง | — | models/props.mjs | ยังไม่ทำ |
-| gear | medicine | ยาสัตว์ | — | models/props.mjs | ยังไม่ทำ |
-| gear | tonic | ยาบำรุงแม่พันธุ์ | — | models/props.mjs | ยังไม่ทำ |
-| gear | ball | ลูกบอล | — | models/props.mjs | ยังไม่ทำ |
-| gear | flute | ขลุ่ย | — | models/props.mjs | ยังไม่ทำ |
-| gear | key | กุญแจคู่ | — | models/props.mjs | ยังไม่ทำ |
-| gear | feed | อาหารไก่ | — | models/props.mjs | ยังไม่ทำ |
-| gear | hay | หญ้าแห้ง | — | models/props.mjs | ยังไม่ทำ |
-| gear | pellets | อาหารปลา | — | models/props.mjs | ยังไม่ทำ |
-| gear | disc | จานร่อน | — | models/props.mjs | ยังไม่ทำ |
-| gear | saddle | กระเป๋าอาน | — | models/props.mjs | ยังไม่ทำ |
+| gear | brush | แปรง | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| gear | pail | ถังรีดนม | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| gear | shears | กรรไกร | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| gear | basket | ตะกร้า | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| gear | bag | กระเป๋า | level 1–3 | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| gear | bell | กระดิ่ง | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| gear | medicine | ยาสัตว์ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| gear | tonic | ยาบำรุงแม่พันธุ์ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| gear | ball | ลูกบอล | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| gear | flute | ขลุ่ย | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| gear | key | กุญแจคู่ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| gear | feed | อาหารไก่ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| gear | hay | หญ้าแห้ง | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| gear | pellets | อาหารปลา | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| gear | disc | จานร่อน | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| gear | saddle | กระเป๋าอาน | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
 | seeds | seedmarigold | ซองดาวเรือง | — | starter/src/art/models/items.ts | เสร็จ |
 | seeds | seedzinnia | ซองบานชื่น | — | starter/src/art/models/items.ts | เสร็จ |
 | seeds | seedsunflower | ซองทานตะวัน | — | starter/src/art/models/items.ts | เสร็จ |
@@ -264,134 +264,134 @@
 | seeds | seedspinach | ซองผักโขม | — | starter/src/art/models/items.ts | เสร็จ |
 | seeds | seedfodder | ซองหญ้าเลี้ยงสัตว์ | — | starter/src/art/models/items.ts | เสร็จ |
 | seeds | seedkumquat | ซองส้มจี๊ด | — | starter/src/art/models/items.ts | เสร็จ |
-| products | egg | ไข่ | normal/good/excellent/gold | models/props.mjs | ยังไม่ทำ |
-| products | milk | นม | normal/good/excellent/gold | models/props.mjs | ยังไม่ทำ |
-| products | wool | ขนแกะ | normal/good/excellent/gold | models/props.mjs | ยังไม่ทำ |
-| products | mayo | มายองเนส | normal/good/excellent/gold | models/props.mjs | ยังไม่ทำ |
-| products | cheese | ชีส | normal/good/excellent/gold | models/props.mjs | ยังไม่ทำ |
-| products | yarn | ไหมพรม | normal/good/excellent/gold | models/props.mjs | ยังไม่ทำ |
-| ore | scrap | แร่ขยะ | — | models/props.mjs | ยังไม่ทำ |
-| ore | copper | ทองแดง | — | models/props.mjs | ยังไม่ทำ |
-| ore | silver | เงิน | — | models/props.mjs | ยังไม่ทำ |
-| ore | gold | ทอง | — | models/props.mjs | ยังไม่ทำ |
-| ore | canalstar | ดาวคลอง | — | models/props.mjs | ยังไม่ทำ |
-| ore | flake | เกล็ดน้ำ | — | models/props.mjs | ยังไม่ทำ |
-| ore | shimmer | ประกายคลอง | — | models/props.mjs | ยังไม่ทำ |
-| supplies | gift | ของขวัญ | — | models/props.mjs | ยังไม่ทำ |
-| supplies | necklace | สร้อย | — | models/props.mjs | ยังไม่ทำ |
-| supplies | bracelet | กำไล | — | models/props.mjs | ยังไม่ทำ |
-| supplies | ring | แหวน | — | models/props.mjs | ยังไม่ทำ |
-| supplies | earring | ต่างหู | — | models/props.mjs | ยังไม่ทำ |
-| supplies | goldseed | เมล็ดคูนทอง | — | models/props.mjs | ยังไม่ทำ |
-| supplies | indigoseed | เมล็ดคราม | — | models/props.mjs | ยังไม่ทำ |
-| supplies | wrapping | กระดาษห่อ | — | models/props.mjs | ยังไม่ทำ |
-| supplies | flour | แป้ง | — | models/props.mjs | ยังไม่ทำ |
-| supplies | oil | น้ำมัน | — | models/props.mjs | ยังไม่ทำ |
-| supplies | paste | เครื่องแกง | — | models/props.mjs | ยังไม่ทำ |
-| supplies | wood | ไม้ | — | models/props.mjs | ยังไม่ทำ |
-| supplies | coin | เหรียญแข่งเรือ | — | models/props.mjs | ยังไม่ทำ |
-| supplies | boot | รองเท้าเก่า | — | models/props.mjs | ยังไม่ทำ |
-| supplies | tin | กระป๋อง | — | models/props.mjs | ยังไม่ทำ |
-| supplies | bottle | ขวดจดหมาย | — | models/props.mjs | ยังไม่ทำ |
-| supplies | letter | จดหมาย | — | models/props.mjs | ยังไม่ทำ |
-| supplies | invite | คำเชิญ | — | models/props.mjs | ยังไม่ทำ |
-| supplies | notice | ใบแจ้งจากร้าน | — | models/props.mjs | ยังไม่ทำ |
-| supplies | cure | ยาฟื้นพลัง | — | models/props.mjs | ยังไม่ทำ |
-| supplies | boost | ยาฟื้นพลังพิเศษ | — | models/props.mjs | ยังไม่ทำ |
-| supplies | relief | ยาลดล้า | — | models/props.mjs | ยังไม่ทำ |
-| supplies | refresh | ยาลดล้าพิเศษ | — | models/props.mjs | ยังไม่ทำ |
-| supplies | journal | สมุดแดง | — | models/props.mjs | ยังไม่ทำ |
-| supplies | photo | รูปถ่าย | — | models/props.mjs | ยังไม่ทำ |
-| supplies | tape | เทป | — | models/props.mjs | ยังไม่ทำ |
-| supplies | garland | มาลัย | — | models/props.mjs | ยังไม่ทำ |
-| supplies | paddle | ไม้พาย | — | models/props.mjs | ยังไม่ทำ |
-| supplies | gem | อัญมณี | — | models/props.mjs | ยังไม่ทำ |
-| supplies | burnt | อาหารพัง | — | models/props.mjs | ยังไม่ทำ |
-| cookware | knife | มีด | — | models/props.mjs | ยังไม่ทำ |
-| cookware | pan | กระทะ | — | models/props.mjs | ยังไม่ทำ |
-| cookware | pot | หม้อ | — | models/props.mjs | ยังไม่ทำ |
-| cookware | oven | เตาอบ | — | models/props.mjs | ยังไม่ทำ |
-| cookware | blender | เครื่องปั่น | — | models/props.mjs | ยังไม่ทำ |
-| cookware | roller | ไม้นวด | — | models/props.mjs | ยังไม่ทำ |
-| cookware | seasoning | เครื่องปรุงรส | — | models/props.mjs | ยังไม่ทำ |
-| food | omelet | ไข่เจียวพริกสวน | — | models/props.mjs | ยังไม่ทำ |
-| food | gratin | มะเขืออบชีส | — | models/props.mjs | ยังไม่ทำ |
-| food | steamed | ปลานึ่งตะไคร้ | — | models/props.mjs | ยังไม่ทำ |
-| food | warmmilk | นมสดอุ่น | — | models/props.mjs | ยังไม่ทำ |
-| food | springegg | ไข่ต้มบ่อน้ำอุ่น | — | models/props.mjs | ยังไม่ทำ |
-| food | soup | แกงจืดหัวไชเท้า | — | models/props.mjs | ยังไม่ทำ |
-| food | curry | แกงฟักทอง | — | models/props.mjs | ยังไม่ทำ |
-| food | salad | สลัดสวน | — | models/props.mjs | ยังไม่ทำ |
-| food | stirfry | ผักบุ้งไฟแดง | — | models/props.mjs | ยังไม่ทำ |
-| food | pickles | แตงกวาดอง | — | models/props.mjs | ยังไม่ทำ |
-| food | toast | ขนมปังชีส | — | models/props.mjs | ยังไม่ทำ |
-| food | cake | เค้กสตรอว์เบอร์รี | — | models/props.mjs | ยังไม่ทำ |
-| food | jam | แยมสตรอว์เบอร์รี | — | models/props.mjs | ยังไม่ทำ |
-| food | juice | น้ำส้มจี๊ด | — | models/props.mjs | ยังไม่ทำ |
-| food | tea | ชาอัญชัน | — | models/props.mjs | ยังไม่ทำ |
-| food | lemonade | น้ำผึ้งมะนาว | — | models/props.mjs | ยังไม่ทำ |
-| food | smoothie | แตงโมปั่น | — | models/props.mjs | ยังไม่ทำ |
-| food | pudding | พุดดิ้งนม | — | models/props.mjs | ยังไม่ทำ |
-| food | tart | ทาร์ตข้าวโพด | — | models/props.mjs | ยังไม่ทำ |
-| food | pie | พายฟักทอง | — | models/props.mjs | ยังไม่ทำ |
-| food | pancake | แพนเค้กน้ำผึ้ง | — | models/props.mjs | ยังไม่ทำ |
-| food | noodles | บะหมี่ผักโขม | — | models/props.mjs | ยังไม่ทำ |
-| food | pasta | พาสต้ามะเขือเทศ | — | models/props.mjs | ยังไม่ทำ |
-| food | roast | มันเผา | — | models/props.mjs | ยังไม่ทำ |
-| food | rice | ข้าวผัดไข่ | — | models/props.mjs | ยังไม่ทำ |
-| food | porridge | ข้าวต้มปลา | — | models/props.mjs | ยังไม่ทำ |
-| food | grill | ปลาย่าง | — | models/props.mjs | ยังไม่ทำ |
-| food | chili | น้ำพริกปลา | — | models/props.mjs | ยังไม่ทำ |
-| food | fritter | ข้าวโพดทอด | — | models/props.mjs | ยังไม่ทำ |
-| food | chips | มันทอด | — | models/props.mjs | ยังไม่ทำ |
-| food | stew | สตูเห็ด | — | models/props.mjs | ยังไม่ทำ |
-| food | skewer | ผักเสียบไม้ | — | models/props.mjs | ยังไม่ทำ |
-| food | dumpling | เกี๊ยวเห็ด | — | models/props.mjs | ยังไม่ทำ |
-| food | hotpot | แกงหม้อรวม | — | models/props.mjs | ยังไม่ทำ |
-| food | wrap | กะหล่ำปลีห่อไข่ | — | models/props.mjs | ยังไม่ทำ |
-| food | muffin | มัฟฟินแครอท | — | models/props.mjs | ยังไม่ทำ |
-| food | biscuit | คุกกี้ดอกไม้ | — | models/props.mjs | ยังไม่ทำ |
-| food | buns | ซาลาเปาเห็ด | — | models/props.mjs | ยังไม่ทำ |
-| food | nipa | ขนมจาก | — | models/props.mjs | ยังไม่ทำ |
-| food | icecream | ไอศกรีมนม | — | models/props.mjs | ยังไม่ทำ |
-| furniture | fence | รั้ว | — | models/props.mjs | ยังไม่ทำ |
-| furniture | stump | ตอไม้ | — | models/props.mjs | ยังไม่ทำ |
-| furniture | branch | กิ่งไม้ | — | models/props.mjs | ยังไม่ทำ |
-| furniture | stone | หินเล็ก | — | models/props.mjs | ยังไม่ทำ |
-| furniture | boulder | หินใหญ่ | — | models/props.mjs | ยังไม่ทำ |
-| furniture | weed | วัชพืช | — | models/props.mjs | ยังไม่ทำ |
-| furniture | boat | เรือพาย | — | models/props.mjs | ยังไม่ทำ |
-| furniture | bench | ม้านั่ง | — | models/props.mjs | ยังไม่ทำ |
-| furniture | lamp | โคมไฟ | — | models/props.mjs | ยังไม่ทำ |
-| furniture | sign | ป้าย | — | models/props.mjs | ยังไม่ทำ |
-| furniture | mailbox | ตู้จดหมาย | — | models/props.mjs | ยังไม่ทำ |
-| furniture | bed | เตียง | — | models/props.mjs | ยังไม่ทำ |
-| furniture | doublebed | เตียงคู่ | — | models/props.mjs | ยังไม่ทำ |
-| furniture | fridge | ตู้เย็น | — | models/props.mjs | ยังไม่ทำ |
-| furniture | stove | เตา | — | models/props.mjs | ยังไม่ทำ |
-| furniture | radio | วิทยุ | — | models/props.mjs | ยังไม่ทำ |
-| furniture | chest | หีบ | — | models/props.mjs | ยังไม่ทำ |
-| furniture | cupboard | ตู้เก็บของ | — | models/props.mjs | ยังไม่ทำ |
-| furniture | table | โต๊ะ | — | models/props.mjs | ยังไม่ทำ |
-| furniture | chair | เก้าอี้ | — | models/props.mjs | ยังไม่ทำ |
-| furniture | bookshelf | ชั้นหนังสือ | — | models/props.mjs | ยังไม่ทำ |
-| furniture | calendar | ปฏิทิน | — | models/props.mjs | ยังไม่ทำ |
-| furniture | fireplace | เตาผิง | — | models/props.mjs | ยังไม่ทำ |
-| furniture | phone | โทรศัพท์ | — | models/props.mjs | ยังไม่ทำ |
-| furniture | incubator | ตู้ฟัก | — | models/props.mjs | ยังไม่ทำ |
-| furniture | churn | เครื่องมายองเนส | — | models/props.mjs | ยังไม่ทำ |
-| furniture | press | เครื่องชีส | — | models/props.mjs | ยังไม่ทำ |
-| furniture | spinner | เครื่องปั่นไหม | — | models/props.mjs | ยังไม่ทำ |
-| furniture | counter | เคาน์เตอร์ | — | models/props.mjs | ยังไม่ทำ |
-| furniture | trough | รางอาหาร | — | models/props.mjs | ยังไม่ทำ |
-| furniture | ladder | บันได | — | models/props.mjs | ยังไม่ทำ |
-| furniture | pit | จุดตก | — | models/props.mjs | ยังไม่ทำ |
-| furniture | flag | ธง | — | models/props.mjs | ยังไม่ทำ |
-| furniture | lantern | โคมดาว | — | models/props.mjs | ยังไม่ทำ |
-| furniture | banner | ธงราว | — | models/props.mjs | ยังไม่ทำ |
-| furniture | drum | กลอง | — | models/props.mjs | ยังไม่ทำ |
-| furniture | trophy | ถ้วยรางวัล | — | models/props.mjs | ยังไม่ทำ |
-| furniture | buoy | ทุ่น | — | models/props.mjs | ยังไม่ทำ |
+| products | egg | ไข่ | normal/good/excellent/gold | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| products | milk | นม | normal/good/excellent/gold | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| products | wool | ขนแกะ | normal/good/excellent/gold | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| products | mayo | มายองเนส | normal/good/excellent/gold | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| products | cheese | ชีส | normal/good/excellent/gold | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| products | yarn | ไหมพรม | normal/good/excellent/gold | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| ore | scrap | แร่ขยะ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| ore | copper | ทองแดง | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| ore | silver | เงิน | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| ore | gold | ทอง | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| ore | canalstar | ดาวคลอง | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| ore | flake | เกล็ดน้ำ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| ore | shimmer | ประกายคลอง | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | gift | ของขวัญ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | necklace | สร้อย | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | bracelet | กำไล | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | ring | แหวน | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | earring | ต่างหู | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | goldseed | เมล็ดคูนทอง | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | indigoseed | เมล็ดคราม | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | wrapping | กระดาษห่อ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | flour | แป้ง | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | oil | น้ำมัน | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | paste | เครื่องแกง | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | wood | ไม้ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | coin | เหรียญแข่งเรือ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | boot | รองเท้าเก่า | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | tin | กระป๋อง | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | bottle | ขวดจดหมาย | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | letter | จดหมาย | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | invite | คำเชิญ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | notice | ใบแจ้งจากร้าน | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | cure | ยาฟื้นพลัง | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | boost | ยาฟื้นพลังพิเศษ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | relief | ยาลดล้า | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | refresh | ยาลดล้าพิเศษ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | journal | สมุดแดง | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | photo | รูปถ่าย | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | tape | เทป | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | garland | มาลัย | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | paddle | ไม้พาย | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | gem | อัญมณี | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| supplies | burnt | อาหารพัง | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| cookware | knife | มีด | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| cookware | pan | กระทะ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| cookware | pot | หม้อ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| cookware | oven | เตาอบ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| cookware | blender | เครื่องปั่น | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| cookware | roller | ไม้นวด | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| cookware | seasoning | เครื่องปรุงรส | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | omelet | ไข่เจียวพริกสวน | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | gratin | มะเขืออบชีส | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | steamed | ปลานึ่งตะไคร้ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | warmmilk | นมสดอุ่น | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | springegg | ไข่ต้มบ่อน้ำอุ่น | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | soup | แกงจืดหัวไชเท้า | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | curry | แกงฟักทอง | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | salad | สลัดสวน | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | stirfry | ผักบุ้งไฟแดง | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | pickles | แตงกวาดอง | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | toast | ขนมปังชีส | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | cake | เค้กสตรอว์เบอร์รี | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | jam | แยมสตรอว์เบอร์รี | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | juice | น้ำส้มจี๊ด | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | tea | ชาอัญชัน | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | lemonade | น้ำผึ้งมะนาว | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | smoothie | แตงโมปั่น | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | pudding | พุดดิ้งนม | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | tart | ทาร์ตข้าวโพด | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | pie | พายฟักทอง | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | pancake | แพนเค้กน้ำผึ้ง | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | noodles | บะหมี่ผักโขม | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | pasta | พาสต้ามะเขือเทศ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | roast | มันเผา | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | rice | ข้าวผัดไข่ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | porridge | ข้าวต้มปลา | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | grill | ปลาย่าง | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | chili | น้ำพริกปลา | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | fritter | ข้าวโพดทอด | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | chips | มันทอด | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | stew | สตูเห็ด | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | skewer | ผักเสียบไม้ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | dumpling | เกี๊ยวเห็ด | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | hotpot | แกงหม้อรวม | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | wrap | กะหล่ำปลีห่อไข่ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | muffin | มัฟฟินแครอท | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | biscuit | คุกกี้ดอกไม้ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | buns | ซาลาเปาเห็ด | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | nipa | ขนมจาก | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| food | icecream | ไอศกรีมนม | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | fence | รั้ว | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | stump | ตอไม้ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | branch | กิ่งไม้ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | stone | หินเล็ก | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | boulder | หินใหญ่ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | weed | วัชพืช | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | boat | เรือพาย | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | bench | ม้านั่ง | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | lamp | โคมไฟ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | sign | ป้าย | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | mailbox | ตู้จดหมาย | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | bed | เตียง | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | doublebed | เตียงคู่ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | fridge | ตู้เย็น | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | stove | เตา | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | radio | วิทยุ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | chest | หีบ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | cupboard | ตู้เก็บของ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | table | โต๊ะ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | chair | เก้าอี้ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | bookshelf | ชั้นหนังสือ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | calendar | ปฏิทิน | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | fireplace | เตาผิง | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | phone | โทรศัพท์ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | incubator | ตู้ฟัก | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | churn | เครื่องมายองเนส | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | press | เครื่องชีส | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | spinner | เครื่องปั่นไหม | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | counter | เคาน์เตอร์ | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | trough | รางอาหาร | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | ladder | บันได | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | pit | จุดตก | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | flag | ธง | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | lantern | โคมดาว | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | banner | ธงราว | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | drum | กลอง | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | trophy | ถ้วยรางวัล | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| furniture | buoy | ทุ่น | — | models/props.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
 | nature | cassia | คูน | level 1–5 | models/nature.mjs | ยังไม่ทำ |
 | nature | nipa | ต้นจาก | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
 | nature | mango | มะม่วง | spring/summer/autumn/winter | models/nature.mjs | ยังไม่ทำ |
@@ -406,15 +406,15 @@
 | nature | twig | กิ่งไม้ | variant | starter/src/art/models/nature.ts | เสร็จ |
 | nature | stump | ตอไม้ | variant | starter/src/art/models/nature.ts | เสร็จ |
 | nature | boulder | ก้อนหินใหญ่ | variant | starter/src/art/models/nature.ts | เสร็จ |
-| forage | shoot | หน่อไม้ | — | models/nature.mjs | ยังไม่ทำ |
-| forage | mushroom | เห็ด | — | models/nature.mjs | ยังไม่ทำ |
-| forage | berries | ผลไม้ป่า | — | models/nature.mjs | ยังไม่ทำ |
-| forage | redherb | สมุนไพรแดง | — | models/nature.mjs | ยังไม่ทำ |
-| forage | blueherb | สมุนไพรฟ้า | — | models/nature.mjs | ยังไม่ทำ |
-| forage | greenherb | สมุนไพรเขียว | — | models/nature.mjs | ยังไม่ทำ |
-| forage | honey | น้ำผึ้ง | — | models/nature.mjs | ยังไม่ทำ |
-| forage | nipafruit | ลูกจาก | — | models/nature.mjs | ยังไม่ทำ |
-| forage | seashell | เปลือกหอย | — | models/nature.mjs | ยังไม่ทำ |
+| forage | shoot | หน่อไม้ | — | models/nature.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| forage | mushroom | เห็ด | — | models/nature.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| forage | berries | ผลไม้ป่า | — | models/nature.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| forage | redherb | สมุนไพรแดง | — | models/nature.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| forage | blueherb | สมุนไพรฟ้า | — | models/nature.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| forage | greenherb | สมุนไพรเขียว | — | models/nature.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| forage | honey | น้ำผึ้ง | — | models/nature.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| forage | nipafruit | ลูกจาก | — | models/nature.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
+| forage | seashell | เปลือกหอย | — | models/nature.mjs | เสร็จ (พอใช้) · starter/src/art/models/things.ts |
 | zones | z01-farm | สวนกลาง | 4 ฤดู | world/zones/z01-farm.mjs | ยังไม่ทำ |
 | zones | z02-riverside | ถนนริมน้ำ | 4 ฤดู | world/zones/z02-riverside.mjs | ยังไม่ทำ |
 | zones | z03-market | ตลาดท่าน้ำ | 4 ฤดู | world/zones/z03-market.mjs | ยังไม่ทำ |
@@ -426,26 +426,26 @@
 | zones | z09-radio-roof | บ่อน้ำอุ่นและยอดเนินไผ่ (id เดิม) | 4 ฤดู | world/zones/z09-radio-roof.mjs | ยังไม่ทำ |
 | zones | z10-low-tide-mine | สระบัวบนเนิน + เหมืองน้ำลดหน้าหนาว (id เดิม) | 4 ฤดู | world/zones/z10-low-tide-mine.mjs | ยังไม่ทำ |
 | rooms | grandpa | บ้านปู่ | level 1–3 | world/interiors/grandpa.mjs | ยังไม่ทำ |
-| rooms | coop | เล้าไก่ | level 1–2 | world/interiors/coop.mjs | ยังไม่ทำ |
+| rooms | coop | เล้าไก่ | level 1–2 | world/interiors/coop.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
 | rooms | barn | โรงนา | level 1–2 | world/interiors/barn.mjs | ยังไม่ทำ |
 | rooms | stable | คอกม้า | — | world/interiors/stable.mjs | ยังไม่ทำ |
 | rooms | greenhouse | เรือนกระจก | — | world/interiors/greenhouse.mjs | ยังไม่ทำ |
-| rooms | grocery | ร้านของชำ | — | world/interiors/grocery.mjs | ยังไม่ทำ |
-| rooms | clinic | คลินิก | — | world/interiors/clinic.mjs | ยังไม่ทำ |
-| rooms | library | ห้องสมุด | — | world/interiors/library.mjs | ยังไม่ทำ |
-| rooms | smith | อู่ช่างเหล็ก | — | world/interiors/smith.mjs | ยังไม่ทำ |
-| rooms | carpenter | บ้านช่างไม้ | — | world/interiors/carpenter.mjs | ยังไม่ทำ |
-| rooms | ranch | ร้านปศุสัตว์ | — | world/interiors/ranch.mjs | ยังไม่ทำ |
-| rooms | kitchen | ครัวเรือเร่ | — | world/interiors/kitchen.mjs | ยังไม่ทำ |
-| rooms | temple | ศาลาวัด | — | world/interiors/temple.mjs | ยังไม่ทำ |
-| rooms | hall | เทศบาล | — | world/interiors/hall.mjs | ยังไม่ทำ |
-| rooms | beach | ร้านริมหาด | — | world/interiors/beach.mjs | ยังไม่ทำ |
-| rooms | lab | เรือนทดลองดิน | — | world/interiors/lab.mjs | ยังไม่ทำ |
-| rooms | pierhouse | เรือนริมท่า | — | world/interiors/pierhouse.mjs | ยังไม่ทำ |
-| rooms | chief | บ้านผู้ใหญ่ | — | world/interiors/chief.mjs | ยังไม่ทำ |
-| rooms | florist | เรือนดอกไม้ | — | world/interiors/florist.mjs | ยังไม่ทำ |
+| rooms | grocery | ร้านของชำ | — | world/interiors/grocery.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | clinic | คลินิก | — | world/interiors/clinic.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | library | ห้องสมุด | — | world/interiors/library.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | smith | อู่ช่างเหล็ก | — | world/interiors/smith.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | carpenter | บ้านช่างไม้ | — | world/interiors/carpenter.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | ranch | ร้านปศุสัตว์ | — | world/interiors/ranch.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | kitchen | ครัวเรือเร่ | — | world/interiors/kitchen.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | temple | ศาลาวัด | — | world/interiors/temple.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | hall | เทศบาล | — | world/interiors/hall.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | beach | ร้านริมหาด | — | world/interiors/beach.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | lab | เรือนทดลองดิน | — | world/interiors/lab.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | pierhouse | เรือนริมท่า | — | world/interiors/pierhouse.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | chief | บ้านผู้ใหญ่ | — | world/interiors/chief.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
+| rooms | florist | เรือนดอกไม้ | — | world/interiors/florist.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
 | rooms | sound | บ้านช่างเสียง | — | world/interiors/sound.mjs | ยังไม่ทำ |
-| rooms | radio | หอวิทยุ | — | world/interiors/radio.mjs | ยังไม่ทำ |
+| rooms | radio | หอวิทยุ | — | world/interiors/radio.mjs | เสร็จ (พอใช้) · starter/src/art/models/rooms.ts |
 | rooms | homemaprang | บ้านมะปราง | — | world/interiors/homemaprang.mjs | ยังไม่ทำ |
 | rooms | homenatee | บ้านนที | — | world/interiors/homenatee.mjs | ยังไม่ทำ |
 | rooms | homebusaba | บ้านบุษบา | — | world/interiors/homebusaba.mjs | ยังไม่ทำ |

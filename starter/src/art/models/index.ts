@@ -8,6 +8,7 @@ import * as flowers from './flowers'
 import { harvest, seeds } from './items'
 import * as nature from './nature'
 import * as rooms from './rooms'
+import * as things from './things'
 import * as tools from './tools'
 
 export interface ArtModule {
@@ -18,15 +19,30 @@ export interface ArtModule {
   animate?: (root: THREE.Object3D, clip: string, t: number) => void
 }
 
+/** หมวด gear = เบ็ดตกปลา (ชุดเครื่องมือ มีระดับ) + ของใช้เลี้ยงสัตว์ (things) */
+const gear: ArtModule = {
+  names: { ...things.gearExtra.names, ...tools.gear.names },
+  options: (id) => (id in tools.gear.names ? tools.gear.options(id) : {}),
+  make: (id, o) => (id in tools.gear.names ? tools.gear.make(id, o) : things.gearExtra.make(id, o)),
+  dispose: (root) => (root.name.startsWith('tools/') ? tools.gear.dispose(root) : things.gearExtra.dispose(root)),
+}
+
 export const artModules: Record<string, ArtModule> = {
   animals,
   buildings,
   characters,
   flowers,
-  gear: tools.gear,
+  cookware: things.cookware,
+  food: things.food,
+  forage: things.forage,
+  furniture: things.furniture,
+  gear,
   harvest,
   nature,
+  ore: things.ore,
+  products: things.products,
   rooms,
   seeds,
+  supplies: things.supplies,
   tools,
 }
