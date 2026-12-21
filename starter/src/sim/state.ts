@@ -10,6 +10,7 @@ import { createInventory, type Inventory } from './inventory'
 import { createGate, type WaterGate } from './salinity'
 import { createShipping, type Shipping } from './shipping'
 import type { PlotState } from './plot'
+import { createGather, type Gather } from './tools'
 
 export interface GameState {
   clock: Clock
@@ -31,6 +32,8 @@ export interface GameState {
   ranch: Ranch
   /** บ้าน กองไม้ ครัว ตู้เก็บของ สูตรอาหาร (HARVEST_PLAN 9) */
   home: Home
+  /** ระดับเครื่องมือ เหมือง สมุดปลา ของป่า (HARVEST_PLAN 5.3, 9.3–9.5) */
+  gather: Gather
   plots: PlotState[]
   player: { zone: string; x: number; z: number }
   /** หัวใจคู่จีบ 0–700 (ย้ายจากเซฟเดิม ×7 — ระบบจริงมาในเฟส 9) */
@@ -56,6 +59,7 @@ export function createNewGame(plots: PlotState[], zone: string, x: number, z: nu
     hay: 0,
     ranch: createRanch(),
     home: createHome(),
+    gather: createGather(),
     plots: plots.map((p) => ({ ...p })),
     player: { zone, x, z },
     hearts: {},

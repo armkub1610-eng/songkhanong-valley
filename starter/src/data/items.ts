@@ -2,11 +2,12 @@
 // id ผลผลิตและเมล็ดตรงกับ docs/ASSETS.md (ผลผลิต = หมวด harvest, เมล็ด = "seed:<พืช>")
 import { PRODUCT_PRICE, type Grade, type Product } from './animals'
 import { CROPS } from './crops'
+import { FISH, FISH_SIZE, ORES } from './gather'
 import { BURNT, RECIPES } from './home'
 
 export { CROPS }
 
-export type ItemKind = 'crop' | 'flower' | 'seed' | 'basket' | 'material' | 'product' | 'food' | 'pantry' | 'forage' | 'fish'
+export type ItemKind = 'crop' | 'flower' | 'seed' | 'basket' | 'material' | 'product' | 'food' | 'pantry' | 'forage' | 'fish' | 'ore'
 
 export interface ItemDef {
   id: string
@@ -64,6 +65,11 @@ export const ITEMS: Record<string, ItemDef> = Object.fromEntries([
     { id: seedId(c.id), name: `เมล็ด${c.name}`, kind: 'seed', crop: c.id, color: c.color },
   ]),
   ...FORAGE.map(([id, name, sell, color]): [string, ItemDef] => [id, { id, name, kind: 'forage', sell, color }]),
+  ...ORES.map((o): [string, ItemDef] => [o.id, { id: o.id, name: o.name, kind: 'ore', sell: o.sell, color: o.color }]),
+  // ปลา: "fish:tilapia" (เล็ก) "-m" (กลาง) "-l" (ใหญ่)
+  ...FISH.flatMap((f) =>
+    FISH_SIZE.map((s): [string, ItemDef] => [`fish:${f.id}${s.key}`, { id: `fish:${f.id}${s.key}`, name: `${f.name} (${s.name})`, kind: 'fish', sell: Math.round(f.sell * s.price), color: '#7fa8b8' }]),
+  ),
   ...Object.entries(PANTRY).map(([id, p]): [string, ItemDef] => [id, { id, name: p.name, kind: 'pantry', color: '#e9d9b0' }]),
   // อาหาร: id ขึ้นต้น food: เพราะบางชื่อซ้ำกับพืช (chili)
   ...[...RECIPES, { ...BURNT, sell: undefined }].map((r): [string, ItemDef] => [foodId(r.id), { id: foodId(r.id), name: r.name, kind: 'food', sell: r.sell, color: '#e0a050' }]),

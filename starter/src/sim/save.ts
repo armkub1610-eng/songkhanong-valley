@@ -6,6 +6,7 @@ import { BAG_SIZES, START_KIT } from '../data/items'
 import { createRanch, readRanch } from './animals'
 import { createVitals } from './energy'
 import { createHome, readHome } from './home'
+import { createGather, readGather } from './tools'
 import { addToBag, createInventory, type Inventory } from './inventory'
 import type { PlotState } from './plot'
 import { hashSeed } from './rng'
@@ -54,6 +55,7 @@ export function validateSave(raw: unknown): SaveV3 {
   if (typeof s.hay !== 'number') s.hay = 0
   s.ranch = readRanch(s.ranch) // เพิ่มในเฟส 6: เซฟก่อนหน้าได้คอกว่าง
   s.home = readHome(s.home) // เพิ่มในเฟส 7
+  s.gather = readGather(s.gather) // เพิ่มในเฟส 8
   if (!isObj(s.hearts)) throw new SaveError('เซฟเสียหาย: หัวใจ')
   // บทสนทนาล่าสุด (เพิ่มในเฟส 5): เซฟรุ่นก่อนไม่มี → เริ่มว่าง; รายการที่รูปร่างผิดถูกทิ้ง
   const talk: Record<string, { day: number; line: string }> = {}
@@ -185,6 +187,7 @@ export function migrateV2(raw: unknown, savedAt = new Date().toISOString()): Sav
     hay: 0,
     ranch: createRanch(),
     home: createHome(),
+    gather: createGather(),
     plots,
     player: { zone: 'z01-farm', x: num(old.x ?? 0, 'x'), z: num(old.z ?? 6, 'z') },
     hearts,

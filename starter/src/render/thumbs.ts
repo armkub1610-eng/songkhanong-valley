@@ -6,7 +6,7 @@ import { THUMB } from '../data/visual'
 
 export interface Thumbs {
   /** data URL ของภาพชิ้นงาน (เก็บแคชต่อ หมวด/id) */
-  get(category: string, id: string): string
+  get(category: string, id: string, options?: assets.AssetOptions): string
 }
 
 export function createThumbs(): Thumbs {
@@ -41,11 +41,11 @@ export function createThumbs(): Thumbs {
   }
 
   return {
-    get(category, id) {
-      const key = `${category}/${id}`
+    get(category, id, options) {
+      const key = `${category}/${id}${options ? JSON.stringify(options) : ''}`
       const hit = cache.get(key)
       if (hit) return hit
-      const obj = assets.make(category, id)
+      const obj = assets.make(category, id, options)
       obj.position.set(0, 0, 0)
       obj.rotation.set(0, 0, 0)
       obj.scale.setScalar(1)

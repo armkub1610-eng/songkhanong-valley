@@ -1,6 +1,7 @@
 // รูปแบบข้อมูลโซน — ใช้ร่วมกันทั้งโซนทดสอบใน starter/ และโซนจริงใน world/zones/*.mjs
 // พิกัดเป็นหน่วยโลกบนระนาบ XZ; −Z คือทิศเหนือ (ไกลจากกล้องตั้งต้น)
 import type { AssetOptions } from '../assets/registry'
+import type { MineId } from '../data/gather'
 
 export type Edge = 'north' | 'south' | 'east' | 'west'
 
@@ -52,7 +53,7 @@ export interface ZoneMarker {
   range?: number
   /** จุดที่กดใช้ได้: sleep = เข้านอน/สมุดบันทึกข้างเตียง, ship = กล่องส่งของ, shop = ร้านค้า */
   /** gate = ประตูน้ำ (เปิด/ปิด), chest = หีบเครื่องมือ, exit = ประตูออกจากอาคาร, counter = เคาน์เตอร์ในอาคาร */
-  action?: 'sleep' | 'ship' | 'shop' | 'gate' | 'chest' | 'exit' | 'counter' | 'enter' | 'ranch' | 'cook' | 'storage'
+  action?: 'sleep' | 'ship' | 'shop' | 'gate' | 'chest' | 'exit' | 'counter' | 'enter' | 'ranch' | 'cook' | 'storage' | 'fish' | 'soak' | 'tideMine' | 'mineUp' | 'mineDown'
   /** อาคารที่เข้า (เมื่อ action = 'enter') */
   building?: string
 }
@@ -106,6 +107,8 @@ export interface ZoneData {
   indoor?: boolean
   /** id อาคาร (สำหรับฉากภายใน) */
   building?: string
+  /** ชั้นเหมือง (หมวด mines ใน registry) */
+  mine?: { id: MineId; level: number; seed: number }
   /** ห้องจริงของฉากภายใน (หมวด rooms ใน registry) */
   room?: string
   /** จุดยืนประจำของชาวบ้านในโซนนี้ (id ชาวบ้าน → ตำแหน่ง) — คนที่ไม่มีจุดจะกระจายรอบจุดรวมพล */

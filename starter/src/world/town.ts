@@ -1,7 +1,9 @@
 // ข้อมูลโซน B–E ประกอบจากฉากจริงของฝั่งกราฟิก (assets.zones) + ฉากภายในอาคาร — ข้อมูลล้วน
 import * as assets from '../assets/registry'
+import { FISH_SPOTS, MINE, MINE_NAME, type MineId } from '../data/gather'
 import { GREENHOUSE_PLOTS } from '../data/home'
 import { BUILDING, BUILDINGS, ZONES, type ZoneKey } from '../data/town'
+import { mineLayout } from '../sim/mine'
 import { cutRects } from './geometry'
 import type { ZoneBox, ZoneData, ZoneExit, ZoneGate, ZoneMarker, ZoneObject, ZoneRect } from './types'
 
@@ -9,6 +11,13 @@ import type { ZoneBox, ZoneData, ZoneExit, ZoneGate, ZoneMarker, ZoneObject, Zon
 const LOT_BUILDING: Record<string, string> = { dock: 'boat' }
 /** อาคารในฉากที่ไม่ใช่ 22 แห่งของเมือง (เข้าไม่ได้ มีแค่ป้าย) */
 const LOT_LABEL: Record<string, string> = { barn: 'โรงวัว', stable: 'คอกม้า' }
+
+/** ป้ายในฉากของฝั่งกราฟิกที่กดใช้ได้ ("โซน:ป้าย") */
+const MARKER_ACTION: Record<string, ZoneMarker['action']> = {
+  ...Object.fromEntries(Object.keys(FISH_SPOTS).map((k) => [k, 'fish' as const])),
+  'z05-nipa-forest:hotspring': 'soak',
+  'z05-nipa-forest:icecave': 'tideMine',
+}
 
 /** ส่วนที่เป็นกติกาเกม เติมบนฉากของฝั่งกราฟิก */
 interface SceneExtra {
@@ -54,7 +63,7 @@ function sceneZone(key: Exclude<ZoneKey, 'A'>, extra: SceneExtra): ZoneData {
     solids: [...s.colliders, ...Object.values(extra.open ?? {}).flat()],
     bridges: extra.bridges,
     objects,
-    markers: [...s.markers.filter((m) => !extra.dropMarkers?.includes(m.key)), ...(extra.markers ?? [])],
+    markers: [...s.markers.filter((m) => !extra.dropMarkers?.includes(m.key)).map((m) => (MARKER_ACTION[`${ZONES[key].id}:${m.key}`] ? { ...m, action: MARKER_ACTION[`${ZONES[key].id}:${m.key}`] } : m)), ...(extra.markers ?? [])],
     plots: [],
     exits: [...s.exits, ...(extra.exits ?? [])],
     gates: extra.gates,
@@ -144,6 +153,34 @@ const KITCHEN: ZoneMarker[] = [
 ]
 HOME_ROOMS.home1.markers = [BED]
 HOME_ROOMS.home2.markers = HOME_ROOMS.home3.markers = [BED, ...KITCHEN]
+
+/** ชั้นเหมือง: "mine:<เหมือง>:<ชั้น>:<seed>" */
+export const MINE_PREFIX = 'mine:'
+export const mineZoneId = (id: MineId, level: number, seed: number): string => `${MINE_PREFIX}${id}:${level}:${seed}`
+export function mineZone(rest: string): ZoneData {
+  const [id, lv, sd] = rest.split(':')
+  if (!Object.hasOwn(MINE_NAME, id)) throw new RangeError(`ไม่พบเหมือง ${id}`)
+  const level = Number(lv)
+  const seed = Number(sd)
+  const { ladder, pit } = mineLayout(level, seed)
+  return {
+    id: MINE_PREFIX + rest,
+    name: `${MINE_NAME[id as MineId]} ชั้น ${level}`,
+    size: [13, 10.4],
+    spawn: { at: [ladder[0], ladder[1] + 0.65], facing: 180 },
+    water: [],
+    objects: [],
+    markers: [
+      { key: 'mine-up', label: 'ขึ้นไปปากเหมือง', at: ladder, action: 'mineUp', range: 2.2 },
+      ...(level < MINE.floors ? [{ key: 'mine-down', label: 'หลุมลงชั้นล่าง', at: pit, action: 'mineDown' as const, range: 3 }] : []),
+    ],
+    plots: [],
+    exits: [],
+    indoor: true,
+    mine: { id: id as MineId, level, seed },
+    plaza: [0, 0],
+  }
+}
 
 export function interiorZone(buildingId: string): ZoneData {
   const own = Object.hasOwn(HOME_ROOMS, buildingId) ? HOME_ROOMS[buildingId] : null

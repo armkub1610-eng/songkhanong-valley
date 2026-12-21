@@ -10,6 +10,8 @@ import { isGreenhousePlot, type PlotState } from './plot'
 import { createRng, hashSeed } from './rng'
 import type { GameState } from './state'
 import { pickupIfDue } from './shipping'
+import { gatherOvernight } from './tools'
+import type { LevelTool } from '../data/gather'
 import { isStormy, isWet, weatherOn } from './weather'
 
 export interface MorningReport {
@@ -26,6 +28,8 @@ export interface MorningReport {
   animals: AnimalNight
   /** งานต่อเติมที่เสร็จและของที่มาส่ง */
   home: HomeNight
+  /** เครื่องมือที่ช่างบูรณ์อัปเกรดเสร็จ */
+  tool: { tool: LevelTool; level: number } | null
 }
 
 /** จบวันนี้แล้วเริ่มเช้าวันใหม่ตามผลการนอน/หมดสติ (wake) */
@@ -71,9 +75,14 @@ export function nextMorning(state: GameState, wake: Wake, forcedToday: Weather |
 
   const house = homeOvernight(state.home, herd.ranch, tomorrow)
 
+  const smith = gatherOvernight(state.gather, state.inventory, state.chest, tomorrow)
+
   return {
     state: {
       ...state,
+      gather: smith.gather,
+      inventory: smith.inv,
+      chest: smith.chest,
       ranch: house.ranch,
       home: house.home,
       clock: { dayIndex: tomorrow, minute: wake.wakeMinute },
@@ -82,6 +91,6 @@ export function nextMorning(state: GameState, wake: Wake, forcedToday: Weather |
       plots,
       shipping: pickup.shipping,
     },
-    report: { dayIndex: tomorrow, weather, grown, damaged, wilted, fee: wake.fee, shipped: pickup.paid, animals: herd.night, home: house.night },
+    report: { dayIndex: tomorrow, weather, grown, damaged, wilted, fee: wake.fee, shipped: pickup.paid, animals: herd.night, home: house.night, tool: smith.done },
   }
 }

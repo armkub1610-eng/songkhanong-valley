@@ -9,6 +9,8 @@ import type { Settings } from './settings'
 
 export interface HudCallbacks {
   onUse(): void
+  /** ปล่อยปุ่มใช้ (จบการชาร์จ) */
+  onUseEnd(): void
   onStow(): void
   /** กดปุ่มเก็บค้าง / ปล่อย */
   onStowHold(active: boolean): void
@@ -72,7 +74,7 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
     testid: string,
     label: string,
     kids: (Node | string)[],
-    opts: { tap(): void; hold?(active: boolean): void; immediate?: boolean },
+    opts: { tap(): void; hold?(active: boolean): void; immediate?: boolean; up?(): void },
   ): HTMLButtonElement {
     const b = el('button', { type: 'button', className: 'hud-btn', testid }, kids)
     b.setAttribute('aria-label', label)
@@ -83,6 +85,7 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
     const release = (fire: boolean) => {
       clearTimeout(timer)
       b.classList.remove('pressed')
+      opts.up?.()
       if (held) opts.hold?.(false)
       else if (fire && !opts.immediate) opts.tap()
       held = false
@@ -106,7 +109,11 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
     b.addEventListener('pointercancel', (e) => e.pointerId === id && release(false))
     b.addEventListener('contextmenu', (e) => e.preventDefault())
     // คีย์บอร์ด/โปรแกรมอ่านจอ: Enter หรือ Space บนปุ่ม
-    b.addEventListener('click', (e) => e.detail === 0 && opts.tap())
+    b.addEventListener('click', (e) => {
+      if (e.detail !== 0) return
+      opts.tap()
+      opts.up?.()
+    })
     return b
   }
 
@@ -135,7 +142,7 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
 
   // ---- ขวาล่าง: ใช้ · เก็บ · สลับเครื่องมือ · สลับของ ----
   const useIcon = icon('hand')
-  const use = button('btn-use', 'ใช้', [useIcon], { tap: cb.onUse, immediate: true })
+  const use = button('btn-use', 'ใช้', [useIcon], { tap: cb.onUse, immediate: true, up: cb.onUseEnd })
   const stowIcon = icon('run')
   const stow = button('btn-stow', 'วิ่ง หรือยกเลิก', [stowIcon], { tap: cb.onStow, hold: cb.onStowHold })
   const toolIcon = icon('can')

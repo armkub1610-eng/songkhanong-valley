@@ -3,6 +3,7 @@
 import type { Season } from '../data/calendar'
 import { CROP } from '../data/crops'
 import { FIELD, TOOL_NAME } from '../data/farm'
+import { HITS } from '../data/gather'
 import type { ToolId } from '../data/hud'
 import { canSow, clearPlot, harvestPlot, isRipe } from './crops'
 import { isGreenhousePlot, type Debris, type PlotState } from './plot'
@@ -38,15 +39,22 @@ export interface ToolResult {
 }
 
 /** ใช้เครื่องมือกับช่อง — saltNow = ความเค็มของน้ำในร่องสวนตอนนี้ (บันทึกลงช่องเมื่อรดน้ำ) */
-export function useToolOnPlot(p: PlotState, tool: ToolId, saltNow = 0): ToolResult {
+export function useToolOnPlot(p: PlotState, tool: ToolId, saltNow = 0, level?: number): ToolResult {
   const need = plotNeed(p)
   if (!need) return { plot: p, ok: false, message: 'กำลังโต รอให้สุกก่อน' }
   if (need !== tool) return { plot: p, ok: false, message: needHint(need) }
   if (p.debris) {
     const debris = p.debris
     // ตอไม้/ก้อนหินใหญ่ต้องฟันหรือทุบหลายครั้ง
-    const left = (p.debrisHp ?? 1) - 1
-    if (left > 0) return { plot: { ...p, debrisHp: left }, ok: true, message: `${DEBRIS_NAME[debris]}ยังไม่แตก (อีก ${left} ครั้ง)` }
+    // ความแรงต่อครั้งตามระดับ (5.3); ไม่ระบุระดับ = ครั้งละ 1
+    let hit = 1
+    if (level !== undefined && (debris === 'stump' || debris === 'boulder')) {
+      const hits = HITS[debris][level]
+      if (!hits) return { plot: p, ok: false, message: `${DEBRIS_NAME[debris]}ต้องใช้${TOOL_NAME[tool]}ทองแดงขึ้นไป (อู่ช่างบูรณ์)` }
+      hit = FIELD.hits[debris] / hits
+    }
+    const left = (p.debrisHp ?? 1) - hit
+    if (left > 1e-6) return { plot: { ...p, debrisHp: left }, ok: true, message: `${DEBRIS_NAME[debris]}ยังไม่แตก (อีก ${Math.ceil(left / hit - 1e-6)} ครั้ง)` }
     const { debrisHp: _hp, ...rest } = p
     return { plot: { ...rest, debris: null }, ok: true, message: `เก็บ${DEBRIS_NAME[debris]}แล้ว`, item: debris === 'twig' || debris === 'stump' ? 'wood' : undefined, itemCount: debris === 'stump' ? FIELD.stumpWood : 1 }
   }
