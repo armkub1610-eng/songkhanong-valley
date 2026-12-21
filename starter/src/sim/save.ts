@@ -6,12 +6,14 @@ import { BAG_SIZES, START_KIT } from '../data/items'
 import { createRanch, readRanch } from './animals'
 import { createVitals } from './energy'
 import { createHome, readHome } from './home'
+import { createLife, readLife } from './life'
 import { createGather, readGather } from './tools'
 import { addToBag, createInventory, type Inventory } from './inventory'
 import type { PlotState } from './plot'
 import { hashSeed } from './rng'
 import { createShipping, putInBox } from './shipping'
 import { createGate, type GameState } from './state'
+import { storyFromV2 } from './story'
 
 import { readProfile } from './profile'
 
@@ -32,6 +34,9 @@ const num = (v: unknown, name: string): number => {
   if (typeof v !== 'number' || !Number.isFinite(v)) throw new SaveError(`เซฟเสียหาย: ${name} ไม่ใช่ตัวเลข`)
   return v
 }
+
+/** ตารางนับ: ทิ้งเฉพาะรายการที่ไม่ใช่ตัวเลข */
+const counts = (o: Record<string, unknown>): Record<string, number> => Object.fromEntries(Object.entries(o).filter((e): e is [string, number] => typeof e[1] === 'number' && Number.isFinite(e[1])))
 
 export function toSave(state: GameState, v2?: Record<string, unknown>, savedAt = new Date().toISOString()): SaveV3 {
   return { version: 3, savedAt, state: structuredClone(state), ...(v2 ? { v2 } : {}) }
@@ -57,9 +62,11 @@ export function validateSave(raw: unknown): SaveV3 {
   s.ranch = readRanch(s.ranch) // เพิ่มในเฟส 6: เซฟก่อนหน้าได้คอกว่าง
   s.home = readHome(s.home) // เพิ่มในเฟส 7
   s.gather = readGather(s.gather) // เพิ่มในเฟส 8
+  s.life = readLife(s.life) // เพิ่มในเฟส 9–12 และบ่อน้ำอุ่น
   s.profile = readProfile(s.profile)
   if (s.profile === undefined) delete s.profile
   if (!isObj(s.hearts)) throw new SaveError('เซฟเสียหาย: หัวใจ')
+  s.hearts = counts(s.hearts)
   // บทสนทนาล่าสุด (เพิ่มในเฟส 5): เซฟรุ่นก่อนไม่มี → เริ่มว่าง; รายการที่รูปร่างผิดถูกทิ้ง
   const talk: Record<string, { day: number; line: string }> = {}
   if (isObj(s.talk))
@@ -83,24 +90,28 @@ export function validateSave(raw: unknown): SaveV3 {
   }
   stack(inv.handItem ?? null, 'ของในมือ')
   inv.items.forEach((v) => stack(v, 'ของในกระเป๋า'))
-  inv.basket.forEach((v) => stack(v, 'ของในตะกร้า'))
+  inv.basket = inv.basket.filter((v) => v !== null)
+  ;(inv.basket as unknown[]).forEach((v) => stack(v, 'ของในตะกร้า'))
   for (const t of [inv.handTool, ...inv.tools]) if (t !== null && typeof t !== 'string') throw new SaveError('เซฟเสียหาย: เครื่องมือ')
   // ไม้เคยเป็นของในกระเป๋า (ก่อนเฟส 7) → ย้ายไปกองไม้ข้างบ้าน
   const isWood = (v: unknown): v is { count: number } => isObj(v) && v.id === 'wood'
   const home = s.home as { wood: number }
-  for (const v of [inv.handItem, ...inv.items, ...inv.basket]) if (isWood(v)) home.wood += v.count
+  for (const v of [inv.handItem, ...inv.items, ...(inv.basket as unknown[])]) if (isWood(v)) home.wood += v.count
   if (isWood(inv.handItem)) inv.handItem = null
   inv.items = inv.items.map((v) => (isWood(v) ? null : v))
-  inv.basket = inv.basket.filter((v) => !isWood(v))
+  inv.basket = (inv.basket as unknown[]).filter((v) => !isWood(v))
   const ship = s.shipping
   if (!isObj(ship) || !Array.isArray(ship.box) || !isObj(ship.shipped)) throw new SaveError('เซฟเสียหาย: กล่องส่งของ')
-  ship.box.forEach((v) => stack(v, 'ของในกล่องส่งของ'))
+  ship.box = ship.box.filter((v) => v !== null)
+  ;(ship.box as unknown[]).forEach((v) => stack(v, 'ของในกล่องส่งของ'))
+  ship.shipped = counts(ship.shipped)
   if (!Array.isArray(s.plots)) throw new SaveError('เซฟเสียหาย: ไม่มีแปลง')
   for (const p of s.plots) {
     if (!isObj(p) || typeof p.id !== 'string' || typeof p.tilled !== 'boolean' || typeof p.wet !== 'boolean')
       throw new SaveError('เซฟเสียหาย: แปลงผิดโครง')
     if (p.crop !== null && typeof p.crop !== 'string') throw new SaveError('เซฟเสียหาย: พืชในแปลง')
     num(p.stage, 'ระยะโต')
+    if (p.growth !== undefined && !(typeof p.growth === 'number' && Number.isFinite(p.growth))) delete p.growth // ประมาณจากระยะแทน
     delete p.wetSalt // ค่าความเค็มในเซฟเก่า ไม่ใช้แล้ว
     delete p.saltDays
   }
@@ -193,6 +204,7 @@ export function migrateV2(raw: unknown, savedAt = new Date().toISOString()): Sav
     ranch: createRanch(),
     home: createHome(),
     gather: createGather(),
+    life: { ...createLife(), story: storyFromV2(old.legacy) },
     plots,
     player: { zone: 'z01-farm', x: num(old.x ?? 0, 'x'), z: num(old.z ?? 6, 'z') },
     hearts,

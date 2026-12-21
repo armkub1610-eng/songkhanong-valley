@@ -151,7 +151,7 @@ describe('ร้านของชำ (8.3 / CAST_AND_TOWN)', () => {
   })
   it('สต็อกเมล็ดตามฤดู + กระเป๋าใบถัดไป + ตะกร้า', () => {
     const inv = createInventory()
-    const PANTRY_IDS = ['flour', 'oil', 'paste'] // เครื่องปรุงของครัว (เฟส 7)
+    const PANTRY_IDS = ['flour', 'oil', 'paste', 'giftwrap'] // เครื่องปรุงของครัว (เฟส 7)
     const spring = groceryOffers('spring', inv)
     expect(spring.map((o) => o.id)).toEqual(['seed:radish', 'seed:morningglory', 'seed:cucumber', 'bag:medium', 'basket', ...PANTRY_IDS])
     expect(spring[0]).toMatchObject({ price: 100, give: { item: 'seed:radish', count: 9 } })

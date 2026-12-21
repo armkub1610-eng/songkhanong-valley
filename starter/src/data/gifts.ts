@@ -100,5 +100,41 @@ export const GIFT_PREFS: Record<string, GiftPrefs> = {
   },
 }
 
+/**
+ * ชื่อของในตารางความชอบ → ของจริงในเกม (id ตรงตัว หรือ "หมวด:" = ทั้งหมวด, "*-l" = ลงท้ายด้วย)
+ * ชื่อที่ไม่อยู่ที่นี่และไม่มีใน ITEMS คือของที่ยังไม่มีในเกม (มีเทสต์จดรายชื่อไว้)
+ */
+export const GIFT_ALIAS: Record<string, string[]> = {
+  herb: ['redherb', 'greenherb', 'blueherb'],
+  'blue-herb': ['blueherb'],
+  'bamboo-shoot': ['shoot'],
+  'wild-fruit': ['berries', 'nipafruit'],
+  shell: ['seashell'],
+  'pretty-shell': ['seashell'],
+  fish: ['kind:fish'],
+  'big-fish': ['*-l'],
+  ore: ['kind:ore'],
+  'scale-ore': ['flake'],
+  'hot-spring-egg': ['food:springegg'],
+  'grilled-fish': ['food:grill'],
+  'crispy-omelette': ['food:omelet'],
+  'meal:khanom-jak': ['food:nipa'],
+  sweets: ['food:cake', 'food:pudding', 'food:icecream', 'food:pancake', 'food:jam', 'food:tart', 'food:pie', 'food:muffin'],
+  'fried-food': ['food:fritter', 'food:chips'],
+  rotten: ['food:burnt'],
+}
+/** ห่อของขวัญ (HARVEST_PLAN 10.1): ผลบวก ×1.5 ใช้กระดาษ 1 แผ่น — ราคาตั้งเอง */
+export const GIFT_WRAP = { id: 'giftwrap', name: 'กระดาษห่อของขวัญ', price: 60, multiplier: 1.5 } as const
+/** เครื่องประดับจากแร่ประกายคลอง ทำที่อู่ช่างบูรณ์ (ราคาตั้งเอง) */
+export const JEWELRY = { id: 'jewelry', name: 'เครื่องประดับประกายคลอง', ore: 'shimmer', fee: 1500 } as const
+
+/** สนิทถึงสัดส่วนนี้ของแต้มเต็ม → สอนสูตรอาหาร / ลดราคาในร้านตัวเอง (ตั้งเอง) */
+export const FRIEND_PERK = { recipeAt: 0.4, discountAt: 0.7, discount: 0.1 } as const
+/** สูตรที่แต่ละคนสอนเมื่อสนิท (ตั้งเอง ตามอาชีพ) */
+export const FRIEND_RECIPE: Record<string, string> = {
+  pen: 'curry', natee: 'porridge', lamiet: 'nipa', chan: 'stirfry', niam: 'pickles', waew: 'tea', kheng: 'grill', saeng: 'chili', ladda: 'stew', yaibua: 'biscuit',
+  phanadet: 'wrap', bua: 'pudding', ing: 'soup', rin: 'salad', ploy: 'cake', june: 'fritter', maprang: 'pasta', taphan: 'roast', busaba: 'lemonade', khram: 'smoothie',
+}
+
 /** ชื่อผู้เล่นตั้งต้น (ใช้แทน {player} ในบท) จนกว่าจะมีหน้าตั้งชื่อตอนเริ่มเกม */
 export const PLAYER_NAME_DEFAULT = 'ต้นกล้า'

@@ -21,12 +21,12 @@ export const SLOTS_V3 = {
 /** แผ่น 4 ช่อง → ชิ้นชื่อ <ช่อง>@0..3 · cells = ช่องที่ใช้ตามลำดับ (ต้นไม้/พุ่ม/ดอก: ใบไม้ผลิ ร้อน ใบไม้ร่วง หนาว) · split = สัดส่วนความสูงที่พุ่มไหวได้ */
 const S4 = [0, 1, 2, 3]
 export const SHEETS_V3 = {
-  // คูนบานเหลืองทั้งใบไม้ผลิและร้อน: ภาพมาตรฐานที่อนุมัติเป็นต้นคูนบานเต็มต้น
-  koon: { file: 'props/trees-kun.png', cells: [1, 1, 2, 3], width: 286, split: 0.7 },
-  mango: { file: 'props/trees-mango.png', cells: S4, width: 176, split: 0.68 },
-  coconut: { file: 'props/trees-coconut.png', cells: S4, width: 176, split: 0.5 },
-  bamboo: { file: 'props/trees-bamboo.png', cells: S4, width: 132, split: 0.7 },
-  nipa: { file: 'props/trees-nipa.png', cells: S4, width: 112 },
+  // ต้นคูนยักษ์แยกไฟล์ต่อฤดู (ในภาพมีผู้เล่นยืนเทียบขนาดทางซ้าย ตัดออกด้วย cropX) — สูงราว 4 เท่าผู้เล่น
+  koon: { files: ['spring', 'summer', 'autumn', 'winter'].map((s) => `props/trees-kun-${s}.png`), cropX: 118, width: 470, split: 0.66 },
+  mango: { file: 'props/trees-mango.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 190, split: 0.62 },
+  coconut: { file: 'props/trees-coconut.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 180, split: 0.5 },
+  bamboo: { file: 'props/trees-bamboo.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 186, split: 0.7 },
+  nipa: { file: 'props/trees-nipa.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 178, split: 0.7 },
   'bush-flower': { file: 'props/bushes-flowering.png', cells: S4, width: 62 },
   'bush-green': { file: 'props/bushes-green.png', cells: S4, width: 58 },
   wild: { file: 'props/flowers-wild.png', cells: S4, width: 52 },
@@ -44,8 +44,14 @@ export const SHEETS_V3 = {
   'debris-stump': { file: 'props/debris-stump.png', cells: S4, width: 38 },
   'debris-boulder': { file: 'props/debris-boulder.png', cells: S4, width: 42 },
 }
+/** พืช 23 ชนิด แผ่นละ 6 ช่อง: งอก ต้นอ่อน โต สุก ตอ (และผล ใช้เป็นไอคอน) — ย่อเท่ากันทั้งแผ่น ให้ต้นสุกกว้างไม่เกิน 43 px */
+export const CROP_IDS = ['radish', 'morningglory', 'cucumber', 'cabbage', 'strawberry', 'chili', 'tomato', 'corn', 'watermelon', 'pumpkin', 'eggplant', 'lemongrass', 'carrot', 'yam', 'spinach', 'fodder', 'kumquat', 'marigold', 'zinnia', 'jasmine', 'sunflower', 'butterflypea', 'ixora']
+for (const id of CROP_IDS) SHEETS_V3[`plant-${id}`] = { file: `props/crops-${id}.png`, grid: [6, 1], cells: [0, 1, 2, 3, 4], scale: 1 / 5.4, fit: [3, 43] }
+/** ของแต่งพื้น 14 ชิ้น: กอหญ้า ดอกขาว ดอกชมพู แผ่นหิน ใบเหลือง ใบส้ม รอยเท้า รอยไก่ รอยหมา เมล็ด ก้อนดิน ฟาง กองฟาง ปุ๋ย */
+SHEETS_V3.decor = { file: 'tiles/decor-ground.png', grid: [7, 2], cells: [...Array(14).keys()], scale: 1 / 6.4 }
+SHEETS_V3.small = { file: 'tiles/decor-ground.png', grid: [7, 2], cells: [4, 5, 6, 7, 8], scale: 1 / 13 }
 /** ชิ้นที่ตัดจากฉากหรือจาก 2d/ ที่เลิกใช้แล้วเพราะมีภาพเดี่ยว v3 แทน */
-export const RETIRED = ['house', 'watergate', 'palm-a', 'tree-yellow', 'tree-small', 'bridge-h', 'bridge-h.front', 'bush-pink', 'bush-pink2', 'lotus-a', 'lotus-b', ...Object.keys(SHEETS_V3)]
+export const RETIRED = ['house', 'watergate', 'palm-a', 'tree-yellow', 'tree-small', 'bridge-h', 'bridge-h.front', 'bush-pink', 'bush-pink2', 'lotus-a', 'lotus-b', 'crop-cabbage', 'crop-eggplant', 'crop-corn', 'crop-tomato', ...Object.keys(SHEETS_V3)]
 export const SLOT_HEIGHT = { house: 250, barn: 230, coop: 160, gatehut: 150, koon: 236 }
 
 export const SOURCES_V3 = { M: '2d-v3/scenes/zone-a-farm-morning.png' }

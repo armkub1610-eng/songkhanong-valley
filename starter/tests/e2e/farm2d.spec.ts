@@ -82,7 +82,7 @@ test('เดินจากบ้าน ผ่านคูน ถึงเล้
   expect(errors, errors.join('\n')).toEqual([])
 })
 
-test('ความเร็วเดิน 2.2 วิ่ง 4.6 ม./วิ เฉียงไม่เร็วกว่า และชนบ้านไม่ทะลุ', async ({ page }, info) => {
+test('ความเร็วเดิน 3.6 วิ่ง 6 ม./วิ เท่าโหมดเดิม เฉียงไม่เร็วกว่า และชนบ้านไม่ทะลุ', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'คีย์บอร์ด')
   await open(page)
   const speed = async (keys: string[], ms = 1000) => {
@@ -95,9 +95,9 @@ test('ความเร็วเดิน 2.2 วิ่ง 4.6 ม./วิ เ�
     for (const k of keys) await page.keyboard.up(k)
     return Math.hypot(b[0] - a[0], b[1] - a[1]) / (tb - ta)
   }
-  expect(await speed(['a'])).toBeCloseTo(2.2, 0)
-  expect(await speed(['a', 's'], 300)).toBeLessThan(2.6)
-  expect(await speed(['Shift', 'a'], 700)).toBeGreaterThan(4)
+  expect(Math.abs((await speed(['a'], 700)) - 3.6)).toBeLessThan(0.3)
+  expect(await speed(['a', 's'], 250)).toBeLessThan(3.9)
+  expect(await speed(['Shift', 'a'], 400)).toBeGreaterThan(5.4)
   await page.evaluate(() => window.__valley!.teleport(-3, 0.4))
   await page.keyboard.down('w')
   await page.waitForTimeout(1500)
@@ -139,4 +139,25 @@ test('แตะตัวละครในฉากแล้วเดินไ�
   const labels = await page.evaluate(() => window.__valley!.labelCheck())
   for (const l of labels.filter((l) => l.visible)) expect(Math.hypot(l.domX - l.wantX, l.domY - l.wantY), l.key).toBeLessThan(80)
   expect(errors, errors.join('\n')).toEqual([])
+})
+
+test('ป้ายชื่อในฉาก 2D ตรงตำแหน่งหลังเปลี่ยนขนาดจอ', async ({ page }) => {
+  await openGame(page, '?time=17:00&weather=sun')
+  const check = async () => {
+    // ยืนข้างมะปรางตามตำแหน่งจริงของตาราง (ป้ายแสดงในระยะ 3.2)
+    await page.evaluate(() => { const g = window.__valley!; const n = g.snapshot().npcs.find((x: { id: string }) => x.id === 'maprang')!; g.teleport(n.x + 1.2, n.z + 0.6) })
+    await page.waitForTimeout(900)
+    const labels = await page.evaluate(() => window.__valley!.labelCheck())
+    const label = labels.find((l) => l.key === 'maprang')!
+    expect(label.text).toBe('มะปราง')
+    expect(label.visible).toBe(true)
+    for (const l of labels.filter((x) => x.visible)) {
+      expect(Math.abs(l.domX - l.wantX)).toBeLessThan(6)
+      expect(Math.abs(l.domY - l.wantY)).toBeLessThan(6)
+    }
+  }
+  await check()
+  const vp = page.viewportSize()!
+  await page.setViewportSize({ width: Math.round(vp.width * 0.8), height: Math.round(vp.height * 0.85) })
+  await check()
 })

@@ -3,7 +3,6 @@
 // พื้น/น้ำ (terrain.ts) → ของแบนบนพื้น → ดินพรวน → เงา → ทุกอย่างที่มีความสูงเรียงตามเท้า (y-sort ร่วมกันทุกหมวด) → อนุภาค → แสง → อากาศ
 import { Application, Container, Graphics, Sprite, TextureSource, TilingSprite, type Texture } from 'pixi.js'
 import type * as THREE from 'three'
-import { CROPS } from '../../data/crops'
 import { COLOR, DAYLIGHT, LIT, LOOK2D, NIGHT_WASH, WEATHER_LOOK } from '../../data/look2d'
 import { FIELD } from '../../data/farm'
 import type { Doorway } from '../../render/doorway'
@@ -11,8 +10,8 @@ import { cellOf } from '../../sim/field'
 import { visualStage, type PlotState } from '../../sim/plot'
 import { BOUNDS, BRIDGES, FENCES_H, FENCES_V, FIELD_BOX, footOf, islandDistance, KOON, landDepth, OUTER, pathDistance, PROPS, type Prop } from '../layout'
 import { burst, createLife, createParticles, createWanderer, rand, type Burst } from './life'
-import { cellTexture, clipTexture, frame, fromCanvas, hasFrame, hasSheet, itemTexture, loadArt, sheet } from './sheets'
-import { CHUNK, paintSoil, paintWater } from './terrain'
+import { clipTexture, frame, fromCanvas, hasFrame, hasSheet, itemTexture, loadArt, sheet, treeShadow } from './sheets'
+import { CHUNK, loadTiles, paintSoil, paintWater } from './terrain'
 
 const PX = LOOK2D.px
 const TAU = Math.PI * 2
@@ -50,7 +49,7 @@ export interface Farm2d {
   resize(width: number, height: number): void
   /** เห็นทั้งฟาร์มในภาพเดียว (ถ่ายภาพตรวจเท่านั้น) */
   overview(on: boolean): void
-  stats(): { scale: number; width: number; height: number; sprites: number; particles: number; chunks: number; chunksAll: number; frameMs: number }
+  stats(): { scale: number; width: number; height: number; sprites: number; particles: number; chunks: number; chunksAll: number; frameMs: number; /** ของที่จางอยู่เพราะบังผู้เล่น */ faded: number }
 }
 
 const mixColor = (a: number, b: number, k: number): number => {
@@ -88,16 +87,16 @@ const seeded = (seed: number) => () => {
   return ((seed ^ (seed >>> 13)) >>> 0) / 4294967296
 }
 
-const CUT_CROPS: Record<string, string> = { cabbage: 'crop-cabbage', eggplant: 'crop-eggplant', corn: 'crop-corn', tomato: 'crop-tomato' }
-const STAGE_COL = ['seedling', 'young', 'growing', 'ripe', 'regrowth', 'spent']
-const DEBRIS_COL = ['weed', 'stone', 'twig', 'stump', 'boulder']
+/** ระยะของพืช → ช่องในแผ่น 2d-v3/props/crops-* (ช่อง 4 = ตอหลังเก็บ) */
+const STAGE_CELL: Record<string, number> = { seedling: 0, young: 1, growing: 2, ripe: 3, regrowth: 4, spent: 4 }
 
 interface Solid { root: Container; x0: number; y0: number; x1: number; y1: number; sort: number; fade: boolean; tops: Sprite[]; sway: number; bob: number; skew: Sprite[]; phase: number; baseY: number; shadow?: Container }
 
 export async function createFarm2d(host: HTMLElement, before: Element | null): Promise<Farm2d> {
   TextureSource.defaultOptions.scaleMode = 'nearest'
   const app = new Application()
-  await Promise.all([
+  const [tiles] = await Promise.all([
+    loadTiles(),
     app.init({ width: 640, height: 360, antialias: false, roundPixels: true, backgroundColor: COLOR.foliage, preference: 'webgl', autoStart: false, sharedTicker: false, resolution: 1, powerPreference: 'high-performance' }),
     loadArt(),
   ])
@@ -107,8 +106,8 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
   host.insertBefore(canvas, before)
 
   // ---------- ชั้นภาพ ----------
-  const waterBase = new TilingSprite({ texture: fromCanvas(paintWater(0)), width: 640, height: 360 })
-  const waterGlint = new TilingSprite({ texture: fromCanvas(paintWater(1)), width: 640, height: 360 })
+  const waterBase = new TilingSprite({ texture: fromCanvas(paintWater(tiles, 0)), width: 640, height: 360 })
+  const waterGlint = new TilingSprite({ texture: fromCanvas(paintWater(tiles, 1)), width: 640, height: 360 })
   const world = new Container()
   const under = new Container()
   const ground = new Container()
@@ -198,17 +197,18 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
       const b = p.solid
       const g = new Graphics()
       const [x0, x1, z0, z1] = [b.x0 * PX, b.x1 * PX, b.z0 * PX, b.z1 * PX]
-      g.poly([x0 + 6, z1, x1, z1, x1, z0 + 10, x1 + 38, z0 + 34, x1 + 38, z1 + 16, x0 + 30, z1 + 16]).fill({ color: LOOK2D.shadow.color, alpha: LOOK2D.shadow.alpha })
+      g.poly([x0 + 6, z1, x1, z1, x1, z0 + 10, x1 + 24, z0 + 26, x1 + 24, z1 + 12, x0 + 24, z1 + 12]).fill({ color: LOOK2D.shadow.color, alpha: LOOK2D.shadow.alpha })
       shadows.addChild(g)
       return g
     }
     const f = p.foot ?? [0.5, 0.4]
     const big = kind === 'tree'
-    const s = new Sprite(frame(big ? 'shadow-xl' : 'shadow-l').texture)
+    const crown = big ? frame(hasFrame(`${p.sprite}.top`) ? `${p.sprite}.top` : p.sprite).texture.width : 0
+    const s = new Sprite(big ? treeShadow(crown * 0.74).texture : frame('shadow-l').texture)
     s.anchor.set(0.5)
-    const wide = big ? (frame(hasFrame(`${p.sprite}.top`) ? `${p.sprite}.top` : p.sprite).texture.width * 0.78) / 128 : (f[0] * 2 * PX + 14) / 64
-    s.scale.set(wide, big ? wide * 0.85 : Math.max(0.7, wide * 0.9))
-    s.position.set(Math.round(x + (big ? 20 * wide : 5)), Math.round(y - f[1] * PX * 0.4 + (big ? 6 : 1)))
+    const wide = big ? 1 : (f[0] * 2 * PX + 14) / 64
+    s.scale.set(wide, big ? 1 : Math.max(0.7, wide * 0.9))
+    s.position.set(Math.round(x + (big ? crown * 0.1 : 5)), Math.round(y - f[1] * PX * 0.4 + (big ? 6 : 1)))
     s.tint = LOOK2D.shadow.color
     s.alpha = LOOK2D.shadow.alpha
     shadows.addChild(s)
@@ -248,7 +248,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     root.zIndex = sort
     const b = root.getLocalBounds()
     ;(p.flat ? (p.sprite.startsWith('lotus') ? under : flat) : things).addChild(root)
-    solids.push({ root, x0: x + b.x, y0: y + b.y, x1: x + b.x + b.width, y1: y + b.y + b.height, sort, fade: !!p.fade, tops, sway: p.sway ?? 0, bob: p.bob ?? 0, skew, phase: (Math.abs(x * 7 + y * 3) % 100) / 10, baseY: y, shadow: castShadow(p, x, y) })
+    solids.push({ root, x0: x + b.x, y0: y + b.y, x1: x + b.x + b.width, y1: y + b.y + b.height, sort, fade: !!p.fade || (!p.flat && b.height > LOOK2D.fade.tall), tops, sway: p.sway ?? 0, bob: p.bob ?? 0, skew, phase: (Math.abs(x * 7 + y * 3) % 100) / 10, baseY: y, shadow: castShadow(p, x, y) })
   }
   for (const b of BRIDGES) {
     const [x, y] = [Math.round(b.at[0] * PX), Math.round(b.at[1] * PX)]
@@ -310,9 +310,12 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     if (depth < 0.45 || (pd < 0.12 && (pd < -2.4 || rng() > 0.16)) || (x > F.x0 - 0.5 && x < F.x1 + 0.5 && z > F.z0 - 0.5 && z < F.z1 + 0.5) || islandDistance(x, z) > 5.6) continue
     if (blocked.some((b) => x > b.x0 - 0.3 && x < b.x1 + 0.3 && z > b.z0 - 0.3 && z < b.z1 + 0.3)) continue
     const flowery = Math.sin(x * 0.7) + Math.cos(z * 0.9) > 0.5 || pd < 0.5
-    const name = depth < 0.7 ? 'reed' : pd < 0.12 ? `tuft-${'abcde'[Math.floor(rng() * 5)]}` : flowery && rng() < 0.5 ? `flower-${['w', 'p', 'y', 'o'][Math.floor(rng() * 4)]}` : `tuft-${'abcdef'[Math.floor(rng() * 6)]}`
-    addProp({ sprite: name, at: [x, z], sway: 1.4, shadow: 'none' })
-    if (name.startsWith('flower') && rng() < 0.12) flowerSpots.push([x, z])
+    // ของแต่งพื้นจาก 2d-v3/tiles/decor-ground: 0 กอหญ้า 1 ดอกขาว 2 ดอกชมพู 6 รอยเท้า 10 ก้อนดิน
+    const onPath = pd < 0.12
+    const name = depth < 0.7 ? 'reed' : onPath ? (rng() < 0.35 ? 'decor@10' : rng() < 0.4 ? 'small@2' : `tuft-${'abcde'[Math.floor(rng() * 5)]}`) : flowery && rng() < 0.4 ? `decor@${rng() < 0.6 ? 1 : 2}` : rng() < 0.45 ? 'decor@0' : `tuft-${'abcdef'[Math.floor(rng() * 6)]}`
+    const still = name === 'decor@10' || name === 'small@2'
+    addProp({ sprite: name, at: [x, z], sway: still ? 0 : 1.4, flat: still, shadow: 'none' })
+    if ((name === 'decor@1' || name === 'decor@2') && rng() < 0.12) flowerSpots.push([x, z])
   }
 
   // ---------- แสงไฟกลางคืน ----------
@@ -411,10 +414,10 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
   let plotsDirty = true
   let tileKey = ''
   const tilled = (col: number, row: number) => !!plots.get(`f${col}-${row}`)?.p.tilled
-  const soilTexture = (mask: number, wet: boolean) => {
-    const k = `${mask},${wet}`
+  const soilTexture = (mask: number, wet: boolean, part: number) => {
+    const k = `${mask},${wet},${part}`
     let t = soilTextures.get(k)
-    if (!t) soilTextures.set(k, (t = fromCanvas(paintSoil(mask, wet))))
+    if (!t) soilTextures.set(k, (t = fromCanvas(paintSoil(tiles, mask, wet, part))))
     return t
   }
   const dropCell = (id: string) => {
@@ -436,7 +439,6 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
       const c = plots.get(id)!
       if (c.col < c0 || c.col > c1 || c.row < r0 || c.row > r1) dropCell(id)
     }
-    const crops = sheet('crops')
     for (let row = Math.max(0, r0); row <= Math.min(FIELD.rows - 1, r1); row++)
       for (let col = Math.max(0, c0); col <= Math.min(FIELD.cols - 1, c1); col++) {
         const id = `f${col}-${row}`
@@ -455,28 +457,17 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
         const x = (FIELD.origin.x + col) * PX
         const y = (FIELD.origin.z + row) * PX
         if (p.tilled) {
-          made.soil = new Sprite(soilTexture(mask, p.wet))
+          made.soil = new Sprite(soilTexture(mask, p.wet, (col & 1) | ((row & 1) << 1) | ((((col >> 1) * 7 + (row >> 1) * 5) & 3) << 2)))
           made.soil.position.set(x, y)
           soil.addChild(made.soil)
         }
-        if (crops && (p.debris || p.crop)) {
+        if (p.debris || p.crop) {
           const jx = p.debris ? ((col * 7 + row * 13) % 9) - 4 : 0
           const stage = p.crop ? visualStage(p) : ''
-          const cut = p.crop && stage === 'ripe' ? CUT_CROPS[p.crop] : undefined
           const plant = new Sprite()
-          const junk = p.debris && look(`debris-${p.debris}`)
-          if (junk && hasFrame(junk)) {
-            const f = frame(`debris-${p.debris}@${(col * 5 + row * 11) % 4}`)
-            plant.texture = f.texture
-            plant.pivot.set(f.ax, f.ay)
-          } else if (cut) {
-            const f = frame(cut)
-            plant.texture = f.texture
-            plant.pivot.set(f.texture.width / 2, f.texture.height - 2)
-          } else {
-            plant.texture = cellTexture(crops, p.debris ? DEBRIS_COL.indexOf(p.debris) : STAGE_COL.indexOf(stage), p.debris ? CROPS.length : CROPS.findIndex((d) => d.id === p.crop))
-            plant.pivot.set(crops.cell / 2, Math.round(crops.cell * (1 - crops.feet)))
-          }
+          const f = frame(p.debris ? `debris-${p.debris}@${(col * 5 + row * 11) % 4}` : `plant-${p.crop}@${STAGE_CELL[stage] ?? 0}`)
+          plant.texture = f.texture
+          plant.pivot.set(f.ax, f.ay)
           plant.position.set(x + 16 + jx, y + 23)
           plant.zIndex = y + 23
           things.addChild(plant)
@@ -571,8 +562,8 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
       }
       if (o.bob) o.root.y = o.baseY + Math.round(Math.sin(time * 1.3 + o.phase) * o.bob)
       if (o.fade) {
-        const mx = Math.min(26, (o.x1 - o.x0) * 0.15)
-        const hides = py < o.sort && px > o.x0 + mx && px < o.x1 - mx && py > o.y0 + 14 && py - 50 < o.y1
+        // ตัวผู้เล่น (กว้าง 28 สูง 60 px) ซ้อนกับภาพ และยืนอยู่ด้านหลัง
+        const hides = py < o.sort && px + 14 > o.x0 + 6 && px - 14 < o.x1 - 6 && py > o.y0 + 8 && py - 60 < o.y1
         const want = hides && !whole ? LOOK2D.fade.alpha : 1
         if (o.root.alpha !== want) {
           const d = want - o.root.alpha
@@ -653,7 +644,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
       whole = on
       resize(...css)
     },
-    stats: () => ({ scale, width: view.w, height: view.h, sprites: things.children.length + solids.length, particles: particles.count(), chunks: chunks.size, chunksAll: (cx1 - cx0 + 1) * (cy1 - cy0 + 1), frameMs }),
+    stats: () => ({ scale, width: view.w, height: view.h, sprites: things.children.length + solids.length, particles: particles.count(), chunks: chunks.size, chunksAll: (cx1 - cx0 + 1) * (cy1 - cy0 + 1), frameMs, faded: solids.filter((o) => o.root.alpha < 0.45).length }),
     update(f) {
       if (!active) return
       const t0 = performance.now()

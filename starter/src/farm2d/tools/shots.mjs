@@ -58,7 +58,7 @@ const scenes = {
     await v(() => { document.querySelector('#hud').style.display = ''; document.querySelector('#labels').style.display = ''; window.__valley.flat().overview(false) })
   },
   '10-reference-comparison': async (n) => {
-    await plant(); await v(() => window.__valley.setTool('can')); await v(() => window.__valley.setHome({ built: ['house1', 'house2'] })); await at(-7.6, 1.5, 'd'); await wait(1800)
+    await plant(); await v(() => window.__valley.setTool('can')); await v(() => window.__valley.setHome({ built: ['house1', 'house2'] })); await at(-8.6, 0.3, 'd'); await wait(1800)
     const real = (await page.screenshot()).toString('base64')
     const ref = readFileSync(new URL('../../../../2d-v3/00-style-ref-owner-approved.png', import.meta.url)).toString('base64')
     const p = await browser.newPage({ viewport: { width: 1920, height: 580 } })

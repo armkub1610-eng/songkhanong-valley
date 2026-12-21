@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { art, dataUrl, list } from './art-source.mjs'
 
 const all = list('2d-v3/villagers')
-const ids = [...new Set(all.map((f) => /([a-z]+)-sprite\.png$/.exec(f)?.[1]).filter(Boolean))]
+const ids = [...new Set(all.map((f) => /^([a-z-]+)-sprite\.png$/.exec(f.split("/").pop())?.[1]).filter(Boolean))]
 const jobs = ids.map((id) => ({ id, sprite: dataUrl(art(`2d-v3/villagers/${id}-sprite.png`)), face: all.includes(`2d-v3/villagers/${id}-portrait.png`) ? dataUrl(art(`2d-v3/villagers/${id}-portrait.png`)) : null }))
 const browser = await chromium.launch({ channel: 'msedge' })
 const page = await browser.newPage()

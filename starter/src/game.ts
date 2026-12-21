@@ -5,7 +5,7 @@ import { createFollowCamera } from './camera/followCamera'
 import { CALENDAR, SEASONS } from './data/calendar'
 import { RANCH_ENERGY, RANCH_GEAR, SPECIES, SUPPLIES, type House } from './data/animals'
 import { BUILDS, BUILD_DAYS, BURNT, COOKWARE, DELIVERY_DAYS, GREENHOUSE_PLOTS, RECIPE, RECIPES } from './data/home'
-import { CHARGE_SECONDS, FISH, FISH_SIZE, FISH_SPOTS, MACHINE_COST, MACHINES, MINE, MINE_NAME, ORES, PATTERN, SOAK, UPGRADE_DAYS, WATER_NAME, type LevelTool, type Machine, type MineId } from './data/gather'
+import { CHARGE_SECONDS, FISH, FISH_SIZE, FISH_SPOTS, MACHINE_COST, MACHINES, MINE, MINE_NAME, ORES, PATTERN, UPGRADE_DAYS, WATER_NAME, type LevelTool, type Machine, type MineId } from './data/gather'
 import { CONTROLS, SWITCH_SHOW, TOOL_USE, TRAVEL } from './data/controls'
 import { ENERGY, MONEY } from './data/energy'
 import { CROP } from './data/crops'
@@ -15,7 +15,7 @@ import { BAG_SIZES, BASKET, ITEMS, START_KIT, baseItem, foodId, itemName } from 
 import { FIXED_DT, PLAYER } from './data/player'
 import { CONTENT } from './data/content'
 import { FESTIVALS } from './data/festivals'
-import { GIFT_REACTION, GIFT_REPEAT, PLAYER_NAME_DEFAULT, type Bubble, type Face } from './data/gifts'
+import { GIFT_REACTION, GIFT_REPEAT, GIFT_WRAP, PLAYER_NAME_DEFAULT, type Bubble, type Face } from './data/gifts'
 import { SHIPPING, SHOPS, SHOP_STOCK, MEAL_ICON } from './data/shops'
 import { BUILDING, VILLAGER, ZONES } from './data/town'
 import { VISUAL, type Quality } from './data/visual'
@@ -35,10 +35,12 @@ import { createPlotView, type PlotView } from './render/plotView'
 import { createSky } from './render/sky'
 import { createAtmosphere } from './render/atmosphere'
 import { iconUrl } from './art/icons'
+import { artV3, weatherArt } from './ui/artV3'
 import { portraitFor } from './art/portraits3d'
 import { SOUND } from './data/sound'
 import { TEXT_SPEED_NAME, type TextSpeed } from './data/voices'
 import { createSound } from './ui/sound'
+import { fullscreenButton } from './ui/fullscreen'
 import { backButton, createTitle, renderCalendar, renderFacts, renderItemGrid, renderMenu, renderPeople, renderPerson, type PersonInfo } from './ui/screens'
 import { renderCards, renderReel, type Card } from './ui/gather'
 import { renderPicks, renderRecipes, togglePick, type Pick } from './ui/kitchen'
@@ -52,7 +54,9 @@ import { addEffort, addFatigue, collapse, condition, createVitals, sleep, spendF
 import { FACE_BY_HEART, festivalLine, fill, giftLine, romanceLines } from './sim/content'
 import { pickFrom, pickLine } from './sim/dialogue'
 import { cellAt, cellCenter, cellId, cellOf, cellsAround, createField, migratePlotsToField, moatRects, packField } from './sim/field'
-import { giveGift, heartColor, isBirthday, talkBonus } from './sim/friendship'
+import { friendPrices, giftLevel, giveGift, heartColor, isBirthday, talkBonus } from './sim/friendship'
+import { pairKeyOffers, spouseLine } from './sim/family'
+import { seedLuck } from './sim/lotus'
 import { needHint, plotNeed, sowPlot, useToolOnPlot } from './sim/farm'
 import {
   addTool,
@@ -76,8 +80,10 @@ import { BUILD_ERROR_TEXT, canCook, cook, createHome, hasGreenhouse, hasKitchen,
 import { fishItem, logFish, rollCatch, type Catch } from './sim/fishing'
 import { forageLeft, takeForage } from './sim/forage'
 import { descend, mineLayout, mineSeed, rockDrop, rockHits, startFloors, type Rock } from './sim/mine'
-import { areaCells, buyMachine, canCapacity, cardinal, countItem, createGather, levelName, levelOf, MACHINE_ERROR_TEXT, patternOf, practice, process, refill, startUpgrade, UPGRADE_ERROR_TEXT, upgradeCost } from './sim/tools'
+import { areaCells, buyMachine, canCapacity, cardinal, countItem, takeItem, createGather, levelName, levelOf, MACHINE_ERROR_TEXT, patternOf, practice, process, refill, startUpgrade, UPGRADE_ERROR_TEXT, upgradeCost } from './sim/tools'
 import { speedForStrength } from './sim/movement'
+import { createLife } from './sim/life'
+import { dropEgg, eggWait, springOpen, stepSoak, takeEggs } from './sim/spring'
 import { nextMorning, type MorningReport } from './sim/overnight'
 import { createPlot, isGreenhousePlot, type PlotState } from './sim/plot'
 import { createRng, hashSeed } from './sim/rng'
@@ -216,6 +222,7 @@ export async function createGame(opts: GameOptions = {}) {
     ranch: createRanch(),
     home: createHome(),
     gather: createGather(),
+    life: createLife(),
     ground: [] as GroundItem[],
     /** ของที่วางทิ้งไว้ในโซนอื่น (กลับไปโซนนั้นแล้วยังอยู่จนถึงเช้า) */
     groundElsewhere: [] as { zone: string; stack: Stack; x: number; z: number }[],
@@ -437,19 +444,12 @@ export async function createGame(opts: GameOptions = {}) {
     gesture = { clip, start: simTime, until: simTime + seconds }
   }
   const fx = (kind: Burst, x: number, y: number, z: number) => (zone.flat ? flat!.burst(kind, x, z) : air.burst(kind, x, y, z))
-  /** ความเร็วของโซน 2D (เฟส 7): เดิน 2.2 วิ่ง 4.6 ม./วิ — โซนอื่นเท่าเดิม */
-  const pace = (v: number) => {
-    const P = LOOK2D.pace
-    return !zone.flat ? v : v <= PLAYER.walkSpeed ? (v * P.walk) / PLAYER.walkSpeed : P.walk + ((v - PLAYER.walkSpeed) * (P.run - P.walk)) / (PLAYER.runSpeed - PLAYER.walkSpeed)
-  }
-  let turning = 0
-  let moving = false
   let itemWheel: number[] = []
   let toolWheel: number[] = []
   // ---- สลับแล้วต้องรู้ทันทีว่าถืออะไร (HARVEST_PLAN 3.0): ชูชิ้นใหม่เหนือหัว + ป้ายชื่อ และภาพจริงบนปุ่ม ----
   const ownThumbs = createThumbs()
   // ภาพไอคอนของชิ้น: ใช้ของ registry (ฝั่งกราฟิก) ก่อน; ชิ้นที่ยังเป็นกล่องชั่วคราวใช้ภาพเรนเดอร์ของเราแทน
-  const thumbs = { get: (category: string, id: string, options?: { level: number }) => (options && options.level > 1 ? ownThumbs.get(category, id, options) : '') || assets.icon(category, id) || (category === 'seeds' && assets.icon('harvest', id)) || ownThumbs.get(category, id) }
+  const thumbs = { get: (category: string, id: string, options?: { level: number }) => (options && options.level > 1 ? ownThumbs.get(category, id, options) : '') || artV3(category, id) || assets.icon(category, id) || (category === 'seeds' && assets.icon('harvest', id)) || ownThumbs.get(category, id) }
   /** หมวดและ id ใน registry ของของชิ้นหนึ่ง */
   const assetOf = (itemId: string): [string, string] =>
     ITEMS[itemId]?.kind === 'crop' ? ['harvest', itemId] : ITEMS[itemId]?.kind === 'food' ? ['food', itemId.slice(5)] : ITEMS[itemId]?.kind === 'pantry' || ITEMS[itemId]?.kind === 'material' ? ['supplies', itemId] : ITEMS[itemId]?.kind === 'forage' ? ['forage', itemId] : ITEMS[itemId]?.kind === 'ore' ? ['ore', itemId] : ITEMS[itemId]?.kind === 'fish' ? ['fish', itemId.slice(5).replace(/-[ml]$/, '')] : ITEMS[itemId]?.kind === 'product' ? ['products', baseItem(itemId)] : itemId === BASKET.id ? ['gear', itemId] : ITEMS[itemId]?.kind === 'seed' ? ['seeds', itemId.replace('seed:', '')] : ['props', itemId]
@@ -777,6 +777,7 @@ export async function createGame(opts: GameOptions = {}) {
           face = FACE_BY_HEART[heartColor(state.hearts[def.id] ?? 0)]
         }
         else if (fest) line = festivalLine(CONTENT, fest.id, def.id) ?? ''
+        else if (state.life.family.spouse === def.id) line = spouseLine(CONTENT, toGameState()) ?? ''
         if (!line && romance) {
           const pick = pickFrom(romanceLines(CONTENT, def.id, dateOf(today).season, heartColor(state.hearts[def.id] ?? 0)), def.id, today, state.weatherSeed, seen.line)
           if (pick) {
@@ -818,10 +819,12 @@ export async function createGame(opts: GameOptions = {}) {
     hud.setModal(true)
   }
   const doGift = (def: (typeof VILLAGER)[string], obj: THREE.Object3D, itemId: string) => {
-    const r = giveGift({ points: state.hearts, gifted: state.gifted }, def.id, baseItem(itemId), state.clock.dayIndex)
+    // มีกระดาษห่อและเขาชอบของชิ้นนี้ → ห่อให้เอง (ใช้กระดาษ 1 แผ่น)
+    const wrapped = countItem(inv(), GIFT_WRAP.id) > 0 && ['loved', 'liked'].includes(giftLevel(def.id, itemId))
+    const r = giveGift({ points: state.hearts, gifted: state.gifted }, def.id, itemId, state.clock.dayIndex, wrapped)
     state.hearts = r.friendship.points
     state.gifted = r.friendship.gifted
-    if (r.taken) setInventory(consumeHand(inv()))
+    if (r.taken) setInventory(wrapped ? takeItem(consumeHand(inv()), GIFT_WRAP.id, 1) : consumeHand(inv()))
     if (r.taken && r.level) state.giftLog[def.id] = { ...state.giftLog[def.id], [baseItem(itemId)]: r.level }
     setFace(obj, r.face)
     showEmote(obj, r.bubble)
@@ -847,7 +850,7 @@ export async function createGame(opts: GameOptions = {}) {
         // มือถือของที่ให้เป็นของขวัญได้ (ผลผลิต ดอกไม้) → ถามก่อนว่าจะให้ไหม กันกดพลาด
         const h = inv().handItem
         const kind = h ? ITEMS[h.id]?.kind : undefined
-        if (h && (kind === 'crop' || kind === 'flower' || kind === 'product' || kind === 'food' || kind === 'forage' || kind === 'fish' || kind === 'ore')) askGift(def, npc.obj, h.id)
+        if (h && (kind === 'crop' || kind === 'flower' || kind === 'product' || kind === 'food' || kind === 'forage' || kind === 'fish' || kind === 'ore' || kind === 'gift')) askGift(def, npc.obj, h.id)
         else talkTo(def, npc.obj)
         refreshTarget()
         return
@@ -972,6 +975,7 @@ export async function createGame(opts: GameOptions = {}) {
       const r = useToolOnPlot(state.plots.get(id)!, tool, level)
       setPlot(id, r.plot)
       let message = r.message
+      if (tool === 'hoe' && r.ok && luckySeed('farm', id)) message = GOLDEN_TEXT
       if (r.hay) {
         state.hay += r.hay
         message += ` (ไซโล ${state.hay})`
@@ -990,6 +994,16 @@ export async function createGame(opts: GameOptions = {}) {
       return message
   }
   // ---------- เหมือง ตกปลา บ่อน้ำอุ่น ช่างบูรณ์ (เฟส 8) ----------
+  const GOLDEN_TEXT = 'เจอเมล็ดคูนทอง! พลังสูงสุดเพิ่มขึ้น'
+  /** ลุ้นเมล็ดคูนทองจากการไถ ขุด ตกปลา (กติกาใน sim/lotus.ts) */
+  const luckySeed = (where: 'farm' | 'yard' | 'tide' | 'mouth', at: string | number, floor = 0): boolean => {
+    const g = seedLuck(toGameState(), where, at, floor)
+    if (!g) return false
+    state.life = g.life
+    state.vitals = g.vitals
+    refreshStatus()
+    return true
+  }
   /** ออกแรงด้วยเครื่องมือนอกไร่ แล้วทำ apply ตอนท่าลง */
   const swing = (tool: LevelTool, x: number, z: number, apply: () => void) => {
     faceTo(x, z)
@@ -1024,7 +1038,8 @@ export async function createGame(opts: GameOptions = {}) {
         setInventory(pickUp(inv(), drop, 1).inv)
         fx('sparkle', rock.x, 0.6, rock.z)
       }
-      hud.toast(drop ? `ได้${itemName(drop)}` : 'ไม่มีแร่ในหินก้อนนี้')
+      const golden = !!zone.mine && luckySeed(zone.mine.id, `${zone.mine.seed}:${rock.id}`, zone.mine.level)
+      hud.toast(golden ? GOLDEN_TEXT : drop ? `ได้${itemName(drop)}` : 'ไม่มีแร่ในหินก้อนนี้')
       refreshTarget()
     })
   }
@@ -1102,6 +1117,7 @@ export async function createGame(opts: GameOptions = {}) {
       title = `ได้${itemName(id)}`
       note = `${log.isNew ? 'ชนิดใหม่ในสมุดปลา · ' : ''}${r.left ? 'มือและกระเป๋าเต็ม ปล่อยกลับลงน้ำ' : `ขายได้ ${ITEMS[id].sell} ฿`}`
       icon = thumbs.get('fish', got.id)
+      if (FISH_SPOTS[`${zone.id}:${key}`] === 'mouth' && luckySeed('mouth', state.clock.minute)) note = GOLDEN_TEXT
     }
     sound.sfx(got ? 'confirm' : 'cancel')
     panel.open(title, (body) => {
@@ -1137,18 +1153,26 @@ export async function createGame(opts: GameOptions = {}) {
     })
     hud.setModal(true)
   }
-  /** บ่อน้ำอุ่น: ถือไข่ = ต้มไข่, ไม่ถือ = แช่ 30 นาที */
+  /** บ่อน้ำอุ่น (กติกาใน sim/spring.ts): ไข่สุกแล้ว = ตักขึ้น, ถือไข่ = โยนลงบ่อ, ไม่งั้นแช่ 30 นาที */
   const soak = () => {
-    const h = inv().handItem
-    if (h && baseItem(h.id) === 'egg') {
-      const r = pickUp(consumeHand(inv()), foodId('springegg'), 1)
-      if (r.left) return hud.toast('มือและกระเป๋าเต็ม')
-      setInventory(r.inv)
+    const eggs = takeEggs(state.life.spring, inv(), state.clock)
+    if (eggs.taken) {
+      state.life.spring = eggs.spring
+      setInventory(eggs.inv)
       sound.sfx('water')
-      return hud.toast('โยนไข่ลงบ่อ ได้ไข่ต้ม')
+      return hud.toast(`ตักไข่ต้มขึ้นมา ${eggs.taken} ฟอง`)
     }
-    state.clock = { ...state.clock, minute: state.clock.minute + SOAK.minutes }
-    state.vitals = eat(state.vitals, SOAK.energy, SOAK.fatigue)
+    const egg = dropEgg(state.life.spring, inv(), state.clock)
+    if (egg) {
+      state.life.spring = egg.spring
+      setInventory(egg.inv)
+      sound.sfx('water')
+      return hud.toast(`โยนไข่ลงบ่อแล้ว · ฟองแรกสุกในอีก ${eggWait(egg.spring, state.clock)} นาที`)
+    }
+    if (!springOpen(state.clock.minute)) return hud.toast('บ่อน้ำอุ่นเปิด 06:00–24:00')
+    const step = stepSoak(state.clock, state.vitals, 3)
+    state.clock = step.clock
+    state.vitals = step.vitals
     sound.sfx('water')
     refreshStatus()
     hud.toast(`แช่น้ำอุ่น 30 นาที · พลัง ${Math.round(state.vitals.energy)}/${state.vitals.energyMax}`)
@@ -1510,9 +1534,9 @@ export async function createGame(opts: GameOptions = {}) {
   /** ระยะที่เดินสะสม: จังหวะก้าวตามระยะจริง เท้าไม่ไถล */
   let stride = 0
   const flatFrame = (dt: number, time: number) => {
-    const run = speed > (pace(PLAYER.walkSpeed) + pace(PLAYER.runSpeed)) / 2
+    const run = speed > (PLAYER.walkSpeed + PLAYER.runSpeed) / 2
     const walk = speed > 0.25 && !useAnim
-    stride = walk ? stride + (speed * dt) / (run ? LOOK2D.pace.run : LOOK2D.pace.walk) : 0
+    stride = walk ? stride + (speed * dt) / (run ? LOOK2D.stride.run : LOOK2D.stride.walk) : 0
     if (gesture && simTime >= gesture.until) gesture = null
     const shown = show?.obj ? show : null
     const held = lifted
@@ -1888,7 +1912,7 @@ export async function createGame(opts: GameOptions = {}) {
       body.append(el('p', { textContent: `เงินของคุณ ${state.money} ฿ · ${shopSign(shop)}`, testid: 'shop-money' }))
       if (shopId === 'smith') body.append(actionRow([{ id: 'shop-smith', label: 'อัปเกรดเครื่องมือ · เครื่องแปรรูป', run: openSmith }]))
       if (shopId === 'carpenter') body.append(actionRow([{ id: 'shop-build', label: 'ต่อเติมบ้านและฟาร์ม', run: openBuild }]))
-      for (const offer of shopOffers(shopId, dateOf(state.clock.dayIndex).season, inv(), state.shipping.shipped, state.ranch, state.home)) {
+      for (const offer of friendPrices(shopOffers(shopId, dateOf(state.clock.dayIndex).season, inv(), state.shipping.shipped, state.ranch, state.home), shopId, state.hearts).concat(pairKeyOffers(shopId, state.hearts, state.life.family))) {
         const qty = offer.single ? 1 : (shopQty.get(offer.id) ?? 1)
         const total = offer.price * qty
         const give = offer.give
@@ -2449,6 +2473,8 @@ export async function createGame(opts: GameOptions = {}) {
         settings = { ...settings, textSpeed: speed.value as TextSpeed }
         applySettings()
       })
+      const full = fullscreenButton()
+      if (full) body.append(full)
       body.append(
         range('เพลง', 'set-music', 'music', 0, 100),
         range('เสียงประกอบ', 'set-sfx', 'sfx', 0, 100),
@@ -2469,7 +2495,7 @@ export async function createGame(opts: GameOptions = {}) {
     hud.setClock(formatTime(state.clock.minute), hour(), tide(hour()) > 0)
     const d = dateOf(state.clock.dayIndex)
     hud.setDate(`${SEASON_NAME[d.season]} ${d.day} · ปี ${d.year}`, `วัน${WEEKDAY_FULL[d.weekday]}`)
-    hud.setWeather(WEATHER_NAME[weatherToday()], iconUrl(weatherToday()))
+    hud.setWeather(WEATHER_NAME[weatherToday()], weatherArt(weatherToday()) || iconUrl(weatherToday()))
     hud.setMoney(state.money)
     hud.setEnergy(state.vitals.energy, state.vitals.energyMax)
   }
@@ -2493,6 +2519,7 @@ export async function createGame(opts: GameOptions = {}) {
     ranch: structuredClone(state.ranch),
     home: structuredClone(state.home),
     gather: structuredClone(state.gather),
+    life: structuredClone(state.life),
     plots: [...state.plots.values()].map((p) => ({ ...p })),
     // เซฟระหว่างอยู่ในอาคาร: จำตำแหน่งหน้าประตู
     player: zone.indoor && state.returnTo ? { zone: state.returnTo.zone, x: state.returnTo.x, z: state.returnTo.z } : { zone: zone.id, x: curr.x, z: curr.z },
@@ -2524,6 +2551,7 @@ export async function createGame(opts: GameOptions = {}) {
     state.ranch = structuredClone(g.ranch)
     state.home = structuredClone(g.home)
     state.gather = structuredClone(g.gather)
+    state.life = structuredClone(g.life)
     // ระดับเครื่องมืออาจเปลี่ยน: สร้างชิ้นในมือใหม่
     for (const obj of toolObjs.values()) {
       obj.removeFromParent()
@@ -2573,7 +2601,7 @@ export async function createGame(opts: GameOptions = {}) {
   // ---------- จบวัน: นอน / หมดสติ ----------
   let pendingCollapse = false
   const endDay = (wake: Wake, reason: 'sleep' | 'collapse') => {
-    const { state: next, report } = nextMorning(toGameState(), wake, state.forcedWeather, settings.hardAnimals)
+    const { state: next, report } = nextMorning(toGameState(), wake, state.forcedWeather, settings.hardAnimals, CONTENT.letters)
     const names = new Map([...state.ranch.animals, ...next.ranch.animals].map((a) => [a.id, a.name]))
     applyGameState(next, false)
     lastReport = report
@@ -2883,7 +2911,7 @@ export async function createGame(opts: GameOptions = {}) {
         auto = null
         const fx = -Math.sin(follow.yaw)
         const fz = -Math.cos(follow.yaw)
-        const top = pace(speedForStrength(state.running ? 1 : strength))
+        const top = speedForStrength(state.running ? 1 : strength)
         mx /= strength
         my /= strength
         tx = (fx * my - fz * mx) * top
@@ -2900,34 +2928,19 @@ export async function createGame(opts: GameOptions = {}) {
           then()
         } else if (auto.t > CONTROLS.autoWalkTimeout) auto = null
         else {
-          tx = (dx / dist) * pace(PLAYER.walkSpeed)
-          tz = (dz / dist) * pace(PLAYER.walkSpeed)
+          tx = (dx / dist) * PLAYER.walkSpeed
+          tz = (dz / dist) * PLAYER.walkSpeed
         }
       }
       if (walkDir) {
-        tx = walkDir[0] * pace(PLAYER.walkSpeed)
-        tz = walkDir[1] * pace(PLAYER.walkSpeed)
-      }
-      const wants = Math.hypot(tx, tz) > 0.01
-      if (zone.flat && wants && !moving && !walkDir) {
-        // เริ่มจากยืนนิ่ง: หันก่อนก้าว แตะสั้น ๆ = หันอย่างเดียว
-        const to = Math.atan2(tx, tz)
-        const off = Math.abs(Math.atan2(Math.sin(to - heading), Math.cos(to - heading)))
-        if (off > 0.4) {
-          heading = to
-          turning = LOOK2D.turnHold
-        }
-      }
-      moving = wants
-      if (turning > 0) {
-        turning -= dt
-        tx = tz = 0
+        tx = walkDir[0] * PLAYER.walkSpeed
+        tz = walkDir[1] * PLAYER.walkSpeed
       }
       if (!zone.indoor && !zone.flat && view.onPath(curr.x, curr.z)) {
         tx *= PLAYER.pathBoost
         tz *= PLAYER.pathBoost
       }
-      const k = 1 - Math.exp(-dt / (zone.flat && !tx && !tz ? LOOK2D.stopTime : PLAYER.accelTime))
+      const k = 1 - Math.exp(-dt / (PLAYER.accelTime))
       vel.x += (tx - vel.x) * k
       vel.y += (tz - vel.y) * k
       if (vel.lengthSq() < 1e-5) vel.set(0, 0)
@@ -2945,11 +2958,13 @@ export async function createGame(opts: GameOptions = {}) {
         walked = 0
         sound.sfx('step', SOUND.stepVolume)
       }
-      if (speed > 0.25) {
-        const want = Math.atan2(curr.x - prev.x, curr.z - prev.z)
+      // ฉาก 2D หันตามทิศที่โยกทันที แม้กำลังไถลไปตามรั้วหรือชนของอยู่
+      const steer = zone.flat && Math.hypot(tx, tz) > 0.05
+      if (steer || speed > 0.25) {
+        const want = steer ? Math.atan2(tx, tz) : Math.atan2(curr.x - prev.x, curr.z - prev.z)
         let diff = want - heading
         diff = Math.atan2(Math.sin(diff), Math.cos(diff))
-        heading += diff * (1 - Math.exp(-dt / PLAYER.turnTime))
+        heading += diff * (steer ? 1 : 1 - Math.exp(-dt / PLAYER.turnTime))
       }
       // ท่าใช้เครื่องมือ: ผลเกิดเมื่อเหลือเวลา applyAt แล้วจบท่า
       if (useAnim) {
@@ -2972,7 +2987,7 @@ export async function createGame(opts: GameOptions = {}) {
       drawn.lerpVectors(prev, curr, alpha)
       player.position.copy(drawn)
       player.rotation.y = heading
-      const running = speed > (pace(PLAYER.walkSpeed) + pace(PLAYER.runSpeed)) / 2
+      const running = speed > (PLAYER.walkSpeed + PLAYER.runSpeed) / 2
       const clip = useAnim
         ? clipOf(useAnim.clip, TOOL_CLIP[useAnim.tool])
         : lifted

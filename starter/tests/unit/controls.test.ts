@@ -28,9 +28,11 @@ describe('ท่าทาง touch (HARVEST_PLAN 3.0)', () => {
   it('ฝั่งซ้าย: จอยลอย เกิดตรงจุดที่แตะ คำนวณแบบ radial พร้อม deadzone', () => {
     const { g, stick, log } = rig()
     g.down(1, 200, 300, 0)
-    expect(log).toEqual([]) // ยังไม่ลาก = ยังไม่มีวงแหวน
-    g.move(1, 200 + 4, 300) // ในระยะแตะ ยังไม่นับเป็นลาก
-    expect(stick.active).toBe(false)
+    expect(stick).toEqual({ x: 0, y: 0, active: true }) // จอยย้ายมาใต้นิ้วทันที ยังไม่เดิน
+    g.move(1, 200 + 4, 300) // ใน deadzone
+    expect(Math.hypot(stick.x, stick.y)).toBe(0)
+    g.move(1, 200 + 9, 300) // พ้น deadzone = ตอบสนองเลย ไม่รอระยะลาก
+    expect(stick.x).toBeGreaterThan(0)
     g.move(1, 200, 300 - CONTROLS.stick.radius) // ลากขึ้นสุด = เดินหน้าเต็มแรง
     expect(stick.active).toBe(true)
     expect(stick.x).toBeCloseTo(0, 6)
@@ -45,6 +47,9 @@ describe('ท่าทาง touch (HARVEST_PLAN 3.0)', () => {
     expect(stick.active).toBe(false)
     expect(log.at(-1)).toBe('stick-end')
     expect(log.some((l) => l.startsWith('tap'))).toBe(false) // ลากแล้วปล่อยไม่ใช่แตะ
+    g.down(2, 100, 200, 1000)
+    g.up(2, 101, 200, 1080) // แตะสั้นฝั่งจอยยังชี้ของในฉากได้
+    expect(log.at(-1)).toBe('tap 101,200')
   })
 
   it('ฝั่งขวา: ลาก = หมุนกล้อง, แตะสั้น = ชี้ของในฉาก, แตะสองครั้ง = กล้องกลับหลัง', () => {
@@ -101,16 +106,17 @@ describe('ท่าทาง touch (HARVEST_PLAN 3.0)', () => {
 
 describe('ความเร็วตามแรงโยก (3.2)', () => {
   it('หยุด → เดิน → ไล่ขึ้นถึงวิ่งแบบต่อเนื่อง', () => {
-    expect(speedForStrength(0.05)).toBe(0)
-    expect(speedForStrength(0.12)).toBe(PLAYER.walkSpeed)
+    expect(speedForStrength(0.02)).toBe(0)
+    expect(speedForStrength(0.2)).toBeCloseTo(PLAYER.walkSpeed / 2, 6) // โยกเบาเดินช้า
+    expect(speedForStrength(CONTROLS.walkFull)).toBe(PLAYER.walkSpeed)
     expect(speedForStrength(0.6)).toBe(PLAYER.walkSpeed)
     expect(speedForStrength(0.8)).toBeCloseTo((PLAYER.walkSpeed + PLAYER.runSpeed) / 2, 6)
     expect(speedForStrength(1)).toBe(PLAYER.runSpeed)
     let last = 0
-    for (let s = 0.12; s <= 1; s += 0.02) {
+    for (let s = 0; s <= 1; s += 0.02) {
       const v = speedForStrength(s)
       expect(v).toBeGreaterThanOrEqual(last)
-      expect(v - last).toBeLessThan(last === 0 ? Infinity : 0.3) // ไม่กระโดดเป็นขั้น
+      expect(v - last).toBeLessThan(0.4) // ไม่กระโดดเป็นขั้น
       last = v
     }
   })

@@ -33,10 +33,17 @@ for (const [name, slot] of Object.entries(SLOTS_V3)) {
   else CUTS[i] = cut
 }
 for (const [name, s] of Object.entries(SHEETS_V3)) {
+  if (s.files) {
+    s.files.forEach((file, i) => {
+      images[file] = dataUrl(art('2d-v3/' + file))
+      CUTS.push({ name: `${name}@${i}`, src: file, whole: true, cropX: s.cropX, width: s.width, splitAt: s.split, bg: ['white', 'paper'], paperFrom: 0.85, minIsland: 200, gaps: 14 })
+    })
+    continue
+  }
   const b = art('2d-v3/' + s.file)
   if (!b) { console.log('ไม่พบ', s.file); continue }
   images[s.file] = dataUrl(b)
-  s.cells.forEach((cell, i) => CUTS.push({ name: `${name}@${i}`, src: s.file, whole: true, cell, width: s.width, splitAt: s.split, bg: ['white', 'paper'], paperFrom: 0.72, minIsland: 120, gaps: s.split ? 14 : 40 }))
+  s.cells.forEach((cell, i) => CUTS.push({ name: `${name}@${i}`, src: s.file, whole: true, cell, grid: s.grid, join: s.join, cropX: s.cropX, scale0: s.scale, fit: s.fit, width: s.width, splitAt: s.split, bg: ['white', 'paper'], paperFrom: 0.72, minIsland: 120, gaps: s.split ? 14 : 40 }))
 }
 for (const [i, c] of CUTS.entries()) {
   if (c.whole) continue
@@ -98,26 +105,39 @@ const result = await page.evaluate(async ({ cuts, images }) => {
     const S = src[cut.src]
     if (cut.whole) {
       // ภาพเดี่ยว: ใช้ทั้งภาพ เท้าอยู่กลางล่าง สูงเท่าช่องเดิม
-      let [cx0, cx1] = [0, S.w]
+      let [cx0, cx1] = [cut.cropX ?? 0, S.w]
+      let [cy0, cy1] = [0, S.h]
       if (cut.cell !== undefined) {
         // แผ่น 4 ช่อง: หาช่วงคอลัมน์ที่มีภาพ แล้วแบ่งตรงกลางช่องว่าง
+        const [nx, ny] = cut.grid ?? [4, 1]
         const all = S.g.getImageData(0, 0, S.w, S.h).data
+        const dark = (i) => L(all[i], all[i + 1], all[i + 2]) < 150 || (cut.grid && Math.max(all[i], all[i + 1], all[i + 2]) - Math.min(all[i], all[i + 1], all[i + 2]) > 70)
+        if (ny > 1) {
+          const lines = []
+          for (let y = 0; y < S.h; y++) { let k = 0; for (let x = cut.cropX ?? 0; x < S.w; x++) if (dark((y * S.w + x) * 4)) k++; if (k > 3) { const r = lines.at(-1); if (r && y - r[1] < (cut.join ?? 14)) r[1] = y; else lines.push([y, y]) } }
+          const bands = lines.filter((r) => r[1] - r[0] > 40)
+          if (bands.length !== ny) throw new Error(cut.src + ' แถว ' + JSON.stringify(bands))
+          const j = Math.floor(cut.cell / nx)
+          cy0 = j ? (bands[j - 1][1] + bands[j][0]) >> 1 : 0
+          cy1 = j < ny - 1 ? (bands[j][1] + bands[j + 1][0]) >> 1 : S.h
+        }
         const ink = new Uint16Array(S.w)
-        for (let y = 0; y < S.h; y++) for (let x = 0; x < S.w; x++) { const i = (y * S.w + x) * 4; if (L(all[i], all[i + 1], all[i + 2]) < 150) ink[x]++ }
+        for (let y = cy0; y < cy1; y++) for (let x = cut.cropX ?? 0; x < S.w; x++) { const i = (y * S.w + x) * 4; if (dark(i)) ink[x]++ }
         const runs = []
-        for (let x = 0; x < S.w; x++) if (ink[x] > 2) { const r = runs.at(-1); if (r && x - r[1] < 26) r[1] = x; else runs.push([x, x]) }
+        for (let x = 0; x < S.w; x++) if (ink[x] > 2) { const r = runs.at(-1); if (r && x - r[1] < (cut.join ?? (ny > 1 ? 40 : 26))) r[1] = x; else runs.push([x, x]) }
         const big = runs.filter((r) => r[1] - r[0] > 50)
-        if (big.length !== 4) throw new Error(cut.src + ' ช่อง ' + JSON.stringify(big))
-        const i = cut.cell
-        cx0 = i ? (big[i - 1][1] + big[i][0]) >> 1 : 0
-        cx1 = i < 3 ? (big[i][1] + big[i + 1][0]) >> 1 : S.w
+        if (big.length !== nx) throw new Error(cut.src + ' ช่อง ' + JSON.stringify(big))
+        const i = cut.cell % nx
+        if (cut.scale0) cut.scale0 = Math.min(cut.scale0, cut.fit ? cut.fit[1] / (big[cut.fit[0]][1] - big[cut.fit[0]][0]) : 1)
+        cx0 = i ? (big[i - 1][1] + big[i][0]) >> 1 : cut.cropX ?? 0
+        cx1 = i < nx - 1 ? (big[i][1] + big[i + 1][0]) >> 1 : S.w
       }
-      cut.poly = [[cx0, 0], [cx1, 0], [cx1, S.h], [cx0, S.h]]
+      cut.poly = [[cx0, cy0], [cx1, cy0], [cx1, cy1], [cx0, cy1]]
       const d = S.g.getImageData(0, 0, S.w, S.h).data
       let [l, r, t, b] = [S.w, 0, S.h, 0]
       const cols = new Uint16Array(S.w)
       const rows = new Uint16Array(S.h)
-      for (let y = 0; y < S.h; y++) for (let x = cx0; x < cx1; x++) {
+      for (let y = cy0; y < cy1; y++) for (let x = cx0; x < cx1; x++) {
         const i = (y * S.w + x) * 4
         if (d[i + 3] < 128 || L(d[i], d[i + 1], d[i + 2]) > 150) continue
         cols[x]++; rows[y]++
@@ -125,7 +145,7 @@ const result = await page.evaluate(async ({ cuts, images }) => {
       for (let x = 0; x < S.w; x++) if (cols[x] > 5) { l = Math.min(l, x); r = Math.max(r, x) }
       for (let y = 0; y < S.h; y++) if (rows[y] > 5) { t = Math.min(t, y); b = Math.max(b, y) }
       const like = cut.like
-      if (!like) { cut.scale = cut.width / (r - l + 1); cut.anchor = [(l + r) / 2, b]; cut.paperY = t + (b - t) * (cut.paperFrom ?? 0); if (cut.splitAt) cut.split = t + (b - t) * cut.splitAt } else {
+      if (!like) { cut.scale = cut.scale0 ?? cut.width / (r - l + 1); cut.anchor = [(l + r) / 2, b]; cut.paperY = t + (b - t) * (cut.paperFrom ?? 0); if (cut.splitAt) cut.split = t + (b - t) * cut.splitAt } else {
       const old = Math.max(...like.poly.map((p) => p[1])) - Math.min(...like.poly.map((p) => p[1]))
       cut.scale = (cut.height ?? old * like.scale) / (b - t + 1)
       cut.anchor = [(l + r) / 2, b]

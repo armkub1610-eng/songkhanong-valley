@@ -59,7 +59,7 @@ for (const [w, h] of [
       // ปุ่มสลับเครื่องมือ: ภาพจริงของชิ้น + ชื่อสั้น
       const btn = page.getByTestId('btn-tool')
       await expect(btn).toHaveAttribute('data-thumb', '1')
-      await expect(btn.locator('.hud-cap')).toHaveText(short)
+      await expect(btn.locator('.hud-cap')).toHaveText(id === 'can' ? /^บัว( \d+)?$/ : short) // บัวบอกน้ำที่เหลือด้วย
       expect(await btn.locator('img.hud-thumb').getAttribute('src')).toMatch(/^data:image\/png;base64,.{500,}/)
       const cap = (await btn.locator('.hud-cap').boundingBox())!
       const box = (await btn.boundingBox())!

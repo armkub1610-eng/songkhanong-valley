@@ -4,6 +4,7 @@ import { FESTIVALS } from '../data/festivals'
 import { CALENDAR, SEASONS, SEASON_NAME, WEEKDAY_NAME, type Season } from '../data/calendar'
 import { GIFT_PREFS, GIFT_REACTION, type GiftLevel } from '../data/gifts'
 import { VILLAGERS } from '../data/town'
+import { fullscreenButton } from './fullscreen'
 import { el } from './icons'
 
 const img = (src: string | undefined, className = 'hud-pic') => {
@@ -217,6 +218,8 @@ export function createTitle(root: HTMLElement, name: string, o: TitleOptions): {
     tap.replaceWith(buttons)
   }
   box.addEventListener('click', enter)
+  const full = fullscreenButton('title-full')
+  if (full) box.append(full)
   root.append(box)
   return { close: () => box.remove() }
 }
