@@ -1,0 +1,19 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ทรงคนอง Valley • ตรวจแผนที่</title>
+<style>
+body{margin:auto;max-width:1200px;padding:16px;background:#fff4dd;color:#293b2c;font:17px/1.55 system-ui}header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}h1{font-size:24px}figure{position:relative;margin:0}img{width:100%;display:block;border-radius:16px}button{font:inherit;color:inherit;cursor:pointer;border:1px solid #c3b699;border-radius:12px;background:#fffdf4;padding:8px}figure button{position:absolute;transform:translate(-50%,-50%);font:bold clamp(10px,1.4vw,18px) system-ui;padding:0;width:1.8em;aspect-ratio:1;border-radius:50%;box-shadow:0 2px 5px #39261380}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:6px}nav button{text-align:left}button.active,button:hover{background:#195140;color:white}figure button.active{outline:3px solid #ffcd48;z-index:2}.off button{display:none}output{display:block;font-weight:bold;margin:10px 0}
+</style>
+<header><h1>ทรงคนอง Valley • จุดตรวจแผนที่</h1><button id="toggle">ซ่อนหมุด</button></header>
+<figure><img src="maps/D-map-valley.png" alt="แผนที่ห้าโซนแบบแบน"></figure>
+<output aria-live="polite">เลือกหมุดหรือชื่อเพื่อเทียบตำแหน่ง</output><nav></nav>
+<p>ตรวจสะพานเข้าเกาะทั้งสี่ทิศ ทางจากบ้านไปตลาด และทางเดินจากเนินไผ่ลงหาด เทียบกับภาพโซน A–E โดยเฉพาะเหมืองฤดูหนาว ศาลเล็ก บ้านช่างไม้ และร้านอาหารสัตว์ที่ไม่ได้แยกเป็นอาคารในภาพรวม หมุดใช้ตรวจภาพเท่านั้น ไม่ใช่พิกัดเดินในเกม</p>
+<script>
+const points=[['บ้านผู้เล่น',752,493],['ไร่ยกร่อง',728,576],['ประตูน้ำ',837,497],['ต้นคูน',677,470],['ศาลายอดเนิน',214,190],['น้ำตก',333,378],['บ่อน้ำอุ่น',270,442],['เหมืองหลัก',221,542],['ศาลาบัว',318,655],['โรงวัว',1191,370],['ลานแข่ง',1212,533],['คอกม้า',1133,623],['เล้าไก่',1195,666],['ลานตลาด',735,223],['เทศบาล',756,134],['คลินิก',669,145],['สถานีวิทยุ',627,150],['วัด',966,159],['ร้านของชำ',907,238],['ร้านริมหาด',868,795],['ท่าเรือ',790,898]];
+const fig=document.querySelector('figure'),toggleBtn=document.querySelector('#toggle');
+function showPins(on){fig.classList.toggle('off',!on);toggleBtn.textContent=on?'ซ่อนหมุด':'แสดงหมุด'}
+toggleBtn.onclick=()=>showPins(fig.classList.contains('off'));
+points.forEach(([name,x,y],i)=>[fig,document.querySelector('nav')].forEach((parent,j)=>{
+const b=document.createElement('button');b.textContent=(i+1)+(j?' · '+name:'');b.title=name;b.setAttribute('aria-label',name);b.dataset.n=i;
+b.style.left=x/1448*100+'%';b.style.top=y/1086*100+'%';b.onclick=()=>{showPins(true);document.querySelectorAll('[data-n]').forEach(e=>e.classList.toggle('active',+e.dataset.n===i));document.querySelector('output').textContent=(i+1)+' · '+name};
+parent.append(b)}))
+</script></html>
