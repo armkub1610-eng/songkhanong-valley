@@ -16,7 +16,7 @@ export interface CrowdMember {
 export interface Crowd {
   members: CrowdMember[]
   /** ปรับรายชื่อและตำแหน่งให้ตรงกับ list — คืน id ที่เพิ่มเข้า/ออกไป */
-  sync(list: { id: string; name: string; x: number; z: number }[]): { added: CrowdMember[]; removed: string[] }
+  sync(list: { id: string; name: string; x: number; z: number; /** มุมหันตอนว่าง (ในร้านหันหน้าออกหาลูกค้า) */ rest?: number }[]): { added: CrowdMember[]; removed: string[] }
   /** หันหน้าหาผู้เล่นและเล่นท่ายืน */
   update(time: number, px: number, pz: number): void
   clear(): string[]
@@ -47,7 +47,7 @@ export function createCrowd(parent: () => THREE.Object3D): Crowd {
           obj.userData.baseY = 0
           skin(obj, l.id)
           parent().add(obj)
-          const rest = ([...l.id].reduce((n, c) => n * 31 + c.charCodeAt(0), 7) % 628) / 100
+          const rest = l.rest ?? ([...l.id].reduce((n, c) => n * 31 + c.charCodeAt(0), 7) % 628) / 100
           obj.rotation.y = rest
           m = { id: l.id, name: l.name, obj, height: assets.sizeOf(obj).height, rest }
           members.push(m)

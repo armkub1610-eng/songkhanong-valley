@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import * as assets from '../../src/assets/registry'
-import { CAN_CAPACITY, FISH, FISH_SPOTS, FORAGE_SPOTS, FORAGE_TABLE, MACHINES, ORES, PATTERN, UPGRADE, type LevelTool, type MineId, type Water } from '../../src/data/gather'
+import { CAN_CAPACITY, FISH, FISH_SPOTS, FORAGE_OWN, FORAGE_SPOTS, FORAGE_TABLE, MACHINES, ORES, PATTERN, UPGRADE, type LevelTool, type MineId, type Water } from '../../src/data/gather'
 import { ITEMS } from '../../src/data/items'
 import type { Season } from '../../src/data/calendar'
 import { createRanch } from '../../src/sim/animals'
@@ -174,7 +174,16 @@ describe('ของป่า เครื่องแปรรูป และ�
     for (const [zone, spots] of Object.entries(FORAGE_SPOTS)) for (const at of getZone(zone).forage ?? spots) expect(isWalkable(getZone(zone), ...at), `${zone} ${at}`).toBe(true)
     for (const [zone, spots] of Object.entries(FORAGE_SPOTS)) expect(getZone(zone).forage?.length ?? spots.length, zone).toBe(spots.length)
     for (const t of Object.values(FORAGE_TABLE)) for (const id of Object.values(t).flat()) expect(ITEMS[id]?.kind).toBe('forage')
+    for (const own of Object.values(FORAGE_OWN)) for (const o of Object.values(own)) for (const id of Object.values(o.kinds).flat()) expect(['forage', 'flower']).toContain(ITEMS[id]?.kind)
     const zone = 'z05-nipa-forest'
+    // รอบบ่อน้ำอุ่นมีของครบ 3 จุดทุกเช้า ทุกฤดู ทุกอากาศ · ดอกไม้ป่ามีทุกวันที่ทุ่งสัตว์ ยกเว้นหน้าหนาว
+    for (let day = 0; day < 120; day++) for (const w of ['sun', 'rain'] as const) {
+      const at = forageOn(zone, day, 7, w).map((f) => Number(f.key.split(':')[1]))
+      expect(at).toEqual(expect.arrayContaining([16, 17, 18]))
+      const flowers = forageOn('z07-ranch', day, 7, w).filter((f) => ITEMS[f.item].kind === 'flower').length
+      if (day < 90) expect(flowers).toBeGreaterThanOrEqual(2)
+      else expect(flowers).toBe(0)
+    }
     const today = forageOn(zone, 2, 7, 'sun')
     expect(today.length).toBeGreaterThan(4)
     const g = takeForage(createGather(), 2, today[0].key)

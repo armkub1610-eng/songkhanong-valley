@@ -81,3 +81,23 @@ export function standPoints(zone: ZoneData, ids: string[]): Map<string, [number,
   }
   return out
 }
+
+export const EDGE_ARROW: Record<ZoneExit['edge'], string> = { west: '←', east: '→', north: '↑', south: '↓' }
+/** ทางไปโซนหนึ่งจากโซนที่อยู่: ออกทางไหน ถึงโซนไหน ตามลำดับ (ทางที่ผ่านโซนน้อยที่สุด, [] = อยู่ที่นั่นแล้ว, null = ไปไม่ถึง) */
+export function routeTo(from: string, to: string, zoneOf: (id: string) => ZoneData): { edge: ZoneExit['edge']; to: string }[] | null {
+  const seen = new Set([from])
+  let front: { id: string; path: { edge: ZoneExit['edge']; to: string }[] }[] = [{ id: from, path: [] }]
+  while (front.length) {
+    const next: typeof front = []
+    for (const { id, path } of front) {
+      if (id === to) return path
+      for (const e of zoneOf(id).exits)
+        if (!seen.has(e.to)) {
+          seen.add(e.to)
+          next.push({ id: e.to, path: [...path, { edge: e.edge, to: e.to }] })
+        }
+    }
+    front = next
+  }
+  return null
+}

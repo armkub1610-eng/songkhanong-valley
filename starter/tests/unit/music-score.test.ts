@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { SONGS, barsOf, chordOf, midiOf, songNotes, songSeconds, type SongId } from '../../src/audio/score'
 import { MIX, renderSong } from '../../src/audio/synth'
 import { MUSIC, MUSIC_NAME } from '../../src/audio'
+import { CALM_IDS, LIVELY_IDS, SONGS_LIVELY } from '../../src/audio/score-lively'
 
 const IDS = Object.keys(SONGS) as SongId[]
 
@@ -38,6 +39,38 @@ describe('เพลงชุดใหม่ 7 เพลง', () => {
   })
 
   it.each(IDS)('%s: ชื่อเพลงตรงกับในเกม', (id) => expect(SONGS[id].name).toBe(MUSIC_NAME[id]))
+
+  // ร่างชุดสดใส (รอเจ้าของฟัง): spring summer autumn festival 96–112 bpm · winter night สงบไม่เกิน 92
+  it.each(LIVELY_IDS)('ชุดสดใส %s: 96–112 bpm ยาว 60–90 วิ ท่อน A B A\' C เบสเด้ง คอร์ดจังหวะยก มีช่องหายใจ', (id) => {
+    const song = SONGS_LIVELY[id]
+    expect(song.bpm).toBeGreaterThanOrEqual(96)
+    expect(song.bpm).toBeLessThanOrEqual(112)
+    expect(songSeconds(song)).toBeGreaterThanOrEqual(60)
+    expect(songSeconds(song)).toBeLessThanOrEqual(90)
+    expect(song.sections.map((s) => s.name)).toEqual(['A', 'B', "A'", 'C'])
+    expect(song.sections.some((s) => s.bass === 'bounce' && s.comp === 'offbeat')).toBe(true)
+    expect(song.sections[1].melody.join()).not.toBe(song.sections[0].melody.join())
+    const rests = song.sections.flatMap((s) => s.melody).filter((bar) => bar.includes('r:') || / [A-G][#b]?\d:(2|3|4)$/.test(bar) || /^[A-G][#b]?\d:4$/.test(bar))
+    expect(rests.length).toBeGreaterThanOrEqual(6)
+    expect(song.name).toBe(MUSIC_NAME[id])
+    const notes = songNotes(song)
+    for (const n of notes) expect(['guitar', 'piano', 'musicbox', 'flute', 'bass', 'marimba', 'accordion']).toContain(n.inst)
+    expect(new Set(notes.map((n) => n.inst)).size).toBeGreaterThanOrEqual(4)
+    expect(Math.max(...notes.map((n) => n.midi))).toBeLessThanOrEqual(midiOf('D6'))
+  })
+
+  it.each(CALM_IDS)('ชุดสดใส %s: ยังสงบเหมือนเดิม', (id) => {
+    expect(SONGS_LIVELY[id]).toBe(SONGS[id])
+    expect(SONGS_LIVELY[id].bpm).toBeLessThanOrEqual(92)
+  })
+
+  it('ชุดสดใส: เรนเดอร์ไม่เกินยอด ไม่มีค่าเสีย', () => {
+    const r = renderSong(SONGS_LIVELY.festival, 8000)
+    let peak = 0
+    for (let i = 0; i < r.left.length; i++) peak = Math.max(peak, Math.abs(r.left[i]), Math.abs(r.right[i]))
+    expect(Number.isFinite(peak)).toBe(true)
+    expect(peak).toBeLessThanOrEqual(MIX.peak + 1e-6)
+  })
 
   it('แปลงโน้ตและคอร์ด', () => {
     expect(midiOf('C4')).toBe(60)

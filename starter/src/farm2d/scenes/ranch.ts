@@ -25,7 +25,7 @@ export const ranchScene = makeScene({
     {
       kind: Land.path,
       areas: [
-        { line: [[-38, 2.4], [-26, 2], [-14, 2.6], [0, 2], [14, 2.2], [26, 1.4], [40, 2]], half: 1.3 },
+        { line: [[-38, 2.4], [-26, 2], [-14, 2.6], [0, 2], [14, 2.2], [26, 1.4]], half: 1.3 },
         { line: [[-38, 14.6], [-24, 14.4], [-10, 15], [12, 15], [20, 14.2], [30, 14.2]], half: 1.15 },
         { line: [[-15, -7.4], [0, -7.2], [16, -7.4]], half: 1.1 }, { line: [[0.6, -7], [0.6, 2]], half: 1.2 },
         { line: [[13, 2.4], [13, 14.6]], half: 1 }, { line: [[-16.6, 2.6], [-17.4, 9], [-17, 14.4]], half: 1 },
@@ -66,13 +66,12 @@ export const ranchZone: ZoneData = {
     { key: 'stable', label: 'คอกม้า', at: [11.4, -8.6] },
     { key: 'arena', label: 'ลานประกวดสัตว์', at: [26.6, -0.4], range: 3 },
     { key: 'pasture', label: 'ทุ่งวัว', at: [0.7, 4.4], range: 3 },
-    { key: 'to-town', label: 'ไปเมืองฮันนี่ฮิลล์', at: [-33.6, 2.4], range: 4 },
-    { key: 'to-farm', label: 'กลับฟาร์ม', at: [-33.6, 14.6], range: 4 },
-    { key: 'to-beach', label: 'ไปหาดเลน', at: [35.8, 1.9], range: 4 },
+    { key: 'to-town', label: '← ไปเมืองฮันนี่ฮิลล์', at: [-33.6, 2.4], range: 9 },
+    { key: 'to-farm', label: '← กลับฟาร์ม', at: [-33.6, 14.6], range: 9 },
   ],
   exits: [
     { to: 'z02-riverside', edge: 'west', span: [1, 3.8] },
     { to: 'z01-farm', edge: 'west', span: [13.2, 16] },
-    { to: 'z08-mudflat', edge: 'east', span: [0.5, 3.3] },
   ],
+  forage: [[-31, 6], [-22.4, 9.4], [-11.4, 6], [16.4, 9.8], [31.6, 6.2], [16.8, -4.4]],
 }

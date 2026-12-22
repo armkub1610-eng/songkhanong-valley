@@ -83,8 +83,7 @@ test('ซื้อเมล็ดที่ร้านของชำ → ปล
   // ---- เก็บ ----
   await page.evaluate(() => window.__valley!.setPlot('p1', { wet: true }))
   await goTo(page, -2, 6.6, 'p1')
-  await page.getByTestId('btn-stow').tap() // เก็บเมล็ดเข้ากระเป๋า มือว่างรับผล
-  await pickTool(page, 'sickle')
+  await page.getByTestId('btn-stow').tap() // เก็บเมล็ดเข้ากระเป๋า มือว่างรับผล (ผลสุกเก็บด้วยมือ)
   await pressUse(page)
   s = await snap(page)
   expect(s.handItem).toEqual({ id: 'radish', count: 1 })
@@ -148,8 +147,7 @@ test('กระเป๋าเต็ม: ของขึ้นมือ แล�
     inv.items = [{ id: 'chili', count: 2 }, { id: 'lemongrass', count: 1 }]
     g.setInventory(inv)
   })
-  await goTo(page, -3.55, 6.6, 'p2') // มะเขือสุก
-  await pickTool(page, 'sickle')
+  await goTo(page, -3.55, 6.6, 'p2') // มะเขือสุก (เก็บด้วยมือ)
   await page.getByTestId('btn-use').tap()
   await expect(page.getByTestId('toast')).toHaveText('มือและกระเป๋าเต็ม เก็บของหรือใส่กล่องส่งของก่อน')
   expect((await plot(page, 'p2')).crop).toBe('eggplant') // ยังไม่ถูกเก็บ
@@ -204,8 +202,7 @@ test('ตะกร้า: ซื้อ ถือ เก็บผลลงตะ�
   // ถือตะกร้า
   for (let i = 0; i < 4 && (await snap(page)).handItem?.id !== 'basket'; i++) await page.getByTestId('slot-4').tap()
   expect((await snap(page)).handItem?.id).toBe('basket')
-  // เก็บผล 3 แปลง ลงตะกร้าทั้งหมด
-  await pickTool(page, 'sickle')
+  // เก็บผล 3 แปลงด้วยมือ ลงตะกร้าทั้งหมด
   for (const [x, id] of [[-3.55, 'p2'], [-5.1, 'p3']] as const) {
     await goTo(page, x, 6.6, id)
     await pressUse(page)

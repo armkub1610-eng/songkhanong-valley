@@ -22,7 +22,7 @@ describe('ตัวโหลดบทจาก docs/content', () => {
   })
   it('สิ่งที่ยังขาด/ไม่ตรงรูปแบบ ตรงกับที่จดใน docs/PROGRESS.md (เปลี่ยนเมื่อไรเทสต์นี้บอก)', () => {
     // ยังไม่มา: ฉากคู่แข่ง จดหมาย วิทยุ เหตุการณ์สุ่ม คำอธิบายของ
-    expect(CONTENT.missing).toEqual([...expectedFiles().filter((f) => f.startsWith('rivals/')), 'letters.json', 'radio.json', 'events.json', 'items.json', 'gifts.json'])
+    expect(CONTENT.missing).toEqual([...expectedFiles().filter((f) => f.startsWith('rivals/')), 'events.json', 'items.json', 'gifts.json'])
     // ไม่ตรง CAST_AND_TOWN 5.1: บทจีบ 6 ไฟล์ยังไม่มีช่อง face ต่อบรรทัด (ระบบเดาจากระดับหัวใจ)
     const warns = CONTENT.problems.filter((p) => p.level === 'warn')
     expect(warns.map((p) => p.file).sort()).toEqual(CANDIDATES.map((id) => `romance/${id}.json`).sort())

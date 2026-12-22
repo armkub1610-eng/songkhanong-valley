@@ -53,7 +53,7 @@ export interface ZoneMarker {
   range?: number
   /** จุดที่กดใช้ได้: sleep = เข้านอน/สมุดบันทึกข้างเตียง, ship = กล่องส่งของ, shop = ร้านค้า */
   /** gate = ประตูน้ำ (ดูสถานะการซ่อม), chest = หีบเครื่องมือ, exit = ประตูออกจากอาคาร, counter = เคาน์เตอร์ในอาคาร */
-  action?: 'sleep' | 'ship' | 'shop' | 'gate' | 'chest' | 'exit' | 'counter' | 'enter' | 'ranch' | 'cook' | 'storage' | 'fish' | 'soak' | 'tideMine' | 'mineUp' | 'mineDown' | 'tap'
+  action?: 'view' | 'sleep' | 'ship' | 'shop' | 'gate' | 'chest' | 'exit' | 'counter' | 'enter' | 'ranch' | 'cook' | 'storage' | 'fish' | 'soak' | 'tideMine' | 'mineUp' | 'mineDown' | 'tap'
   /** อาคารที่เข้า (เมื่อ action = 'enter') */
   building?: string
 }
@@ -98,6 +98,8 @@ export interface ZoneData {
   flat?: boolean
   /** จุดเก็บของป่าของฉาก 2D (ลำดับตรงกับ data/gather FORAGE_SPOTS) */
   forage?: [x: number, z: number][]
+  /** ผิวน้ำของบ่อน้ำอุ่นที่ตัวละครลงไปแช่ (ฉาก 2D) */
+  soakAt?: [x: number, z: number]
   /** ตำแหน่งแถวสัตว์ในคอก (ค่าตั้งต้น data/animals PEN) */
   pen?: { origin: readonly [x: number, z: number]; gap: readonly [x: number, z: number] }
   bridges?: ZoneRect[]

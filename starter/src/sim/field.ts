@@ -55,6 +55,9 @@ export function cellsAround(id: string, r = 1): string[] {
   return out.sort((a, b) => a.d - b.d).map((x) => x.id)
 }
 
+/** 8 ช่องรอบช่องกลาง ใช้หว่านเมล็ด: เว้นช่องกลางไว้ให้ยืนรดน้ำและเก็บผล (เจ้าของเกมสั่ง 22 ธ.ค. 2026 11:20) */
+export const ringAround = (id: string): string[] => cellsAround(id).filter((x) => x !== id)
+
 /** พื้นที่คูน้ำที่เดินไม่ได้ (เว้นสะพาน) เป็นสี่เหลี่ยมในพิกัดโลก — ใช้ตั้งกำแพงกันเดินของโซน A */
 export function moatRects(): { at: [number, number]; size: [number, number] }[] {
   const { x, z } = FIELD.origin
