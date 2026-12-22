@@ -75,4 +75,5 @@ export const ranchZone: ZoneData = {
     { to: 'z01-farm', edge: 'west', span: [13.2, 16] },
     { to: 'z08-mudflat', edge: 'east', span: [0.5, 3.3] },
   ],
+  forage: [[-31, 6], [-22.4, 9.4], [-11.4, 6], [16.4, 9.8], [31.6, 6.2], [16.8, -4.4]],
 }

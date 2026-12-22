@@ -54,7 +54,7 @@ import { addEffort, addFatigue, collapse, condition, createVitals, fatigueLevel,
 import { FACE_BY_HEART, festivalLine, fill, giftLine, romanceLines } from './sim/content'
 import { pickFrom, pickLine } from './sim/dialogue'
 import { approach, centerPull, createPress, dirHeading, sameCell, snapDir, stepAim, type Aim } from './sim/aim'
-import { cellAt, cellCenter, cellId, cellOf, cellsAround, createField, fieldFromSave, moatRects, packField } from './sim/field'
+import { cellAt, cellCenter, cellId, cellOf, ringAround, createField, fieldFromSave, moatRects, packField } from './sim/field'
 import { friendPrices, giftLevel, giveGift, heartColor, isBirthday, talkBonus } from './sim/friendship'
 import { PAIR_KEY } from './data/story'
 import { CANDIDATES } from './sim/content'
@@ -62,6 +62,7 @@ import { pairKeyOffers, propose, PROPOSE_ERROR_TEXT, spouseLine, type FamilyNigh
 import { CATEGORY_NAME, currentGate, epilogue, gateOpensOn, inspectGate, repairGate, talkGate, totalScore, verdictScene, type Category } from './sim/story'
 import { GATE_PLAN, EVALUATION } from './data/story'
 import { seedLuck } from './sim/lotus'
+import { canSow } from './sim/crops'
 import { needHint, pickable, plotNeed, sowPlot, useToolOnPlot } from './sim/farm'
 import {
   addTool,
@@ -471,7 +472,7 @@ export async function createGame(opts: GameOptions = {}) {
   const thumbs = { get: (category: string, id: string, options?: { level: number }) => (options && options.level > 1 ? ownThumbs.get(category, id, options) : '') || artV3(category, id) || assets.icon(category, id) || (category === 'seeds' && assets.icon('harvest', id)) || ownThumbs.get(category, id) }
   /** หมวดและ id ใน registry ของของชิ้นหนึ่ง */
   const assetOf = (itemId: string): [string, string] =>
-    ITEMS[itemId]?.kind === 'crop' ? ['harvest', itemId] : ITEMS[itemId]?.kind === 'food' ? ['food', itemId.slice(5)] : ITEMS[itemId]?.kind === 'pantry' || ITEMS[itemId]?.kind === 'material' ? ['supplies', itemId] : ITEMS[itemId]?.kind === 'forage' ? ['forage', itemId] : ITEMS[itemId]?.kind === 'ore' ? ['ore', itemId] : ITEMS[itemId]?.kind === 'fish' ? ['fish', itemId.slice(5).replace(/-[ml]$/, '')] : ITEMS[itemId]?.kind === 'product' ? ['products', baseItem(itemId)] : itemId === BASKET.id ? ['gear', itemId] : ITEMS[itemId]?.kind === 'seed' ? ['seeds', itemId.replace('seed:', '')] : ['props', itemId]
+    ITEMS[itemId]?.kind === 'crop' || ITEMS[itemId]?.kind === 'flower' ? ['harvest', itemId] : ITEMS[itemId]?.kind === 'food' ? ['food', itemId.slice(5)] : ITEMS[itemId]?.kind === 'pantry' || ITEMS[itemId]?.kind === 'material' ? ['supplies', itemId] : ITEMS[itemId]?.kind === 'forage' ? ['forage', itemId] : ITEMS[itemId]?.kind === 'ore' ? ['ore', itemId] : ITEMS[itemId]?.kind === 'fish' ? ['fish', itemId.slice(5).replace(/-[ml]$/, '')] : ITEMS[itemId]?.kind === 'product' ? ['products', baseItem(itemId)] : itemId === BASKET.id ? ['gear', itemId] : ITEMS[itemId]?.kind === 'seed' ? ['seeds', itemId.replace('seed:', '')] : ['props', itemId]
   /** เบ็ดอยู่หมวด gear ใน registry เครื่องมืออื่นอยู่หมวด tools */
   const toolAsset = (id: string): [string, string] => (id === 'rod' ? ['gear', 'rod'] : ['tools', id])
   const toolLook = (id: string) => ({ level: levelOf(state.gather, id) })
@@ -703,6 +704,20 @@ export async function createGame(opts: GameOptions = {}) {
   }
   /** กำลังทำไร่: ยืนบนช่องในไร่พร้อมเครื่องมือไร่หรือเมล็ด → เดินช้าลง หยุดทันที */
   const farming = () => !!field && farmHand() && !!cellAt(curr.x, curr.z)
+  /** หว่านรอบตัว: เมล็ดในมือ + ช่องที่ยืนเป็นช่องกลาง → ช่องรอบ ๆ ที่หว่านได้ตอนนี้ (null = ไม่ได้อยู่ในไร่หรือไม่ได้ถือเมล็ด) */
+  const sowRing = (t: Target | null): { centre: string; cells: string[] } | null => {
+    const crop = ITEMS[inv().handItem?.id ?? '']?.kind === 'seed' ? ITEMS[inv().handItem!.id].crop : undefined
+    if (!field || !crop || t?.kind !== 'plot' || !cellOf(t.id)) return null
+    const at = cellAt(curr.x, curr.z)
+    const centre = at ? cellId(at.col, at.row) : t.id
+    const season = dateOf(state.clock.dayIndex).season
+    return { centre, cells: ringAround(centre).filter((id) => sowPlot(state.plots.get(id)!, crop, season).ok) }
+  }
+  /** กดใช้แล้วจะหว่าน: เลือกเมล็ดอยู่และมีช่องให้หว่าน */
+  const willSow = (t: Target | null) => {
+    const ring = activeHand === 'seed' ? sowRing(t) : null
+    return ring?.cells.length ? ring : null
+  }
   const cellTarget = (col: number, row: number): Target => {
     const [x, z] = cellCenter(col, row)
     return { kind: 'plot', id: cellId(col, row), x, z }
@@ -714,18 +729,26 @@ export async function createGame(opts: GameOptions = {}) {
     if (t.kind === 'spot' && t.id === 'mine-down') return 'hoe'
     if (t.kind === 'item' || t.kind === 'spot' || t.kind === 'animal') return 'hand'
     // แปลง: แสดงเครื่องมือที่แปลงต้องการ (ถ้าไม่ตรงกับที่ถือ ผู้เล่นจะเห็นว่าต้องสลับเป็นอะไร)
+    if (willSow(t)) return 'seed'
     if (pickable(state.plots.get(t.id)!)) return 'hand'
     const need = plotNeed(state.plots.get(t.id)!)
     return need === 'sow' ? 'seed' : (need ?? (inv().handTool as ToolId | null) ?? 'hand')
   }
   const refreshTarget = () => {
-    const t = modal() || seq.busy() ? null : (charge?.target ?? press.target(findTarget))
+    const t = modal() || seq.busy() || soaking ? null : (charge?.target ?? press.target(findTarget))
     state.target = t
     ring.visible = arrow.visible = !!t
     if (t) {
       const s = t.kind === 'plot' ? (field ? 0.72 : 1) : t.kind === 'spot' ? 1 : t.kind === 'npc' || t.kind === 'animal' ? 0.75 : 0.5
       ring.scale.setScalar(s)
       ring.position.set(t.x, 0.15, t.z)
+      const sow = willSow(t)
+      if (sow) {
+        const c = cellOf(sow.centre)!
+        const [x, z] = cellCenter(c.col, c.row)
+        ring.position.set(x, 0.15, z)
+        ring.scale.setScalar(1.9)
+      }
       if (charge) {
         // ชาร์จอยู่: วงครอบพื้นที่ที่จะโดน
         const [across, forward] = patternOf(charge.tool, charge.level)
@@ -1093,7 +1116,8 @@ export async function createGame(opts: GameOptions = {}) {
     if (t.kind === 'spot') return useSpot(t.id)
     if (t.kind === 'rock') return hitRock(t)
     const p = state.plots.get(t.id)!
-    const need = plotNeed(p)
+    const ring = willSow(t)
+    const need = ring ? 'sow' : plotNeed(p)
     if (!need) return hud.toast('กำลังโต รอให้สุกก่อน')
     const cost = toolCostMultiplier(weatherToday())
     const setPlot = (id: string, next: PlotState) => {
@@ -1107,7 +1131,10 @@ export async function createGame(opts: GameOptions = {}) {
       if (!h || def?.kind !== 'seed' || !def.crop) return hud.toast(needHint('sow'))
       const crop = def.crop
       const season = dateOf(state.clock.dayIndex).season
-      const first = sowPlot(p, crop, season)
+      // ในไร่: หว่าน 3×3 รอบช่องที่ยืน เว้นช่องกลาง · เรือนกระจก: หว่านแปลงใกล้มือแบบเดิม
+      const spot = ring ?? sowRing(t)
+      if (spot && !spot.cells.length) return hud.toast(canSow(crop, season, false).reason ?? 'พรวนดินรอบตัวก่อน แล้วยืนช่องกลางหว่าน')
+      const first = sowPlot(spot ? state.plots.get(spot.cells[0])! : p, crop, season)
       if (!first.ok) return hud.toast(first.message)
       faceCell(t)
       const spend = spendForTool(state.vitals, 'sow', cost)
@@ -1115,8 +1142,8 @@ export async function createGame(opts: GameOptions = {}) {
       if (spend.strained && !spend.collapsed) hud.toast('หมดแรงแล้ว ฝืนทำจะล้าสะสม')
       startUse('sow', () => {
         if (spend.collapsed) pendingCollapse = true
-        const around = cellOf(t.id)
-          ? cellsAround(t.id)
+        const around = spot
+          ? spot.cells
           : [...plotViews.values()]
               .filter((pv) => Math.abs(pv.position.x - t.x) <= SOW_REACH && Math.abs(pv.position.z - t.z) <= SOW_REACH)
               .sort((a, b) => Math.hypot(a.position.x - t.x, a.position.z - t.z) - Math.hypot(b.position.x - t.x, b.position.z - t.z))
@@ -1365,6 +1392,42 @@ export async function createGame(opts: GameOptions = {}) {
     })
     hud.setModal(true)
   }
+  /** กำลังแช่อยู่ในบ่อ (ตัวละครยังยืนที่ขอบบ่อในโค้ด วาดในน้ำอย่างเดียว) */
+  let soaking: { t: number } | null = null
+  const leaveSoak = (why = 'ขึ้นจากบ่อแล้ว') => {
+    if (!soaking) return
+    soaking = null
+    refreshStatus()
+    sound.sfx('water')
+    if (zone.soakAt) fx('splash', zone.soakAt[0], 0.2, zone.soakAt[1])
+    hud.toast(`${why} · พลัง ${Math.round(state.vitals.energy)}/${state.vitals.energyMax}`)
+  }
+  /** แช่ต่ออีก dt วินาที: เวลาเดินเร็ว พลังขึ้นเรื่อย ๆ จนเต็มแล้วก็แช่เล่นต่อได้ */
+  const soakTick = (dt: number, push: number) => {
+    if (!soaking) return
+    if (seq.busy()) return void (soaking = null)
+    if (modal()) return
+    soaking.t += dt
+    const before = state.clock.minute
+    const tired = state.vitals.energy < state.vitals.energyMax || state.vitals.fatigue > 0
+    const step = stepSoak(state.clock, state.vitals, dt)
+    state.clock = step.clock
+    state.vitals = step.vitals
+    collectBox(before)
+    refreshStatus()
+    if (tired && state.vitals.energy >= state.vitals.energyMax && state.vitals.fatigue <= 0) hud.toast('พลังเต็มแล้ว สดชื่นสุด ๆ')
+    if (step.closed) leaveSoak('บ่อปิดแล้ว')
+    else if (soaking.t > 0.5 && push > 0.35) leaveSoak()
+  }
+  /** 17:00 คนเก็บของมารับของในกล่อง จ่ายเงินทันที (before = นาทีก่อนเวลาเดิน) */
+  const collectBox = (before: number) => {
+    const pickup = pickupIfDue(state.shipping, state.clock.dayIndex, before, state.clock.minute)
+    if (pickup.shipping === state.shipping) return
+    state.shipping = pickup.shipping
+    state.money += pickup.paid
+    if (pickup.paid > 0) sound.sfx('confirm')
+    if (pickup.paid > 0) hud.toast(`${SHIPPING.collector}มาเก็บของแล้ว ได้ ${pickup.paid} เหรียญ`)
+  }
   /** บ่อน้ำอุ่น (กติกาใน sim/spring.ts): ไข่สุกแล้ว = ตักขึ้น, ถือไข่ = โยนลงบ่อ, ไม่งั้นแช่ 30 นาที */
   const soak = () => {
     const eggs = takeEggs(state.life.spring, inv(), state.clock)
@@ -1382,9 +1445,19 @@ export async function createGame(opts: GameOptions = {}) {
       return hud.toast(`โยนไข่ลงบ่อแล้ว · ฟองแรกสุกในอีก ${eggWait(egg.spring, state.clock)} นาที`)
     }
     if (!springOpen(state.clock.minute)) return hud.toast('บ่อน้ำอุ่นเปิด 06:00–24:00')
+    if (zone.flat && zone.soakAt) {
+      soaking = { t: 0 }
+      auto = null
+      vel.set(0, 0)
+      sound.sfx('water')
+      fx('splash', zone.soakAt[0], 0.2, zone.soakAt[1])
+      return hud.toast('กำลังแช่น้ำอุ่น · โยกจอยหรือกดใช้เพื่อขึ้นจากบ่อ')
+    }
+    const before = state.clock.minute
     const step = stepSoak(state.clock, state.vitals, 3)
     state.clock = step.clock
     state.vitals = step.vitals
+    collectBox(before)
     sound.sfx('water')
     refreshStatus()
     hud.toast(`แช่น้ำอุ่น 30 นาที · พลัง ${Math.round(state.vitals.energy)}/${state.vitals.energyMax}`)
@@ -1744,6 +1817,7 @@ export async function createGame(opts: GameOptions = {}) {
     }
     useHeld = true
     if (panel.isOpen() || charge) return
+    if (soaking) return leaveSoak()
     // กดระหว่างเหวี่ยง: จำไว้หนึ่งครั้ง ทำต่อเมื่อจบท่า
     if (useAnim) {
       if (field && farmHand()) {
@@ -1759,7 +1833,7 @@ export async function createGame(opts: GameOptions = {}) {
     const tool = inv().handTool
     if (tool === 'can' && state.gather.water <= 0 && !zone.indoor && (!t || (t.kind === 'plot' && plotNeed(state.plots.get(t.id)!) === 'can'))) return canIsEmpty()
     // เครื่องมือระดับทองแดงขึ้นไป: กดค้างเพื่อชาร์จ ปล่อยแล้วค่อยลงมือ
-    if (t?.kind === 'plot' && tool && tool in PATTERN && levelOf(state.gather, tool) > 1 && cellOf(t.id) && plotNeed(state.plots.get(t.id)!) === tool) {
+    if (t?.kind === 'plot' && !willSow(t) && tool && tool in PATTERN && levelOf(state.gather, tool) > 1 && cellOf(t.id) && plotNeed(state.plots.get(t.id)!) === tool) {
       faceTo(t.x, t.z)
       charge = { target: t, tool, start: simTime, level: 1 }
       return
@@ -1781,10 +1855,11 @@ export async function createGame(opts: GameOptions = {}) {
   let stride = 0
   /** กรอบช่องเป้า [กว้าง, สูง] เป็นช่อง: ชาร์จอยู่ = ครอบทุกช่องที่จะโดน */
   const targetBox = (): [number, number] => {
-    if (!charge) return [1, 1]
+    if (!charge) return willSow(state.target) ? [3, 3] : [1, 1]
     const [across, forward] = patternOf(charge.tool, charge.level)
     return cardinal(heading)[0] ? [forward, across] : [across, forward]
   }
+  const dip = { x: 0, z: 0, k: 0 }
   const flatFrame = (dt: number, time: number) => {
     const run = speed > (PLAYER.walkSpeed + PLAYER.runSpeed) / 2
     const walk = speed > 0.25 && !useAnim
@@ -1815,6 +1890,8 @@ export async function createGame(opts: GameOptions = {}) {
     herd.members.forEach((m, i) => others.push({ key: `herd:${m.id}`, asset: m.asset, x: m.obj.position.x, z: m.obj.position.z, heading: m.obj.rotation.y, clip: night ? 'sleep' : Math.sin(time * 0.31 + i * 1.9) > 0.25 ? 'eat' : 'idle', t: time + i * 1.3 }))
     const dog = view.objects.get('dog')
     if (dog) others.push({ key: 'dog', asset: 'dog', x: dog.position.x, z: dog.position.z, heading: Math.hypot(drawn.x - dog.position.x, drawn.z - dog.position.z) < 4 ? Math.atan2(drawn.x - dog.position.x, drawn.z - dog.position.z) : 0.5, clip: night ? 'sleep' : 'idle', t: time * 2.4 })
+    if (soaking && zone.soakAt) [dip.x, dip.z] = zone.soakAt
+    dip.k = Math.min(1, Math.max(0, dip.k + (soaking ? dt : -dt) * 2.5)) // กล้องเลื่อนไปหาบ่อ
     const tg = state.target
     const bag = inv().size
     flat!.update({
@@ -1824,9 +1901,10 @@ export async function createGame(opts: GameOptions = {}) {
       season: SEASONS.indexOf(dateOf(state.clock.dayIndex).season),
       weather: weatherToday(),
       house: houseLevel(state.home),
-      player: { key: 'player', asset: bag === 'small' ? 'player' : `player-${bag}`, x: drawn.x, z: drawn.z, heading, clip, t, held },
+      player: { key: 'player', asset: bag === 'small' ? 'player' : `player-${bag}`, x: drawn.x + (dip.x - drawn.x) * dip.k, z: drawn.z + (dip.z - drawn.z) * dip.k, heading, clip, t, held: soaking ? null : held },
+      soak: soaking ? { x: dip.x, z: dip.z, front: -4.9 } : null,
       others,
-      items: state.ground.map((g) => ({ key: `item:${g.stack.id}|${g.id}`, url: () => String(thumbs.get(...assetOf(g.stack.id))), x: g.x, z: g.z })),
+      items: state.ground.map((g) => ({ key: `item:${g.stack.id}|${g.id}`, url: () => String(thumbs.get(...assetOf(g.stack.id))), x: g.x, z: g.z, wild: !!g.forage })),
       target: tg && ring.visible ? { x: ring.position.x, z: ring.position.z, kind: tg.kind, box: targetBox(), lift: tg.kind === 'npc' ? 74 : tg.kind === 'animal' ? 46 : tg.kind === 'spot' ? 40 : 28 } : null,
       bubble: emote ? { name: emote.bubble, x: emote.obj.position.x, z: emote.obj.position.z, t: emote.t } : null,
       talking: dialogue.isOpen(),
@@ -1840,7 +1918,7 @@ export async function createGame(opts: GameOptions = {}) {
       dialogue.advance()
       return
     }
-    if (panel.isOpen() || useAnim) return
+    if (panel.isOpen() || useAnim || soaking) return
     if (zone.flat) return tapFlat(x, y)
     ndc.set((x / engine.width) * 2 - 1, -(y / engine.height) * 2 + 1)
     raycaster.setFromCamera(ndc, camera)
@@ -2288,6 +2366,8 @@ export async function createGame(opts: GameOptions = {}) {
     follow.yaw = at?.view ?? heading + Math.PI // กล้องอยู่หลังตัวละคร
     applyLook()
     useAnim = null
+    soaking = null
+    dip.k = 0
     press.release()
     auto = null
     bumped = true // จอยที่ยังค้างอยู่ไม่พาเดินกลับเข้าประตูเดิม
@@ -2856,6 +2936,8 @@ export async function createGame(opts: GameOptions = {}) {
       else teleport(g.player.x, g.player.z)
     }
     useAnim = null
+    soaking = null
+    dip.k = 0
     press.release()
     auto = null
     hand.scale = 0
@@ -3173,14 +3255,7 @@ export async function createGame(opts: GameOptions = {}) {
         const before = state.clock.minute
         const tick = advanceClock(state.clock, dt, opts.fast ? CALENDAR.fastMultiplier : 1)
         state.clock = tick.clock
-        // 17:00 ชิดมาเก็บของในกล่อง จ่ายเงินทันที
-        const pickup = pickupIfDue(state.shipping, state.clock.dayIndex, before, state.clock.minute)
-        if (pickup.shipping !== state.shipping) {
-          state.shipping = pickup.shipping
-          state.money += pickup.paid
-          if (pickup.paid > 0) sound.sfx('confirm')
-          if (pickup.paid > 0) hud.toast(`${SHIPPING.collector}มาเก็บของแล้ว ได้ ${pickup.paid} เหรียญ`)
-        }
+        collectBox(before)
         if (tick.lateHours) {
           const late = addFatigue(state.vitals, ENERGY.lateHourFatigue * tick.lateHours) // ดึกแล้วยังไม่นอน: ล้าทุกชั่วโมง
           state.vitals = late.vitals
@@ -3192,7 +3267,8 @@ export async function createGame(opts: GameOptions = {}) {
       // ทิศเดินตามมุมกล้อง; ระหว่างคุย/เปิดเมนู/เล่นท่าใช้เครื่องมือ ห้ามเดิน
       let mx = actions.state.moveX
       let my = actions.state.moveY
-      const blocked = modal() || !!useAnim || !!charge || seq.busy()
+      soakTick(dt, Math.hypot(mx, my))
+      const blocked = modal() || !!useAnim || !!charge || !!soaking || seq.busy()
       strength = blocked ? 0 : Math.min(1, Math.hypot(mx, my))
       let tx = 0
       let tz = 0
@@ -3464,6 +3540,7 @@ export async function createGame(opts: GameOptions = {}) {
         ground: state.ground.map((g) => ({ id: g.id, item: g.stack.id, count: g.stack.count, x: g.x, z: g.z })),
         target: state.target,
         using: useAnim?.tool ?? null,
+        soaking: !!soaking,
         /** ชิ้นที่กำลังชูโชว์หลังสลับ */
         showing: show ? { kind: show.kind, id: show.id, label: show.label, t: show.t, hasObject: !!show.obj } : null,
         toolInHand: hand.scale,

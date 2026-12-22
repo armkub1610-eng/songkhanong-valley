@@ -123,12 +123,28 @@ export const FISH_SPOTS: Record<string, Water> = {
 // ---------- ของป่า ----------
 /** จุดเก็บที่เดินถึงได้จริง (หาจากตารางเดินของโซน มีเทสต์คุม) */
 export const FORAGE_SPOTS: Record<string, [x: number, z: number][]> = {
-  'z05-nipa-forest': [[-10.75, -19.5], [20.5, -4], [-1.5, -9.5], [-16, 9.25], [-20.5, -5.25], [5, 14], [-27.75, -13.25], [-27.75, -5], [-23, 4.75], [-28.5, 7.25], [25.75, 2.25], [10.25, 0.5], [-4.25, 13.5], [-25.75, -19.25], [18.75, -16.75], [-8.5, 2.25]],
+  'z05-nipa-forest': [[-10.75, -19.5], [20.5, -4], [-1.5, -9.5], [-16, 9.25], [-20.5, -5.25], [5, 14], [-27.75, -13.25], [-27.75, -5], [-23, 4.75], [-28.5, 7.25], [25.75, 2.25], [10.25, 0.5], [-4.25, 13.5], [-25.75, -19.25], [18.75, -16.75], [-8.5, 2.25], [3.4, -3.4], [10.8, -3.2], [9.6, -1.2], [-20.4, -6.2], [-29.4, 1.2], [15.4, 6.2], [3, 9.4]],
   'z08-mudflat': [[-28.5, -2], [-10.75, -16.75], [-20.5, -4.5], [-25.75, -16.5], [-28.5, -17.75], [-12.5, -9.75]],
+  'z07-ranch': [[-31, 6], [-22.4, 9.4], [-11.4, 6], [16.4, 9.8], [31.6, 6.2], [16.8, -4.4]],
 }
 export const FORAGE_TABLE: Record<string, Record<Season, string[]>> = {
   'z05-nipa-forest': { spring: ['shoot', 'greenherb', 'mushroom'], summer: ['berries', 'redherb', 'nipafruit'], autumn: ['mushroom', 'honey', 'blueherb'], winter: ['blueherb'] },
   'z08-mudflat': { spring: ['seashell'], summer: ['seashell'], autumn: ['seashell'], winter: ['seashell'] },
+}
+/** ดอกไม้ป่าตามฤดู (หน้าหนาวไม่บาน) */
+const WILD_FLOWERS: Record<Season, string[]> = { spring: ['marigold', 'zinnia', 'jasmine'], summer: ['sunflower', 'jasmine'], autumn: ['butterflypea', 'ixora'], winter: [] }
+/**
+ * จุดที่มีของชนิดของตัวเอง (ลำดับจุดใน FORAGE_SPOTS → ของตามฤดู) ไม่ใช้ตารางรวมของโซน
+ * sure = มีทุกเช้าไม่ต้องสุ่ม: รอบบ่อน้ำอุ่น 3 จุด (เจ้าของเกมสั่ง 22 ธ.ค. 2026 11:17)
+ */
+export const FORAGE_OWN: Record<string, Record<number, { kinds: Record<Season, string[]>; sure?: boolean }>> = {
+  'z05-nipa-forest': {
+    16: { sure: true, kinds: { spring: ['shoot'], summer: ['berries'], autumn: ['mushroom'], winter: ['blueherb'] } },
+    17: { sure: true, kinds: { spring: ['greenherb', 'mushroom'], summer: ['redherb'], autumn: ['honey', 'blueherb'], winter: ['blueherb'] } },
+    18: { sure: true, kinds: { ...WILD_FLOWERS, winter: ['blueherb'] } },
+    ...Object.fromEntries([19, 20, 21, 22].map((i) => [i, { kinds: WILD_FLOWERS }])),
+  },
+  'z07-ranch': Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => [i, { kinds: WILD_FLOWERS, sure: i < 2 }])),
 }
 /** โอกาสที่จุดหนึ่งมีของในวันนั้น (ตั้งเอง) */
 export const FORAGE_CHANCE = { normal: 0.65, wet: 0.4, winter: 0.25 } as const

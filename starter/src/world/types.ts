@@ -98,6 +98,8 @@ export interface ZoneData {
   flat?: boolean
   /** จุดเก็บของป่าของฉาก 2D (ลำดับตรงกับ data/gather FORAGE_SPOTS) */
   forage?: [x: number, z: number][]
+  /** ผิวน้ำของบ่อน้ำอุ่นที่ตัวละครลงไปแช่ (ฉาก 2D) */
+  soakAt?: [x: number, z: number]
   /** ตำแหน่งแถวสัตว์ในคอก (ค่าตั้งต้น data/animals PEN) */
   pen?: { origin: readonly [x: number, z: number]; gap: readonly [x: number, z: number] }
   bridges?: ZoneRect[]
