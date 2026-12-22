@@ -157,7 +157,7 @@ describe('วิทยุ', () => {
     for (let d = 0; d < 120; d++) expect(listen(CONTENT, game(d, []), 'forecast', 'sun')).toMatchObject({ weather: weatherOn(7, d + 1) })
     expect(listen(CONTENT, game(5, []), 'news', 'sun')).toMatchObject({ festival: { id: 'tea', inDays: 1 } })
     expect(listen(CONTENT, game(5, []), 'news', 'storm')).toEqual({ channel: 'static' })
-    expect(listen(CONTENT, game(80, []), 'drama', 'sun')).toMatchObject({ episode: 11, text: null })
+    expect(listen(CONTENT, game(80, []), 'drama', 'sun')).toMatchObject({ episode: 11, text: CONTENT.radio!.drama[11] })
   })
   it('สอนสูตรวันที่ 14 และ 28 เรียนได้ครั้งเดียว', () => {
     const g = game(13, [])
