@@ -5,7 +5,7 @@ import { openGame, snap } from './helpers'
 const setup = (page: Page) =>
   page.evaluate(() => {
     const v = window.__valley!
-    const g = v.gameState() as { clock: { dayIndex: number }; life: Record<string, unknown> }
+    const g = v.gameState() as unknown as { clock: { dayIndex: number }; life: Record<string, unknown> }
     const day = g.clock.dayIndex
     v.patchState({
       money: 1000,

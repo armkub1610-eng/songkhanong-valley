@@ -41,6 +41,6 @@ for (const scene of [...allScenes(), ...roomScenes()])
     })
     it('ของทุกชิ้นมีภาพ', () => {
       const has = (s: string) => [s, `${s}.top`, `${s}@0`, `${s}@0.top`].some((n) => n in frames)
-      expect([...new Set([...scene.props.map((p) => p.sprite), ...scene.forest])].filter((s) => !has(s) && !['chest', 'tap', 'house'].includes(s))).toEqual([])
+      expect([...new Set([...scene.props.map((p) => p.sprite), ...scene.forest])].filter((s) => !has(s) && !['chest', 'tap', 'house', 'shop-shelf-3', 'shop-shelf-5'].includes(s))).toEqual([])
     })
   })

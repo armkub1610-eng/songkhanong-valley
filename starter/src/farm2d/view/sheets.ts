@@ -253,6 +253,17 @@ function drawSmall(): void {
       for (let i = 2; i < 8; i++) { r(x + dx * i, y + dy * 2, 1, 1, '#ffd35a'); r(x + dx * 2, y + dy * i, 1, 1, '#ffd35a') }
     }
   }), 17, 17)
+  // ชั้นวางของในร้าน: ถาดไม้ 2 ช่อง × n แถว ช่องละ 1 ใบป้าย (วาดเอง)
+  for (const rows of [3, 5]) {
+    const w = 56, h = rows * 24 + 12
+    add(`shop-shelf-${rows}`, draw(w, h, (r) => {
+      r(0, 0, w, h, INK); r(1, 1, w - 2, h - 2, '#8a5327'); r(2, 2, w - 4, h - 12, '#c98b4a'); r(1, h - 9, w - 2, 8, '#6e3f1c'); r(2, h - 8, w - 4, 2, '#a8682f')
+      for (let j = 0; j < rows; j++) for (let i = 0; i < 2; i++) {
+        const x = 3 + i * 25, y = 3 + j * 24
+        r(x, y, 25, 22, '#8a5327'); r(x + 1, y + 1, 23, 20, '#f6e6bf'); r(x + 1, y + 1, 23, 2, '#fff6dc'); r(x + 1, y + 19, 23, 2, '#dcc08a')
+      }
+    }), w / 2, h)
+  }
   // กล่องทึบ 1 px และเงารี
   add('dot', draw(1, 1, (r) => r(0, 0, 1, 1, '#ffffff')), 0, 0)
   for (const [n, w, h] of [['s', 20, 7], ['m', 34, 11], ['l', 64, 20]] as const) add(`shadow-${n}`, ellipse(w, h), w / 2, h / 2)
