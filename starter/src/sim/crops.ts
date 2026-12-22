@@ -19,6 +19,18 @@ export function growthOf(p: PlotState): number {
   return p.stage >= RIPE ? def.growDays : Math.round((Math.max(0, p.stage) / RIPE) * def.growDays)
 }
 
+/**
+ * ยังเป็นเมล็ดในดินไหม: หว่านแล้วเห็นเมล็ดก่อน ต้องรดน้ำข้ามคืนถึงจะงอก (เจ้าของสั่ง 22 ธ.ค. 2026 14:49)
+ * นานราวครึ่งหนึ่งของระยะแรก: ผักโตไว 1 วัน ผักโตช้า 2–3 วัน
+ */
+export function isSeed(p: PlotState): boolean {
+  const def = p.crop ? CROP[p.crop] : undefined
+  if (!def || p.withered || p.regrown || p.stage > 0) return false
+  let first = 1
+  while (stageFor(def, first) === 0) first++
+  return growthOf(p) < Math.max(1, Math.ceil(first / 2))
+}
+
 export const isRipe = (p: PlotState): boolean => !!p.crop && !p.withered && p.stage >= RIPE
 
 export const inSeason = (def: CropDef, season: Season): boolean => def.seasons.includes(season) && !def.greenhouseOnly
