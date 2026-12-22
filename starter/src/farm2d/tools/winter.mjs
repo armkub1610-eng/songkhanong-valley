@@ -43,7 +43,7 @@ const P = {
   fountain: { cap: 3 },
   'stall-pair': { cap: 6, keep: [[12, 66, 128, 128]] },
   'stall-table': { bed: [[78, 92, 116, 116], [5, 45, 50, 88]], cap: 6 },
-  'stall-flower': { cap: 3 },
+  'stall-flower': { art: 'stall-flower-winter' },
   'stall-fruit': { bed: [[2, 66, 41, 98], [70, 103, 105, 126]], cap: 6, keep: [[38, 50, 96, 112], [0, 8, 106, 60]] },
   'stall-sweet': { bed: [[0, 103, 38, 128]], cap: 6, keep: [[10, 50, 100, 108]] },
   'b-carpenter': { bed: [[76, 78, 132, 104]], roof: [[52, 38], [325, 38], [345, 92], [25, 92]], hole: [[[193, 4], [113, 66], [113, 98], [280, 98], [280, 66]], [[72, 0], [106, 0], [106, 52], [72, 52]]], keep: [[128, 95, 245, 178], [245, 160, 305, 192]] },
@@ -61,7 +61,7 @@ const P = {
   'b-arena': { bed: [[138, 112, 300, 140], [318, 112, 408, 140], [163, 220, 217, 254], [316, 220, 370, 254]], eave: 66, cap: 3, keep: [[120, 70, 400, 92], [65, 45, 120, 125], [410, 45, 465, 125]], rails: [[0, 145, 524, 163], [0, 163, 45, 262], [480, 163, 524, 262], [45, 222, 480, 262], [130, 118, 400, 140]] },
   fishpond: { cap: 3 },
   waterfall: { art: 'waterfall-winter' },
-  ...Object.fromEntries(['bridge@0', 'bridge-v', 'fence@0', 'fence@1', 'fence@2', 'fence@3', 'fence-post', 'fence-white@0', 'gate@0', 'hay@0', 'hay@1', 'logs@0', 'logs@1', 'barrel', 'sacks', 'grain-sacks', 'crate-apple', 'picnic', 'surfboard', 'scarecrow', 'hives', 'chop-block', 'log-pile', 'hay-stack', 'milk-can', 'lamp-wood', 'wheel', 'hive-straw', 'hive-box', 'mailbox@0', 'lamp-post', 'bench', 'bench-v3', 'boat@0', 'rock-a', 'rock-b', 'pot-pink', 'pot-pink2', 'pot-fern', 'cattail', 'bush-green@3', 'decor@0', 'tuft-a', 'tuft-b', 'tuft-c', 'tuft-d', 'tuft-e', 'tuft-f'].map((n) => [n, { cap: /^(tuft|decor)/.test(n) ? 1 : /^(rock|bike|cattail|surf|scare|wheel|milk|lamp-w|picnic)/.test(n) ? 2 : 3, ...(n === 'bush-green@3' ? { mound: 0.66, cap: 1 } : /^pot-pink/.test(n) ? { bed: [[0, 0, 30, 14]] } : {}), ...(n === 'crate-apple' ? { keep: [[0, 0, 60, 14]] } : {}) }])),
+  ...Object.fromEntries(['bridge@0', 'bridge-v', 'fence@0', 'fence@1', 'fence@2', 'fence@3', 'fence-post', 'fence-white@0', 'gate@0', 'hay@0', 'hay@1', 'logs@0', 'logs@1', 'barrel', 'sacks', 'grain-sacks', 'crate-apple', 'picnic', 'surfboard', 'scarecrow', 'hives', 'chop-block', 'log-pile', 'hay-stack', 'milk-can', 'lamp-wood', 'wheel', 'hive-straw', 'hive-box', 'mailbox@0', 'lamp-post', 'bench', 'bench-v3', 'boat@0', 'rock-a', 'rock-b', 'pot-pink', 'pot-pink2', 'pot-fern', 'cattail', 'decor@0', 'tuft-a', 'tuft-b', 'tuft-c', 'tuft-d', 'tuft-e', 'tuft-f'].map((n) => [n, { cap: /^(tuft|decor)/.test(n) ? 1 : /^(rock|bike|cattail|surf|scare|wheel|milk|lamp-w|picnic)/.test(n) ? 2 : 3, ...(/^pot-pink/.test(n) ? { bed: [[0, 0, 30, 14]] } : {}), ...(n === 'crate-apple' ? { keep: [[0, 0, 60, 14]] } : {}) }])),
   'flower-cart': { bed: [[0, 0, 80, 26]], cap: 2 },
   // วาดฉบับหน้าหนาวแยกไว้แล้ว (make-wine.mjs) ไม่ต้องทาทับ
   'wine-cellar': { art: 'wine-cellar-winter' },

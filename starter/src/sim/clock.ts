@@ -40,6 +40,12 @@ export function isFestival(dayIndex: number): boolean {
   return FESTIVAL_DAYS[d.season].includes(d.day)
 }
 
+/**
+ * ร้านปิดเพราะเทศกาลไหม: วันแรกของเกม (เช้าปีใหม่ปี 1) ร้านเปิดปกติ
+ * ผู้เล่นใหม่จะได้ซื้อเมล็ดได้ตั้งแต่วันแรก (เจ้าของแจ้ง 22 ธ.ค. 2026 14:41)
+ */
+export const festivalClosed = (dayIndex: number): boolean => dayIndex > 0 && isFestival(dayIndex)
+
 /** ชั่วโมงทศนิยม 0–24 ของนาฬิกา (หลังเที่ยงคืนวนกลับ) — ใช้กับแสงตามเวลา */
 export const hourOf = (clock: Clock): number => (clock.minute % CALENDAR.midnight) / 60
 

@@ -8,6 +8,7 @@ import { FARM_AIM } from '../../data/controls'
 import { FIELD } from '../../data/farm'
 import type { Doorway } from '../../render/doorway'
 import { cellOf } from '../../sim/field'
+import { isSeed } from '../../sim/crops'
 import { visualStage, type PlotState } from '../../sim/plot'
 import { footOf, type Prop } from '../layout'
 import { Land, type Scene } from '../scene'
@@ -528,7 +529,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
         }
         const p = c.p
         const mask = p.tilled ? (tilled(col, row - 1) ? 1 : 0) | (tilled(col + 1, row) ? 2 : 0) | (tilled(col, row + 1) ? 4 : 0) | (tilled(col - 1, row) ? 8 : 0) : 0
-        const want = `${p.tilled ? mask : '-'}${p.wet}${p.crop}${p.crop ? visualStage(p) : ''}${p.debris}`
+        const want = `${p.tilled ? mask : '-'}${p.wet}${p.crop}${p.crop ? (isSeed(p) ? 'seed' : visualStage(p)) : ''}${p.debris}`
         const old = cells.get(id)
         if (old?.key === want) continue
         dropCell(id)
@@ -540,7 +541,12 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
           made.soil.position.set(x, y)
           soil.addChild(made.soil)
         }
-        if (p.debris || p.crop) {
+        if (p.crop && !p.debris && isSeed(p)) {
+          // เมล็ดที่เพิ่งหว่าน: แบนไปกับดิน เดินทับได้
+          made.plant = new Sprite(frame(`seeds@${(col + row * 2) % 3}`).texture)
+          made.plant.position.set(x, y)
+          soil.addChild(made.plant)
+        } else if (p.debris || p.crop) {
           const jx = p.debris ? ((col * 7 + row * 13) % 9) - 4 : 0
           const stage = p.crop ? visualStage(p) : ''
           const plant = new Sprite()

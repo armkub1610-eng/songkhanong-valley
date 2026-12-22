@@ -205,7 +205,7 @@ const add = (name: string, canvas: HTMLCanvasElement, ax: number, ay: number) =>
 function drawSmall(): void {
   add('fence-post', draw(9, 31, (r) => post(r, 0, 0)), 4, 29)
   add('fence-rail', draw(32, 20, (r) => { rail(r, 0, 0, 32); rail(r, 0, 11, 32) }), 0, 21)
-  add('fence-side', draw(9, 44, (r) => { r(3, 0, 4, 44, INK); r(4, 0, 1, 44, '#e09a55'); r(5, 0, 1, 44, '#a86437') }), 4, 34)
+  add('fence-side', draw(9, 44, (r) => { r(2, 0, 5, 44, '#4a2612'); r(3, 0, 1, 44, '#e2a85c'); r(4, 0, 1, 44, '#bd7a38'); r(5, 0, 1, 44, '#8a4f24') }), 4, 34)
   add('chest', draw(30, 24, (r) => {
     r(0, 0, 30, 24, INK); r(1, 1, 28, 9, '#c98247'); r(1, 1, 28, 2, '#eab06c'); r(1, 11, 28, 12, '#a86437'); r(1, 20, 28, 3, '#7c4a2b')
     for (const x of [4, 23]) { r(x, 1, 3, 22, '#6f7682'); r(x, 1, 1, 22, '#aab3bd') }
@@ -271,6 +271,17 @@ function drawSmall(): void {
       }
     }), w / 2, h)
   }
+  // เมล็ดเพิ่งหว่าน: หลุมเล็ก 5 หลุม เมล็ดสีครีมโผล่ (วาดเอง) 3 แบบไม่ให้ซ้ำกันเป็นแถว
+  const HOLES: [number, number][][] = [
+    [[8, 8], [22, 7], [15, 15], [7, 22], [23, 23]], [[10, 7], [23, 10], [14, 16], [8, 23], [22, 22]], [[7, 9], [21, 8], [16, 14], [9, 21], [24, 21]],
+  ]
+  HOLES.forEach((holes, i) => add(`seeds@${i}`, draw(32, 32, (r) => {
+    for (const [x, y] of holes) {
+      r(x - 3, y - 1, 7, 4, '#4a2a14'); r(x - 2, y - 2, 5, 6, '#4a2a14')
+      r(x - 3, y + 2, 7, 1, '#a9713f')
+      r(x - 1, y - 1, 3, 3, '#e8cf94'); r(x - 1, y - 1, 2, 1, '#fff3cd'); r(x + 1, y + 1, 1, 1, '#b48a4c')
+    }
+  }), 0, 0))
   // กล่องทึบ 1 px และเงารี
   add('dot', draw(1, 1, (r) => r(0, 0, 1, 1, '#ffffff')), 0, 0)
   for (const [n, w, h] of [['s', 20, 7], ['m', 34, 11], ['l', 64, 20]] as const) add(`shadow-${n}`, ellipse(w, h), w / 2, h / 2)

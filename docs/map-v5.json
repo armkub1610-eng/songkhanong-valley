@@ -1,0 +1,19 @@
+{
+  "zones": {
+    "A": { "id": "z01-farm", "name": "ฟาร์ม", "exits": { "west": "D", "east": "B", "south": "C" }, "buildings": ["gatehut"] },
+    "D": { "id": "z02-riverside", "name": "เมืองฮันนี่ฮิลล์", "exits": { "east": "A", "south": "F" }, "buildings": ["library", "grocery", "clinic", "lab", "radio", "smith", "temple", "florist", "kitchen", "hall", "niam"] },
+    "F": { "id": "z03-plaza", "name": "ลานเทศกาล", "exits": { "north": "D", "south": "E", "east": "C" }, "buildings": ["market", "chief"] },
+    "E": { "id": "z08-mudflat", "name": "หาดเปลือกหอย", "exits": { "north": "F" }, "buildings": ["beach", "boat", "pier"] },
+    "C": { "id": "z07-ranch", "name": "ทุ่งโคลเวอร์", "exits": { "north": "A", "west": "F", "east": "G" }, "buildings": ["coop", "ranch"] },
+    "B": { "id": "z05-nipa-forest", "name": "ธารน้ำพุร้อน", "exits": { "west": "A", "south": "G", "east": "H" }, "buildings": ["mine"] },
+    "G": { "id": "z04-forest", "name": "ป่าเมเปิล", "exits": { "north": "B", "west": "C" }, "buildings": ["carpenter"] },
+    "H": { "id": "z06-mountain", "name": "ยอดเนินเมเปิล", "exits": { "west": "B" }, "buildings": ["lotus"] }
+  },
+  "townLoop": { "west": -28, "east": 28, "north": -5.5, "south": 16 },
+  "townNorthRow": ["library", "grocery", "clinic", "lab", "radio", "smith"],
+  "townSouthRow": ["temple", "florist", "kitchen", "hall", "niam"],
+  "festivals": { "newyear": "F", "flowers": "F", "sweets": "F", "feast": "F", "harvest": "F", "dog": "F", "stars": "F", "bells": "D", "tea": "H", "moon": "H", "farewell": "H", "rowing": "E", "regatta": "E", "opening": "E", "mud": "E", "fireworks": "E", "hen": "C", "cow": "C", "sheep": "C", "thanks": "A" },
+  "hours": { "grocery": [8, 18, ["TUE", "SUN"]], "clinic": [9, 18, ["WED"]], "smith": [10, 16, ["THU"]], "library": [10, 16, ["MON"]], "temple": [10, 17, []], "kitchen": [8, 21, []], "ranch": [9, 15, ["MON"]], "coop": [11, 16, ["SUN"]], "carpenter": [11, 17, ["SAT", "SUN"]] },
+  "places": { "ท่าเรือเมือง": "E", "ทุ่งโคลเวอร์": "C", "หาดเปลือกหอย": "E", "ลานกลางเมือง": "F", "เล้าไบรอัน": "C", "คอกเดซี่": "C", "ใต้ต้นแอปเปิลทอง": "D", "ยอดเนิน": "H", "ยอดเนินเมเปิล": "H", "ป่าเมเปิล": "G", "แปลงสวนกลาง": "A", "บึงบัวสาย": "H", "บ่อน้ำอุ่น": "B" },
+  "gates": ["A", "F", "G", "D", "E"]
+}
