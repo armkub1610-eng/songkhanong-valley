@@ -2484,7 +2484,8 @@ export async function createGame(opts: GameOptions = {}) {
       weather: weatherToday(),
       house: houseLevel(state.home),
       player: { key: 'player', asset: bag === 'small' ? 'player' : `player-${bag}`, x: drawn.x + (dip.x - drawn.x) * dip.k, z: drawn.z + (dip.z - drawn.z) * dip.k - seat * RIDE.seat, heading, clip, t, held: soaking ? null : held, shake: charge && charge.level > 1 ? charge.level : 0 },
-      soak: soaking ? { x: dip.x, z: dip.z, front: -4.9 } : null,
+      // วาดทับภาพบ่อ: ภาพบ่อเรียงตามตำแหน่งหน้าประตู จึงใช้จุดลงบ่อ (อยู่หน้าประตูเสมอ) แทนเลขตายตัว
+      soak: soaking ? { x: dip.x, z: dip.z, front: zone.markers?.find((m) => m.action === 'soak')?.at[1] ?? dip.z } : null,
       others,
       items: onDisplay().map((d): FarmFrame['items'][number] => ({ key: `shop:${d.id}|0`, url: () => (d.offer ? offerPic(d.offer) : String(thumbs.get(...assetOf(d.id)))), x: d.x, z: d.z + 0.25, lift: 1, dim: !d.offer })).concat(state.ground.map((g) => ({ key: `item:${g.stack.id}|${g.id}`, url: () => String(thumbs.get(...assetOf(g.stack.id))), x: g.x, z: g.z, wild: !!g.forage }))),
       target: tg && ring.visible ? { x: ring.position.x, z: ring.position.z, kind: tg.kind, box: targetBox(), lift: tg.kind === 'npc' ? 74 : tg.kind === 'animal' ? 46 : tg.kind === 'spot' ? 40 : 28 } : null,
