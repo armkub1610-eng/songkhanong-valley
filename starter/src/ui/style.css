@@ -145,6 +145,11 @@ html, body {
 .hud-panel button[aria-pressed='true'] { background: var(--color-accent); color: #fff; }
 .hud-panel button:focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; }
 .hud-panel label { display: flex; align-items: center; gap: 10px; min-height: 48px; font-size: 16px; }
+.hud-panel .zoom-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; font-size: 16px; }
+.hud-panel .zoom-ctl { display: inline-flex; align-items: center; gap: 6px; }
+.hud-panel .zoom-step { min-width: 48px; min-height: 48px; font-size: 22px; line-height: 1; }
+.hud-panel .zoom-step:disabled { opacity: 0.4; }
+.hud-panel .zoom-value { min-width: 3.5em; text-align: center; }
 .hud-panel input[type='checkbox'] { width: 24px; height: 24px; }
 .hud-panel input[type='range'] { flex: 1; min-height: 32px; }
 [data-testid='panel-close'] { margin-top: 10px; width: 100%; justify-content: center; }

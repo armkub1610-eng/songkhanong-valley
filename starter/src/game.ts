@@ -29,6 +29,7 @@ import { createCrowd } from './render/crowd'
 import { createHerd } from './render/herd'
 import { createFieldRender, type FieldRender } from './render/fieldView'
 import { createFarm2d, type Actor, type Farm2d } from './farm2d/view'
+import { ZOOM_NAME, clampLevel, createWheelStep } from './farm2d/view/zoom'
 import type { Burst } from './farm2d/view/life'
 import { LOOK2D } from './data/look2d'
 import { createPlotView, type PlotView } from './render/plotView'
@@ -247,6 +248,14 @@ export async function createGame(opts: GameOptions = {}) {
   const hour = () => hourOf(state.clock)
   const weatherToday = (): Weather => state.forcedWeather ?? weatherOn(state.weatherSeed, state.clock.dayIndex)
   let settings = loadSettings()
+  flat?.zoomTo(settings.zoom, false)
+  /** ระยะภาพฉาก 2D (บีบนิ้ว ล้อเมาส์ แตะสองครั้ง ปุ่ม +/− ในตั้งค่า) จำไว้ในการตั้งค่า */
+  const setZoom = (l: number, animate = true) => {
+    if (!flat) return
+    settings = { ...settings, zoom: flat.zoomTo(clampLevel(l), animate) }
+    saveSettings(settings)
+  }
+  const wheelStep = createWheelStep()
   const sound = createSound(() => settings)
   let walked = 0
   /** ชั้นเหมืองที่อยู่ตอนนี้: หินที่เหลือ จำนวนครั้งที่ทุบแต่ละก้อน และครั้งที่ขุดปากหลุม */
@@ -2624,6 +2633,21 @@ export async function createGame(opts: GameOptions = {}) {
         check('ลดการเคลื่อนไหว (เปลี่ยนฉากแบบจางธรรมดา)', 'set-motion', 'reduceMotion'),
         check('โหมดยาก: สัตว์ป่วยเกิน 4 วันแล้วตาย', 'set-hard', 'hardAnimals'),
       )
+      if (flat) {
+        // สำหรับคนที่บีบนิ้วไม่สะดวก: − ไกลขึ้น + ใกล้ขึ้น
+        const value = el('span', { className: 'zoom-value', testid: 'set-zoom-value' })
+        const minus = el('button', { type: 'button', className: 'zoom-step', textContent: '−', ariaLabel: 'ถอยภาพออก', testid: 'set-zoom-out' })
+        const plus = el('button', { type: 'button', className: 'zoom-step', textContent: '+', ariaLabel: 'ขยายภาพเข้า', testid: 'set-zoom-in' })
+        const show = () => {
+          value.textContent = ZOOM_NAME[clampLevel(settings.zoom)]
+          minus.disabled = settings.zoom <= -1
+          plus.disabled = settings.zoom >= 1
+        }
+        minus.addEventListener('click', () => (setZoom(settings.zoom - 1), show()))
+        plus.addEventListener('click', () => (setZoom(settings.zoom + 1), show()))
+        show()
+        body.append(el('div', { className: 'zoom-row' }, ['ระยะภาพ', el('span', { className: 'zoom-ctl' }, [minus, value, plus])]))
+      }
     })
   }
 
@@ -2967,10 +2991,23 @@ export async function createGame(opts: GameOptions = {}) {
     },
     zoom: (f) => {
       counts.zoom++
-      follow.zoomBy(f)
+      if (zone.flat) flat!.pinch(f)
+      else follow.zoomBy(f)
+    },
+    zoomEnd: () => {
+      const l = zone.flat ? flat!.pinchEnd() : null
+      if (l !== null) setZoom(l)
+    },
+    wheel: (f) => {
+      counts.zoom++
+      if (!zone.flat) return follow.zoomBy(f)
+      const d = wheelStep(Math.log(f), performance.now())
+      if (d) setZoom(flat!.zoomLevel() - d)
     },
     cameraReset: () => follow.reset(),
     cameraBehind: () => {
+      // ฉาก 2D ไม่มีมุมกล้อง: แตะสองครั้ง = กลับระยะปกติ
+      if (zone.flat) return setZoom(0)
       if (follow.locked()) return
       follow.yaw = heading + Math.PI // กล้องกลับไปอยู่หลังตัวละคร
       follow.tilt = 0

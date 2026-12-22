@@ -9,6 +9,8 @@ export interface GestureEvents {
   tap(x: number, y: number): void
   orbit(dx: number, dy: number): void
   pinch(factor: number): void
+  /** ยกนิ้วออกจากการบีบ (เหลือนิ้วบนฝั่งกล้องไม่ถึงสอง) */
+  pinchEnd?(): void
   doubleTap(): void
 }
 
@@ -46,7 +48,15 @@ export class GestureRecognizer {
   }
 
   down(id: number, x: number, y: number, t: number): void {
-    const side = this.onStickSide(x) && this.stickId < 0 ? 'stick' : 'camera'
+    // สองนิ้วลงแทบพร้อมกันคร่อมกลางจอ = ตั้งใจบีบซูม ไม่ใช่เดิน
+    const other = this.touches.size === 1 ? [...this.touches.values()][0] : null
+    const together = !!other && !other.dragging && t - other.startT <= CONTROLS.pinchTogetherMs && (other.side === 'stick') !== this.onStickSide(x)
+    if (together && other.side === 'stick') {
+      other.side = 'camera'
+      this.stickId = -1
+      this.ev.stick(0, 0, false, other.startX, other.startY)
+    }
+    const side = !together && this.onStickSide(x) && this.stickId < 0 ? 'stick' : 'camera'
     this.touches.set(id, { id, side, startX: x, startY: y, x, y, startT: t, dragging: false })
     if (side === 'stick') {
       this.stickId = id
@@ -100,7 +110,7 @@ export class GestureRecognizer {
     if (id === this.stickId) {
       this.stickId = -1
       this.ev.stick(0, 0, false, p.startX, p.startY)
-    } else if (this.cameras().length < 2) this.pinchDist = 0
+    } else this.endPinch()
     if (p.dragging || t - p.startT > CONTROLS.tap.maxMs) return
     const last = this.lastTap
     if (
@@ -124,7 +134,13 @@ export class GestureRecognizer {
       this.stickId = -1
       this.ev.stick(0, 0, false, p.startX, p.startY)
     }
-    if (this.cameras().length < 2) this.pinchDist = 0
+    this.endPinch()
+  }
+
+  private endPinch(): void {
+    if (this.cameras().length >= 2 || this.pinchDist === 0) return
+    this.pinchDist = 0
+    this.ev.pinchEnd?.()
   }
 
   /** ปล่อยทุกนิ้ว (สลับแท็บ/หมุนจอ/มีสายเข้า) */
