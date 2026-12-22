@@ -26,12 +26,12 @@ const P = {
   doghouse: { eave: 30, min: 300, rails: [[14, 38, 100, 50]] },
   umbrella: { cap: 6 },
   'b-radio': { bed: [[74, 160, 113, 176], [232, 160, 270, 176], [284, 174, 332, 210]], eave: 126, cap: 3, keep: [[85, 22, 160, 72]] },
-  'b-clinic': { bed: [[18, 150, 63, 198], [363, 145, 388, 175]], roof: [[60, 56], [366, 56], [379, 114], [29, 114]], hole: [[[211, 56], [138, 116], [285, 116]], [[79, 0], [114, 0], [114, 74], [79, 74]], [[190, 0], [235, 0], [235, 64], [190, 64]]], keep: [[118, 160, 150, 195], [178, 60, 245, 180]], rails: [[80, 150, 178, 172], [245, 150, 330, 172]] },
+  'b-clinic': { red: [[60, 170, 140, 215]], bed: [[18, 150, 63, 198], [363, 145, 388, 175]], roof: [[60, 56], [366, 56], [379, 114], [29, 114]], hole: [[[211, 56], [138, 116], [285, 116]], [[79, 0], [114, 0], [114, 74], [79, 74]], [[190, 0], [235, 0], [235, 64], [190, 64]]], keep: [[118, 160, 150, 195], [178, 60, 245, 180]], rails: [[80, 150, 178, 172], [245, 150, 330, 172]] },
   'b-hall': { keep: [[85, 190, 250, 268], [300, 190, 470, 268]], bed: [[111, 241, 173, 266], [380, 241, 444, 266], [195, 255, 235, 280], [321, 255, 359, 280], [111, 279, 171, 308], [386, 279, 447, 308]], eave: 190, cap: 3, rails: [[78, 252, 470, 275]] },
   'b-lab': { bed: [[213, 142, 262, 176]], eave: 84, keep: [[128, 90, 262, 135]], rails: [[40, 122, 100, 145], [215, 122, 262, 145]] },
-  'b-temple': { bed: [[138, 118, 180, 228], [241, 118, 290, 228], [70, 226, 142, 246], [283, 226, 362, 246]], eave: 160, keep: [[73, 245, 141, 268], [287, 245, 350, 268], [185, 178, 240, 248], [95, 160, 145, 225], [275, 160, 330, 225], [175, 135, 240, 175]], rails: [[60, 228, 360, 245]] },
+  'b-temple': { frost: [[50, 220, 72, 242], [308, 243, 334, 260]], red: [[140, 196, 292, 236]], bed: [[152, 204, 182, 234], [243, 204, 274, 234], [6, 208, 72, 248], [70, 226, 142, 246], [283, 226, 362, 246]], eave: 160, keep: [[185, 178, 240, 248], [98, 160, 126, 225], [296, 160, 326, 225], [186, 144, 235, 175]], rails: [[60, 228, 360, 245]] },
   'b-library': { bed: [[1, 142, 43, 176], [404, 142, 441, 176], [311, 154, 384, 174]], keep: [[74, 98, 136, 154], [306, 98, 368, 154], [130, 0, 305, 68], [196, 85, 256, 175]], eave: 88, cap: 3, vine: [[130, 70, 300, 160]] },
-  'b-kitchen': { bed: [[43, 109, 119, 122], [246, 109, 312, 122]], eave: 70, cap: 3, vine: [[90, 50, 260, 120]], keep: [[43, 92, 119, 108], [246, 92, 312, 108], [72, 130, 122, 152], [245, 130, 310, 152], [160, 75, 205, 125], [50, 70, 125, 92], [240, 70, 315, 92]], rails: [[40, 125, 330, 150]] },
+  'b-kitchen': { red: [[36, 100, 125, 126], [238, 100, 318, 126]], bed: [[43, 109, 119, 122], [246, 109, 312, 122]], eave: 70, cap: 3, vine: [[90, 50, 260, 120]], keep: [[43, 92, 119, 108], [246, 92, 312, 108], [72, 130, 122, 152], [245, 130, 310, 152], [160, 75, 205, 125], [50, 70, 125, 92], [240, 70, 315, 92]], rails: [[40, 125, 330, 150]] },
   'b-florist': { bed: [[122, 109, 149, 140]], eave: 68, roof: [[40, 26], [80, 26], [80, 62], [28, 62]], hole: [[[54, 0], [78, 0], [78, 44], [54, 44]]], keep: [[145, 26, 182, 46], [200, 66, 285, 88], [148, 80, 182, 125]], rails: [[15, 110, 300, 130]] },
   'b-grocery': { bed: [[301, 114, 340, 137]], cap: 4, ledge: [[32, 300, 58]], keep: [[35, 70, 325, 140], [48, 0, 295, 57]] },
   'b-chief': { bed: [[158, 178, 195, 204], [253, 178, 289, 204], [98, 203, 146, 226]], eave: 138, cap: 3, rails: [[160, 85, 290, 110], [55, 185, 400, 205]] },
@@ -53,15 +53,16 @@ const P = {
   'b-hotspring': { bed: [[326, 126, 373, 168], [278, 20, 297, 40]], cap: 4, rails: [[20, 60, 355, 160]] },
   'b-beach': { bed: [[118, 176, 158, 215]], cap: 5, ledge: [[158, 336, 82]], keep: [[25, 118, 112, 152], [370, 118, 452, 152], [18, 172, 50, 222], [98, 172, 128, 222], [355, 172, 385, 222], [432, 172, 466, 222], [165, 95, 340, 210], [98, 45, 385, 75]], rails: [[20, 170, 130, 190], [355, 170, 460, 190]] },
   'b-boat': { cap: 5, keep: [[40, 40, 332, 100]] },
-  'b-ranch': { bed: [[20, 156, 62, 190], [64, 141, 126, 164], [298, 141, 362, 164]], roof: [[35, 71], [390, 71], [403, 97], [22, 97]], cap: 4, keep: [[68, 105, 122, 142], [300, 105, 355, 142], [130, 95, 152, 140], [272, 95, 294, 140], [108, 150, 345, 215], [150, 0, 275, 68]] },
-  'b-barn2': { bed: [[33, 166, 108, 188], [6, 172, 52, 205], [380, 173, 432, 208], [336, 178, 380, 205]], roof: [[75, 56], [168, 56], [168, 75], [150, 113], [16, 113]], hole: [[[134, 20], [168, 20], [168, 73], [134, 73]]], cap: 5, vine: [[165, 55, 225, 160]], keep: [[405, 130, 436, 185], [25, 112, 160, 180], [150, 155, 198, 205], [195, 115, 345, 205]], rails: [[130, 205, 400, 230]] },
-  'b-stable': { bed: [[0, 160, 32, 196], [30, 185, 75, 215]], roof: [[80, 48], [338, 48], [390, 102], [28, 102]], hole: [[[207, 52], [138, 108], [276, 108]], [[180, 0], [238, 0], [238, 57], [180, 57]]], cap: 3, keep: [[60, 115, 330, 215]] },
-  'b-poultry': { bed: [[320, 152, 382, 185]], cap: 5, vine: [[85, 45, 145, 170], [265, 90, 300, 140]], keep: [[95, 125, 320, 190], [305, 120, 355, 165]], rails: [[95, 180, 325, 205]] },
+  'b-ranch': { bed: [[8, 148, 62, 190], [64, 141, 126, 164], [298, 141, 362, 164]], roof: [[35, 71], [390, 71], [403, 97], [22, 97]], cap: 4, keep: [[68, 105, 122, 142], [300, 105, 355, 142], [130, 95, 152, 140], [272, 95, 294, 140], [108, 150, 345, 215], [150, 0, 275, 68]] },
+  'b-barn2': { red: [[362, 190, 396, 236], [20, 150, 125, 190]], bed: [[33, 166, 108, 188], [6, 172, 52, 205], [380, 173, 432, 208], [336, 178, 380, 205]], roof: [[75, 56], [168, 56], [168, 75], [150, 113], [16, 113]], hole: [[[134, 20], [168, 20], [168, 73], [134, 73]]], cap: 5, vine: [[165, 55, 225, 160]], keep: [[405, 130, 436, 185], [25, 112, 160, 180], [150, 155, 198, 205], [195, 115, 345, 205]], rails: [[130, 205, 400, 230]] },
+  'b-stable': { bed: [[0, 160, 42, 196], [30, 185, 75, 215]], roof: [[80, 48], [338, 48], [390, 102], [28, 102]], hole: [[[207, 52], [138, 108], [276, 108]], [[180, 0], [238, 0], [238, 57], [180, 57]]], cap: 3, keep: [[60, 115, 330, 215]] },
+  'b-poultry': { rust: true, bed: [[320, 152, 382, 185]], cap: 5, vine: [[34, 84, 145, 170], [112, 74, 150, 84], [250, 80, 300, 145]], keep: [[95, 125, 320, 190], [120, 48, 150, 76], [305, 120, 355, 165]], rails: [[95, 180, 325, 205]] },
   'b-silo': { cap: 6, keep: [[150, 90, 205, 138]], rails: [[10, 90, 235, 115]] },
   'b-arena': { bed: [[138, 112, 300, 140], [318, 112, 408, 140], [163, 220, 217, 254], [316, 220, 370, 254]], eave: 66, cap: 3, keep: [[120, 70, 400, 92], [65, 45, 120, 125], [410, 45, 465, 125]], rails: [[0, 145, 524, 163], [0, 163, 45, 262], [480, 163, 524, 262], [45, 222, 480, 262], [130, 118, 400, 140]] },
   fishpond: { cap: 3 },
   waterfall: { bed: [[15, 90, 48, 195]], cap: 4 },
-  ...Object.fromEntries(['bridge@0', 'bridge-v', 'fence@0', 'fence@1', 'fence@2', 'fence@3', 'fence-post', 'fence-white@0', 'gate@0', 'hay@0', 'hay@1', 'logs@0', 'logs@1', 'barrel', 'hive-straw', 'hive-box', 'mailbox@0', 'lamp-post', 'bench', 'bench-v3', 'bike-a', 'bike-b', 'boat@0', 'rock-a', 'rock-b', 'pot-pink', 'pot-pink2', 'pot-fern', 'cattail', 'bush-green@3', 'decor@0', 'tuft-a', 'tuft-b', 'tuft-c', 'tuft-d', 'tuft-e', 'tuft-f'].map((n) => [n, { cap: /^(tuft|decor)/.test(n) ? 1 : /^(rock|bike|cattail)/.test(n) ? 2 : 3 }])),
+  ...Object.fromEntries(['bridge@0', 'bridge-v', 'fence@0', 'fence@1', 'fence@2', 'fence@3', 'fence-post', 'fence-white@0', 'gate@0', 'hay@0', 'hay@1', 'logs@0', 'logs@1', 'barrel', 'sacks', 'grain-sacks', 'crate-apple', 'picnic', 'surfboard', 'scarecrow', 'hives', 'chop-block', 'log-pile', 'hay-stack', 'milk-can', 'lamp-wood', 'wheel', 'hive-straw', 'hive-box', 'mailbox@0', 'lamp-post', 'bench', 'bench-v3', 'bike-a', 'bike-b', 'boat@0', 'rock-a', 'rock-b', 'pot-pink', 'pot-pink2', 'pot-fern', 'cattail', 'bush-green@3', 'decor@0', 'tuft-a', 'tuft-b', 'tuft-c', 'tuft-d', 'tuft-e', 'tuft-f'].map((n) => [n, { cap: /^(tuft|decor)/.test(n) ? 1 : /^(rock|bike|cattail|surf|scare|wheel|milk|lamp-w|picnic)/.test(n) ? 2 : 3, ...(n === 'bush-green@3' ? { mound: 0.66, cap: 1 } : /^pot-pink/.test(n) ? { bed: [[0, 0, 30, 14]] } : {}), ...(n === 'crate-apple' ? { keep: [[0, 0, 60, 14]] } : {}) }])),
+  'flower-cart': { bed: [[0, 0, 80, 26]], cap: 2 },
 }
 
 const atlases = ['atlas', 'atlas-town', 'atlas-hill', 'atlas-beach', 'atlas-ranch'].map((a) => ({ frames: JSON.parse(readFileSync(new URL(`${a}.json`, dir), 'utf8')).frames, url: 'data:image/webp;base64,' + readFileSync(new URL(`${a}.webp`, dir)).toString('base64') }))
@@ -167,7 +168,9 @@ const made = await page.evaluate(async ({ jobs, urls, review }) => {
     const pale = []
     for (let i = 0; i < N; i++) if (solid(i) && !roof[i] && !green[i] && H_[i] > 55 && H_[i] < 68 && S_[i] > 0.28 && L[i] > 178 && !within(o.keep, i % W, Math.floor(i / W))) pale.push(i)
     for (let pass = 0; pass < 6; pass++) for (const i of pale) if (!green[i] && [i - 1, i + 1, i - W, i + W].some((j) => green[j])) green[i] = 1
-    if (o.vine) for (let i = 0; i < N; i++) if (solid(i) && !roof[i] && within(o.vine, i % W, Math.floor(i / W)) && H_[i] > 36 && H_[i] < 62 && S_[i] > 0.6 && L[i] > 70) green[i] = 1
+    if (o.vine) for (let i = 0; i < N; i++) if (solid(i) && !roof[i] && within(o.vine, i % W, Math.floor(i / W)) && ((H_[i] > 36 && H_[i] < 62 && S_[i] > 0.6 && L[i] > 70) || (o.rust && H_[i] > 17 && H_[i] <= 36 && S_[i] > 0.7 && src[i * 4] > 145))) green[i] = 1
+    // frost: ดอกเดี่ยวที่ค้างนอกแปลง ทาเป็นใบไม้มีน้ำแข็งเกาะ
+    if (o.frost) for (let i = 0; i < N; i++) if (solid(i) && !roof[i] && L[i] > 105 && src[i * 4 + 2] < src[i * 4] + 12 && within(o.frost, i % W, Math.floor(i / W))) green[i] = 1
     // ดอก = ก้อนสีสดหรือขาวครีมขนาดเล็กที่ติดใบไม้ (ผนัง ประตู ฟาง เป็นก้อนใหญ่หรือไม่ติดใบ)
     const kind = new Uint8Array(N)
     for (let i = 0; i < N; i++) {
@@ -235,16 +238,92 @@ const made = await page.evaluate(async ({ jobs, urls, review }) => {
         if (part.length < 90) for (const a of part) if (solid(a)) bloom[a] = 1
       }
     }
-    /** ความสว่างเฉลี่ยรอบ ๆ: ลบลายกลีบให้เหลือปุยหิมะ */
-    const soft = (i) => {
-      let [t, n] = [0, 0]
-      for (const j of [-W - 1, -W, -W + 1, -1, 0, 1, W - 1, W, W + 1]) if (bloom[i + j]) { t += L[i + j]; n++ }
-      return t / n
+    // สีดอกที่ยังหลง: ชมพู/ม่วง (น้ำเงินมากกว่าเขียว) ที่อยู่ชิดพุ่ม ไล่ต่อกันไป — อิฐและไม้มีเขียวมากกว่าน้ำเงิน
+    for (let pass = 0; pass < 5; pass++) {
+      const was = bloom.slice()
+      for (let i = 0; i < N; i++) {
+        if (was[i] || green[i] || roof[i] || !solid(i)) continue
+        const [x, y] = [i % W, Math.floor(i / W)]
+        const [r, gr, b] = [src[i * 4], src[i * 4 + 1], src[i * 4 + 2]]
+        const petal = r > gr * 1.12 && b > gr * 1.1 && Math.max(r, b) > 78
+        const red = r > 120 && gr < r * 0.45 && b < r * 0.5 && (within(o.bed, x, y) || within(o.red, x, y))
+        const cream = !pass && L[i] > 185 && S_[i] < 0.3
+        const heart = pass && r > 170 && H_[i] > 34 && H_[i] < 60 && [-W - 1, -W, -W + 1, -1, 1, W - 1, W, W + 1].filter((d) => was[i + d] || green[i + d]).length > 4
+        if (!(petal || red || cream || heart) || (within(o.keep, x, y) && !within(o.bed, x, y))) continue
+        for (const d of [-1, 1, -W, W, -2, 2, -2 * W, 2 * W]) if (was[i + d] || green[i + d]) { bloom[i] = 1; break }
+      }
+    }
+    // ---- พุ่ม = เนินหิมะเรียบ: ปิดช่องระหว่างดอก ตัดปลายกลีบ แล้วลงแสงตามความนูน ไม่ใช้ลายกลีบเดิม ----
+    const inside = (i) => solid(i) && !roof[i]
+    /** ขยาย (on = 1) หรือหด (on = 0) รัศมี r ในพื้นที่ที่ยอม */
+    const grow = (m, r, on, ok) => {
+      const next = m.slice()
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const i = y * W + x
+        if (!!m[i] === !!on || (ok && !ok(i))) continue
+        for (let dy = -r, hit = false; dy <= r && !hit; dy++) for (let dx = -r; dx <= r; dx++) {
+          if (dx * dx + dy * dy > r * r + 1 || x + dx < 0 || x + dx >= W || y + dy < 0 || y + dy >= H) continue
+          if (!!m[i + dy * W + dx] === !!on) { next[i] = on; hit = true; break }
+        }
+      }
+      return next
+    }
+    const leafOr = (i) => inside(i) && (green[i] || bloom[i] || (L[i] < 70 && !within(o.keep, i % W, Math.floor(i / W))) || within(o.bed, i % W, Math.floor(i / W)))
+    let mound = new Uint8Array(N)
+    if (o.mound) {
+      // พุ่มเดี่ยว: หิมะคลุมส่วนบนทั้งก้อน เหลือใบโผล่ใต้เนิน
+      for (let i = 0; i < N; i++) if (solid(i) && Math.floor(i / W) < H * o.mound - 3 * Math.abs(wave(i % W, seed) - 0.5) - 10 * (Math.abs((i % W) / W - 0.5) * 2) ** 3) mound[i] = 1
+    } else {
+      mound = grow(grow(bloom, 4, 1, leafOr), 3, 0)
+      const open = (r) => grow(grow(mound, r, 0), r, 1, (i) => mound[i])
+      const [small, mid, big] = [open(1), open(2), open(5)]
+      const wide = grow(big, 8, 1)
+      // ในกรอบกระถาง: ลบมุมให้มน (ก้อนบางใช้รัศมีเล็ก)
+      for (let i = 0; i < N; i++) mound[i] = within(o.bed, i % W, Math.floor(i / W)) ? big[i] || (mid[i] && !wide[i] ? 1 : 0) : small[i]
+      // ขอบบนของกองใหญ่ในกรอบโค้งลงสองข้าง ไม่เป็นแท่งเหลี่ยม
+      for (const [x0, y0, x1, y1] of o.bed ?? []) if (y1 - y0 >= 18) for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+        const side = Math.abs(((x - x0) / (x1 - x0)) * 2 - 1)
+        if (y < y0 + (y1 - y0) * 0.4 * side ** 2.6 + wave(x * 1.7, seed) * 5) mound[y * W + x] = 0
+      }
+      // รูเล็กในเนิน (เกสรเดิม) ถมให้เต็ม
+      const hole = new Uint8Array(N)
+      for (let i = 0; i < N; i++) {
+        if (mound[i] || hole[i] || !solid(i)) continue
+        const part = [i]
+        hole[i] = 1
+        for (let n = 0; n < part.length && part.length < 260; n++) for (const j of [part[n] - 1, part[n] + 1, part[n] - W, part[n] + W]) if (!mound[j] && !hole[j]) { hole[j] = 1; part.push(j) }
+        if (part.length < 240 && part.every((a) => solid(a) && !within(o.keep, a % W, Math.floor(a / W)))) for (const a of part) mound[a] = 1
+      }
+      // เศษหิมะเล็กกว่ากลีบเดียวทิ้ง
+      const gone = new Uint8Array(N)
+      for (let i = 0; i < N; i++) {
+        if (!mound[i] || gone[i]) continue
+        const part = [i]
+        gone[i] = 1
+        for (let n = 0; n < part.length; n++) for (const j of [part[n] - 1, part[n] + 1, part[n] - W, part[n] + W]) if (mound[j] && !gone[j]) { gone[j] = 1; part.push(j) }
+        if (part.length < 14) for (const a of part) mound[a] = 0
+      }
+    }
+    // ความนูน: เบลอรูปเนิน 3 รอบ ความชันของผลคือทิศผิว
+    let puff = Float32Array.from(mound)
+    for (let pass = 0; pass < 3; pass++) {
+      const next = new Float32Array(N)
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        let t = 0
+        for (let dy = -2; dy < 3; dy++) for (let dx = -2; dx < 3; dx++) if (x + dx >= 0 && x + dx < W && y + dy >= 0 && y + dy < H) t += puff[(y + dy) * W + x + dx]
+        next[y * W + x] = t / 25
+      }
+      puff = next
     }
     for (let i = 0; i < N; i++) {
       const l = L[i]
-      if (green[i]) put(i, [l * 1.12 + 14, l * 1.12 + 36, l * 1.02 + 46])
-      else if (bloom[i]) { const v = soft(i); put(i, [Math.min(250, 192 + v * 0.3), Math.min(252, 206 + v * 0.26), Math.min(255, 228 + v * 0.16)]) }
+      if (mound[i]) {
+        const [gx, gy] = [(puff[i + 1] ?? 0) - (puff[i - 1] ?? 0), (puff[i + W] ?? 0) - (puff[i - W] ?? 0)]
+        // แสงมาจากบนซ้าย แบ่งเป็น 4 ระดับแบบพิกเซลอาร์ต
+        const lit = gx * 0.45 + gy + (puff[i] - 0.8) * 0.12
+        const edge = i + W < N && solid(i + W) && !mound[i + W]
+        put(i, edge ? [150, 170, 206] : lit > -0.02 ? WHITE : lit > -0.09 ? [228, 237, 250] : lit > -0.16 ? [206, 220, 241] : SHADE)
+      } else if (green[i] || bloom[i]) { const v = bloom[i] ? 34 + l * 0.42 + (((i % W) * 7 + Math.floor(i / W) * 5) % 11 < 3 ? 22 : 0) : within(o.vine, i % W, Math.floor(i / W)) ? 36 + l * 0.46 : l; put(i, [v * 1.12 + 14, v * 1.12 + 36, v * 1.02 + 46]) }
     }
 
     // ---- หิมะบนหลังคา: เต็มผืน เหลือสีเดิมโผล่เป็นคลื่นเหนือชายคา ----
@@ -264,7 +343,7 @@ const made = await page.evaluate(async ({ jobs, urls, review }) => {
           const i = q * W + x
           if (!roof[i]) continue
           const left = end - q - bare
-          if (left < 0) { if (H_[i] > 45 && H_[i] < 165 && S_[i] > 0.42) put(i, [L[i] * 1.12 + 14, L[i] * 1.12 + 36, L[i] * 1.02 + 46]); continue }
+          if (left < 0) { const [r, gr, b] = [src[i * 4], src[i * 4 + 1], src[i * 4 + 2]]; if ((H_[i] > 45 && H_[i] < 165 && S_[i] > 0.42) || (r > gr * 1.12 && b > gr * 1.1) || (r > 150 && gr < r * 0.5)) put(i, [L[i] * 1.12 + 14, L[i] * 1.12 + 36, L[i] * 1.02 + 46]); continue }
           if (left < 2) { put(i, left ? WHITE : SHADE); continue }
           const t = Math.min(1, Math.max(0, (L[i] - lo) / (hi - lo || 1))) ** 0.55
           put(i, [178 + t * 68, 196 + t * 54, 226 + t * 28])

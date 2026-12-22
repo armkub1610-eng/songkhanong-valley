@@ -39,6 +39,11 @@ export const SEASONAL: Record<string, (string | null)[]> = {
   wild: ['wild', 'wild', 'wild', null],
   'decor@1': ['decor@1', 'decor@1', 'decor@1', null],
   'decor@2': ['decor@2', 'decor@2', 'decor@2', null],
+  // แปลงในทุ่งสัตว์: เก็บเกี่ยวหมดก่อนหน้าหนาว
+  'plant-corn@3': ['plant-corn@2', 'plant-corn@3', 'plant-corn@3', null],
+  'plant-fodder@3': ['plant-fodder@3', 'plant-fodder@3', 'plant-fodder@3', null],
+  'plant-sunflower@3': ['plant-sunflower@3', 'plant-sunflower@3', 'plant-sunflower@4', null],
+  'barrel-sun': ['barrel-sun', 'barrel-sun', 'barrel-sun', 'barrel'],
   'barrel-flower': ['barrel-flower', 'barrel-flower', 'barrel-flower', 'barrel'],
 }
 

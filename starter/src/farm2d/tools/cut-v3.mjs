@@ -61,6 +61,7 @@ export const SHEETS_V3 = {
   coconut: { file: 'props/trees-coconut.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 170, split: 0.66 },
   bamboo: { file: 'props/trees-bamboo.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 156, split: 0.66 },
   nipa: { file: 'props/trees-nipa.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 140, split: 0.66 },
+  blossom: { file: 'props/trees-blossom.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 176, split: 0.66 },
   'bush-flower': { file: 'props/bushes-flowering.png', cells: S4, width: 62 },
   'bush-green': { file: 'props/bushes-green.png', cells: S4, width: 58 },
   wild: { file: 'props/flowers-wild.png', cells: S4, width: 52 },
@@ -89,14 +90,15 @@ SHEETS_V3.small = { file: 'tiles/decor-ground.png', grid: [7, 2], cells: [4, 5, 
 /** ชิ้นที่ตัดจากฉากหรือจาก 2d/ ที่เลิกใช้แล้วเพราะมีภาพเดี่ยว v3 แทน */
 /** ภาพที่ใช้เฉพาะโซน: อยู่ใน atlas ของโซนนั้น โหลดเมื่อเข้าโซน (ที่เหลืออยู่ใน atlas รวม) */
 export const ZONE_OF = {
-  town: ['b-radio', 'b-clinic', 'b-hall', 'b-lab', 'b-temple', 'b-library', 'b-kitchen', 'b-florist', 'b-grocery', 'b-chief', 'b-smith', 'b-market', 'b-niam', 'b-pier', 'fountain', 'lamp-post', 'bench-v3', 'busstop', 'bike-a', 'bike-b', 'stall-pair', 'stall-table', 'stall-flower', 'stall-fruit', 'stall-sweet'],
+  town: ['b-radio', 'b-clinic', 'b-hall', 'b-lab', 'b-temple', 'b-library', 'b-kitchen', 'b-florist', 'b-grocery', 'b-chief', 'b-smith', 'b-market', 'b-niam', 'b-pier', 'fountain', 'lamp-post', 'bench-v3', 'busstop', 'bike-a', 'bike-b', 'stall-pair', 'stall-table', 'stall-flower', 'stall-fruit', 'stall-sweet', 'flower-cart'],
   hill: ['b-carpenter', 'b-mine', 'b-lotus', 'b-pavilion', 'b-hotspring', 'b-icecave', 'waterfall'],
   ranch: ['b-ranch', 'b-barn2', 'b-stable', 'b-poultry', 'b-silo', 'b-arena'],
   room: ['r-bed', 'r-nightstand', 'r-shelf', 'r-fridge', 'r-stovetop', 'r-table', 'r-tv', 'r-lantern', 'r-calendar', 'r-window', 'r-kitchenwall', 'r-flowerpot', 'r-mat', 'r-slippers', 'r-stove', 'r-diner', 'r-crates-a', 'r-crates-b', 'r-jars', 'r-flowers', 'r-garlands', 'r-lotus-stand', 'r-forge', 'r-anvil', 'r-toolwall', 'r-coal', 'r-grind', 'r-workbench', 'r-planks', 'r-lumber', 'r-saws', 'r-sacks', 'r-feed', 'r-cans', 'r-medshelf', 'r-bar', 'r-counter', 'r-cafe', 'r-altar', 'r-books', 'r-studio', 'r-ward', 'r-cross', 'r-nests', 'r-eggs'],
-  beach: ['b-beach', 'b-boat', 'egret', 'crab', 'shell-a', 'shell-b', 'shell-c', 'shell-d', 'starfish', 'coconut-basket'],
+  beach: ['b-beach', 'b-boat', 'egret', 'crab', 'shell-a', 'shell-b', 'shell-c', 'shell-d', 'starfish', 'coconut-basket', 'surfboard'],
 }
 /** ชิ้นใหม่ที่ไม่มีของเดิมให้แทน (ไฟล์ใน art-made/props) → ความสูงในเกม (px) */
-export const EXTRA = { 'hive-straw': 42, 'hive-box': 52, barrel: 30, 'barrel-flower': 54, lupine: 36, daisy: 24, cattail: 46, snapdragon: 28, hydrangea: 38 }
+export const EXTRA = { 'hive-straw': 42, 'hive-box': 52, barrel: 30, 'barrel-flower': 54, lupine: 36, daisy: 24, cattail: 46, snapdragon: 28, hydrangea: 38,
+  sacks: 48, 'grain-sacks': 44, 'barrel-sun': 54, 'crate-apple': 42, picnic: 52, 'flower-cart': 74, surfboard: 62, scarecrow: 60, hives: 52, 'chop-block': 38, 'log-pile': 48, 'hay-stack': 50, 'milk-can': 32, 'lamp-wood': 92, wheel: 42 }
 export const RETIRED = ['mangrove', 'coconut-crate', 'r-altar', 'r-garlands', 'r-lotus-stand', 'fallen-a', 'fallen-b', 'house', 'watergate', 'palm-a', 'tree-yellow', 'tree-small', 'bridge-h', 'bridge-h.front', 'bush-pink', 'bush-pink2', 'lotus-a', 'lotus-b', 'crop-cabbage', 'crop-eggplant', 'crop-corn', 'crop-tomato', ...Object.keys(SHEETS_V3)]
 export const SLOT_HEIGHT = {
   house: 250, barn: 230, coop: 160, gatehut: 150, koon: 236,
