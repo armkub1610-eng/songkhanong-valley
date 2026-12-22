@@ -9,7 +9,6 @@ import { CHARGE_SECONDS, FISH, FISH_SIZE, FISH_SPOTS, MACHINE_COST, MACHINES, MI
 import { CONTROLS, SWITCH_SHOW, TOOL_USE, TRAVEL } from './data/controls'
 import { ENERGY, MONEY } from './data/energy'
 import { CROP } from './data/crops'
-import { LEGACY_PLOTS } from './data/farm'
 import { TOOLS, type ToolId } from './data/hud'
 import { BAG_SIZES, BASKET, ITEMS, START_KIT, baseItem, foodId, itemName } from './data/items'
 import { FIXED_DT, PLAYER } from './data/player'
@@ -53,7 +52,7 @@ import { tide } from './sim/daylight'
 import { addEffort, addFatigue, collapse, condition, createVitals, sleep, spendForTool, type Wake } from './sim/energy'
 import { FACE_BY_HEART, festivalLine, fill, giftLine, romanceLines } from './sim/content'
 import { pickFrom, pickLine } from './sim/dialogue'
-import { cellAt, cellCenter, cellId, cellOf, cellsAround, createField, migratePlotsToField, moatRects, packField } from './sim/field'
+import { cellAt, cellCenter, cellId, cellOf, cellsAround, createField, fieldFromSave, moatRects, packField } from './sim/field'
 import { friendPrices, giftLevel, giveGift, heartColor, isBirthday, talkBonus } from './sim/friendship'
 import { PAIR_KEY } from './data/story'
 import { CANDIDATES } from './sim/content'
@@ -2701,7 +2700,7 @@ export async function createGame(opts: GameOptions = {}) {
     for (const p of GREENHOUSE_PLOTS) state.plots.set(p.id, createPlot(p.id))
     state.hearts = { ...g.hearts }
     // ไร่ตาราง: เซฟเก็บเฉพาะช่องที่เปลี่ยน ช่องอื่นสร้างจาก seed; เซฟรุ่นแปลงตายตัว (p1–p18) ถูกย้ายเข้าผืนข้างบ้าน
-    const moved = migratePlotsToField(g.plots.filter((p) => cellOf(p.id) || LEGACY_PLOTS.some((l) => l.id === p.id)), LEGACY_PLOTS, g.weatherSeed)
+    const moved = fieldFromSave(g.plots, g.weatherSeed)
     for (const p of [...moved.field, ...g.plots.filter((x) => plotViews.has(x.id) || isGreenhousePlot(x.id))]) {
       state.plots.set(p.id, { ...p })
       drawPlot(p)
