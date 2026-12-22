@@ -50,10 +50,10 @@ export function smelt(inv: Inventory, money: number): { ok: true; inv: Inventory
 export type RideError = 'none' | 'young' | 'sick' | 'away' | 'heart'
 export const RIDE_ERROR_TEXT: Record<RideError, string> = {
   none: 'ยังไม่มีม้า',
-  young: 'ลมใต้ยังเด็ก รอให้โตก่อน',
-  sick: 'ลมใต้ป่วยอยู่',
-  away: 'ลมใต้อยู่ที่คอกเดซี่',
-  heart: 'ลมใต้ยังไม่คุ้น ลองลูบและให้อาหารทุกวัน',
+  young: 'วินดี้ยังเด็ก รอให้โตก่อน',
+  sick: 'วินดี้ป่วยอยู่',
+  away: 'วินดี้อยู่ที่คอกเดซี่',
+  heart: 'วินดี้ยังไม่คุ้น ลองลูบและให้อาหารทุกวัน',
 }
 
 export const horseOf = (r: Ranch): Animal | undefined => r.animals.find((a) => a.kind === 'horse')

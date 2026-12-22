@@ -256,7 +256,7 @@ describe('เร่งเวลา 3 ปีจนจบ', () => {
     base.gate = { repaired: 5 }
     base.life.story = { ...base.life.story, verdict: { day: 360, pass: true, scores: { farm: 25, community: 0, water: 25, family: 5 } } }
     expect(epilogue(CONTENT, base)?.title).toBe('แสงที่ท่าน้ำ')
-    expect(epilogue(CONTENT, { ...base, hearts: { kheng: 40, pen: 40 } })?.title).toBe('โต๊ะยาวริมคลอง')
+    expect(epilogue(CONTENT, { ...base, hearts: { kheng: 40, pen: 40 } })?.title).toBe('โต๊ะยาวริมลำธาร')
     expect(epilogue(CONTENT, { ...base, life: { ...base.life, family: { ...base.life.family, spouse: 'bua', since: 300 } } })?.title).toBe('บ้านของเรา')
     expect(epilogue(CONTENT, { ...base, gate: { repaired: 4 } })).toBeNull()
   })

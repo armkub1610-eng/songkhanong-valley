@@ -95,7 +95,7 @@ test('นอนที่บ้านด้วยสมุดบันทึก�
   expect((await snap(page)).clock.day).toBe(4)
   await page.getByTestId('btn-menu').tap()
   await page.getByTestId('menu-saves').tap()
-  await expect(page.getByTestId('slot-2')).toContainText('ปี 1 · ใบไม้ผลิ 2 อ. · 500 ฿')
+  await expect(page.getByTestId('slot-2')).toContainText('ปี 1 · ใบไม้ผลิ 2 อ. · 500 เหรียญ')
   await expect(page.getByTestId('slot-auto')).toContainText('ใบไม้ผลิ 4') // autosave ตอนเช้า
   await expect(page.getByTestId('slot-1')).toContainText('ว่าง')
   await shot(page, info, 2, '05-save-slots')
@@ -221,7 +221,7 @@ test('โหลดเซฟรุ่น 2 ของเกมเดิมได�
   await page.getByTestId('btn-menu').tap()
   await page.getByTestId('menu-saves').tap()
   await expect(page.getByTestId('slot-1')).toContainText('ปี 1 · ร้อน 7')
-  await expect(page.getByTestId('slot-1')).toContainText('785 ฿') // 285 + ชดเชย 500
+  await expect(page.getByTestId('slot-1')).toContainText('785 เหรียญ') // 285 + ชดเชย 500
   await expect(page.getByTestId('slot-1')).toContainText('ย้ายจากเกมเดิม')
   await shot(page, info, 2, '08-v2-save-migrated')
   await page.getByTestId('load-1').tap()

@@ -59,9 +59,9 @@ export const SHOP_STOCK: Record<string, StockDef[]> = {
   kitchen: [
     { kind: 'meal', id: 'meal:curry-rice', name: 'ข้าวราดแกง', price: 80, energy: 40, fatigue: 10 },
     { kind: 'meal', id: 'meal:boat-noodle', name: 'ก๋วยเตี๋ยวเรือ', price: 60, energy: 28, fatigue: 6 },
-    { kind: 'meal', id: 'meal:lemongrass', name: 'น้ำตะไคร้', price: 30, energy: 12, fatigue: 4 },
+    { kind: 'meal', id: 'meal:lemongrass', name: 'ชาโรสแมรี่', price: 30, energy: 12, fatigue: 4 },
   ],
-  market: [{ kind: 'meal', id: 'meal:khanom-jak', name: 'ขนมจาก', price: 10, energy: 4, fatigue: 0 }],
+  market: [{ kind: 'meal', id: 'meal:khanom-jak', name: 'ขนมปังเมเปิล', price: 10, energy: 4, fatigue: 0 }],
   clinic: [{ kind: 'meal', id: 'meal:tonic', name: 'ยาบำรุง', price: 200, energy: 60, fatigue: 30 }],
   beach: [
     { kind: 'meal', id: 'meal:shaved-ice', name: 'น้ำแข็งไส', price: 40, energy: 15, fatigue: 5 },

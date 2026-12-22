@@ -90,11 +90,11 @@ describe('วงจรพืชทุกชนิด (6.2)', () => {
 describe('ฤดูกาล (6.2)', () => {
   it('หว่านได้เฉพาะพืชของฤดูนั้น ฤดูหนาวปลูกกลางแจ้งไม่ได้ ส้มจี๊ดต้องเรือนกระจก', () => {
     expect(canSow('radish', 'spring').ok).toBe(true)
-    expect(canSow('radish', 'summer')).toEqual({ ok: false, reason: 'หัวไชเท้าไม่ใช่พืชของฤดูนี้' })
+    expect(canSow('radish', 'summer')).toEqual({ ok: false, reason: 'หัวแรดิชไม่ใช่พืชของฤดูนี้' })
     expect(canSow('fodder', 'autumn').ok).toBe(true)
     for (const c of CROPS) expect(canSow(c.id, 'winter').ok).toBe(false)
     expect(canSow('radish', 'winter').reason).toBe('ฤดูหนาวปลูกกลางแจ้งไม่ได้ ต้องใช้เรือนกระจก')
-    expect(canSow('kumquat', 'spring').reason).toBe('ส้มจี๊ดปลูกได้เฉพาะในเรือนกระจก')
+    expect(canSow('kumquat', 'spring').reason).toBe('เลมอนปลูกได้เฉพาะในเรือนกระจก')
     expect(sowPlot(tilled(), 'chili', 'spring')).toMatchObject({ ok: false, message: 'พริกไม่ใช่พืชของฤดูนี้' })
   })
   it('เปลี่ยนฤดู: พืชนอกฤดูเหี่ยวทันที ต้องตัดทิ้งด้วยเคียว; พืชข้ามฤดูอยู่ต่อ', () => {

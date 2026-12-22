@@ -40,11 +40,11 @@ test('ให้ของโปรดกับมะปราง: ยืนยั
   await hold(page, 'tomato', 2)
   await near(page, 'maprang')
   await page.getByTestId('btn-use').tap()
-  await expect(page.getByTestId('panel-title')).toHaveText('ให้มะเขือเทศกับมะปราง?') // กล่องยืนยัน กันกดพลาด
+  await expect(page.getByTestId('panel-title')).toHaveText('ให้มะเขือเทศกับโคลอี้?') // กล่องยืนยัน กันกดพลาด
   await shot(page, info.project.name, '01-confirm')
   await page.evaluate(() => window.__valley!.holdShow(true)) // ค้างฟองอารมณ์ไว้ตรวจและถ่ายภาพ (เกมจริง 1.2 วินาที)
   await page.getByTestId('gift-yes').tap()
-  await expect(page.getByTestId('dialogue-name')).toHaveText('มะปราง')
+  await expect(page.getByTestId('dialogue-name')).toHaveText('โคลอี้')
   await expect(page.getByTestId('dialogue-text')).toHaveText(romance.gift.loved)
   await expect(page.getByTestId('dialogue')).toHaveAttribute('data-face', 'shy')
   const face = page.getByTestId('dialogue-face')

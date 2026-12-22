@@ -149,7 +149,7 @@ test('ป้ายชื่อในฉาก 2D ตรงตำแหน่ง�
     await page.waitForTimeout(900)
     const labels = await page.evaluate(() => window.__valley!.labelCheck())
     const label = labels.find((l) => l.key === 'maprang')!
-    expect(label.text).toBe('มะปราง')
+    expect(label.text).toBe('โคลอี้')
     expect(label.visible).toBe(true)
     for (const l of labels.filter((x) => x.visible)) {
       expect(Math.abs(l.domX - l.wantX)).toBeLessThan(6)

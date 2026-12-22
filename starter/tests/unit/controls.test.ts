@@ -159,7 +159,7 @@ describe('เครื่องมือกับช่องดิน', () => {
     expect(plotNeed(p)).toBe('sow')
     expect(useToolOnPlot(p, 'can').message).toBe(needHint('sow'))
     const sown = sowPlot(p, 'radish', 'spring')
-    expect(sown.message).toBe('ปลูกหัวไชเท้าแล้ว')
+    expect(sown.message).toBe('ปลูกหัวแรดิชแล้ว')
     p = sown.plot
     expect(p).toMatchObject({ crop: 'radish', stage: 0, growth: 0, wet: false })
     expect(sowPlot(p, 'chili', 'spring').ok).toBe(false) // มีพืชอยู่แล้ว
@@ -169,7 +169,7 @@ describe('เครื่องมือกับช่องดิน', () => {
     expect(useToolOnPlot(p, 'sickle').ok).toBe(false)
     const r = useToolOnPlot({ ...p, stage: 3, growth: 4 }, 'sickle')
     expect(r.item).toBe('radish')
-    expect(r.message).toBe('เก็บหัวไชเท้าแล้ว')
+    expect(r.message).toBe('เก็บหัวแรดิชแล้ว')
     expect(r.plot).toEqual({ id: 'a', tilled: false, wet: false, crop: null, stage: 0 }) // พืชเก็บครั้งเดียว → ดินโล่ง
   })
   it('เศษซากต้องเก็บก่อนไถ ด้วยเครื่องมือที่ถูกชนิด', () => {

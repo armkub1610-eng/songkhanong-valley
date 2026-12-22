@@ -20,7 +20,7 @@ export const SFX_NAME: Record<SfxId, string> = {
   water: 'น้ำ', rain: 'ฝน', bell: 'ระฆัง', click: 'กดปุ่ม', confirm: 'ยืนยัน', cancel: 'ย้อนกลับ', rod: 'เบ็ด', brush: 'แปรง', pail: 'รีดนม', shears: 'กรรไกร', whistle: 'ผิวปาก',
 }
 export const MUSIC_NAME: Record<MusicId, string> = {
-  spring: 'เช้ากล้าอ่อน', summer: 'ลมจากท่า', autumn: 'รวงส้ม', winter: 'ม่านคลอง', night: 'เงาจันทร์', festival: 'ลานเรือ', shop: 'ร้านริมทาง',
+  spring: 'เช้ากล้าอ่อน', summer: 'ลมจากท่า', autumn: 'รวงส้ม', winter: 'ม่านลำธาร', night: 'เงาจันทร์', festival: 'ลานเรือ', shop: 'ร้านริมทาง',
 }
 
 type Ctx = BaseAudioContext
