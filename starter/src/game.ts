@@ -6,7 +6,7 @@ import { CALENDAR, SEASONS } from './data/calendar'
 import { RANCH_ENERGY, RANCH_GEAR, SPECIES, SUPPLIES, type House } from './data/animals'
 import { BUILDS, BUILD_DAYS, BURNT, COOKWARE, DELIVERY_DAYS, GREENHOUSE_PLOTS, RECIPE, RECIPES } from './data/home'
 import { CHARGE_SECONDS, FISH, FISH_SIZE, FISH_SPOTS, MACHINE_COST, MACHINES, MINE, MINE_NAME, ORES, PATTERN, UPGRADE_DAYS, WATER_NAME, type LevelTool, type Machine, type MineId } from './data/gather'
-import { CONTROLS, FARM_AIM, SWITCH_SHOW, TOOL_USE, TRAVEL } from './data/controls'
+import { CONTROLS, FARM_AIM, SWITCH_SHOW, TOOL_HIT, TOOL_USE, TRAVEL } from './data/controls'
 import { ENERGY, MONEY } from './data/energy'
 import { CROP } from './data/crops'
 import { TOOLS, type ToolId } from './data/hud'
@@ -29,7 +29,7 @@ import { createHerd } from './render/herd'
 import { createFieldRender, type FieldRender } from './render/fieldView'
 import { createFarm2d, type Actor, type Farm2d } from './farm2d/view'
 import { ZOOM_NAME, clampLevel, createWheelStep } from './farm2d/view/zoom'
-import type { Burst } from './farm2d/view/life'
+import type { Burst, HitBurst } from './farm2d/view/life'
 import { LOOK2D } from './data/look2d'
 import { createPlotView, type PlotView } from './render/plotView'
 import { createSky } from './render/sky'
@@ -461,7 +461,12 @@ export async function createGame(opts: GameOptions = {}) {
   const act = (clip: string, seconds: number) => {
     gesture = { clip, start: simTime, until: simTime + seconds }
   }
-  const fx = (kind: Burst, x: number, y: number, z: number) => (zone.flat ? flat!.burst(kind, x, z) : air.burst(kind, x, y, z))
+  const fx = (kind: Exclude<Burst, HitBurst>, x: number, y: number, z: number) => (zone.flat ? flat!.burst(kind, x, z) : air.burst(kind, x, y, z))
+  /** เศษกระเด็นตอนเครื่องมือลงช่อง (ฉาก 3D เดิมมีแค่น้ำกับฝุ่น) */
+  const hit = (kind: Burst, x: number, z: number) => {
+    if (zone.flat) flat!.burst(kind, x, z)
+    else if (kind !== 'leaf') air.burst(kind === 'water' ? 'splash' : 'dust', x, 0.25, z)
+  }
   /** แถบเครื่องมือ: ชิ้นที่เลือกไว้ช่องที่ 3 และมือที่เลือกล่าสุด (กรอบเรือง) */
   let third = 'axe'
   let activeHand: 'tool' | 'seed' | 'item' = 'tool'
@@ -761,8 +766,7 @@ export async function createGame(opts: GameOptions = {}) {
         sound.sfx(tool === 'sow' ? 'brush' : tool)
         const x = target?.x ?? curr.x + Math.sin(heading) * FIELD_REACH
         const z = target?.z ?? curr.z + Math.cos(heading) * FIELD_REACH
-        if (tool === 'can') fx('splash', x, 0.3, z)
-        else if (tool === 'hoe' || tool === 'hammer' || tool === 'axe') fx('dust', x, 0.2, z)
+        if (tool in TOOL_HIT) hit(TOOL_HIT[tool as keyof typeof TOOL_HIT], x, z)
         apply()
       },
     }
@@ -3282,6 +3286,7 @@ export async function createGame(opts: GameOptions = {}) {
       drawn.lerpVectors(prev, curr, alpha)
       player.position.copy(drawn)
       player.rotation.y = heading
+      if (useAnim && show) endShow() // ลงมือแล้ว: เลิกชูโชว์ เครื่องมืออยู่ในมือที่เดียว
       const running = speed > (PLAYER.walkSpeed + PLAYER.runSpeed) / 2
       const clip = useAnim
         ? clipOf(useAnim.clip, TOOL_CLIP[useAnim.tool])

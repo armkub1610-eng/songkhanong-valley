@@ -3,7 +3,7 @@
 // ภาพต้นฉบับมีทิศละ 1 ท่ายืน และท่าทำงานอย่างละ 1 ภาพ (หันขวา): เฟรมเดิน/วิ่ง/เงื้อเกิดจากตัดแขนขาออกเป็นชิ้นแล้วหมุนที่ความละเอียดต้นฉบับ
 // จากนั้นย่อเป็นพิกเซลจริงและเติมเส้นขอบ — ถ้ามีแผ่นเฟรมจริงมาภายหลัง แทนที่ actors/player.webp + json ได้โดยไม่ต้องแก้เกม
 import { chromium } from '@playwright/test'
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { dataUrl, need } from './art-source.mjs'
 
 const files = { T: 'player/player-turnaround.png', A: 'player/player-actions.png', B: 'player/player-backpack-sizes.png' }
@@ -11,6 +11,9 @@ const images = {}
 for (const [k, p] of Object.entries(files)) {
   images[k] = dataUrl(need(p))
 }
+// เครื่องมือในมือ = ภาพเดียวกับแถบเครื่องมือที่เจ้าของเกมอนุมัติ (ชิ้นที่แถบไม่มีใช้ภาพในกระเป๋า)
+for (const [k, p] of Object.entries({ hoe: 'v4/hoe', axe: 'v4/axe', hammer: 'v3/tools/hammer', sickle: 'v3/tools/sickle' }))
+  images[`icon:${k}`] = dataUrl(readFileSync(new URL(`../../ui/pixel/${p}.png`, import.meta.url)))
 const preview = process.argv[2]
 const browser = await chromium.launch({ channel: 'msedge' })
 const page = await browser.newPage({ viewport: { width: 1800, height: 1000 } })
@@ -30,10 +33,47 @@ const sheets = await page.evaluate(async (images) => {
 
   // ---------- โหลดและลบพื้นขาวกับเงาใต้เท้า ----------
   const src = {}
+  const icon = {}
   for (const [k, url] of Object.entries(images)) {
     const img = new Image()
     img.src = url
     await img.decode()
+    if (k.startsWith('icon:')) {
+      const c = canvas(img.naturalWidth, img.naturalHeight)
+      const ig = c.getContext('2d')
+      ig.drawImage(img, 0, 0)
+      const d = ig.getImageData(0, 0, c.width, c.height)
+      // ลอกขอบครีมรอบไอคอนในกระเป๋า (มีไว้ให้เด่นบนเมนู ไม่ใช่ของตัวเครื่องมือ)
+      const [W, H, p] = [c.width, c.height, d.data]
+      const empty = (x, y) => x < 0 || y < 0 || x >= W || y >= H || p[(y * W + x) * 4 + 3] < 128
+      const halo = []
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const i = (y * W + x) * 4
+        if (p[i + 3] < 128 || p[i] < 150 || p[i + 2] < 85 || p[i] - p[i + 2] < 38) continue
+        let edge = false
+        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (empty(x + dx, y + dy)) edge = true
+        if (edge) halo.push(i)
+      }
+      for (const i of halo) p[i + 3] = 0
+      // เส้นประรอบนอกหลุดออกจากตัวแล้ว: เก็บเฉพาะก้อนใหญ่สุด
+      const group = new Int32Array(W * H).fill(-1)
+      const sizes = []
+      for (let s = 0; s < W * H; s++) {
+        if (group[s] >= 0 || p[s * 4 + 3] < 128) continue
+        const comp = [s]
+        group[s] = sizes.length
+        for (let n = 0; n < comp.length; n++) {
+          const [x, y] = [comp[n] % W, (comp[n] / W) | 0]
+          for (const [u, v] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]) if (!empty(u, v) && group[v * W + u] < 0) { group[v * W + u] = sizes.length; comp.push(v * W + u) }
+        }
+        sizes.push(comp.length)
+      }
+      const main = sizes.indexOf(Math.max(...sizes))
+      for (let s = 0; s < W * H; s++) if (group[s] !== main) p[s * 4 + 3] = 0
+      ig.putImageData(d, 0, 0)
+      icon[k.slice(5)] = c
+      continue
+    }
     const c = canvas(img.naturalWidth, img.naturalHeight)
     const g = c.getContext('2d', { willReadFrequently: true })
     g.drawImage(img, 0, 0)
@@ -64,6 +104,14 @@ const sheets = await page.evaluate(async (images) => {
       if (hole.length > 250) for (const j of hole) seen[j] = 1
     }
     for (let i = 0; i < N; i++) if (seen[i]) p[i * 4 + 3] = 0
+    // บัวรดน้ำในภาพท่าทำงานเป็นสีเขียวน้ำทะเล: เปลี่ยนเป็นสีเงินแบบแถบเครื่องมือ
+    if (k === 'A')
+      for (let y = 160; y < 256; y++) for (let x = 1118; x < 1232; x++) {
+        const i = (y * W + x) * 4
+        if (p[i + 1] - p[i] < 22 || (x < 1145 && y < 206)) continue
+        const v = p[i] * 0.2 + p[i + 1] * 0.55 + p[i + 2] * 0.25
+        ;[p[i], p[i + 1], p[i + 2]] = [v * 1.12 + 4, v * 1.1 + 6, v * 1.18 + 14]
+      }
     g.putImageData(d, 0, 0)
     src[k] = c
   }
@@ -130,12 +178,12 @@ const sheets = await page.evaluate(async (images) => {
   // ---------- ท่าทำงาน (ภาพเต็มตัว หันขวา) ----------
   const ACT = {
     walk: { s: 1.363, at: [212, 306], poly: R(130, 0, 330, 312) },
-    hoe: { s: 1.363, at: [742, 309], poly: [[660, 20], [930, 20], [930, 262], [916, 306], [878, 306], [885, 285], [864, 280], [822, 284], [822, 306], [790, 314], [660, 316]], pack: [706, 160, 25] },
+    hoe: { s: 1.363, at: [742, 309], poly: [[660, 20], [930, 20], [930, 262], [916, 306], [878, 306], [885, 285], [864, 280], [822, 284], [822, 306], [790, 314], [660, 316]], erase: [[[851, 200], [935, 200], [935, 312], [868, 312], [868, 262], [851, 254]]], pack: [706, 160, 25] },
     can: { s: 1.363, at: [1105, 307], poly: [[1030, 0], [1210, 0], [1214, 60], [1227, 200], [1227, 240], [1190, 247], [1170, 264], [1155, 264], [1155, 314], [1030, 314]], pack: [1060, 178, 0] },
     harvest: { s: 1.363, at: [1448, 305], poly: R(1340, 30, 1580, 312), erase: [[[1484, 186], [1562, 186], [1562, 246], [1525, 240], [1512, 236], [1500, 230], [1486, 222]], [[1474, 256], [1580, 246], [1580, 316], [1462, 316], [1462, 290], [1474, 284]]], pack: [1384, 184, 20] },
-    axe: { s: 1.447, at: [128, 617], poly: [[20, 335], [264, 335], [264, 452], [225, 470], [225, 521], [264, 524], [264, 560], [250, 584], [212, 580], [194, 566], [194, 620], [20, 626]], pack: [104, 474, 18] },
-    hammer: { s: 1.447, at: [440, 617], poly: [[370, 335], [590, 335], [590, 455], [530, 470], [530, 515], [568, 522], [568, 570], [548, 588], [506, 588], [496, 574], [496, 614], [370, 626]], pack: [424, 476, 18] },
-    sickle: { s: 1.447, at: [752, 615], poly: [[680, 360], [905, 360], [905, 480], [835, 500], [828, 545], [852, 562], [866, 562], [845, 541], [848, 534], [874, 545], [893, 572], [893, 602], [872, 621], [842, 623], [836, 612], [856, 604], [862, 590], [852, 582], [832, 576], [813, 580], [813, 607], [790, 620], [680, 626]], pack: [718, 490, 24] },
+    axe: { s: 1.447, at: [128, 617], poly: [[20, 335], [264, 335], [264, 452], [225, 470], [225, 521], [264, 524], [264, 560], [250, 584], [212, 580], [194, 566], [194, 620], [20, 626]], erase: [R(200, 500, 270, 600)], pack: [104, 474, 18] },
+    hammer: { s: 1.447, at: [440, 617], poly: [[370, 335], [590, 335], [590, 455], [530, 470], [530, 515], [568, 522], [568, 570], [548, 588], [506, 588], [496, 574], [496, 614], [370, 626]], erase: [[[511, 490], [600, 490], [600, 600], [494, 600], [494, 582], [502, 575], [502, 550], [511, 545]]], pack: [424, 476, 18] },
+    sickle: { s: 1.447, at: [752, 615], poly: [[680, 360], [905, 360], [905, 480], [835, 500], [828, 545], [852, 562], [866, 562], [845, 541], [848, 534], [874, 545], [893, 572], [893, 602], [872, 621], [842, 623], [836, 612], [856, 604], [862, 590], [852, 582], [832, 576], [813, 580], [813, 607], [790, 620], [680, 626]], erase: [R(825, 515, 910, 630)], pack: [718, 490, 24] },
     fish: { s: 1.447, at: [1094, 615], poly: [[1010, 335], [1180, 335], [1180, 420], [1230, 395], [1290, 385], [1282, 410], [1282, 570], [1294, 580], [1294, 600], [1262, 600], [1262, 580], [1274, 570], [1274, 408], [1240, 420], [1165, 480], [1155, 620], [1010, 622]], pack: [1050, 506, 0] },
     gift: { s: 1.474, at: [242, 921], poly: [[150, 645], [345, 645], [345, 742], [380, 770], [380, 830], [310, 842], [310, 930], [150, 930]], pack: [208, 808, 0] },
     pet: { s: 1.474, at: [545, 920], poly: [[455, 660], [690, 660], [690, 790], [664, 800], [658, 824], [622, 822], [602, 838], [600, 926], [455, 926]], pack: [494, 828, 14] },
@@ -145,12 +193,15 @@ const sheets = await page.evaluate(async (images) => {
   for (const a of Object.values(ACT)) Object.assign(a, piece('A', a.poly, a.erase))
   // หัวเครื่องมือ (ใช้กับทิศหน้า/หลัง และจังหวะเงื้อ): at = จุดต่อด้าม, up = มุมของด้ามในภาพ
   const TOOL = {
-    hoe: { ...piece('A', [[882, 252], [926, 262], [918, 306], [876, 306], [892, 276]]), at: [893, 262], turn: -25, len: 150, s: 1.363 },
-    axe: { ...piece('A', [[226, 522], [264, 530], [258, 584], [208, 578], [228, 554]]), at: [240, 548], turn: -15, len: 125, s: 1.447 },
-    hammer: { ...piece('A', [[522, 516], [568, 528], [558, 592], [506, 582]]), at: [538, 552], turn: -18, len: 120, s: 1.447 },
-    sickle: { ...piece('A', [[848, 534], [874, 545], [893, 572], [893, 602], [872, 621], [842, 623], [836, 612], [856, 604], [862, 590], [846, 578], [852, 566], [866, 562], [845, 541]]), at: [850, 572], turn: -22, len: 70, s: 1.447 },
     can: { ...piece('A', [[1122, 198], [1166, 198], [1172, 170], [1188, 186], [1190, 215], [1212, 198], [1228, 212], [1227, 242], [1190, 247], [1168, 254], [1122, 238]]), at: [1150, 196], turn: 0, len: 0, s: 1.363 },
     rod: { ...piece('A', [[1138, 480], [1156, 486], [1240, 420], [1292, 408], [1292, 386], [1230, 395]]), at: [1142, 484], turn: 36, len: 0, s: 1.447 },
+  }
+  // ไอคอน: grip = ปลายด้าม, head = จุดต่อหัว (พิกเซลของไอคอน), s = เทียบพิกเซลเกม, on/turn = หัวอยู่ตรงไหนในภาพท่าลง และมุมด้าม
+  const ICON = {
+    hoe: { grip: [6, 36], head: [26, 12], s: 1.02, on: [893, 262], turn: 118 },
+    axe: { grip: [7, 36], head: [26, 14], s: 1.02, on: [240, 552], turn: 108 },
+    hammer: { grip: [6, 43], head: [28, 15], s: 0.8, on: [540, 556], turn: 110 },
+    sickle: { grip: [6, 43], head: [22, 28], s: 0.78, on: [838, 556], turn: 112 },
   }
   const PACK = {
     medium: { ...piece('B', [[720, 424], [730, 405], [745, 396], [864, 396], [874, 420], [878, 462], [890, 470], [891, 538], [870, 549], [830, 562], [775, 560], [735, 547], [712, 532], [714, 506], [707, 500], [707, 468], [719, 462]]), at: [800, 478] },
@@ -171,21 +222,22 @@ const sheets = await page.evaluate(async (images) => {
   }
   const drawTool = (name, X, Y, ang, len = 1, flip = 1) => {
     // ang: 0 = ชี้ขึ้น, 90 = ชี้ขวา
-    const t = TOOL[name]
-    if (t.len) {
-      const L = t.len * len
+    if (ICON[name]) {
+      const t = ICON[name]
+      const axis = Math.atan2(t.head[0] - t.grip[0], t.grip[1] - t.head[1])
       g.save()
       g.translate(X, Y)
       g.rotate(ang * D)
-      g.fillStyle = '#2a120c'; g.fillRect(-8, -L, 16, L + 30)
-      g.fillStyle = '#b0622c'; g.fillRect(-4, -L, 9, L + 26)
-      g.fillStyle = '#e59a55'; g.fillRect(-4, -L, 4, L + 26)
-      g.translate(0, -L)
-      g.rotate((-90 + t.turn) * D)
-      g.scale(t.s, t.s * flip)
-      g.drawImage(t.c, t.x - t.at[0], t.y - t.at[1])
+      g.scale(K * t.s * flip, K * t.s * len)
+      g.rotate(-axis)
+      g.imageSmoothingEnabled = false
+      g.drawImage(icon[name], -t.grip[0], -t.grip[1])
       g.restore()
-    } else put(t, t.at, X, Y, name === 'rod' ? ang - 90 + t.turn : ang, t.s * (name === 'rod' ? len : flip), t.s)
+      g.imageSmoothingEnabled = true
+      return
+    }
+    const t = TOOL[name]
+    put(t, t.at, X, Y, name === 'rod' ? ang - 90 + t.turn : ang, t.s * (name === 'rod' ? len : flip), t.s)
   }
   const pack = (size, X, Y, squash, rot = 0) => size && put(PACK[size], PACK[size].at, X, Y, rot, 0.556 * squash, 0.556)
   /** ท่าประกอบจากชิ้นส่วน: legs/arms = [มุม, ยกขึ้น] ต่อข้าง; up = ตัวส่วนบนเลื่อนลง; lean = เอน */
@@ -211,7 +263,7 @@ const sheets = await page.evaluate(async (images) => {
       const [x, y] = at(a.at)
       put(a, a.at, x, y - (arms[i][1] ?? 0), arms[i][0], 1, arms[i][2] ?? 1)
     }
-    const tool = () => o.tool && drawTool(...o.tool.map((v, i) => (i === 1 ? OX + v : i === 2 ? OY + v : v)))
+    const tool = () => (o.smear && smear(OX + o.smear[0], OY + o.smear[1], ...o.smear.slice(2)), o.tool) && drawTool(...o.tool.map((v, i) => (i === 1 ? OX + v : i === 2 ? OY + v : v)))
     if (o.toolBehind) body(tool)
     if (d.pack[3] === 'behind') body(() => pack(size, ...at(d.pack), d.pack[2]))
     if (d.view === 'side' && dir !== '5') body(() => arm(1))
@@ -230,12 +282,33 @@ const sheets = await page.evaluate(async (images) => {
       else if (o.tool && !o.toolBehind) tool()
     })
   }
+  /** รอยเหวี่ยง: แถบโค้งปลายเรียวตามทางที่หัวเครื่องมือผ่าน */
+  const smear = (X, Y, r, a0, a1, w = 72, squash = 1) => {
+    g.save()
+    g.translate(X, Y)
+    g.scale(1, squash)
+    for (const [k, color] of [[1, '#f3cf8e'], [0.55, '#fffbe8']]) {
+      g.fillStyle = color
+      g.beginPath()
+      const N = 24
+      const at = (i, q) => { const f = i / N; const a = (a0 + (a1 - a0) * f) * D; const R0 = r + q * w * k * f * 0.5; g.lineTo(S(a) * R0, -C(a) * R0) }
+      for (let i = 0; i <= N; i++) at(i, 1)
+      for (let i = N; i >= 0; i--) at(i, -1)
+      g.fill()
+    }
+    g.restore()
+  }
   const act = (name, size, dy = 0, rot = 0) => {
     const a = ACT[name]
     g.save()
     g.translate(OX, OY)
     g.rotate(rot * D)
     g.translate(-OX, -OY)
+    const t = ICON[name]
+    if (t) {
+      const reach = Math.hypot(t.head[0] - t.grip[0], t.head[1] - t.grip[1]) * K * t.s
+      drawTool(name, OX + (t.on[0] - a.at[0]) * a.s - S(t.turn * D) * reach, OY + dy + (t.on[1] - a.at[1]) * a.s + C(t.turn * D) * reach, t.turn)
+    }
     put(a, a.at, OX, OY + dy, 0, a.s, a.s * (1 - dy / 400))
     if (a.pack && size) pack(size, OX + (a.pack[0] - a.at[0]) * a.s - 6, OY + (a.pack[1] - a.at[1]) * a.s + dy, name === 'sleep' ? 0.5 : 0.7, name === 'sleep' ? 0 : a.pack[2])
     g.restore()
@@ -265,24 +338,57 @@ const sheets = await page.evaluate(async (images) => {
     }
   }
   const RAISED = { front: [[162, 0, 1], [-162, 0, 1]], back: [[162, 0, 1], [-162, 0, 1]], side: [[-155, 0, 1], [-168, 0, 1]] }
+  // จังหวะเหวี่ยง 6 เฟรม: เครื่องมือโผล่ในมือ · ยก · เงื้อสุด (ค้างสั้น ๆ) · ฟาด (มีรอยเหวี่ยง) · ลงช่องเป้า ตรงเวลาที่ผลเกิด · คืนตัว
+  const SWING_AT = [0, 0.06, 0.13, 0.27, 0.36, 0.5]
   const useTool = (name) => (dir, size, i) => {
     const view = parts[dir].view
     const side = dir === '6' || dir === '7'
     if (name === 'can') {
-      if (side) return act('can', size, i === 0 ? 5 : 0, [0, 1, 4, 1][i])
-      if (view === 'front') return pose(dir, size, { arms: [[-34, 0], [34, 0]], up: i === 2 ? 5 : 2, tool: ['can', 6, [-150, -150, -132, -145][i], [0, 0, 24, 6][i], 1, 1] })
-      return pose(dir, size, { arms: [[-20, 8], [20, 8]], up: 2, toolBehind: true, tool: ['can', 26, [-160, -165, -172, -160][i], -14, 1, 1] })
+      if (side) return act('can', size, [6, 0, -4, 2, 4, 2][i], [0, -5, -9, 4, 9, 7][i])
+      if (view === 'front') return pose(dir, size, { arms: [[-34, 0], [34, 0]], up: [6, 2, -3, 4, 8, 6][i], tool: ['can', 6, [-138, -158, -176, -140, -118, -122][i], [0, -8, -14, 14, 30, 26][i], 1, 1.3] })
+      return pose(dir, size, { arms: [[-20, 8], [40, 8]], up: [5, 2, -3, 3, 6, 5][i], toolBehind: true, tool: ['can', 74, [-150, -172, -196, -186, -180, -178][i], [-10, -20, -30, -14, -2, -4][i], 1, 1.25] })
     }
-    if (side && i >= 2) return act(name, size, i === 3 ? 0 : 6)
+    const sweep = name === 'sickle'
+    if (side) {
+      if (i >= 4) return act(name, size, i === 4 ? 7 : 1, i === 4 ? 2 : 0)
+      return pose(dir, size, [
+        { arms: [[-62, 0], [-54, 0]], up: 3, lean: 2, tool: [name, 34, -160, 38] },
+        { arms: [[-112, 0], [-118, 0]], up: 0, lean: -4, tool: [name, 48, -226, 4] },
+        { arms: RAISED.side, up: 5, lean: -10, tool: [name, 26, -262, sweep ? -62 : -44] },
+        { arms: [[-92, 0], [-86, 0]], up: 6, lean: 9, tool: [name, 62, -196, 66], smear: [40, -200, 236, -40, 62] },
+      ][i])
+    }
     if (view === 'side') {
-      if (dir === '5' && i >= 2) return pose(dir, size, { arms: [[-62, 0], [-50, 0]], up: 8, lean: 12, tool: [name, 62, -128, 112, 0.7], toolBehind: true })
-      const back = i === 0
-      return pose(dir, size, { arms: back ? [[-95, 0], [-100, 0]] : RAISED.side, up: back ? 4 : -4, lean: back ? 0 : -7, tool: back ? [name, 60, -210, 42, 0.8] : [name, 14, -262, -34, 0.72], toolBehind: !back })
+      // หันเฉียงหลัง: เครื่องมือยื่นออกไปทางขวาบน เห็นพ้นตัว
+      return pose(dir, size, [
+        { arms: [[-50, 0], [0, 0]], up: 3, tool: [name, 50, -150, 34], toolBehind: true },
+        { arms: [[-110, 0], [0, 0]], up: 0, lean: -3, tool: [name, 50, -220, 6], toolBehind: true },
+        { arms: RAISED.side, up: 4, lean: -9, tool: [name, 18, -262, -40] },
+        { arms: [[-96, 0], [0, 0]], up: 5, lean: 7, tool: [name, 62, -200, 52, 0.95], toolBehind: true, smear: [40, -200, 220, -40, 48] },
+        { arms: [[-64, 0], [0, 0]], up: 10, lean: 13, tool: [name, 66, -140, 78, 0.9], toolBehind: true },
+        { arms: [[-58, 0], [0, 0]], up: 6, lean: 9, tool: [name, 60, -146, 70, 0.9], toolBehind: true },
+      ][i])
     }
-    const front = view === 'front'
-    if (i < 2) return pose(dir, size, { arms: i ? RAISED[view] : [[-46, 6], [46, 6]], up: i ? -5 : 4, toolBehind: front === (i === 1), tool: i ? [name, 0, -272, front ? 12 : -8, 0.5] : [name, 10, -190, front ? 16 : 10, 0.75] })
-    if (front) return pose(dir, size, { arms: [[-40, 0], [40, 0]], up: i === 2 ? 16 : 9, tool: [name, 0, -165, 180, i === 2 ? 0.85 : 0.75, -1] })
-    return pose(dir, size, { arms: [[-26, 14], [26, 14]], up: i === 2 ? 13 : 7, toolBehind: true, tool: [name, 40, -170, 50, 0.55] })
+    if (view === 'front') {
+      const down = sweep ? 200 : 180
+      return pose(dir, size, [
+        { arms: [[-46, 6], [46, 6]], up: 4, tool: [name, -10, -150, 42, 0.9] },
+        { arms: [[-24, 4], [-128, 0]], up: 0, tool: [name, 122, -220, 20, 0.95] },
+        { arms: [[24, 4], [-164, 0]], up: -3, tool: [name, 86, -250, sweep ? 26 : -8] },
+        { arms: [[-40, 4], [-52, 0]], up: 9, tool: [name, 112, -136, 142, 0.9], smear: [70, -160, 214, 8, 134] },
+        { arms: [[-34, -6], [34, -6]], up: 20, tool: [name, 4, -160, down, 0.96] },
+        { arms: [[-38, 0], [38, 0]], up: 10, tool: [name, 4, -166, down - 8, 0.92] },
+      ][i])
+    }
+    // หันหลัง: เงื้อเหนือหมวก แล้วฟาดออกไปข้างหน้า (ขึ้นจอ) เยื้องขวาให้พ้นตัว
+    return pose(dir, size, [
+      { arms: [[-20, 10], [46, 6]], up: 4, toolBehind: true, tool: [name, 60, -150, 40, 0.9] },
+      { arms: [[14, 4], [-134, 0]], up: 0, tool: [name, 118, -226, 20, 0.9] },
+      { arms: [[-22, 4], [-166, 0]], up: 5, tool: [name, 84, -252, -10] },
+      { arms: [[24, 8], [-122, 0, 1]], up: 0, tool: [name, 124, -214, 30, 0.8], smear: [60, -190, 220, -14, 42, 60] },
+      { arms: [[-14, 14], [-62, 0]], up: -8, tool: [name, 118, -136, 44, 0.72] },
+      { arms: [[-10, 8], [-48, 0]], up: 0, tool: [name, 106, -126, 38, 0.76] },
+    ][i])
   }
   const fishing = (dir, size, i) => {
     const view = parts[dir].view
@@ -303,7 +409,7 @@ const sheets = await page.evaluate(async (images) => {
     ['idle', 2, 1.4, true, (d, s, i) => pose(d, s, { up: i * 6 })],
     ['walk', 6, 9, true, (d, s, i) => step(d, s, i, 6, false)],
     ['run', 6, 13, true, (d, s, i) => step(d, s, i, 6, true)],
-    ...['hoe', 'can', 'sickle', 'axe', 'hammer'].map((t) => [t, 4, 4 / 0.58, false, useTool(t)]),
+    ...['hoe', 'can', 'sickle', 'axe', 'hammer'].map((t) => [t, 6, 6 / 0.58, false, useTool(t), SWING_AT]),
     ['harvest', 4, 4 / 0.58, false, bend('harvest')],
     ['gift', 3, 5, false, (d, s, i) => (d === '6' || d === '7' ? act('gift', s, i === 0 ? 5 : 0) : pose(d, s, { arms: parts[d].view === 'side' ? [[-70, 0], [-64, 0]] : [[-46, 6], [46, 6]], up: i === 1 ? 4 : 0 }))],
     ['fish', 5, 6, false, fishing],
@@ -357,40 +463,43 @@ const sheets = await page.evaluate(async (images) => {
     return new ImageData(out, CELL, CELL)
   }
 
-  const cols = CLIPS.reduce((n, c) => n + c[1], 0)
+  // แผ่นภาพพับเป็นแถบละ 32 เฟรม (8 แถวทิศต่อแถบ): ไม่เกิน 4096 px ที่มือถือรับได้ทุกเครื่อง
+  const cols = 32
+  const banks = Math.ceil(CLIPS.reduce((n, c) => n + c[1], 0) / cols)
   const result = []
   for (const size of [null, 'medium', 'large']) {
-    const sheet = canvas(cols * CELL, 8 * CELL)
+    const sheet = canvas(cols * CELL, banks * 8 * CELL)
     const sg = sheet.getContext('2d')
     const meta = {}
     let col = 0
-    for (const [name, frames, fps, loop, fn] of CLIPS) {
-      meta[name] = { col, frames, fps, loop }
+    for (const [name, frames, fps, loop, fn, at] of CLIPS) {
+      meta[name] = { col, frames, fps, loop, ...(at && { at }) }
       for (const dir of ['0', '7', '6', '5', '4'])
         for (let i = 0; i < frames; i++) {
           g.clearRect(0, 0, BIG, BIG)
           fn(dir, size, i)
           const tile = canvas(CELL, CELL)
           tile.getContext('2d').putImageData(shrink(), 0, 0)
-          sg.drawImage(tile, (col + i) * CELL, +dir * CELL)
+          const [bx, by] = [(col + i) % cols, Math.floor((col + i) / cols) * 8]
+          sg.drawImage(tile, bx * CELL, (by + +dir) * CELL)
           const twin = { 7: 1, 6: 2, 5: 3 }[dir]
           if (twin === undefined) continue
           sg.save()
-          sg.translate((col + i + 1) * CELL, twin * CELL)
+          sg.translate((bx + 1) * CELL, (by + twin) * CELL)
           sg.scale(-1, 1)
           sg.drawImage(tile, 0, 0)
           sg.restore()
         }
       col += frames
     }
-    result.push({ id: size ? `player-${size}` : 'player', url: sheet.toDataURL('image/webp', 1), meta: { id: size ? `player-${size}` : 'player', cell: CELL, cols, rows: 8, directions: 8, feet: FEET, clips: meta, height: HEIGHT } })
+    result.push({ id: size ? `player-${size}` : 'player', url: sheet.toDataURL('image/webp', 1), meta: { id: size ? `player-${size}` : 'player', cell: CELL, cols, rows: banks * 8, directions: 8, feet: FEET, clips: meta, height: HEIGHT } })
     if (size === 'large' || !size) {
       const v = canvas(1800, 1000)
       v.className = 'v'
       const vg = v.getContext('2d')
       vg.imageSmoothingEnabled = false
       const show = size ? [['idle', 0], ['walk', 0], ['walk', 2], ['hoe', 1], ['hoe', 2], ['carry', 0], ['tired', 0]] : [['idle', 0], ['walk', 0], ['walk', 1], ['walk', 3], ['walk', 4], ['run', 0], ['run', 3], ['hoe', 0], ['hoe', 1], ['hoe', 2], ['can', 2], ['axe', 1], ['sickle', 2], ['harvest', 1], ['fish', 3], ['carry', 0], ['gift', 1], ['pet', 0], ['tired', 0], ['sleep', 0]]
-      show.forEach(([n, f], i) => [0, 7, 6, 5, 4].forEach((dir, r) => vg.drawImage(sheet, (meta[n].col + f) * CELL, dir * CELL, CELL, CELL, i * 88 - 16, r * 196 - 30, CELL * 1.9, CELL * 1.9)))
+      show.forEach(([n, f], i) => [0, 7, 6, 5, 4].forEach((dir, r) => vg.drawImage(sheet, ((meta[n].col + f) % cols) * CELL, (dir + Math.floor((meta[n].col + f) / cols) * 8) * CELL, CELL, CELL, i * 88 - 16, r * 196 - 30, CELL * 1.9, CELL * 1.9)))
       document.body.append(v)
     }
   }

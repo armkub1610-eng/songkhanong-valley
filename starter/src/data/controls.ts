@@ -56,6 +56,8 @@ export const TOOL_USE = {
   hideTime: 0.15,
   linger: 1.5,
 } as const
+/** เศษที่กระเด็นจากช่องเป้าตอนเครื่องมือลง (ฉาก 2D) */
+export const TOOL_HIT = { hoe: 'dust', sickle: 'leaf', axe: 'chip', hammer: 'stone', can: 'water' } as const
 
 /** สลับเครื่องมือ/ของ: ชูชิ้นใหม่เหนือหัวพร้อมป้ายชื่อ (HARVEST_PLAN 3.0) — วินาที */
 export const SWITCH_SHOW = {

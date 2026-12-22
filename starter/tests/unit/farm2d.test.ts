@@ -1,6 +1,7 @@
 // ฟาร์ม 2D (remodel-2d-farm): ผังต้องเดินได้จริง ไม่มีใครยืนในน้ำหรือในอาคาร และช่องภาพครบ
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { TOOL_USE } from '../../src/data/controls'
 import { FIELD } from '../../src/data/farm'
 import { VILLAGERS } from '../../src/data/town'
 import { BRIDGES, PROPS } from '../../src/farm2d/layout'
@@ -39,8 +40,21 @@ describe('ผังฟาร์ม 2D', () => {
       const base = new URL(`../../src/farm2d/assets/actors/${id}`, import.meta.url)
       expect(existsSync(new URL(base.href + '.webp'))).toBe(true)
       const m = JSON.parse(readFileSync(new URL(base.href + '.json'), 'utf8')) as { rows: number; clips: Record<string, unknown> }
-      expect(m.rows).toBe(8)
+      expect(m.rows % 8).toBe(0)
       for (const c of ['idle', 'walk', 'run', 'hoe', 'can', 'harvest', 'axe', 'hammer', 'sickle', 'fish', 'carry', 'gift', 'pet', 'sleep', 'tired']) expect(c in m.clips, `${id} ${c}`).toBe(true)
+    }
+  })
+  it('ท่าเหวี่ยงทุกเครื่องมือ: ภาพกระทบช่องเริ่มตรงเวลาที่ผลเกิด และจบใน 0.58 วินาที', () => {
+    for (const size of ['player', 'player-medium', 'player-large']) {
+      const m = JSON.parse(readFileSync(new URL(`../../src/farm2d/assets/actors/${size}.json`, import.meta.url), 'utf8'))
+      expect(m.cols * m.cell).toBeLessThanOrEqual(4096)
+      expect(m.rows * m.cell).toBeLessThanOrEqual(4096)
+      for (const c of ['hoe', 'can', 'axe', 'hammer', 'sickle']) {
+        const { at, frames } = m.clips[c]
+        expect(at).toHaveLength(frames)
+        expect(at[4]).toBeCloseTo(TOOL_USE.duration - TOOL_USE.applyAt, 5)
+        expect(at.at(-1)).toBeLessThan(TOOL_USE.duration)
+      }
     }
   })
   it('ฉาก 3D เดิมยังเรียกได้ (?render=3d)', () => {
