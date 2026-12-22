@@ -1,6 +1,6 @@
 // ฉากหัวใจ ฉากคู่แข่ง นัดไปงาน และเครื่องประดับ ที่ลงมือกับสถานะเกมทั้งก้อน — ฝั่งแสดงผลเล่นบทแล้วเรียกตัวนี้ตอนจบ
 import { JEWELRY } from '../data/gifts'
-import { DATE } from '../data/romance'
+import { DATE, RIVALS } from '../data/romance'
 import type { Weather } from '../data/weather'
 import type { Content } from './content'
 import { friendRecipe } from './friendship'
@@ -13,8 +13,11 @@ import { countItem, takeItem } from './tools'
 const withRomance = (s: GameState, romance: GameState['life']['romance']): GameState => withLife(s, { romance })
 
 /** ฉากที่ต้องเกิดตรงนี้ตอนนี้ (เรียกเมื่อผู้เล่นหยุดเดินหรือเข้าอาคาร) */
-export const sceneNow = (c: Content, s: GameState, weather: Weather, at: Pick<Moment, 'zone' | 'x' | 'z' | 'doors' | 'inside'>): SceneHit | null =>
-  findScene(c, s.life.romance, s.hearts, { ...at, dayIndex: s.clock.dayIndex, minute: s.clock.minute, weather })
+export function sceneNow(c: Content, s: GameState, weather: Weather, at: Pick<Moment, 'zone' | 'x' | 'z' | 'doors' | 'inside'>): SceneHit | null {
+  const hit = findScene(c, s.life.romance, s.hearts, { ...at, dayIndex: s.clock.dayIndex, minute: s.clock.minute, weather })
+  // ฉากคู่แข่งรอจนผู้เล่นรู้จักคนใดคนหนึ่งในคู่ก่อน
+  return hit?.kind === 'rival' && !RIVALS[hit.key].some((id) => s.talk?.[id]) ? null : hit
+}
 
 /** จบฉาก: จดว่าดูแล้ว และให้แต้มตามตัวเลือก (choice = ลำดับตัวเลือก; ฉากคู่แข่งไม่มี) */
 export function finishScene(s: GameState, hit: SceneHit, choice = 0): GameState {

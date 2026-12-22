@@ -235,12 +235,6 @@ export function emptyBasket(inv: Inventory): { inv: Inventory; stacks: Stack[] }
   return { inv: next, stacks }
 }
 
-export function discardSlot(inv: Inventory, slot: number): Inventory {
-  const next = clone(inv)
-  next.items[slot] = null
-  return next
-}
-
 /** กระเป๋าใบถัดไปที่ซื้อได้ (ใหญ่ขายหลังซื้อกลาง) */
 export function nextBag(inv: Inventory): BagSize | null {
   return BAG_ORDER[BAG_ORDER.indexOf(inv.size) + 1] ?? null

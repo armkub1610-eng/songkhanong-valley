@@ -45,6 +45,7 @@ export function createSound(settings: () => Settings) {
   let rainAt = 0
   let duck = 1
   let lastBlip = -1
+  let falls = 0
   const applyVolume = () => {
     const s = settings()
     audio?.setVolume({ sfx: s.sfx, music: s.music * 0.8 * duck })
@@ -74,6 +75,10 @@ export function createSound(settings: () => Settings) {
       if (use) sfx(use as SfxId, c.volume)
     },
     applyVolume,
+    /** เสียงน้ำตก 0–1 ตามระยะ (เรียกทุกเฟรม) */
+    waterfall(level: number) {
+      falls = level
+    },
     /** เรียกทุกเฟรม: เพลงและเสียงฝน */
     update(scene: Scene) {
       if (!audio || audio.context.state !== 'running') return
@@ -83,6 +88,7 @@ export function createSound(settings: () => Settings) {
         duck = want
         applyVolume()
       }
+      audio.waterfall(falls)
       audio.ambience(ambienceFor(scene))
       audio.music(musicWanted(settings()) ? musicFor(scene) : null)
       const now = audio.context.currentTime

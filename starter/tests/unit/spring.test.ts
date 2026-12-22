@@ -4,7 +4,7 @@ import { SPRING } from '../../src/data/spring'
 import { createClock, dayIndexOf } from '../../src/sim/clock'
 import { countOf, createInventory, pickUp } from '../../src/sim/inventory'
 import { toSave, validateSave } from '../../src/sim/save'
-import { createSpring, dropEgg, eggsReady, eggWait, readSpring, springOpen, stepSoak, takeEggs, waterfallVolume, whoSoaks } from '../../src/sim/spring'
+import { createSpring, dropEgg, eggWait, readSpring, springOpen, stepSoak, takeEggs, waterfallVolume, whoSoaks } from '../../src/sim/spring'
 import { createNewGame } from '../../src/sim/state'
 
 const tired = { energy: 10, energyMax: 100, fatigue: 60 }
@@ -44,7 +44,6 @@ describe('บ่อน้ำอุ่น', () => {
     g.life.spring = s
     s = validateSave(JSON.parse(JSON.stringify(toSave(g)))).state.life.spring
     const tomorrow = createClock(1, 360)
-    expect(eggsReady(s, tomorrow)).toBe(2)
     const r = takeEggs(s, inv, tomorrow)
     expect(r).toMatchObject({ taken: 2, spring: { eggs: [] } })
     expect(countOf(r.inv, SPRING.eggItem)).toBe(2)
@@ -56,7 +55,7 @@ describe('บ่อน้ำอุ่น', () => {
   })
   it('ชาวบ้านแช่ตอนเย็นวันแดด ไม่แช่วันฝนหรือตอนทำงาน', () => {
     expect(whoSoaks(1, 18.5 * 60, 'sun').sort()).toEqual(['ing', 'nuan', 'pan'])
-    expect(whoSoaks(1, 17.2 * 60, 'sun')).toEqual(['ing'])
+    expect(whoSoaks(1, 17.2 * 60, 'sun')).toEqual([]) // คลินิกเปิดถึง 18:00 อิงยังทำงานอยู่
     expect(whoSoaks(1, 18.5 * 60, 'rain')).toEqual([])
     expect(whoSoaks(1, 12 * 60, 'sun')).toEqual([])
   })

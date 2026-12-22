@@ -13,17 +13,6 @@ export const inField = (col: number, row: number): boolean => Number.isInteger(c
 
 /** ช่องนี้ไถได้ไหม (อยู่ในตารางและไม่ใช่คูน้ำ) */
 export const isTillable = (col: number, row: number): boolean => inField(col, row) && !isMoat(col, row)
-/** ช่องนี้เดินได้ไหม (ผืนดินหรือสะพาน) */
-export const isFieldWalkable = (col: number, row: number): boolean =>
-  isTillable(col, row) || (inField(col, row) && FIELD.bridges.some((b) => between(col, b.cols) && between(row, b.rows)))
-
-/** จำนวนช่องที่ไถได้ */
-export const FIELD_SIZE = (() => {
-  let n = 0
-  for (let r = 0; r < FIELD.rows; r++) for (let c = 0; c < FIELD.cols; c++) if (isTillable(c, r)) n++
-  return n
-})()
-
 export function cellOf(id: string): { col: number; row: number } | null {
   const m = /^f(\d+)-(\d+)$/.exec(id)
   if (!m) return null
@@ -31,9 +20,6 @@ export function cellOf(id: string): { col: number; row: number } | null {
   const row = Number(m[2])
   return isTillable(col, row) ? { col, row } : null
 }
-
-/** ผืนที่ช่องนี้อยู่ (0–3): ซ้ายบน ขวาบน ซ้ายล่าง ขวาล่าง — ผืนละ 17×13 */
-export const bedOf = (col: number, row: number): number => (col < FIELD.cols / 2 ? 0 : 1) + (row < FIELD.rows / 2 ? 0 : 2)
 
 /** จุดกึ่งกลางช่องในพิกัดโลกของโซน A */
 export const cellCenter = (col: number, row: number): [x: number, z: number] => [FIELD.origin.x + (col + 0.5) * FIELD.cell, FIELD.origin.z + (row + 0.5) * FIELD.cell]
@@ -181,11 +167,6 @@ export function packField(field: PlotState[], seed: number): PlotState[] {
 /** ไร่จากแปลงในเซฟ (ตอนโหลดเกม): ช่องตารางที่บีบไว้ + แปลงเดิม p1–p18 ของเซฟรุ่นก่อนย้ายเข้าช่องตาราง ส่วนแปลงอื่น (เรือนกระจก) ไม่เกี่ยว */
 export function fieldFromSave(plots: PlotState[], seed: number): { field: PlotState[]; moved: Record<string, string>; lost: string[] } {
   return migratePlotsToField(plots.filter((p) => cellOf(p.id) || LEGACY_PLOTS.some((l) => l.id === p.id)), LEGACY_PLOTS, seed)
-}
-
-/** คืนไร่เต็มจากเซฟที่บีบไว้ */
-export function unpackField(packed: PlotState[], seed: number): PlotState[] {
-  return migratePlotsToField(packed, [], seed).field
 }
 
 /** นับสภาพไร่ (ใช้ตรวจงบวาด: InstancedMesh แยกตามสถานะดิน และพืชแยกตามชนิด×ระยะ) */

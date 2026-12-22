@@ -13,13 +13,3 @@ export function daylight(hour: number): number {
 export function tide(hour: number): number {
   return Math.sin(((wrap(hour) - LIGHT.tideZero) * Math.PI) / 6)
 }
-
-export const sunIntensity = (day: number) => day * LIGHT.sunMax
-export const hemiIntensity = (day: number) => LIGHT.hemiBase + day * LIGHT.hemiRange
-
-export function formatClock(hour: number): string {
-  const h = wrap(hour)
-  const hh = Math.floor(h)
-  const mm = Math.floor((h - hh) * 60)
-  return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`
-}

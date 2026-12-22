@@ -1,7 +1,7 @@
 // หน้าจอในเมนู: เมนูรวม สมุดชาวบ้าน ปฏิทิน สรุปฟาร์ม ของที่ส่ง พยากรณ์อากาศ และหน้าเริ่มเกม
 // ทุกหน้ารับข้อมูลที่คำนวณแล้ว วาดเป็น DOM อย่างเดียว ไม่แตะสถานะเกม
-import { FESTIVAL_RULE } from '../data/festivalRules'
-import { ZONES } from '../data/town'
+import { festivalWhere } from '../sim/festival'
+import {  } from '../data/town'
 import { FESTIVALS } from '../data/festivals'
 import { CALENDAR, SEASONS, SEASON_NAME, WEEKDAY_NAME, type Season } from '../data/calendar'
 import { GIFT_PREFS, GIFT_REACTION, type GiftLevel } from '../data/gifts'
@@ -60,6 +60,8 @@ export interface PersonInfo {
   giftedToday: boolean
   /** ของที่เคยให้ → ระดับความชอบ */
   gifts: { name: string; level: GiftLevel }[]
+  /** วันนี้ไปไหนบ้าง (เวลา · สถานที่) */
+  plan: string[]
 }
 /** คู่จีบ = หัวใจสี · คนอื่น = แถบมิตรภาพเรียบ ๆ ไม่มีหัวใจและไม่บอกแต้ม */
 export function closenessMark(p: { heart?: string; friendship: number }): HTMLElement {
@@ -125,6 +127,7 @@ export function renderPerson(body: HTMLElement, p: PersonInfo, face: string | un
         line('งาน', p.role),
         ...(birthday ? [line('วันเกิด', birthday)] : []),
         line('ตอนนี้อยู่', p.place, 'person-place'),
+        ...(p.met && p.plan.length ? [line('แผนวันนี้', p.plan.join(' · '), 'person-plan')] : []),
         line('วันนี้', `${p.talkedToday ? 'คุยแล้ว' : 'ยังไม่ได้คุย'} · ${p.giftedToday ? 'ให้ของแล้ว' : 'ยังไม่ได้ให้ของ'}`),
         p.heart ? el('p', { testid: 'person-closeness' }, [el('b', { textContent: 'ความสนิท ' }), closenessMark(p), ` ${p.points} แต้ม`]) : el('p', { testid: 'person-closeness' }, [el('b', { textContent: 'มิตรภาพ ' }), closenessMark(p)]),
       ]),
@@ -181,9 +184,8 @@ export function renderCalendar(
     if (d.festival) {
       // บอกว่าไปที่ไหน กี่โมง (เจ้าของถาม 22 ธ.ค. 2026 14:45)
       const f = FESTIVALS.find((x) => x.season === s.season && x.day === d.day)
-      const rule = f && FESTIVAL_RULE[f.id]
-      const where = rule ? `${ZONES[rule.zone].name} · ${rule.hours.map((h) => `${String(h % 24).padStart(2, '0')}:00`).join('–')}` : ''
-      list.append(el('p', {}, [el('i', { className: 'cal-fest' }), ` ${d.day} · ${d.festival}`, ...(where ? [el('small', { className: 'cal-where', textContent: `ที่${where}` })] : [])]))
+      const where = f ? festivalWhere(f.id) : ''
+      list.append(el('p', {}, [el('i', { className: 'cal-fest' }), ` ${d.day} · ${d.festival}`, ...(where ? [el('small', { className: 'cal-where', textContent: where })] : [])]))
     }
     if (d.birthdays.length) list.append(el('p', {}, [el('i', { className: 'cal-birth' }), ` ${d.day} · วันเกิด${d.birthdays.join(' และ')}`]))
   }

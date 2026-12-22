@@ -33,7 +33,7 @@ function spotPoint(zone: ZoneData, spot: SpotRef, id: string, partners: string[]
 }
 
 /** จุดออกจากโซนไปทางโซนปลายทาง (ไม่มีทางตรง = ทางออกแรก) */
-function exitPoint(zone: ZoneData, to: ZoneKey): P {
+export function exitPoint(zone: ZoneData, to: ZoneKey): P {
   const e = zone.exits.find((x) => x.to === ZONES[to].id) ?? zone.exits[0]
   if (!e) return zone.spawn.at
   const at = exitLine(zone, e)

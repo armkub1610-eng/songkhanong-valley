@@ -54,8 +54,8 @@ const b = (
 const MON = 0, TUE = 1, WED = 2, THU = 3, FRI = 4, SAT = 5, SUN = 6
 
 export const BUILDINGS: BuildingDef[] = [
-  b('grocery', 'ร้านของชำ', 'D', 'grocery', 'shop', ['chan', 'nueng'], [9, 17], [WED, SUN], 'เมล็ดตามฤดู กระเป๋า ตะกร้า เครื่องปรุง กระดาษห่อของขวัญ'),
-  b('clinic', 'คลินิก', 'D', 'clinic', 'shop', ['rin', 'ing'], [9, 16], [WED], 'ตรวจร่างกาย ยาบำรุง นอนพักฟื้น'),
+  b('grocery', 'ร้านของชำ', 'D', 'grocery', 'shop', ['chan', 'nueng'], [8, 18], [TUE, SUN], 'เมล็ดตามฤดู กระเป๋า ตะกร้า เครื่องปรุง กระดาษห่อของขวัญ'),
+  b('clinic', 'คลินิก', 'D', 'clinic', 'shop', ['rin', 'ing'], [9, 18], [WED], 'ตรวจร่างกาย ยาบำรุง นอนพักฟื้น'),
   b('library', 'ห้องสมุดใต้ต้นแอปเปิลทอง', 'D', 'library', 'public', ['ploy'], [10, 16], [MON], 'อ่านตำรา สูตรอาหาร ตำนาน'),
   b('smith', 'โรงตีเหล็กแบรม', 'D', 'smith', 'shop', ['boon', 'it'], [10, 16], [THU], 'อัปเกรดเครื่องมือ เครื่องประดับ เครื่องแปรรูป'),
   b('kitchen', 'ร้านอาหารมาร์ธา', 'D', 'kitchen', 'shop', ['pen', 'natee'], [8, 21], [], 'อาหารจานเดียว น้ำ นั่งคุยตอนค่ำ'),
@@ -64,12 +64,12 @@ export const BUILDINGS: BuildingDef[] = [
   b('lab', 'ห้องทดลองดิน', 'D', 'lab', 'public', ['maprang', 'dao'], [9, 16], [SUN], 'ตรวจดิน ปุ๋ย'),
   b('chief', 'บ้านแฮโรลด์', 'D', 'chief', 'home', ['sombat', 'jet'], null, [], 'เควสต์ชุมชน'),
   b('hall', 'ศาลากลาง', 'D', 'hall', 'public', ['arunee', 'pan'], [9, 16], [SAT, SUN], 'ประกาศเทศกาล แผนที่ ถ่ายรูปที่ระลึก'),
-  b('temple', 'โบสถ์', 'D', 'temple', 'public', ['waew', 'piak'], [8, 18], [], 'ระฆัง งานแต่ง งานดนตรี'),
+  b('temple', 'โบสถ์', 'D', 'temple', 'public', ['waew', 'piak'], [10, 17], [], 'ระฆัง งานแต่ง งานดนตรี'),
   b('market', 'แผงตลาดลานกลาง', 'D', 'market', 'shop', ['lamiet'], [7, 13], [MON], 'ขนมอบ รับฝากขายของแปรรูป'),
   b('niam', 'บ้านยายโรส', 'D', 'house', 'home', ['niam'], null, [], 'แลกเมล็ดหายาก'),
   b('pier', 'ท่าเรือเมือง', 'D', 'pierhouse', 'public', ['saeng', 'chit'], null, [], 'สอนตกปลา ขายเหยื่อ'),
   b('ranch', 'คอกเดซี่', 'C', 'ranch', 'shop', ['bua', 'taphan'], [9, 15], [MON], 'วัว แกะ ม้า อาหารสัตว์ ยา'),
-  b('coop', 'เล้าไบรอัน', 'C', 'coop', 'shop', ['phanadet'], [9, 15], [SUN], 'ไก่ อาหารไก่ ตู้ฟัก'),
+  b('coop', 'เล้าไบรอัน', 'C', 'coop', 'shop', ['phanadet'], [11, 16], [SUN], 'ไก่ อาหารไก่ ตู้ฟัก'),
   b('carpenter', 'บ้านช่างไม้', 'B', 'carpenter', 'shop', ['tong', 'ladda'], [11, 17], [SAT, SUN], 'ไม้ ต่อเติมทุกอย่าง'),
   b('lotus', 'ศาลาริมบึง', 'B', 'lotus', 'public', ['yaibua'], null, [], 'ถวายของ จ้างภูตน้ำค้าง'),
   b('mine', 'ปากเหมือง', 'B', 'mine', 'public', ['hin'], null, [], 'บอกชั้นเหมือง รับซื้อแร่'),
