@@ -1,0 +1,323 @@
+{
+  "id": "bua-phanadet",
+  "events": [
+    {
+      "level": "purple",
+      "place": "เล้าไบรอัน",
+      "time": "เช้า",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "เสียงลูกเจี๊ยบร้องจิ๊บ ๆ ดังมาจากทางคอก",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "ไบรอัน! ทหารตัวจิ๋วของนายบุกคอกฉันอีกแล้ว",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "เดซี่อุ้มตะกร้าลูกเจี๊ยบเต็มอ้อมแขนเดินเข้ามา",
+          "face": "normal"
+        },
+        {
+          "speaker": "phanadet",
+          "text": "อีกแล้วเหรอ ผมเพิ่งปิดรั้วเมื่อวานเอง",
+          "face": "surprised"
+        },
+        {
+          "speaker": "bua",
+          "text": "มันลอดช่องรั้วยังกับลูกแมวเลย",
+          "face": "smile"
+        },
+        {
+          "speaker": "bua",
+          "text": "ไปนอนเบียดกันใต้ท้องม้าแก่ของฉันด้วยนะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "phanadet",
+          "text": "ขอโทษครับ ม้าไม่เตะมันใช่ไหม",
+          "face": "sad"
+        },
+        {
+          "speaker": "bua",
+          "text": "เตะอะไร ยืนนิ่งยังกับเป็นแม่ไก่เอง",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "ไบรอันนับลูกเจี๊ยบทีละตัว ใส่กลับเข้าเล้า",
+          "face": "normal"
+        },
+        {
+          "speaker": "phanadet",
+          "text": "สิบเอ็ด สิบสอง... ครบครับ",
+          "face": "normal"
+        },
+        {
+          "speaker": "phanadet",
+          "text": "ขอบคุณนะครับเดซี่ ผมทำให้ลำบากตลอด",
+          "face": "shy"
+        },
+        {
+          "speaker": "bua",
+          "text": "ลำบากอะไร ตื่นมาเจอลูกเจี๊ยบ ดีกว่านาฬิกาปลุก",
+          "face": "smile"
+        },
+        {
+          "speaker": "bua",
+          "text": "แต่รั้วนายน่ะ ต้องซ่อมจริงจังได้แล้ว",
+          "face": "normal"
+        },
+        {
+          "speaker": "phanadet",
+          "text": "ครับ บ่ายนี้ผมจะไปซ่อมรั้วฝั่งคอกด้วย",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "ดี ฉันจะเตรียมค้อนไว้ให้",
+          "face": "smile"
+        }
+      ]
+    },
+    {
+      "level": "blue",
+      "place": "คอกเดซี่",
+      "time": "บ่าย",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "ไบรอันตอกเสารั้วใหม่ เดซี่จับเสาให้ตรง",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "เอียงซ้ายนิดนึง นั่นแหละ ตรงยังกับหลังม้าศึก",
+          "face": "normal"
+        },
+        {
+          "speaker": "phanadet",
+          "text": "คุณเปรียบทุกอย่างกับสัตว์เลยนะครับ",
+          "face": "smile"
+        },
+        {
+          "speaker": "bua",
+          "text": "ก็มันเข้าใจง่ายนี่ นายก็เหมือนแกะ",
+          "face": "smile"
+        },
+        {
+          "speaker": "phanadet",
+          "text": "ผมเหมือนแกะตรงไหนครับ",
+          "face": "surprised"
+        },
+        {
+          "speaker": "bua",
+          "text": "เงียบ ๆ ทำงานไม่บ่น แต่ใครเข้าใกล้ก็อุ่น",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "ไบรอันตอกพลาดไปโดนเสาข้าง ๆ เสียงดังป๊อก",
+          "face": "normal"
+        },
+        {
+          "speaker": "phanadet",
+          "text": "งั้นคุณก็เหมือนแม่ไก่ครับ",
+          "face": "shy"
+        },
+        {
+          "speaker": "bua",
+          "text": "หา! แม่ไก่เนี่ยนะ",
+          "face": "angry"
+        },
+        {
+          "speaker": "phanadet",
+          "text": "แม่ไก่เสียงดัง ใครแกล้งลูกเล้าก็ไม่ยอม",
+          "face": "normal"
+        },
+        {
+          "speaker": "phanadet",
+          "text": "แต่ตัวเล็ก ๆ ทุกตัวอยากอยู่ใกล้ครับ",
+          "face": "shy"
+        },
+        {
+          "speaker": "bua",
+          "text": "อืม... ฟังแล้วก็ไม่แย่นะ",
+          "face": "shy"
+        },
+        {
+          "speaker": "narration",
+          "text": "เดซี่หันไปจัดหมวกฟาง ทั้งที่มันไม่ได้เบี้ยว",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "ตอกต่อไปเลย เดี๋ยวลูกเจี๊ยบแหกค่ายอีก",
+          "face": "smile"
+        }
+      ]
+    },
+    {
+      "level": "yellow",
+      "place": "ทุ่งลมใต้",
+      "time": "วันฝน",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "เมฆดำลอยมาเร็ว กองหญ้าแห้งยังกองอยู่กลางทุ่ง",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "หญ้าแห้งของม้าทั้งหน้าหนาว! ต้องคลุมก่อนเปียก",
+          "face": "surprised"
+        },
+        {
+          "speaker": "phanadet",
+          "text": "ผมเอาผ้าใบมาแล้วครับ จับอีกมุมไว้",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "ลมกระชากผ้าใบ ทั้งคู่ต้องดึงไว้สุดแรง",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "ดึงไว้ อย่าให้มันบินเหมือนว่าวนะ",
+          "face": "smile"
+        },
+        {
+          "speaker": "phanadet",
+          "text": "ผูกเชือกกับหลักนี้ครับ แน่นแล้ว",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "ฝนเทลงมาพอดีตอนผูกเงื่อนสุดท้ายเสร็จ",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "ทันเฉียดเลย เหมือนลูกม้าวิ่งเข้าคอกทันเวลา",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "ไบรอันถอดเสื้อคลุมยกขึ้นบังฝนเหนือหัวเธอ",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "นายจะเปียกทั้งตัวนะ",
+          "face": "surprised"
+        },
+        {
+          "speaker": "phanadet",
+          "text": "เปียกอยู่แล้วครับ เปียกเพิ่มไม่เป็นไร",
+          "face": "smile"
+        },
+        {
+          "speaker": "bua",
+          "text": "ทุกปีฉันวิ่งคลุมหญ้าคนเดียวมาตลอด",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "บางทีก็ไม่ทัน นั่งดูมันเปียกอยู่คนเดียว",
+          "face": "sad"
+        },
+        {
+          "speaker": "phanadet",
+          "text": "ปีหน้ามีฝนเมื่อไหร่ เรียกผมนะครับ",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "ไม่ต้องเรียกหรอก นายคงมาก่อนฉันอีก",
+          "face": "shy"
+        }
+      ]
+    },
+    {
+      "level": "orange",
+      "place": "เล้าไบรอัน",
+      "time": "เย็น",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "แสงเย็นลอดหลังคาเล้า ไก่ทยอยขึ้นคอน",
+          "face": "normal"
+        },
+        {
+          "speaker": "phanadet",
+          "text": "เดซี่ครับ ผมวาดอะไรไว้ อยากให้ดู",
+          "face": "shy"
+        },
+        {
+          "speaker": "narration",
+          "text": "กระดาษแผ่นใหญ่ เป็นรูปเล้ากับคอกต่อกันเป็นหลังเดียว",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "นี่มัน... ไม่มีรั้วกั้นตรงกลางเลยนี่",
+          "face": "surprised"
+        },
+        {
+          "speaker": "phanadet",
+          "text": "ครับ ลูกเจี๊ยบอยากไปหาม้าก็ไปได้เลย",
+          "face": "normal"
+        },
+        {
+          "speaker": "phanadet",
+          "text": "แล้วผมก็อยากไปหาคุณได้ทุกวันเหมือนกัน",
+          "face": "shy"
+        },
+        {
+          "speaker": "narration",
+          "text": "เดซี่เงียบไป ซึ่งไม่ค่อยเกิดขึ้นบ่อยนัก",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "ตาเฟร็ดแก่ลงทุกปี ฉันกลัวต้องดูแลคอกคนเดียว",
+          "face": "sad"
+        },
+        {
+          "speaker": "phanadet",
+          "text": "ไม่ต้องคนเดียวแล้วครับ ถ้าคุณยอม",
+          "face": "normal"
+        },
+        {
+          "speaker": "bua",
+          "text": "ยอมสิ! ทำไมฉันจะไม่ยอม",
+          "face": "smile"
+        },
+        {
+          "speaker": "bua",
+          "text": "ฉันแค่ไม่นึกว่าแกะเงียบ ๆ จะกล้าขอก่อน",
+          "face": "shy"
+        },
+        {
+          "speaker": "phanadet",
+          "text": "แม่ไก่เสียงดังสอนผมเองครับ",
+          "face": "smile"
+        },
+        {
+          "speaker": "bua",
+          "text": "งั้นเริ่มรื้อรั้วพรุ่งนี้เช้าเลย",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "ไก่ตัวหนึ่งขันขึ้นมาผิดเวลา ทั้งคู่หัวเราะออกมาพร้อมกัน",
+          "face": "normal"
+        }
+      ]
+    }
+  ]
+}

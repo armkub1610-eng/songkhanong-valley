@@ -1,0 +1,338 @@
+{
+  "id": "ing-jet",
+  "events": [
+    {
+      "level": "purple",
+      "place": "คลินิก",
+      "time": "เช้า",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "ไรอันเดินกะเผลกเข้ามา หัวเข่าถลอกเป็นแนวยาว",
+          "face": "normal"
+        },
+        {
+          "speaker": "jet",
+          "text": "แผลนิดเดียวครับ ล้างน้ำเดี๋ยวก็หาย",
+          "face": "smile"
+        },
+        {
+          "speaker": "ing",
+          "text": "นิดเดียวที่ไหนคะ เลือดซึมถึงถุงเท้าแล้ว",
+          "face": "angry"
+        },
+        {
+          "speaker": "ing",
+          "text": "นั่งลงก่อนค่ะ อย่าขยับนะคะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "ลิลี่ล้างแผลอย่างคล่องมือ ไรอันหน้าเหยเก",
+          "face": "normal"
+        },
+        {
+          "speaker": "jet",
+          "text": "โอ๊ย แสบกว่าตอนล้มอีกครับ",
+          "face": "sad"
+        },
+        {
+          "speaker": "ing",
+          "text": "ล้มยังไงคะ เล่ามาให้หมด",
+          "face": "normal"
+        },
+        {
+          "speaker": "jet",
+          "text": "แมวยายเฮเซลขึ้นไปติดบนรั้ว ผมเลยปีนไปช่วย",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "ตอนเช้ามืดน่ะเหรอคะ คนเดียวด้วย",
+          "face": "surprised"
+        },
+        {
+          "speaker": "jet",
+          "text": "ก็มันร้องอยู่คนเดียวนี่ครับ",
+          "face": "smile"
+        },
+        {
+          "speaker": "ing",
+          "text": "คุณช่วยทุกคนเลย แต่ลืมดูทางเดินของตัวเอง",
+          "face": "sad"
+        },
+        {
+          "speaker": "narration",
+          "text": "เธอพันผ้าก๊อซรอบเข่าแน่นพอดี",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "สามวันห้ามปีนอะไรทั้งนั้นนะคะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "jet",
+          "text": "แมวปีนก็ไม่ได้เหรอครับ",
+          "face": "smile"
+        },
+        {
+          "speaker": "ing",
+          "text": "ให้แมวมาหาฉันแทนค่ะ",
+          "face": "smile"
+        }
+      ]
+    },
+    {
+      "level": "blue",
+      "place": "ท่าเรือเมือง",
+      "time": "ค่ำ",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "โคมไฟริมท่าเรือแกว่งเบา ๆ ตามลม",
+          "face": "normal"
+        },
+        {
+          "speaker": "jet",
+          "text": "คุณลิลี่ เพิ่งเลิกงานเหรอครับ",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "ค่ะ มีคนไข้ไข้ขึ้นตอนเย็นพอดี",
+          "face": "normal"
+        },
+        {
+          "speaker": "jet",
+          "text": "ผมเดินตรวจทางนี้อยู่แล้ว เดินไปส่งนะครับ",
+          "face": "smile"
+        },
+        {
+          "speaker": "ing",
+          "text": "ทางมันสว่างแล้วนี่คะ",
+          "face": "smile"
+        },
+        {
+          "speaker": "jet",
+          "text": "สว่างครับ แต่มีคนเดินด้วยก็อุ่นกว่า",
+          "face": "shy"
+        },
+        {
+          "speaker": "narration",
+          "text": "ทั้งสองเดินเลียบลำธาร เสียงน้ำไหลช้า ๆ",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "เดินตรวจทุกคืนแบบนี้ ไม่เหนื่อยเหรอคะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "jet",
+          "text": "เหนื่อยครับ แต่พอเห็นไฟทุกบ้านดับสบาย ๆ ก็หาย",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "ฟังดูเหมือนพยาบาลเวรดึกเลยค่ะ",
+          "face": "smile"
+        },
+        {
+          "speaker": "jet",
+          "text": "งั้นเราก็ทำงานกะเดียวกันสินะครับ",
+          "face": "smile"
+        },
+        {
+          "speaker": "ing",
+          "text": "กินข้าวเย็นหรือยังคะ บอกตามตรงนะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "jet",
+          "text": "ยัง... ครับ",
+          "face": "shy"
+        },
+        {
+          "speaker": "narration",
+          "text": "ลิลี่หยิบห่อขนมปังจากกระเป๋ายาวางในมือเขา",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "กินให้หมดก่อนถึงบ้านฉันนะคะ",
+          "face": "smile"
+        }
+      ]
+    },
+    {
+      "level": "yellow",
+      "place": "ทุ่งลมใต้",
+      "time": "วันฝน",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "ฝนเทลงกลางทุ่ง ลมพัดหญ้าล้มเป็นคลื่น",
+          "face": "normal"
+        },
+        {
+          "speaker": "jet",
+          "text": "ลูกแกะของคอกหลุดออกมาตัวหนึ่งครับ",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "ฉันมาด้วยค่ะ ถ้ามันบาดเจ็บจะได้ดูให้",
+          "face": "normal"
+        },
+        {
+          "speaker": "jet",
+          "text": "ฝนแรงนะครับ คุณกลับไปรอที่คลินิกดีกว่า",
+          "face": "sad"
+        },
+        {
+          "speaker": "ing",
+          "text": "คุณก็เปียกเหมือนกันค่ะ ไม่ต้องห่วงแค่ฉัน",
+          "face": "angry"
+        },
+        {
+          "speaker": "narration",
+          "text": "เสียงร้องแผ่ว ๆ ดังมาจากหลังพุ่มไม้",
+          "face": "normal"
+        },
+        {
+          "speaker": "jet",
+          "text": "นั่นไง ติดอยู่ใต้กิ่งไม้",
+          "face": "surprised"
+        },
+        {
+          "speaker": "narration",
+          "text": "ไรอันยกกิ่งขึ้น ลิลี่อุ้มลูกแกะออกมาช้า ๆ",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "ขาไม่หักค่ะ แค่หนาวกับตกใจ",
+          "face": "normal"
+        },
+        {
+          "speaker": "jet",
+          "text": "เก่งมากครับ คุณพูดกับมันเหมือนพูดกับคนไข้เลย",
+          "face": "smile"
+        },
+        {
+          "speaker": "ing",
+          "text": "ใครกลัวก็ต้องพูดเบา ๆ เหมือนกันหมดค่ะ",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "ไรอันถอดเสื้อกันฝนคลุมให้ทั้งเธอและลูกแกะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "แล้วคุณล่ะคะ",
+          "face": "surprised"
+        },
+        {
+          "speaker": "jet",
+          "text": "ผมตัวใหญ่ เปียกช้ากว่าครับ",
+          "face": "shy"
+        },
+        {
+          "speaker": "ing",
+          "text": "ตรรกะแบบนี้ไม่มีในตำราเลยค่ะ",
+          "face": "sad"
+        },
+        {
+          "speaker": "ing",
+          "text": "ไปถึงแล้วต้องดื่มน้ำขิงร้อน ๆ ด้วยกันนะคะ",
+          "face": "shy"
+        }
+      ]
+    },
+    {
+      "level": "orange",
+      "place": "ลานกลางเมือง",
+      "time": "ค่ำ",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "ลานกลางเมืองเงียบ เหลือแต่เสียงจิ้งหรีด",
+          "face": "normal"
+        },
+        {
+          "speaker": "jet",
+          "text": "คุณลิลี่ครับ มีของจะให้",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "เขาวางนกหวีดไม้ผูกเชือกสีฟ้าลงในมือเธอ",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "นกหวีดเหรอคะ",
+          "face": "surprised"
+        },
+        {
+          "speaker": "jet",
+          "text": "ครับ เป่าเมื่อไหร่ ผมจะไปให้ถึงเร็วที่สุด",
+          "face": "shy"
+        },
+        {
+          "speaker": "jet",
+          "text": "คุณดูแลคนทั้งเมือง แต่ไม่มีใครดูแลคุณ",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "ฉันชินแล้วค่ะ ไม่อยากเป็นภาระใคร",
+          "face": "sad"
+        },
+        {
+          "speaker": "jet",
+          "text": "ไม่ใช่ภาระครับ ผมอยากทำเอง",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "ลิลี่ก้มมองนกหวีดในมือนานกว่าที่ตั้งใจ",
+          "face": "normal"
+        },
+        {
+          "speaker": "ing",
+          "text": "รู้ไหมคะ ทำไมฉันดุคุณทุกครั้งที่บาดเจ็บ",
+          "face": "shy"
+        },
+        {
+          "speaker": "jet",
+          "text": "เพราะผมซุ่มซ่ามครับ",
+          "face": "smile"
+        },
+        {
+          "speaker": "ing",
+          "text": "เพราะฉันกลัวว่าสักวันจะไม่ใช่แค่แผลถลอกค่ะ",
+          "face": "shy"
+        },
+        {
+          "speaker": "ing",
+          "text": "แต่ต่อไปนี้ ฉันจะดุให้คุ้มเลย",
+          "face": "smile"
+        },
+        {
+          "speaker": "jet",
+          "text": "ผมยอมโดนดุไปตลอดเลยครับ",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "เสียงนกหวีดเบา ๆ ดังขึ้นหนึ่งครั้ง แล้วทั้งคู่ก็หัวเราะ",
+          "face": "normal"
+        }
+      ]
+    }
+  ]
+}
