@@ -179,17 +179,21 @@ describe('ของป่า เครื่องแปรรูป และ�
     // รอบบ่อน้ำอุ่นมีของครบ 3 จุดทุกเช้า ทุกฤดู ทุกอากาศ · ดอกไม้ป่ามีทุกวันที่ทุ่งสัตว์ ยกเว้นหน้าหนาว
     for (let day = 0; day < 120; day++) for (const w of ['sun', 'rain'] as const) {
       const at = forageOn(zone, day, 7, w).map((f) => Number(f.key.split(':')[1]))
-      expect(at).toEqual(expect.arrayContaining([16, 17, 18]))
+      expect(at).toEqual(expect.arrayContaining([0, 1, 2]))
       const flowers = forageOn('z07-ranch', day, 7, w).filter((f) => ITEMS[f.item].kind === 'flower').length
       if (day < 90) expect(flowers).toBeGreaterThanOrEqual(2)
       else expect(flowers).toBe(0)
     }
-    const today = forageOn(zone, 2, 7, 'sun')
+    const today = forageOn('z04-forest', 2, 7, 'sun')
     expect(today.length).toBeGreaterThan(4)
     const g = takeForage(createGather(), 2, today[0].key)
-    expect(forageLeft(g, zone, 2, 7, 'sun')).toHaveLength(today.length - 1)
+    expect(forageLeft(g, 'z04-forest', 2, 7, 'sun')).toHaveLength(today.length - 1)
     expect(forageLeft(g, zone, 3, 7, 'sun')).toEqual(forageOn(zone, 3, 7, 'sun'))
     expect(forageOn('z02-riverside', 2, 7, 'sun')).toEqual([])
+    // แผนที่เปลี่ยน แต่จำนวนจุดที่มีของบนเนินรวม 3 โซนเท่าเดิม: ทุกวัน 3 · ดอกไม้ 4 · ตามฤดู 16
+    const count = (f: (z: string, i: number) => boolean) => ['z05-nipa-forest', 'z04-forest', 'z06-mountain'].flatMap((z) => FORAGE_SPOTS[z].filter((_, i) => f(z, i))).length
+    expect([count((z, i) => !!FORAGE_OWN[z]?.[i]?.sure), count((z, i) => !FORAGE_OWN[z]?.[i])]).toEqual([3, 16])
+    expect(count((z, i) => !!FORAGE_OWN[z]?.[i] && !FORAGE_OWN[z][i].sure && FORAGE_OWN[z][i].kinds.spring.length > 0)).toBe(4)
   })
   it('เครื่องแปรรูป: ต้องขยายคอก มีแร่เกล็ดน้ำและเงิน แปรรูปคงเกรดเดิม', () => {
     const inv = pickUp(empty(), 'flake', 1).inv

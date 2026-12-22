@@ -14,7 +14,7 @@ import { getZone } from '../../src/world/zones'
 ;(globalThis as { document?: unknown }).document ??= {} // ให้ registry คืนโมเดลจริง (ขนาดอาคาร/เฟอร์นิเจอร์จริง) แทนกล่องชั่วคราว
 const STEP = 0.25
 const ROOMS = BUILDINGS.map((b) => `in:${b.id}`)
-const IDS = ['z01-farm', 'z05-nipa-forest', 'z07-ranch', 'z02-riverside', 'z08-mudflat']
+const IDS = ['z01-farm', 'z05-nipa-forest', 'z07-ranch', 'z02-riverside', 'z08-mudflat', 'z03-plaza', 'z04-forest', 'z06-mountain']
 
 function grid(zone: ZoneData) {
   const b = zoneBounds(zone)
@@ -111,8 +111,8 @@ describe('ชาวบ้านไม่กระจุก (งาน 21 ธ.ค
             const near = pts.filter(([, q]) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 3.5).map(([b]) => b)
             expect(near.length, `${id} วัน ${day} ${h}:00 รอบ ${a}: ${near}`).toBeLessThanOrEqual(3)
           }
-          if (key === 'D') {
-            const plaza = pts.filter(([, [x, z]]) => (x / 14) ** 2 + ((z + 2.5) / 7.5) ** 2 < 1)
+          if (key === 'F') {
+            const plaza = pts.filter(([, [x, z]]) => (x / 14) ** 2 + ((z - 6) / 7.5) ** 2 < 1)
             expect(plaza.length, `ลานกลางวัน ${day} ${h}:00`).toBeLessThanOrEqual(4)
           }
         }

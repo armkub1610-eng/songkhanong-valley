@@ -75,6 +75,17 @@ export async function fingers(page: Page) {
   return api
 }
 
+/** ผ่านหน้าตั้งชื่อ: ช่องที่ว่างกดสุ่มชื่อให้ */
+export async function nameAll(page: Page) {
+  const done = page.getByTestId('name-done'), next = page.getByTestId('name-next')
+  await expect(page.getByTestId('naming')).toBeVisible()
+  for (let i = 0; i < 12 && !(await done.isVisible()); i++) {
+    if (await next.isDisabled()) await page.getByTestId('naming').getByRole('button', { name: 'สุ่มชื่อ' }).click()
+    await next.click({ timeout: 5000 })
+  }
+  await done.click({ timeout: 5000 })
+}
+
 /** จุดกึ่งกลางของปุ่ม HUD */
 export async function center(page: Page, testid: string) {
   const b = (await page.getByTestId(testid).boundingBox())!

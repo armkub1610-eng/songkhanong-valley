@@ -54,9 +54,9 @@ describe('บ่อน้ำอุ่น', () => {
     expect(takeEggs({ eggs: [0, 9e9] }, full, createClock(0, 700))).toMatchObject({ taken: 0, spring: { eggs: [0, 9e9] } })
   })
   it('ชาวบ้านแช่ตอนเย็นวันแดด ไม่แช่วันฝนหรือตอนทำงาน', () => {
-    expect(whoSoaks(1, 18.5 * 60, 'sun').sort()).toEqual(['ing', 'nuan', 'pan'])
+    expect(whoSoaks(1, 19 * 60, 'sun').sort()).toEqual(['ing', 'nuan', 'pan'])
     expect(whoSoaks(1, 17.2 * 60, 'sun')).toEqual([]) // คลินิกเปิดถึง 18:00 อิงยังทำงานอยู่
-    expect(whoSoaks(1, 18.5 * 60, 'rain')).toEqual([])
+    expect(whoSoaks(1, 19 * 60, 'rain')).toEqual([])
     expect(whoSoaks(1, 12 * 60, 'sun')).toEqual([])
   })
   it('เสียงน้ำตกดังขึ้นเมื่อเข้าใกล้', () => {

@@ -2,7 +2,7 @@
 import * as assets from '../assets/registry'
 import { FISH_SPOTS, MINE, MINE_NAME, type MineId } from '../data/gather'
 import { GREENHOUSE_PLOTS } from '../data/home'
-import { BUILDING, BUILDINGS, ZONES, type ZoneKey } from '../data/town'
+import { BUILDING, BUILDINGS, ZONES } from '../data/town'
 import { mineLayout } from '../sim/mine'
 import { cutRects } from './geometry'
 import type { ZoneBox, ZoneData, ZoneExit, ZoneGate, ZoneMarker, ZoneObject, ZoneRect } from './types'
@@ -18,6 +18,9 @@ const MARKER_ACTION: Record<string, ZoneMarker['action']> = {
   'z05-nipa-forest:hotspring': 'soak',
   'z05-nipa-forest:icecave': 'tideMine',
 }
+
+/** ป้ายในฉาก 2D ที่กดใช้ได้ แต่ฉากไม่ได้ระบุว่าทำอะไร ("โซน:ป้าย") */
+export const SPOT_ACTION: Record<string, ZoneMarker['action']> = { 'z03-plaza:notice': 'notice', 'z04-forest:stump': 'chop' }
 
 /** ส่วนที่เป็นกติกาเกม เติมบนฉากของฝั่งกราฟิก */
 interface SceneExtra {
@@ -37,7 +40,7 @@ interface SceneExtra {
 }
 
 /** ข้อมูลโซนจากฉากจริงของฝั่งกราฟิก (assets.zones) + ส่วนที่เป็นกติกาเกม (ทางออกเพิ่ม จุดยืนของชาวบ้าน) */
-function sceneZone(key: Exclude<ZoneKey, 'A'>, extra: SceneExtra): ZoneData {
+function sceneZone(key: 'B' | 'C' | 'D' | 'E', extra: SceneExtra): ZoneData {
   const s = assets.zones[key]
   const objects = s.lots.map((lot): ZoneObject => {
     const id = LOT_BUILDING[lot.id] ?? lot.id

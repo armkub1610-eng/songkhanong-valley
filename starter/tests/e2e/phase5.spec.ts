@@ -1,4 +1,4 @@
-// เฟส 5: โลก 5 โซน ทางเชื่อม อาคารเข้าได้ ร้านในเมือง ชาวบ้านตามตาราง ระบบสนทนา แผนที่ (มือถือมาก่อน)
+// เฟส 5: โลก 8 โซน ทางเชื่อม อาคารเข้าได้ ร้านในเมือง ชาวบ้านตามตาราง ระบบสนทนา แผนที่ (มือถือมาก่อน)
 import { expect, test, type Page } from '@playwright/test'
 import { BUILDING, VILLAGER } from '../../src/data/town'
 import { openGame, shot, snap, waitSim } from './helpers'
@@ -78,7 +78,7 @@ test('ป้ายหน้าประตู: ร้านปิดนอกเ
   await page.getByTestId('btn-use').tap()
   await expect(page.getByTestId('toast')).toHaveText('ร้านของชำ เปิด 08:00–18:00 · หยุด อ, อา')
   expect((await snap(page)).indoor).toBe(false)
-  await toDoor(page, 'z02-riverside', 'chief')
+  await toDoor(page, 'z03-plaza', 'chief')
   await page.getByTestId('btn-use').tap()
   await expect(page.getByTestId('toast')).toHaveText(`${BUILDING.chief.name} · มาเยี่ยมได้ 08:00–20:00`)
   await g(page, 'setHour', 10)
@@ -86,10 +86,11 @@ test('ป้ายหน้าประตู: ร้านปิดนอกเ
   await expect.poll(async () => (await snap(page)).building).toBe('chief')
   expect((await snap(page)).npcs.map((n) => n.id).sort()).toEqual(['jet', 'sombat'])
   await g(page, 'leaveBuilding')
+  await g(page, 'gotoZone', 'z02-riverside')
   // ร้านในเมืองเข้าได้ครบเมื่อถึงเวลาเปิด: ลองทุกหลังที่เปิดอยู่ 11:00 วันอังคาร
   await g(page, 'setHour', 11)
   const opened: string[] = []
-  for (const b of ['clinic', 'library', 'smith', 'kitchen', 'radio', 'lab', 'hall', 'temple', 'market', 'pier', 'niam']) {
+  for (const b of ['clinic', 'library', 'smith', 'kitchen', 'radio', 'lab', 'hall', 'temple', 'florist', 'niam']) {
     await toDoor(page, 'z02-riverside', b)
     await page.getByTestId('btn-use').tap()
     await expect.poll(async () => (await snap(page)).building, { message: b }).toBe(b)
@@ -98,7 +99,7 @@ test('ป้ายหน้าประตู: ร้านปิดนอกเ
     await page.getByTestId('btn-use').tap()
     await expect.poll(async () => (await snap(page)).zone).toBe('z02-riverside')
   }
-  expect(opened).toHaveLength(11)
+  expect(opened).toHaveLength(10)
   // ร้านดอกไม้หยุดวันอังคาร
   await g(page, 'setDay', 15)
   await toDoor(page, 'z02-riverside', 'florist')
@@ -106,22 +107,23 @@ test('ป้ายหน้าประตู: ร้านปิดนอกเ
   await expect(page.getByTestId('toast')).toContainText('วันหยุดร้าน')
   // ศาลาบัว (ที่สาธารณะ) เปิดตลอดแม้ตอนกลางคืน
   await g(page, 'setHour', 23)
-  await toDoor(page, 'z05-nipa-forest', 'lotus')
+  await toDoor(page, 'z06-mountain', 'lotus')
   await page.getByTestId('btn-use').tap()
   await expect.poll(async () => (await snap(page)).building).toBe('lotus')
 })
 
 test('ชาวบ้านมาตามตารางเวลา: เวลางานอยู่ในร้าน เลิกงานออกมาลานเมือง ค่ำกลับบ้าน วันฝนไม่ออกมา', async ({ page }, info) => {
-  const errors = await openGame(page, '?day=3&time=10:00&weather=sun&zone=z02-riverside', '')
+  const errors = await openGame(page, '?day=3&time=10:00&weather=sun&zone=z08-mudflat', '')
   let s = await snap(page)
   const ids = (x: typeof s) => x.npcs.map((n) => n.id)
   expect(ids(s)).not.toContain('chan') // 10:00 พี่จันทร์อยู่ในร้าน
   expect(ids(s)).toContain('saeng') // แสงทำงานกลางแจ้งที่ท่าเรือ
-  expect(ids(s)).toContain('rin') // คลินิกหยุดวันพุธ ออกมาข้างนอก
-  await g(page, 'setHour', 18.5)
+  expect(ids(s)).toContain('rin') // คลินิกหยุดวันพุธ ออกมาที่ท่าเรือ
+  await g(page, 'gotoZone', 'z03-plaza')
+  await g(page, 'setHour', 18.8)
   await expect.poll(async () => ids(await snap(page))).toContain('chan')
   s = await snap(page)
-  expect(s.npcs.length).toBeGreaterThan(8)
+  expect(s.npcs.length).toBeGreaterThan(3)
   // ทุกคนมีป้ายชื่อ และยืนไม่ทับกัน
   for (const n of s.npcs) expect(n.name).toBe(nameOf(n.id))
   for (let i = 0; i < s.npcs.length; i++)
@@ -156,7 +158,7 @@ test('ชาวบ้านมาตามตารางเวลา: เวล
   await expect.poll(async () => (await snap(page)).npcs.length).toBe(0)
   await expect(page.locator('[data-label^="npc:"]')).toHaveCount(0)
   // วันฝน: นอกเวลางานอยู่ในอาคาร
-  await openGame(page, '?day=2&time=12:00&weather=rain&zone=z02-riverside', '')
+  await openGame(page, '?day=2&time=12:00&weather=rain&zone=z03-plaza', '')
   expect(ids(await snap(page))).not.toContain('chan')
   // สวนกลาง: ลุงเข่งเฝ้าประตูน้ำตั้งแต่เช้า มะปรางมาดูแปลงหลังเลิกงาน
   await openGame(page, '?day=2&time=6:00&weather=sun', '')
@@ -166,18 +168,18 @@ test('ชาวบ้านมาตามตารางเวลา: เวล
   expect(errors, errors.join('\n')).toEqual([])
 })
 
-test('แผนที่: 5 โซน ตำแหน่งปัจจุบัน อาคาร เวลาเปิด และคนที่อยู่ตอนนี้ — แผงไม่ล้นจอ', async ({ page }, info) => {
+test('แผนที่: 8 โซน ตำแหน่งปัจจุบัน อาคาร เวลาเปิด และคนที่อยู่ตอนนี้ — แผงไม่ล้นจอ', async ({ page }, info) => {
   const errors = await openGame(page, '?day=3&time=10:00&weather=sun', '')
   await page.getByTestId('btn-map').tap()
   await expect(page.getByTestId('panel-title')).toHaveText('แผนที่ฮันนี่ฮิลล์')
-  for (const k of ['A', 'B', 'C', 'D', 'E']) await expect(page.getByTestId(`map-zone-${k}`)).toBeVisible()
+  for (const k of ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']) await expect(page.getByTestId(`map-zone-${k}`)).toBeVisible()
   await expect(page.getByTestId('map-zone-A')).toHaveAttribute('data-here', '1')
   await expect(page.getByTestId('map-dot')).toBeVisible() // จุดบอกตำแหน่งบนภาพแผนที่
   await expect(page.getByTestId('map-selected')).toHaveText('ฟาร์ม')
   await expect(page.getByTestId('map-outside')).toContainText(nameOf('kheng'))
   // ปุ่มโซนแตะง่าย (≥ 44 px) และแผงอยู่ในจอ
   const vp = page.viewportSize()!
-  for (const k of ['A', 'B', 'C', 'D', 'E']) {
+  for (const k of ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']) {
     const b = (await page.getByTestId(`map-zone-${k}`).boundingBox())!
     expect(Math.min(b.width, b.height) + 20).toBeGreaterThanOrEqual(44) // ป้ายบนภาพขยายพื้นที่แตะข้างละ 10 px (::after)
     expect(b.x).toBeGreaterThanOrEqual(0)
@@ -190,7 +192,7 @@ test('แผนที่: 5 โซน ตำแหน่งปัจจุบั
   await expect(page.getByTestId('map-building-grocery')).toContainText('เข้าได้')
   await expect(page.getByTestId('map-building-grocery')).toContainText(`อยู่ข้างใน: ${nameOf('chan')} · ${nameOf('nueng')}`)
   await expect(page.getByTestId('map-building-clinic')).toContainText('ปิด')
-  await expect(page.locator('[data-testid^="map-building-"]')).toHaveCount(14)
+  await expect(page.locator('[data-testid^="map-building-"]')).toHaveCount(11)
   await shot(page, info, 5, '09-map')
   expect((await snap(page)).clock.minute).toBe(paused) // เปิดแผนที่ เวลาหยุด
   await page.getByTestId('panel-close').tap()
@@ -215,8 +217,8 @@ test('ร้านอื่นในเมือง: กินข้าวที
   await shot(page, info, 5, '10-kitchen')
   await page.getByTestId('panel-close').tap()
   await g(page, 'leaveBuilding')
-  // ช่างไม้ (เนินเมเปิล) เปิด 11–17
-  await toDoor(page, 'z05-nipa-forest', 'carpenter')
+  // ช่างไม้ (ป่าเมเปิล) เปิด 11–17
+  await toDoor(page, 'z04-forest', 'carpenter')
   await page.getByTestId('btn-use').tap()
   await expect.poll(async () => (await snap(page)).building).toBe('carpenter')
   await page.getByTestId('btn-stow').tap() // เก็บเมล็ดเข้ากระเป๋า ให้มือว่างรับไม้
@@ -230,7 +232,7 @@ test('ร้านอื่นในเมือง: กินข้าวที
   await page.getByTestId('panel-close').tap()
   // เคาน์เตอร์ศาลาริมบึงเปิดหน้าของที่นั่น
   await g(page, 'leaveBuilding')
-  await toDoor(page, 'z05-nipa-forest', 'lotus')
+  await toDoor(page, 'z06-mountain', 'lotus')
   await page.getByTestId('btn-use').tap()
   await expect.poll(async () => (await snap(page)).building).toBe('lotus')
   await goTo(page, 0, -0.7, 'counter')

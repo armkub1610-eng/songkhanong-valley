@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { ZONES } from '../../src/data/town'
 import { CAN_CAPACITY } from '../../src/data/gather'
 import { TRANSITION as T, ZONE_BANNER } from '../../src/data/transition'
 import { createSequence } from '../../src/engine/sequence'
@@ -15,7 +16,7 @@ describe('บัวรดน้ำและลำดับเปลี่ยน�
   })
   it('เปลี่ยนโซนใช้เวลารวมไม่เกิน 1.2 วินาที และทุกโซนมีป้ายชื่อ', () => {
     expect(T.walkOut + T.close + T.settle + T.open).toBeLessThanOrEqual(1.2)
-    expect(Object.values(ZONE_BANNER)).toHaveLength(5)
+    expect(Object.keys(ZONE_BANNER).sort()).toEqual(Object.keys(ZONES).sort())
   })
   it('ลำดับ: เรียก start/tick/end ครบตามลำดับ และเฟรมกระตุกไม่ทำให้ข้ามขั้น', () => {
     const log: string[] = []

@@ -3,12 +3,12 @@ import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { openGame, snap } from './helpers'
+import { nameAll, openGame, snap } from './helpers'
 
 test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'ตรวจข้อมูลเซฟ ไม่ขึ้นกับขนาดจอ'))
 const OLD = JSON.parse(readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../fixtures/old-saves.json'), 'utf8')) as Record<string, unknown>
-const OUTDOOR = ['z01-farm', 'z02-riverside', 'z05-nipa-forest', 'z07-ranch', 'z08-mudflat']
-const INDOOR = ['grocery', 'clinic', 'library', 'smith', 'kitchen', 'florist', 'radio', 'temple', 'ranch', 'coop', 'carpenter', 'lotus', 'mine', 'boat']
+const OUTDOOR = ['z01-farm', 'z02-riverside', 'z05-nipa-forest', 'z07-ranch', 'z08-mudflat', 'z03-plaza', 'z04-forest', 'z06-mountain']
+const INDOOR = ['grocery', 'clinic', 'library', 'smith', 'kitchen', 'florist', 'radio', 'temple', 'ranch', 'coop', 'carpenter', 'lotus', 'mine', 'boat', 'market', 'chief', 'pier']
 
 const putSlot = (page: Page, json: string) =>
   page.evaluate(
@@ -47,6 +47,43 @@ test('เซฟจากเกมรุ่นเก่า 12 รุ่น โห
     })
     expect(r, commit).toEqual({ error: undefined, money: 4321, day: 6, crops: 6, later: 8 })
   }
+  expect(errors, errors.join('\n')).toEqual([])
+})
+
+test('เซฟเก่าที่ยืนหรือวางของในที่ที่แผนที่ใหม่ไปไม่ถึง: ตื่นหน้าบ้าน ของย้ายเข้าหีบ หยิบคืนได้', async ({ page }) => {
+  const errors = await openGame(page, '', '')
+  const save = structuredClone(Object.values(OLD).at(-1)) as { state: Record<string, unknown> }
+  save.state.player = { zone: 'z05-nipa-forest', x: 500, z: 500 }
+  save.state.ground = [
+    { zone: 'z01-farm', id: 'corn', count: 2, x: 0.6, z: 3 },
+    { zone: 'z02-riverside', id: 'radish', count: 3, x: -400, z: 0 },
+    { zone: 'z99-gone', id: 'chili', count: 1, x: 0, z: 0 },
+  ]
+  await putSlot(page, JSON.stringify(save))
+  await reload(page)
+  const r = await page.evaluate(async () => {
+    const g = window.__valley!
+    const { error } = await g.loadSlot(1)
+    return { error, home: g.gameState().home.storage, ground: g.gameState().ground, player: g.gameState().player }
+  })
+  expect(r.error).toBeUndefined()
+  expect(r.player.zone).toBe('z01-farm')
+  expect(r.home).toEqual(expect.arrayContaining([{ id: 'radish', count: 3 }, { id: 'chili', count: 1 }]))
+  expect(r.ground!.map((x) => `${x.id}×${x.count}`)).toEqual(['corn×2'])
+  await nameAll(page) // เซฟเก่ายังไม่มีชื่อ เกมถามชื่อก่อน
+  // หีบหน้าบ้าน: หยิบคืนได้แม้ยังไม่ต่อเติมครัว
+  const chest = (await snap(page)).spots.find((s) => s.key === 'chest')!
+  await page.evaluate(([x, z]) => {
+    const g = window.__valley!
+    g.setInventory({ ...g.snapshot().inventory, handItem: null })
+    g.teleport(x, z)
+  }, [chest.x, chest.z + 0.9])
+  await expect.poll(async () => (await snap(page)).target?.id).toBe('chest')
+  await page.getByTestId('btn-use').click()
+  await page.getByTestId('chest-item-radish').click()
+  expect(await page.evaluate(() => window.__valley!.gameState().home.storage.map((x) => x.id))).not.toContain('radish')
+  const inv = (await snap(page)).inventory
+  expect([inv.handItem, ...inv.items].some((x) => x?.id === 'radish')).toBe(true)
   expect(errors, errors.join('\n')).toEqual([])
 })
 

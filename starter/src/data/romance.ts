@@ -4,7 +4,7 @@
 /** ชื่อสถานที่ในบท → จุดในเกม: อาคาร (เข้าไปเกิดข้างใน) หรือจุดกลางแจ้ง */
 export type ScenePlace = { building: string } | { zone: string; at: [number, number]; range: number }
 const TOWN = 'z02-riverside'
-const HILL = 'z05-nipa-forest'
+const HILL = 'z06-mountain'
 export const SCENE_PLACE: Record<string, ScenePlace> = {
   คลินิก: { building: 'clinic' },
   ห้องสมุด: { building: 'library' },
@@ -18,17 +18,17 @@ export const SCENE_PLACE: Record<string, ScenePlace> = {
   บ้านยายโรส: { building: 'niam' },
   คอกเดซี่: { building: 'ranch' },
   เล้าไบรอัน: { building: 'coop' },
-  ลานกลางเมือง: { zone: TOWN, at: [-1, 7], range: 6 },
-  ใต้ต้นคูน: { zone: TOWN, at: [4.6, 18.4], range: 4 },
-  ใต้ต้นแอปเปิลทอง: { zone: TOWN, at: [4.6, 18.4], range: 4 },
-  ท่าเรือเมือง: { zone: TOWN, at: [15, 25.6], range: 4.5 },
-  ทุ่งโคลเวอร์: { zone: 'z07-ranch', at: [0, 5], range: 14 },
-  บ่อน้ำอุ่น: { zone: HILL, at: [7, -3], range: 4 },
-  ป่าเมเปิล: { zone: HILL, at: [-18.6, 1.6], range: 5 },
-  ยอดเนิน: { zone: HILL, at: [-23, -8.6], range: 5 },
-  ยอดเนินเมเปิล: { zone: HILL, at: [-23, -8.6], range: 5 },
-  บึงบัวสาย: { zone: HILL, at: [-10.4, 15.2], range: 5 },
-  หาดเปลือกหอย: { zone: 'z08-mudflat', at: [-16, -1.5], range: 8 },
+  ลานกลางเมือง: { zone: 'z03-plaza', at: [0, 5], range: 6 },
+  ใต้ต้นคูน: { zone: TOWN, at: [0.6, 5.4], range: 4 },
+  ใต้ต้นแอปเปิลทอง: { zone: TOWN, at: [0.6, 5.4], range: 4 },
+  ท่าเรือเมือง: { zone: 'z08-mudflat', at: [-9, 15], range: 4.5 },
+  ทุ่งโคลเวอร์: { zone: 'z07-ranch', at: [4.4, 3.4], range: 14 },
+  บ่อน้ำอุ่น: { zone: 'z05-nipa-forest', at: [-13, -1], range: 4 },
+  ป่าเมเปิล: { zone: 'z04-forest', at: [-3.4, 3.6], range: 6 },
+  ยอดเนิน: { zone: HILL, at: [16, -15], range: 6 },
+  ยอดเนินเมเปิล: { zone: HILL, at: [16, -15], range: 6 },
+  บึงบัวสาย: { zone: HILL, at: [-4.4, 5.4], range: 5 },
+  หาดเปลือกหอย: { zone: 'z08-mudflat', at: [18, -5.6], range: 8 },
   แปลงสวนกลาง: { zone: 'z01-farm', at: [-9, 6], range: 7 },
 }
 /** หน้าประตูอาคาร: เดินมาใกล้เท่านี้แล้วฉากเริ่ม (ม.) */

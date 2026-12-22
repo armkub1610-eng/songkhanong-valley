@@ -45,6 +45,8 @@ export interface GameState {
   life: Life
   plots: PlotState[]
   player: { zone: string; x: number; z: number }
+  /** ของที่ผู้เล่นวางไว้บนพื้นของแต่ละโซน (เซฟเก่าไม่มี) */
+  ground?: GroundItem[]
   /** หัวใจคู่จีบ 0–700 (ย้ายจากเซฟเดิม ×7 — ระบบจริงมาในเฟส 9) */
   hearts: Record<string, number>
   /** บทที่แต่ละคนพูดล่าสุด (วัน + บรรทัด) — ใช้กันพูดซ้ำสองวันติดกัน และรู้ว่าเคยคุยแล้ว */
@@ -55,6 +57,14 @@ export interface GameState {
   gifted?: Record<string, number>
   /** ของที่เคยให้แต่ละคน → ระดับความชอบ (สมุดชาวบ้านจดให้) */
   giftLog?: Record<string, Record<string, GiftLevel>>
+}
+
+export interface GroundItem {
+  zone: string
+  id: string
+  count: number
+  x: number
+  z: number
 }
 
 export function createNewGame(plots: PlotState[], zone: string, x: number, z: number, weatherSeed: number): GameState {

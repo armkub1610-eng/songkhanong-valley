@@ -68,16 +68,16 @@ function buildPlan(v: VillagerDef, dayIndex: number, weather: Weather): Segment[
   const d = dateOf(dayIndex)
   const wet = isWet(weather)
   const extras: Segment[] = []
-  const add = (from: number, to: number, spot: SpotRef, pose: Pose, days?: number[], whenOpen?: string, partners?: string[]) => {
+  const add = (from: number, to: number, spot: SpotRef, pose: Pose, days?: number[], whenOpen?: string, partners?: string[], zone?: ZoneKey) => {
     if (days && !days.includes(d.weekday)) return
     const fromMin = Math.round(from * 60)
     if (whenOpen && !buildingOpen(BUILDING[whenOpen], dayIndex, Math.max(fromMin, (BUILDING[whenOpen].open ?? 0) * 60))) return
     const inside = spot.startsWith('in:') ? spot.slice(3) : null
     if (wet && !inside) return // ฝนตก: ไม่ออกไปจุดกลางแจ้ง
     const home = BUILDING[v.home]
-    extras.push({ from: fromMin, to: Math.round(to * 60), activity: 'leisure', zone: spotZone(spot, home.zone), inside, spot, pose, partners })
+    extras.push({ from: fromMin, to: Math.round(to * 60), activity: 'leisure', zone: zone ?? spotZone(spot, home.zone), inside, spot, pose, partners })
   }
-  for (const s of ROUTINE_STOPS[v.id] ?? []) add(s.from, s.to, s.spot, s.pose, s.days, s.whenOpen)
+  for (const s of ROUTINE_STOPS[v.id] ?? []) add(s.from, s.to, s.spot, s.pose, s.days, s.whenOpen, undefined, s.zone)
   for (const m of MEETUPS) if (m.with.includes(v.id)) add(m.from, m.to, m.spot, 'chat', m.days, m.whenOpen, m.with.filter((x) => x !== v.id))
   let plan = base
   for (const e of extras) {
@@ -95,7 +95,12 @@ function buildPlan(v: VillagerDef, dayIndex: number, weather: Weather): Segment[
     plan.push(e)
     plan.sort((a, b) => a.from - b.from)
   }
-  return plan
+  // เลิกงานแล้วไปโซนอื่น: ออกเดินตอนร้านปิดพอดี ไม่ทิ้งร้านก่อนเวลาที่ป้ายบอก
+  return plan.map((s) => ({ ...s })).map((s, i, all) => {
+    const next = all[i + 1]
+    if (next && s.activity === 'work' && next.activity === 'leisure' && s.zone !== next.zone && next.to - next.from > WALK.crossZoneMinutes) next.from = s.to += WALK.crossZoneMinutes
+    return s
+  })
 }
 
 export type RoutineState =
