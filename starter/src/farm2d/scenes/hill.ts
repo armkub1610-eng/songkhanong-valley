@@ -1,7 +1,7 @@
-// โซน B เนินไผ่: ลำธารจากน้ำตกไหลผ่ากลาง สะพานสองแห่ง บ่อน้ำอุ่น เหมือง บ้านช่างไม้ สระบัว ศาลายอดเนิน (แบบจัดวาง 2d-v3/scenes/zone-b-bamboo-hill.png)
+// โซน B เนินเมเปิล: ลำธารจากน้ำตกไหลผ่ากลาง สะพานสองแห่ง บ่อน้ำอุ่น เหมือง บ้านช่างไม้ บึงบัวสาย ศาลายอดเนิน (แบบจัดวาง 2d-v3/scenes/zone-b-bamboo-hill.png)
 import type { ZoneData } from '../../world/types'
 import { box, flower, toRect, type Prop } from '../layout'
-import { bush, flatOne, glow, house, Land, lily, makeScene, rail, rock, sceneColliders, thing, tree, zoneFrame, type At } from '../scene'
+import { bush, flatOne, glow, house, Land, lily, makeScene, rail, rock, sceneColliders, thing, tree, zoneFrame, type At, type Lamp } from '../scene'
 
 const BOUNDS = box(-34, -24, 31, 25)
 /** ลำธารตั้งตรงช่วงที่มีสะพาน */
@@ -33,6 +33,11 @@ const props: Prop[] = [
   ...([[7, -3.6], [7.2, -2.2], [6.8, -0.8], [7, 0.6], [21.8, -4], [22.2, -2.2], [21.9, -0.4], [-23, -8.6], [-22.8, -7]] as At[]).map(([x, z], i) => flatOne(`step-${'abcd'[i % 4]}`, x, z)),
   lily(-22, 8), lily(-19, 9.6, true), lily(-12, 8.2), lily(-10.6, 10.6), lily(-22.4, 11), lily(-14.8, 6.8, true), lily(-10, 12.2, true),
   ...([[-15, 1.4], [-12.6, 1.6], [-13.8, 2.2], [-16.2, 0.8]] as At[]).map(([x, z], i) => flatOne(`small@${i % 2}`, x, z)),
+  // มุมที่เคยโล่ง: ลานฟืนข้างช่างไม้ สวนผึ้งเหนือบ่อน้ำอุ่น จุดปิกนิก และโคมไม้ริมทาง
+  ...([[1.6, -12.6], [15.4, -9.6], [-18, 20.2], [16.6, 19.6]] as At[]).map(([x, z]) => tree('blossom', x, z)),
+  ...([['log-pile', 24.4, 12.5, 1.6], ['chop-block', 10.6, 12.3, 1.1], ['wheel', 20.8, 7.6, 1.3], ['sacks', 26.8, -1.4, 1.5], ['milk-can', 14.8, 1.6, 0.6], ['hives', 7.4, -12.6, 1.9], ['hives', 11, -12.2, 1.9], ['picnic', 16.4, -0.6, 2.8], ['picnic', 2.6, 12.9, 2.8], ['barrel-sun', 13.4, -11.6, 1], ['barrel-sun', 6, 7.2, 1],
+    ['lamp-wood', 8.8, 1.3, 0.5], ['lamp-wood', -7.4, 0.9, 0.5], ['lamp-wood', -18.6, 1.2, 0.5], ['lamp-wood', 6.4, 13.6, 0.5], ['lamp-wood', -8.7, 13.8, 0.5]] as [string, number, number, number][]).map(([s, x, z, w]) => thing(s, x, z, w)),
+  ...([['daisy', 5.4, -11.8], ['lupine', 8.8, -11.6], ['daisy', 12.4, -11], ['snapdragon', 14, -10.4], ['lupine', 16, -10.8], ['daisy', 20.6, -10.6], ['lupine', 24, -10.4], ['daisy', 14, -1.6], ['snapdragon', 18.6, -1.6], ['lupine', -17.6, 0.8], ['daisy', -29.6, -2.6]] as [string, number, number][]).map(([s, x, z]) => flower(s, x, z)),
 ]
 export const hillScene = makeScene({
   id: 'z05-nipa-forest',
@@ -54,10 +59,10 @@ export const hillScene = makeScene({
     },
   ],
   woods: (x, z) => Math.max(-14.5 - z, z - 21.6, x - 28.4, -30.6 - x),
-  forest: ['bamboo', 'bamboo', 'mango', 'bamboo', 'bush-flower', 'bamboo', 'nipa'],
+  forest: ['bamboo', 'blossom', 'mango', 'bamboo', 'bush-flower', 'bamboo', 'nipa'],
   props,
   bridges: [{ sprite: 'bridge@0', at: [-4, 4.2] }, { sprite: 'bridge@0', at: [-2, 17.2] }],
-  lamps: [...glow(18, 13, 11), ...glow(22, -6, 9), ...glow(-16.5, 13.6, 8), ...glow(-23, -10, 8), [4.4, -5, 70, 80, 0xffb347, 0.7], [9.6, -5, 70, 80, 0xffb347, 0.7], [-27, 1.4, 60, 90, 0x9fd8ff, 0.4]],
+  lamps: [...props.filter((p) => p.sprite === 'lamp-wood').map((p): Lamp => [p.at[0] + 0.6, p.at[1], 58, 90, 0xffc46a, 0.85]), ...glow(18, 13, 11), ...glow(22, -6, 9), ...glow(-16.5, 13.6, 8), ...glow(-23, -10, 8), [4.4, -5, 70, 80, 0xffb347, 0.7], [9.6, -5, 70, 80, 0xffb347, 0.7], [-27, 1.4, 60, 90, 0x9fd8ff, 0.4]],
   roamers: [['hen', [10, 5, 15, 8], 0.5, 0.6]],
   petals: [-14, 0.4],
   smoke: [[5.4, -8.6], [8.4, -8.9], [15.2, 7.6]],
@@ -68,7 +73,7 @@ const RAILS = [box(-27, -11.6, -24.2, -10.1), box(-21.8, -11.6, -19, -10.1)]
 const blocks = [...solids, ...RAILS.map(toRect)]
 export const hillZone: ZoneData = {
   id: 'z05-nipa-forest',
-  name: 'เนินไผ่',
+  name: 'เนินเมเปิล',
   ...zoneFrame(BOUNDS),
   spawn: { at: [26, 3.5], facing: 180 },
   water,
@@ -82,7 +87,7 @@ export const hillZone: ZoneData = {
     { key: 'door:lotus', label: 'ศาลาริมบึง', at: [-16.5, 14], action: 'enter', building: 'lotus', range: 4 },
     { key: 'hotspring', label: 'บ่อน้ำอุ่น', at: [7, -4.6], action: 'soak' },
     { key: 'icecave', label: 'เหมืองน้ำลด', at: [-27, 1.8], action: 'tideMine' },
-    { key: 'lotus-pond', label: 'สระบัว', at: [-10.4, 14], action: 'fish' },
+    { key: 'lotus-pond', label: 'บึงบัวสาย', at: [-10.4, 14], action: 'fish' },
     { key: 'waterfall', label: 'น้ำตก', at: [-9, -9.6] },
     { key: 'summit', label: 'ยอดเนิน · ส่องกล้อง', at: [-23, -12.4], action: 'view' },
     { key: 'to-farm', label: '→ กลับฟาร์ม', at: [28.8, 3.5], range: 9 },

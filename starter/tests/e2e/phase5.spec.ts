@@ -36,7 +36,7 @@ const N = 0 // กล้องหันเหนือ: จอยขึ้น = 
 const E = -Math.PI / 2
 const W = Math.PI / 2
 
-test('เดินข้ามโซนด้วยจอยครบ 5 โซน: สวนกลาง → เมือง → หาดเลน → ทุ่งลมใต้ → สวนกลาง → เนินไผ่ → สวนกลาง', async ({ page }, info) => {
+test('เดินข้ามโซนด้วยจอยครบ 5 โซน: สวนกลาง → เมือง → หาดเปลือกหอย → ทุ่งโคลเวอร์ → สวนกลาง → เนินเมเปิล → สวนกลาง', async ({ page }, info) => {
   test.setTimeout(400_000)
   const errors = await openGame(page, '?day=2&time=10:00&weather=sun')
   expect((await snap(page)).zone).toBe('z01-farm')
@@ -56,28 +56,28 @@ test('เดินข้ามโซนด้วยจอยครบ 5 โซ�
   expect(Math.abs(s.player.x)).toBeLessThan(3.5)
   expect(s.spots.filter((m) => m.action === 'enter')).toHaveLength(14) // อาคารในเมือง 14 หลังเข้าได้
   await shot(page, info, 5, '01-town-arrive')
-  // เมือง → หาดเลน (ทางตะวันออกด้านบน)
+  // เมือง → หาดเปลือกหอย (ทางตะวันออกด้านบน)
   await walkOut(page, 28.6, -9.5, E, 'z08-mudflat')
-  s = await note('หาดเลนปากลำธาร')
-  expect(s.zoneName).toBe('หาดเลนปากลำธาร')
+  s = await note('หาดเปลือกหอย')
+  expect(s.zoneName).toBe('หาดเปลือกหอย')
   await shot(page, info, 5, '02-mudflat')
-  // หาดเลน → ทุ่งลมใต้
+  // หาดเปลือกหอย → ทุ่งโคลเวอร์
   await walkOut(page, -18.6, 0, W, 'z07-ranch')
-  s = await note('ทุ่งลมใต้')
+  s = await note('ทุ่งโคลเวอร์')
   expect(s.player.x).toBeGreaterThan(15) // โผล่ฝั่งตะวันออกของทุ่ง
   await shot(page, info, 5, '03-ranch')
-  // ทุ่งลมใต้ → สวนกลาง
+  // ทุ่งโคลเวอร์ → สวนกลาง
   await walkOut(page, -18.6, 0, W, 'z01-farm')
   s = await note('สวนกลาง')
   expect(s.plots.length).toBeGreaterThan(0) // แปลงยังอยู่ครบ
   expect(s.plots.every((p) => p.rebuilds >= 0)).toBe(true)
-  // สวนกลาง → เนินไผ่ (เลี้ยวซ้ายออกจากสวน)
+  // สวนกลาง → เนินเมเปิล (เลี้ยวซ้ายออกจากสวน)
   await walkOut(page, -8.4, 2, W, 'z05-nipa-forest')
-  s = await note('เนินไผ่')
-  expect(s.zoneName).toBe('เนินไผ่')
+  s = await note('เนินเมเปิล')
+  expect(s.zoneName).toBe('เนินเมเปิล')
   expect(s.spots.filter((m) => m.action === 'enter').map((m) => m.building).sort()).toEqual(['carpenter', 'lotus', 'mine'])
   await shot(page, info, 5, '04-bamboo-hill')
-  // เนินไผ่ → สวนกลาง
+  // เนินเมเปิล → สวนกลาง
   await walkOut(page, 23.4, 0, E, 'z01-farm')
   s = await snap(page)
   expect(s.player.x).toBeLessThan(-2) // โผล่ทางออกซ้ายของสวน (จอยยังค้างอยู่ จึงเดินเข้ามาอีกได้หลายก้าวเมื่อเครื่องช้า)
@@ -162,7 +162,7 @@ test('ป้ายหน้าประตู: ร้านปิดนอกเ
     await expect.poll(async () => (await snap(page)).zone).toBe('z02-riverside')
   }
   expect(opened).toHaveLength(11)
-  // เรือนดอกไม้หยุดวันอังคาร
+  // ร้านดอกไม้หยุดวันอังคาร
   await toDoor(page, 'z02-riverside', 'florist')
   await page.getByTestId('btn-use').tap()
   await expect(page.getByTestId('toast')).toContainText('หยุด อ')
@@ -179,7 +179,7 @@ test('ชาวบ้านมาตามตารางเวลา: เวล
   const ids = (x: typeof s) => x.npcs.map((n) => n.id)
   expect(ids(s)).not.toContain('chan') // 10:00 พี่จันทร์อยู่ในร้าน
   expect(ids(s)).toContain('saeng') // แสงทำงานกลางแจ้งที่ท่าเรือ
-  expect(ids(s)).toContain('busaba') // เรือนดอกไม้หยุดวันอังคาร บุษบาออกมาลานวัด
+  expect(ids(s)).toContain('busaba') // ร้านดอกไม้หยุดวันอังคาร บุษบาออกมาลานวัด
   await g(page, 'setHour', 18)
   await expect.poll(async () => ids(await snap(page))).toContain('chan')
   s = await snap(page)
@@ -278,7 +278,7 @@ test('ร้านอื่นในเมือง: กินข้าวที
   await shot(page, info, 5, '10-kitchen')
   await page.getByTestId('panel-close').tap()
   await g(page, 'leaveBuilding')
-  // ช่างไม้ (เนินไผ่) เปิด 11–17
+  // ช่างไม้ (เนินเมเปิล) เปิด 11–17
   await toDoor(page, 'z05-nipa-forest', 'carpenter')
   await page.getByTestId('btn-use').tap()
   await expect.poll(async () => (await snap(page)).building).toBe('carpenter')

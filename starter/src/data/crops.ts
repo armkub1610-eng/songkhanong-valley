@@ -55,7 +55,7 @@ export const CROPS: CropDef[] = [
   c('spinach', 'ผักโขม', ['autumn'], 200, 5, undefined, 85, 'unlock', '#2e8b57'),
   c('fodder', 'หญ้าเลี้ยงสัตว์', ['spring', 'summer', 'autumn'], 450, 10, 7, undefined, 'ranch', '#86c64a', { kind: 'fodder' }),
   c('kumquat', 'เลมอน', ['spring', 'summer', 'autumn', 'winter'], 1000, 9, 2, 70, 'boat', '#f5a623', { greenhouseOnly: true }),
-  // ดอกไม้: ไม่รับซื้อ ใช้เป็นของขวัญ/เงื่อนไขเมล็ดคูนทอง ซื้อเมล็ดที่เรือนดอกไม้
+  // ดอกไม้: ไม่รับซื้อ ใช้เป็นของขวัญ/เงื่อนไขเมล็ดคูนทอง ซื้อเมล็ดที่ร้านดอกไม้
   c('marigold', 'ดาวเรือง', ['spring'], 120, 5, undefined, undefined, 'florist', '#f5b301', { kind: 'flower' }),
   c('zinnia', 'บานชื่น', ['spring'], 120, 6, undefined, undefined, 'florist', '#e85d9a', { kind: 'flower' }),
   c('jasmine', 'ลาเวนเดอร์', ['spring', 'summer'], 200, 8, 3, undefined, 'florist', '#ffffff', { kind: 'flower' }),

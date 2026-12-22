@@ -55,7 +55,7 @@ describe('ประตูคอกเปิดเอง (CAST_AND_TOWN 2.1)', ()
 })
 
 describe('เดินบนทางเร็วขึ้น 10% ในฉาก 2D', () => {
-  it('ถนนในเมือง ทางในเนินไผ่ นับเป็นทาง ส่วนหญ้ากลางป่าไม่นับ', () => {
+  it('ถนนในเมือง ทางในเนินเมเปิล นับเป็นทาง ส่วนหญ้ากลางป่าไม่นับ', () => {
     expect(onFlatPath(getZone(ZONES.B.id), 22, 3.5)).toBe(true)
     expect(onFlatPath(getZone(ZONES.C.id), 0, 2)).toBe(true)
     expect(onFlatPath(getZone(ZONES.C.id), -20, 10)).toBe(false)

@@ -272,3 +272,12 @@ body:has(.hud-dialogue:not([hidden])) #labels .world-label:not(.emote) { visibil
 @keyframes hud-tired { from { transform: none; } to { transform: scale(1.2); } }
 @media (prefers-reduced-motion: reduce) { .hud-fatigue[data-level='3'] .hud-icon { animation: none; } }
 #hud[data-idle='1'] .hud-status:is([data-fatigue='2'], [data-fatigue='3']) { opacity: 1; }
+/* ==== แผนที่ย่อมุมขวาบน ใต้แถบเงิน (เจ้าของสั่ง 22 ธ.ค. 2026) ==== */
+.hud-minimap {
+  position: absolute; right: calc(var(--safe-r) + 3px); top: calc(var(--safe-t) + 80px); padding: 0; border: 0; line-height: 0; background: #3a1f12; cursor: pointer; opacity: 0.94; pointer-events: auto; touch-action: none;
+  box-shadow: 0 0 0 2px #f0c77a, 0 0 0 4px #7a3f17, 0 3px 0 4px #3a1f1255;
+}
+.hud-minimap canvas { display: block; image-rendering: pixelated; pointer-events: none; }
+.hud-minimap[hidden], #hud[data-modal='1'] .hud-minimap, #hud:has(.title-screen, .naming) .hud-minimap { display: none; }
+@media (max-height: 420px) { .hud-minimap { top: calc(var(--safe-t) + 48px); } }
+@media (max-width: 600px) { .hud-minimap { top: calc(var(--safe-t) + 156px); } }

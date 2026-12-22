@@ -53,7 +53,7 @@ export function useToolOnPlot(p: PlotState, tool: ToolId, level?: number): ToolR
     let hit = 1
     if (level !== undefined && (debris === 'stump' || debris === 'boulder')) {
       const hits = HITS[debris][level]
-      if (!hits) return { plot: p, ok: false, message: `${DEBRIS_NAME[debris]}ต้องใช้${TOOL_NAME[tool]}ทองแดงขึ้นไป (อู่ช่างแบรม)` }
+      if (!hits) return { plot: p, ok: false, message: `${DEBRIS_NAME[debris]}ต้องใช้${TOOL_NAME[tool]}ทองแดงขึ้นไป (โรงตีเหล็กแบรม)` }
       hit = FIELD.hits[debris] / hits
     }
     const left = (p.debrisHp ?? 1) - hit

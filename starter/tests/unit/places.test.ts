@@ -4,7 +4,7 @@ import { SCENE_PLACE } from '../../src/data/romance'
 import { isWalkable } from '../../src/world/geometry'
 import { getZone } from '../../src/world/zones'
 
-const MARKER: Record<string, string> = { ลานกลางเมือง: 'plaza', ท่าเรือเมือง: 'door:pier', บ่อน้ำอุ่น: 'hotspring', ยอดเนิน: 'summit', ยอดเนินไผ่: 'summit', สระบัว: 'lotus-pond', ทุ่งลมใต้: 'pasture' }
+const MARKER: Record<string, string> = { ลานกลางเมือง: 'plaza', ท่าเรือเมือง: 'door:pier', บ่อน้ำอุ่น: 'hotspring', ยอดเนิน: 'summit', ยอดเนินเมเปิล: 'summit', บึงบัวสาย: 'lotus-pond', ทุ่งโคลเวอร์: 'pasture' }
 const S = 0.5
 function reach(id: string): Set<string> {
   const z = getZone(id)

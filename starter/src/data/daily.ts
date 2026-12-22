@@ -50,13 +50,13 @@ export const EVENT_RULES = { chance: 0.28, repeatAfter: 28, requestDays: 3, requ
 
 const ev = (id: string, title: string, kind: EventDef['kind'], who: string | undefined, rest: Partial<EventDef> = {}): EventDef => ({ id, title, kind, who, ...rest })
 export const EVENTS: EventDef[] = [
-  ev('boat-visit', 'เรือเร่มาเยือนสวน', 'ask', 'sampao', { fromDay: 3, cost: { money: 200 }, yes: { item: { id: 'seed:cabbage', count: 9 }, points: 2 } }),
+  ev('boat-visit', 'เรือสินค้ามาเยือนสวน', 'ask', 'sampao', { fromDay: 3, cost: { money: 200 }, yes: { item: { id: 'seed:cabbage', count: 9 }, points: 2 } }),
   ev('req-pen', 'มาร์ธาขอผักเข้าครัว', 'request', 'pen', { fromDay: 10 }),
   ev('req-chan', 'ร้านของชำของขาด', 'request', 'chan', { fromDay: 12 }),
   ev('req-lamiet', 'แผงตลาดสั่งของ', 'request', 'lamiet', { fromDay: 12 }),
   ev('req-khram', 'ร้านริมหาดของหมด', 'request', 'khram', { seasons: ['summer'] }),
   ev('req-rin', 'คลินิกขอของบำรุงคนไข้', 'request', 'rin', { fromDay: 15 }),
-  ev('req-sombat', 'ผู้ใหญ่ขอของเลี้ยงแขก', 'request', 'sombat', { fromDay: 20 }),
+  ev('req-sombat', 'หัวหน้าหมู่บ้านขอของเลี้ยงแขก', 'request', 'sombat', { fromDay: 20 }),
   ev('req-dao', 'ห้องทดลองขอตัวอย่างพืช', 'request', 'dao', { fromDay: 8 }),
   ev('stray-dog', 'หมาจรจัดกวนสัตว์', 'ask', undefined, { needs: 'animals', cost: { energy: 15 }, yes: { animals: 0.2 }, no: { animals: -0.3 } }),
   ev('kids-play', 'เด็ก ๆ มาเล่นในสวน', 'ask', 'nueng', { yes: { points: 4, energy: -8 }, no: { points: -1 } }),

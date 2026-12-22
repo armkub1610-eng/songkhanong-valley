@@ -91,7 +91,7 @@ describe('zone geometry', () => {
     expect(isWalkable(farm, -4, 3.5)).toBe(true) // ก้าวจากสนามลงไร่ได้เลย
     expect(isWalkable(farm, 0, 12)).toBe(false) // คลองใต้บ่อปลา
   })
-  it('สวนกลาง: ทางออกตาม CAST_AND_TOWN (ซ้าย→เนินไผ่ บน→เมือง ขวา→ทุ่งลมใต้)', () => {
+  it('สวนกลาง: ทางออกตาม CAST_AND_TOWN (ซ้าย→เนินเมเปิล บน→เมือง ขวา→ทุ่งโคลเวอร์)', () => {
     const to = Object.fromEntries(farm.exits.map((e) => [e.edge, e.to]))
     expect(to).toEqual({ west: 'z05-nipa-forest', north: 'z02-riverside', east: 'z07-ranch' })
     for (const e of farm.exits) {

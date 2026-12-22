@@ -1,7 +1,7 @@
-// โซน E หาดเลนปากคลอง: ร้านริมหาด หาดทราย ท่าเรือ เรือเร่ คลองแยก และหาดเลนโกงกาง (แบบจัดวาง 2d-v3/scenes/zone-e-beach.png)
+// โซน E หาดเปลือกหอยปากคลอง: ร้านริมหาด หาดทราย ท่าเรือ เรือสินค้า คลองแยก และหาดเปลือกหอยโกงกาง (แบบจัดวาง 2d-v3/scenes/zone-e-beach.png)
 import type { ZoneData } from '../../world/types'
 import { box, flower, type Prop } from '../layout'
-import { bush, flatOne, glow, house, Land, makeScene, rail, rock, sceneColliders, thing, tree, zoneFrame, type At } from '../scene'
+import { bush, flatOne, glow, house, Land, makeScene, rail, rock, sceneColliders, thing, tree, zoneFrame, type At, type Lamp } from '../scene'
 
 const BOUNDS = box(-36, -22, 34, 24)
 const DECKS = [box(1.7, 7, 4.3, 18.4), box(8, -6.6, 14, -5.3), box(-22.8, 8, -19.2, 12)]
@@ -28,6 +28,14 @@ const props: Prop[] = [
     ['daisy', 3.6, -8.4], ['lupine', 6, -7.6], ['daisy', 6.4, -10.2], ['snapdragon', 3.4, -11.6], ['daisy', 4, -3.4], ['lupine', 6.6, -3.6], ['daisy', 7.4, -4.2], ['daisy', -26.6, -5.8], ['snapdragon', -31, -7], ['lupine', -33, -8], ['daisy', -32, -2.6], ['lupine', 3.8, -13.4], ['daisy', -2, -13.4], ['daisy', 15.4, -12.6], ['lupine', 14.6, -13.6]] as [string, number, number][]).map(([s, x, z]) => flower(s, x, z)),
   ...([[9, -13], [8.8, -10.6], [8.8, -8], [8.9, -3], [9, 0.6], [8.6, 3.4], [13.2, -10], [13.2, -2.4], [13, 1.6], [12.6, 6], [13.4, 9.4], [-33.6, 10.8], [-31.8, 11.2], [-15.4, 11], [-13.6, 11.2], [18, 9.4], [24, 9], [30, 9.4]] as At[]).map(([x, z]) => flower('cattail', x, z)),
   rock('rock-a', -24.6, -0.6), rock('rock-b', 6.6, 4.8), rock('rock-a', -32.6, 9.4), rock('rock-b', 7.4, 0.6), rock('rock-a', 15, -8),
+  // หาดทรายกลาง: กระดานโต้คลื่น โต๊ะปิกนิก ลังผลไม้ และโคมไม้ · หาดเลน: ขอนไม้ กก หิน และลังของคนเก็บหอย
+  tree('blossom', -17.6, -9.4), tree('blossom', -9.6, -12), tree('blossom', 5, -13.6), tree('blossom', 27.6, -12.4),
+  ...([['surfboard', -20.2, 1.2, 0.7], ['surfboard', -21.3, 1.6, 0.7], ['picnic', -15.4, 5.2, 2.8], ['umbrella', -20.6, 6.6, 2.1], ['crate-apple', -11.4, 6.6, 1.6], ['barrel-sun', -27.8, -0.2, 1], ['log-pile', -31.6, 3.4, 1.6], ['chop-block', -30.4, 5.3, 1.1], ['surfboard', 7.4, 7.6, 0.7], ['sacks', -1, 7.4, 1.5], ['picnic', -0.2, 1.2, 2.8],
+    ['lamp-wood', -24.6, 7.6, 0.5], ['lamp-wood', 5.4, 8.9, 0.5], ['lamp-wood', -5.6, 9, 0.5], ['lamp-wood', 14.4, -7.4, 0.5],
+    ['crate-apple', 19.6, -6.6, 1.6], ['barrel', 21.2, -6.8, 0.8], ['log-pile', 21.6, -0.4, 1.6], ['wheel', 28, 4.2, 1.3], ['barrel', 14.6, 3.6, 0.8]] as [string, number, number, number][]).map(([s, x, z, w]) => thing(s, x, z, w)),
+  ...([[16.6, -1.8], [17.6, 1.8], [20.4, 4.4], [24.6, -3.4], [28.4, 7.4], [22, -9.4], [31.4, -6.6], [19.6, 7.2], [26.6, 1.4]] as At[]).map(([x, z]) => flower('cattail', x, z)),
+  rock('rock-a', 18.8, 3.4), rock('rock-b', 27, -1.8), rock('rock-a', 24.4, 6.4), rock('rock-b', 15.8, 8.2), rock('rock-a', 21.4, -3.2),
+  ...([[17.8, -2.8], [23.4, -5], [26, 7.6], [30.6, 4]] as At[]).map(([x, z]): Prop => ({ sprite: 'crab', at: [x, z], flat: true, shadow: 'none' })),
 ]
 export const beachScene = makeScene({
   id: 'z08-mudflat',
@@ -43,17 +51,17 @@ export const beachScene = makeScene({
     { kind: Land.path, areas: [{ line: [[1.5, -25], [1.5, -10], [0.6, -5.9], [-1.4, -2.4]], half: 1.2 }, { line: [[0.6, -5.9], [8.4, -5.9]], half: 1 }, { line: [[-29, -4.2], [-25.6, -2]], half: 1.2 }] },
   ],
   woods: (x, z) => Math.max(-14.4 - z, Math.min(x - 32.4, 8 - z), Math.min(-33.8 - x, 6 - z)),
-  forest: ['mango', 'coconut', 'nipa', 'mango', 'bush-flower', 'coconut'],
+  forest: ['mango', 'coconut', 'nipa', 'blossom', 'bush-flower', 'coconut'],
   props,
   bridges: [{ sprite: 'bridge@0', at: [11, -4.3] }, { sprite: 'bridge-v', at: [3, 18.8] }, { sprite: 'bridge-v', at: [3, 14.4] }],
-  lamps: [...glow(-13, -3, 14), [10.2, 15.6, 70, 110, 0xffb347, 0.6], [3, 18, 20, 70, 0xffd27a, 0.5]],
+  lamps: [...props.filter((p) => p.sprite === 'lamp-wood').map((p): Lamp => [p.at[0] + 0.6, p.at[1], 58, 90, 0xffc46a, 0.85]), ...glow(-13, -3, 14), [10.2, 15.6, 70, 110, 0xffb347, 0.6], [3, 18, 20, 70, 0xffd27a, 0.5]],
   roamers: [['hen', [-31, -2, -26, 1], 0.5, 0.6]],
   seed: 8181,
 })
 const { water, blocks } = sceneColliders(beachScene, DECKS)
 export const beachZone: ZoneData = {
   id: 'z08-mudflat',
-  name: 'หาดเลนปากลำธาร',
+  name: 'หาดเปลือกหอย',
   ...zoneFrame(BOUNDS),
   spawn: { at: [1.5, -10], facing: 0 },
   water,
@@ -63,10 +71,10 @@ export const beachZone: ZoneData = {
   hangouts: { natee: [2.2, 9.4], saeng: [-20.4, 9.4], june: [18, -5.6], sampao: [2.4, 14.4], khram: [-10, -1.4] },
   markers: [
     { key: 'door:beach', label: 'ร้านริมหาด', at: [-14, -2.4], action: 'enter', building: 'beach', range: 4 },
-    { key: 'door:boat', label: 'เรือเร่', at: [3.3, 15.4], action: 'enter', building: 'boat', range: 4 },
+    { key: 'door:boat', label: 'เรือสินค้ากัปตันแซม', at: [3.3, 15.4], action: 'enter', building: 'boat', range: 4 },
     { key: 'pier', label: 'ท่าเรือ', at: [3, 18], action: 'fish' },
     { key: 'fishing', label: 'จุดตกปลา', at: [-21, 11.3], action: 'fish' },
-    { key: 'shells', label: 'หาดเลน', at: [20, -5.4], range: 4 },
+    { key: 'shells', label: 'หาดเปลือกหอย', at: [20, -5.4], range: 4 },
     { key: 'to-farm', label: '↑ กลับฟาร์ม', at: [1.5, -20], range: 9 },
   ],
   exits: [

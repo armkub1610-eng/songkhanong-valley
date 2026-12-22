@@ -12,7 +12,7 @@ export function animalStatus(a: Animal): string {
 export const heartText = (heart: number) => `♥ ${heart}/${ANIMAL_HEART.max}`
 
 export function renderAnimals(body: HTMLElement, animals: Animal[], icon: (a: Animal) => string, onPick: (id: string) => void): void {
-  if (!animals.length) return body.append(el('p', { textContent: 'ยังไม่มีสัตว์ · ซื้อไก่ที่เล้าไบรอัน วัวและแกะที่คอกเดซี่ ในทุ่งลมใต้' }))
+  if (!animals.length) return body.append(el('p', { textContent: 'ยังไม่มีสัตว์ · ซื้อไก่ที่เล้าไบรอัน วัวและแกะที่คอกเดซี่ ในทุ่งโคลเวอร์' }))
   body.append(
     el(
       'div',

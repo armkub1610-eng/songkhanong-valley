@@ -15,6 +15,7 @@ import { FIXED_DT, PLAYER } from './data/player'
 import { CONTENT } from './data/content'
 import { FESTIVALS } from './data/festivals'
 import { GIFT_REACTION, GIFT_REPEAT, GIFT_WRAP, PLAYER_NAME_DEFAULT, type Bubble, type Face } from './data/gifts'
+import { sceneOf } from './farm2d/scenes'
 import { SHIPPING, SHOPS, SHOP_DISPLAY, SHOP_STOCK, MEAL_ICON } from './data/shops'
 import { BUILDING, VILLAGER, ZONES } from './data/town'
 import { VISUAL, type Quality } from './data/visual'
@@ -109,10 +110,11 @@ import { isSeed, pickSlot, slotStack, thirdChoice, toolSlots } from './sim/toolb
 import { el, type IconName } from './ui/icons'
 import { createLabels, type WorldLabel } from './ui/labels'
 import { renderMap } from './ui/map'
+import { createMinimap, type MapExit } from './ui/minimap'
 import { createDialogue, createPanel, createStickRing } from './ui/overlays'
 import { loadSettings, saveSettings } from './ui/settings'
 import { INTERIOR_PREFIX, mineZoneId } from './world/town'
-import { EDGE_ARROW, routeTo, arrivalPoint, exitAt, zoneKeyOf } from './world/travel'
+import { EDGE_ARROW, routeTo, arrivalPoint, exitAt, exitLine, zoneKeyOf } from './world/travel'
 import { routePoints } from './world/routes'
 import { onFlatPath } from './world/pens'
 import type { ZoneData, ZoneExit, ZoneMarker } from './world/types'
@@ -1576,7 +1578,7 @@ export async function createGame(opts: GameOptions = {}) {
         button: { label: 'สั่งทำ', enabled: state.money >= MACHINE_COST.money && countItem(inv(), MACHINE_COST.ore) > 0 && state.ranch.level[MACHINES[m].house] > 1, run },
       }
     })
-    panel.open('อู่ช่างแบรม · งานสั่งทำ', (body) => {
+    panel.open('โรงตีเหล็กแบรม · งานสั่งทำ', (body) => {
       const status = g.job ? `กำลังทำ${label(g.job.tool)} อีก ${g.job.done - state.clock.dayIndex} วัน` : `เงิน ${state.money} เหรียญ · ทำครั้งละชิ้น ชิ้นละ ${UPGRADE_DAYS} วัน`
       body.append(backButton(() => openShop('smith'), '‹ ร้าน'), el('p', { textContent: status, testid: 'smith-job' }))
       renderCards(body, [...upgrades, ...machines])
@@ -1672,7 +1674,7 @@ export async function createGame(opts: GameOptions = {}) {
         sound.sfx('confirm')
         return hud.toast(`ได้${itemName(got.item)}จาก${a.name}`)
       }
-      if (a.petted) return hud.toast(`ต้องมี${RANCH_GEAR[gear].name}ก่อน ซื้อได้ที่อู่ช่างแบรม`)
+      if (a.petted) return hud.toast(`ต้องมี${RANCH_GEAR[gear].name}ก่อน ซื้อได้ที่โรงตีเหล็กแบรม`)
     }
     if (!a.petted) {
       setRanch(petAnimal(state.ranch, id))
@@ -1716,7 +1718,7 @@ export async function createGame(opts: GameOptions = {}) {
       body.append(el('label', {}, ['ชื่อ', name]))
       const s = state.ranch.supplies
       const buttons = []
-      if (a.sickDays > 0) buttons.push({ id: 'animal-cure', label: `ใช้ยา (มี ${s.medicine})`, run: () => act(useMedicine(state.ranch, id), `${a.name}หายป่วยแล้ว`, 'ไม่มียาสัตว์ ซื้อได้ที่ร้านในทุ่งลมใต้') })
+      if (a.sickDays > 0) buttons.push({ id: 'animal-cure', label: `ใช้ยา (มี ${s.medicine})`, run: () => act(useMedicine(state.ranch, id), `${a.name}หายป่วยแล้ว`, 'ไม่มียาสัตว์ ซื้อได้ที่ร้านในทุ่งโคลเวอร์') })
       if ((a.kind === 'cow' || a.kind === 'sheep') && isAdult(a) && a.pregnant === null)
         buttons.push({ id: 'animal-breed', label: `ผสมพันธุ์ (ยา ${s.breeding})`, run: () => act(useBreeding(state.ranch, id), `${a.name}ตั้งท้องแล้ว`, s.breeding ? 'ยังผสมไม่ได้: ป่วยอยู่หรือคอกเต็ม' : 'ไม่มียาบำรุงแม่พันธุ์ ซื้อได้ที่คอกเดซี่') })
       if (resalePrice(a) > 0)
@@ -2206,7 +2208,7 @@ export async function createGame(opts: GameOptions = {}) {
     after()
   }
   const openKitchen = () => {
-    if (!hasKitchen(state.home)) return hud.toast('ต้องต่อเติมบ้าน 1 ก่อน คุยกับช่างกัสที่เนินไผ่')
+    if (!hasKitchen(state.home)) return hud.toast('ต้องต่อเติมบ้าน 1 ก่อน คุยกับช่างกัสที่เนินเมเปิล')
     const have = pantry(state.home, inv())
     panel.open('ครัว', (body) => {
       body.append(
@@ -2814,7 +2816,7 @@ export async function createGame(opts: GameOptions = {}) {
     hud.toast(`${BUILDING[id].name} · ${BUILDING[id].services}`)
   }
   /** แผนที่: 5 โซน อาคาร เวลาเปิด และคนที่อยู่ตอนนี้ */
-  /** "ออกทางไหน" ถึงโซนที่เลือก: ← เนินไผ่ แล้ว … */
+  /** "ออกทางไหน" ถึงโซนที่เลือก: ← เนินเมเปิล แล้ว … */
   const wayTo = (from: string, to: string) => {
     const steps = routeTo(from, to, getZone)
     if (!steps) return undefined
@@ -2839,6 +2841,7 @@ export async function createGame(opts: GameOptions = {}) {
     (inv().handItem?.id === id ? inv().handItem!.count : 0) + inv().items.reduce((n, st) => n + (st?.id === id ? st.count : 0), 0)
   const applySettings = () => {
     hud.applySettings(settings)
+    minimap.setEnabled(settings.minimap)
     actions.setMirrored(settings.leftHanded)
     sound.applyVolume()
     saveSettings(settings)
@@ -2995,7 +2998,7 @@ export async function createGame(opts: GameOptions = {}) {
   const openSettings = () => {
     panel.open('ตั้งค่า', (body) => {
       body.append(backButton(() => (title ? panel.close() : openMenu()), title ? '‹ กลับ' : undefined))
-      const check = (label: string, testid: string, key: 'leftHanded' | 'vibrate' | 'voice' | 'hardAnimals' | 'reduceMotion' | 'musicOn') => {
+      const check = (label: string, testid: string, key: 'leftHanded' | 'vibrate' | 'voice' | 'hardAnimals' | 'reduceMotion' | 'musicOn' | 'minimap') => {
         const input = el('input', { type: 'checkbox', checked: settings[key], testid })
         input.addEventListener('change', () => {
           settings = { ...settings, [key]: input.checked }
@@ -3027,6 +3030,7 @@ export async function createGame(opts: GameOptions = {}) {
         range('เสียงประกอบ', 'set-sfx', 'sfx', 0, 100),
         check('เสียงพูดตอนตัวหนังสือไหล', 'set-voice', 'voice'),
         el('label', {}, ['ความเร็วตัวหนังสือ', speed]),
+        check('แผนที่ย่อมุมขวาบน', 'set-minimap', 'minimap'),
         check('สลับมือ (ปุ่มอยู่ซ้าย จอยอยู่ขวา)', 'set-hand', 'leftHanded'),
         range('ขนาดปุ่ม', 'set-scale', 'buttonScale', B.scaleMin * 100, B.scaleMax * 100),
         range('ความชัดของปุ่ม', 'set-opacity', 'buttonOpacity', 40, 100),
@@ -3376,6 +3380,20 @@ export async function createGame(opts: GameOptions = {}) {
     opts.debug ?? false,
   )
   hud.setWhistle(whistleShown(!!zone.indoor))
+  const minimap = createMinimap(hudRoot, queued(() => !modal() && openMap()))
+  let mapKey = ''
+  /** วาดใหม่เมื่อเปลี่ยนโซนหรือข้ามวัน (ฤดูเปลี่ยนสี) */
+  const syncMinimap = () => {
+    const now = `${zone.id}:${state.clock.dayIndex}`
+    if (mapKey === now) return
+    mapKey = now
+    const s = zone.flat && !zone.indoor ? (sceneOf(zone.id) ?? null) : null
+    const exits = zone.exits.map((e): MapExit => {
+      const line = exitLine(zone, e), mid = (e.span[0] + e.span[1]) / 2
+      return { edge: e.edge, at: e.edge === 'north' || e.edge === 'south' ? [mid, line] : [line, mid] }
+    })
+    minimap.setZone(s, exits, ['spring', 'summer', 'autumn', 'winter'].indexOf(dateOf(state.clock.dayIndex).season), zoneTitle())
+  }
 
   const actions = createActions(canvas, {
     use: guard(use),
@@ -3643,6 +3661,8 @@ export async function createGame(opts: GameOptions = {}) {
       arrow.position.y += Math.sin(time * 5) * 0.004
       arrow.rotation.y = time * 2
 
+      syncMinimap()
+      minimap.update(drawn.x, drawn.z, player.rotation.y, npcs.map((n) => n.obj.position))
       follow.talking = dialogue.isOpen()
       if (zone.flat) flatFrame(dt, time)
       else follow.update(dt, drawn, physics)

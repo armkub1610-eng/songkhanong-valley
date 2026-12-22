@@ -8,7 +8,7 @@ const HILL = 'z05-nipa-forest'
 export const SCENE_PLACE: Record<string, ScenePlace> = {
   คลินิก: { building: 'clinic' },
   ห้องสมุด: { building: 'library' },
-  เรือนทดลองดิน: { building: 'lab' },
+  ห้องทดลองดิน: { building: 'lab' },
   สถานีวิทยุ: { building: 'radio' },
   ชั้นบนสถานีวิทยุ: { building: 'radio' },
   บ้านยายเนียม: { building: 'niam' },
@@ -22,13 +22,13 @@ export const SCENE_PLACE: Record<string, ScenePlace> = {
   ใต้ต้นคูน: { zone: TOWN, at: [4.6, 18.4], range: 4 },
   ใต้ต้นแอปเปิลทอง: { zone: TOWN, at: [4.6, 18.4], range: 4 },
   ท่าเรือเมือง: { zone: TOWN, at: [15, 25.6], range: 4.5 },
-  ทุ่งลมใต้: { zone: 'z07-ranch', at: [0, 5], range: 14 },
+  ทุ่งโคลเวอร์: { zone: 'z07-ranch', at: [0, 5], range: 14 },
   บ่อน้ำอุ่น: { zone: HILL, at: [7, -3], range: 4 },
-  ป่าไผ่: { zone: HILL, at: [-18.6, 1.6], range: 5 },
+  ป่าเมเปิล: { zone: HILL, at: [-18.6, 1.6], range: 5 },
   ยอดเนิน: { zone: HILL, at: [-23, -8.6], range: 5 },
-  ยอดเนินไผ่: { zone: HILL, at: [-23, -8.6], range: 5 },
-  สระบัว: { zone: HILL, at: [-10.4, 15.2], range: 5 },
-  หาดเลน: { zone: 'z08-mudflat', at: [-16, -1.5], range: 8 },
+  ยอดเนินเมเปิล: { zone: HILL, at: [-23, -8.6], range: 5 },
+  บึงบัวสาย: { zone: HILL, at: [-10.4, 15.2], range: 5 },
+  หาดเปลือกหอย: { zone: 'z08-mudflat', at: [-16, -1.5], range: 8 },
   แปลงสวนกลาง: { zone: 'z01-farm', at: [-9, 6], range: 7 },
 }
 /** หน้าประตูอาคาร: เดินมาใกล้เท่านี้แล้วฉากเริ่ม (ม.) */
