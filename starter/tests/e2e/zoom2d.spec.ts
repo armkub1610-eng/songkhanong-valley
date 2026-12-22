@@ -28,7 +28,7 @@ test('ซูม 3 ระดับ: จำนวนเต็มทุกระด
   await page.screenshot({ path: out(info.project.name, '2-normal') })
   const W = page.viewportSize()!.width
   const H = page.viewportSize()!.height
-  const [cx, cy] = [W * 0.72, H * 0.45]
+  const [cx, cy] = [W * 0.66, H * 0.45] // พ้นแผนที่ย่อมุมขวาบน
 
   if (info.project.use.hasTouch) {
     const f = await fingers(page)
@@ -62,9 +62,9 @@ test('ซูม 3 ระดับ: จำนวนเต็มทุกระด
     await settled(page, 0)
     expect((await stats(page)).scale).toBe(normal.scale)
     // หุบนิ้ว = ถอยออก → ไกล
-    await f.down(1, cx - 90, cy)
-    await f.down(2, cx + 90, cy)
-    for (let d = 90; d >= 40; d -= 5) {
+    await f.down(1, cx - 75, cy)
+    await f.down(2, cx + 75, cy)
+    for (let d = 75; d >= 30; d -= 5) {
       await f.move(1, cx - d, cy)
       await f.move(2, cx + d, cy)
     }

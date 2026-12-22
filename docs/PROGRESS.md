@@ -72,6 +72,7 @@
 **ฟังก์ชันใน src/sim ที่ไม่มีใครเรียก**
 - ต่อเข้าเกม: createNewGame, createClock, addFish, feedFish, announcement, planSummary, rivalCouples, sceneNow, finishScene (พร้อม timeMatches, placeMatches, nextHeartEvent, heartReady, findScene, sawHeart, sawRival), whoSoaks, makePromise, bookReady, readBook, nextClue, takeClue, waterfallVolume
 - ลบ: sunIntensity, hemiIntensity, formatClock, lineCount, allVillagerIds, isFieldWalkable, FIELD_SIZE, bedOf, unpackField, discardSlot, groceryOffers, eggsReady
+- เทสต์เบราว์เซอร์ทั้งชุด 3 จอ: เทสต์ที่ยังใช้เวลาร้านเก่า (phase3 phase5 zones2d) แก้วันและเวลาแล้วผ่าน · zoom2d นิ้วทับแผนที่ย่อ ย้ายจุดวางนิ้วในเทสต์ · ข้ามโซนกับขุดแร่ล้มตอนเครื่องโหลดหนัก รันซ้ำผ่าน
 
 ## งาน 22 ธ.ค. 2026 (docs/tasks/sys-music.md · เพลงใหม่)
 

@@ -39,7 +39,7 @@ async function backToFarm(page: Page) {
 
 test('ซื้อเมล็ดที่ร้านของชำ → ปลูก → เก็บ → ใส่กล่องส่งของ → ได้เงินตอน 17:00', async ({ page }, info) => {
   test.setTimeout(300_000)
-  const errors = await open(page, '?day=2&time=9:30&weather=sun') // อังคาร 09:30 ร้านเปิด
+  const errors = await open(page, '?day=4&time=9:30&weather=sun') // พฤหัสฯ 09:30 ร้านเปิด
   // ---- ซื้อ ----
   await openShop(page, 'grocery')
   await expect(page.getByTestId('panel-title')).toContainText('ร้านของชำ')
@@ -130,19 +130,19 @@ test('ซื้อเมล็ดที่ร้านของชำ → ปล
 })
 
 test('ร้านของชำ: ปิดนอกเวลาและวันหยุด ป้ายบอกเวลาเปิด สต็อกเมล็ดตามฤดู', async ({ page }) => {
-  await open(page, '?day=2&time=8:00&zone=z02-riverside')
+  await open(page, '?day=3&time=7:00&zone=z02-riverside')
   await toDoor(page, 'grocery')
   await page.getByTestId('btn-use').tap()
-  await expect(page.getByTestId('toast')).toHaveText('ร้านของชำ เปิด 09:00–17:00 · หยุด พ, อา')
+  await expect(page.getByTestId('toast')).toHaveText('ร้านของชำ เปิด 08:00–18:00 · หยุด อ, อา')
   await expect(page.getByTestId('panel')).toBeHidden()
   expect((await snap(page)).building).toBeNull()
-  await open(page, '?day=3&time=12:00&zone=z02-riverside') // พุธ = วันหยุดร้าน
+  await open(page, '?day=2&time=12:00&zone=z02-riverside') // อังคาร = วันหยุดร้าน
   await toDoor(page, 'grocery')
   await page.getByTestId('btn-use').tap()
-  await expect(page.getByTestId('toast')).toContainText('หยุด พ, อา')
+  await expect(page.getByTestId('toast')).toHaveText('ร้านของชำ วันนี้ปิด เป็นวันหยุดร้าน · เปิดพรุ่งนี้ 08:00')
   await expect(page.getByTestId('panel')).toBeHidden()
   expect((await snap(page)).building).toBeNull()
-  await open(page, '?season=autumn&day=2&time=12:00&zone=z02-riverside') // ฤดูใบไม้ร่วง: เมล็ดอีกชุด
+  await open(page, '?season=autumn&day=1&time=12:00&zone=z02-riverside') // ฤดูใบไม้ร่วง: เมล็ดอีกชุด
   await openShop(page, 'grocery')
   await expect(page.getByTestId('offer-seed:eggplant')).toContainText('140 เหรียญ')
   await expect(page.getByTestId('offer-seed:carrot')).toContainText('280 เหรียญ')
@@ -150,7 +150,7 @@ test('ร้านของชำ: ปิดนอกเวลาและวั
 })
 
 test('กระเป๋าเต็ม: ของขึ้นมือ แล้วซื้อกระเป๋ากลางปลดล็อกช่องเพิ่ม', async ({ page }, info) => {
-  await open(page, '?day=2&time=10:00&money=3000&weather=sun')
+  await open(page, '?day=3&time=10:00&money=3000&weather=sun')
   // ทำให้กระเป๋าเล็กเต็ม: มือถือเมล็ด, 2 ช่องเป็นของต่างชนิด
   await page.evaluate(() => {
     const g = window.__valley!
@@ -199,7 +199,7 @@ test('กระเป๋าเต็ม: ของขึ้นมือ แล�
 })
 
 test('ตะกร้า: ซื้อ ถือ เก็บผลลงตะกร้า แล้วเทลงกล่องส่งของทีเดียว', async ({ page }, info) => {
-  await open(page, '?day=2&time=10:00&money=4500&weather=sun')
+  await open(page, '?day=3&time=10:00&money=4500&weather=sun')
   await page.getByTestId('btn-stow').tap() // เก็บเมล็ดเข้ากระเป๋า
   await openShop(page, 'grocery')
   await expect(page.getByTestId('offer-basket')).toContainText('4000 เหรียญ')
