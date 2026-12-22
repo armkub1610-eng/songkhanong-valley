@@ -23,29 +23,29 @@ describe('นาฬิกาและปฏิทิน (4.1)', () => {
     expect(formatDate(0)).toBe('ปี 1 · ใบไม้ผลิ 1 จ.')
     expect(formatDate(36)).toBe('ปี 1 · ร้อน 7 อ.')
   })
-  it('ตื่น 06:00 และ 1 นาทีเกม = 0.7 วินาทีจริง (06:00–24:00 ≈ 12.6 นาที)', () => {
+  it('ตื่น 06:00 และ 1 นาทีเกม = 0.5 วินาทีจริง (06:00–24:00 = 9 นาที)', () => {
     const c = createClock()
     expect(formatTime(c.minute)).toBe('06:00')
-    expect(advanceClock(c, 0.7).clock.minute).toBeCloseTo(361, 6)
+    expect(advanceClock(c, 0.5).clock.minute).toBeCloseTo(361, 6)
     const toMidnight = (CALENDAR.midnight - CALENDAR.wakeMinute) * CALENDAR.realSecondsPerMinute
-    expect(toMidnight / 60).toBeCloseTo(12.6, 6)
+    expect(toMidnight / 60).toBeCloseTo(9, 6)
     expect(advanceClock(c, toMidnight).clock.minute).toBeCloseTo(1440, 6)
     expect(hourOf({ dayIndex: 0, minute: 1500 })).toBe(1) // 01:00 หลังเที่ยงคืน
     expect(formatTime(1500)).toBe('01:00')
   })
   it('หลังเที่ยงคืนนับชั่วโมงที่ผ่าน และ 05:00 ล้มหลับ', () => {
     let c = { dayIndex: 0, minute: 1430 }
-    let t = advanceClock(c, 0.7 * 20) // 23:50 → 00:10
+    let t = advanceClock(c, 0.5 * 20) // 23:50 → 00:10
     expect(t.lateHours).toBe(0)
     c = t.clock
-    t = advanceClock(c, 0.7 * 60) // → 01:10 ผ่าน 01:00
+    t = advanceClock(c, 0.5 * 60) // → 01:10 ผ่าน 01:00
     expect(t.lateHours).toBe(1)
     expect(t.collapsed).toBe(false)
-    t = advanceClock(t.clock, 0.7 * 600)
+    t = advanceClock(t.clock, 0.5 * 600)
     expect(t.clock.minute).toBe(CALENDAR.collapseMinute)
     expect(t.collapsed).toBe(true)
     expect(t.lateHours).toBe(4) // 02:00 03:00 04:00 05:00
-    expect(advanceClock(createClock(), 0.7, CALENDAR.fastMultiplier).clock.minute).toBeCloseTo(420, 6) // ?fast=1
+    expect(advanceClock(createClock(), 0.5, CALENDAR.fastMultiplier).clock.minute).toBeCloseTo(420, 6) // ?fast=1
   })
 })
 

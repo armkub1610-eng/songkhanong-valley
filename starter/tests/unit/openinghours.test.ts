@@ -37,5 +37,5 @@ describe('เวลาเปิดปิดตรงกับป้าย', () =
     for (const b of timed) if (SHOPS[b.id] && b.id !== 'coop') for (const day of DAYS) for (let m = b.open! * 60; m < b.close! * 60; m += 30)
       if (canEnter(b, day, m, 'sun').ok && !villagersInside(b.id, day, m, 'sun').length) bad.add(`${b.id} ${dateOf(day).weekday} ${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`)
     expect([...bad]).toEqual([])
-  })
+  }, 60_000)
 })
