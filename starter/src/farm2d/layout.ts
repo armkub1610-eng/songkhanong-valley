@@ -104,7 +104,7 @@ export const PROPS: Prop[] = [
   { sprite: 'koon', at: KOON, foot: [1.05, 0.6], fade: true, sway: 1, shadow: 'tree' },
   tree('birch', -38.4, -5.6), tree('birch', -20.6, -6.4), tree('apple', -31.6, -7.2), tree('apple', -15.6, -6.4),
   tree('blossom', -18.7, -6.8), tree('apple', -16.4, -8.4), tree('birch', -21, -8.6), bush('bush-green', -18.6, -9), tree('birch', 5.8, -5), tree('birch', -7.6, -6), tree('apple', -23.6, -7.4), tree('apple', -34.8, -7.6),
-  tree('birch', 6.1, 24.2), tree('birch', 5.2, 30.4),
+  tree('birch', 9.6, 24.6), tree('birch', 5.2, 30.4),
   tree('apple', -38.6, 6), tree('birch', -38.6, 17.5), tree('apple', -38.5, 27.5),
   // ---- พุ่มไม้ ดอกไม้ หิน: ล้อมโคนอาคารและริมแปลง ----
   bush('bush-flower', -9.2, -2), bush('bush-yellow', -13, -2.3), bush('bush-gold', -6.5, -1.6), rock('rock-a', -12.8, -1.2),
@@ -126,6 +126,9 @@ export const PROPS: Prop[] = [
   // ---- ดอกไม้ป่าเป็นกอ: หน้าบ้าน ริมทาง ริมแปลง ----
   ...([[-4.4, 2.35], [-11.6, 2.4], [-20.6, 2.4], [-30.4, 2.4], [4.4, -3.4], [-0.9, 7.4], [6, 8.8], [-0.8, 13.4], [6.2, 21.8], [3.4, 29], [-38.6, 14.4], [-38.4, 25], [-13.4, -3.6], [-7.4, -3.4], [-21.4, -5], [-29.8, -5.4]] as [number, number][]).map(([x, z]): Prop => ({ sprite: 'wild', at: [x, z], sway: 0.5, shadow: 'none' })),
   bush('bush-green', -9.6, -3.4), bush('bush-green', 4.9, -7), bush('bush-green', -26.6, -7.6), bush('bush-green', -16.8, -5), bush('bush-green', 4.6, 23.6), bush('bush-green', -38.7, 9),
+  // ---- หัวสะพานสามทาง: โคมหินคู่และป้ายชี้ทาง ----
+  ...([[-39.3, 2.5], [-45.5, -0.9], [-45.5, 2.6], [12.4, 3], [12.4, 6.6], [-1, 33], [3, 33], [-1.2, 39.2], [3.2, 39.2]] as [number, number][]).map(([x, z]) => thing('stone-lantern', x, z, 0.8)),
+  thing('signpost', -37.6, 2.8, 0.6), thing('signpost', 4.2, 32.6, 0.6),
   // ---- ริมคลอง: จากและไผ่ ----
   tree('willow', -39, 20), tree('willow', 6.1, 28.6), tree('willow', -10.4, -9),
   tree('pine', -28.2, -7.4), tree('pine', -12.8, -7.2), tree('pine', 2.2, -7.6),
@@ -198,7 +201,7 @@ export function pathDistance(x: number, z: number): number {
 
 /** ฐานของภาพที่ชนได้ [ซ้าย, ขวา, ลึก] (ม. จากจุดยึด) วัดจากภาพจริงด้วย tools/audit.mjs — ใช้แทน foot ของทุกโซน */
 export const FOOT: Record<string, [number, number, number]> = {
-  koon: [-1.3, 1.3, 0.6], gold: [-1.3, 1.3, 0.6], maple: [-0.4, 0.4, 0.3], blossom: [-0.8, 0.8, 0.35], willow: [-0.4, 0.4, 0.3], apple: [-0.4, 0.4, 0.3], pine: [-0.36, 0.36, 0.28], birch: [-0.3, 0.3, 0.26],
+  koon: [-1.3, 1.3, 0.6], gold: [-1.3, 1.3, 0.6], maple: [-0.4, 0.4, 0.3], palm: [-0.3, 0.3, 0.28], blossom: [-0.8, 0.8, 0.35], willow: [-0.4, 0.4, 0.3], apple: [-0.4, 0.4, 0.3], pine: [-0.36, 0.36, 0.28], birch: [-0.3, 0.3, 0.26],
   'rock-a': [-0.36, 0.36, 0.3], 'rock-b': [-0.45, 0.45, 0.4],
   'bush-flower': [-0.75, 0.75, 0.3], 'bush-green': [-0.75, 0.75, 0.3], 'bush-yellow': [-0.45, 0.45, 0.28], 'bush-gold': [-0.36, 0.36, 0.24],
   'lamp-wood': [-0.6, -0.14, 0.3], umbrella: [-1.05, 1.05, 0.45], scarecrow: [-0.22, 0.22, 0.25], mailbox: [-0.34, 0.34, 0.25], 'log-pile': [-0.62, 0.82, 0.4], 'hive-box': [-0.55, 0.36, 0.4], 'coconut-basket': [-0.42, 0.42, 0.35],

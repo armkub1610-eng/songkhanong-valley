@@ -1,6 +1,6 @@
 // โซน A สวนกลาง: ผังเดิมใน layout.ts ห่อเป็นฉาก 2D
 import { BOUNDS, BRIDGES, FENCES_H, FENCES_V, FIELD_BOX, islandDistance, KOON, landDepth, OUTER, pathDistance, PROPS } from '../layout'
-import { Land, type Scene } from '../scene'
+import { Land, lanternGlow, type Scene } from '../scene'
 
 export const farmScene: Scene = {
   id: 'z01-farm',
@@ -25,6 +25,7 @@ export const farmScene: Scene = {
   fencesH: FENCES_H,
   fencesV: FENCES_V,
   lamps: [
+    ...lanternGlow(PROPS),
     [-1.25, -0.7, 86, 120, 0xffa63d, 0.55], [-1.25, -0.7, -14, 140, 0xff9a3a, 0.5],
     [-25.4, -0.9, 80, 110, 0xffb04a, 0.45], [4.45, 11, 92, 60, 0xffb04a, 0.8], [4.45, 11, -4, 64, 0xff9a3a, 0.3],
   ],

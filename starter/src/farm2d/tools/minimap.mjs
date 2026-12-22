@@ -15,8 +15,8 @@ for (const zone of ZONES) {
   await page.evaluate(() => { for (const id of ['hud', 'labels']) document.getElementById(id).style.display = 'none'; window.__valley.flat().overview(true) })
   for (const [i, season] of ['spring', 'summer', 'autumn', 'winter'].entries()) {
     await page.evaluate((d) => { window.__valley.setDay(d); window.__valley.setHour(11) }, i * 30 + 3)
-    await page.waitForTimeout(season === "winter" ? 9000 : 5000)
-    await page.waitForFunction(() => { const s = window.__valley.flat().stats(); return s.chunks >= s.chunksAll }, null, { timeout: 60000 })
+    await page.waitForTimeout(1500)
+    await page.waitForFunction(() => { const s = window.__valley.flat().stats(); return s.stale === 0 }, null, { timeout: 60000 })
     await page.waitForTimeout(400)
     const shot = (await page.screenshot()).toString('base64')
     const url = await page.evaluate(async ({ shot, box }) => {
