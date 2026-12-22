@@ -227,14 +227,15 @@ test('ร้านอื่นในเมือง: กินข้าวที
   expect(s.money).toBe(420)
   expect(s.home.wood).toBe(10) // ไม้มัดละ 10 ท่อนเข้ากองไม้ที่บ้าน
   await page.getByTestId('panel-close').tap()
-  // เคาน์เตอร์ของที่ที่ยังไม่มีของขาย บอกบริการของที่นั่น
+  // เคาน์เตอร์ศาลาริมบึงเปิดหน้าของที่นั่น
   await g(page, 'leaveBuilding')
   await toDoor(page, 'z05-nipa-forest', 'lotus')
   await page.getByTestId('btn-use').tap()
   await expect.poll(async () => (await snap(page)).building).toBe('lotus')
   await goTo(page, 0, -0.7, 'counter')
   await page.getByTestId('btn-use').tap()
-  await expect(page.getByTestId('toast')).toHaveText('ศาลาริมบึง · ถวายของ จ้างภูตน้ำค้าง')
+  await expect(page.getByTestId('lotus-offer')).toBeVisible() // ศาลาเปิดหน้าถวายของและภูต
+  await page.getByTestId('panel-close').tap()
   // หมดสติ → ตื่นที่คลินิกในเมือง 10:00 วันถัดไป
   await g(page, 'leaveBuilding')
   const day = (await snap(page)).clock.dayIndex

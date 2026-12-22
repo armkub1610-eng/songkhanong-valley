@@ -3,8 +3,13 @@
 import { describe, expect, it } from 'vitest'
 import { VILLAGER } from '../../src/data/town'
 import { villagerByName } from '../../src/data/villagers'
-import { V4_NAME, v4Name, TOWN_NAME } from '../../src/data/names'
-import { DOG_NAME_DEFAULT, DOG_NAME_LEGACY, readProfile } from '../../src/sim/profile'
+import { ANIMAL_NAMES, CHILD_NAME_DEFAULT, RANDOM_NAMES, V4_NAME, v4Name, TOWN_NAME } from '../../src/data/names'
+import { PLAYER_NAME_DEFAULT } from '../../src/data/gifts'
+import { buyAnimal, createRanch, HORSE_NAME, type Ranch } from '../../src/sim/animals'
+import { childName } from '../../src/sim/family'
+import { cleanName, DOG_NAME_DEFAULT, DOG_NAME_LEGACY, readProfile } from '../../src/sim/profile'
+import { loadAnySave, toSave } from '../../src/sim/save'
+import { createNewGame } from '../../src/sim/state'
 import { applyV4 } from '../../scripts/v4-names.mjs'
 
 describe('ชื่อคนรุ่น Honey Hill', () => {
@@ -37,6 +42,33 @@ describe('ชื่อคนรุ่น Honey Hill', () => {
     expect(readProfile({ ...base, dog: 'ถั่วแดง' })?.dog).toBe('ถั่วแดง')
     expect(readProfile({ ...base, dog: 'ข้าวตัง' })?.dog).toBe('ข้าวตัง')
     expect(readProfile(base)?.dog).toBe(DOG_NAME_LEGACY)
+  })
+
+  it('ชื่อตั้งต้นของผู้เล่น ลูก และสัตว์: ไม่ซ้ำชื่อชาวบ้าน ไม่ซ้ำกันเอง สั้นพอ', () => {
+    const names = [PLAYER_NAME_DEFAULT, CHILD_NAME_DEFAULT, DOG_NAME_DEFAULT, HORSE_NAME, ...Object.values(ANIMAL_NAMES).flat().filter((n) => n !== HORSE_NAME)]
+    expect(new Set(names).size).toBe(names.length)
+    for (const n of names) {
+      expect(cleanName(n)).toBe(n)
+      expect(Object.values(VILLAGER).some((v) => v.name === n || v.name.endsWith(n)), n).toBe(false)
+    }
+    for (const n of Object.values(RANDOM_NAMES).flat()) expect(cleanName(n)).toBe(n)
+  })
+
+  it('สัตว์ใหม่ได้ชื่อจากรายการ ครบแล้วต่อเลข ไม่ซ้ำ · สัตว์ในเซฟเก่าคงชื่อเดิม', () => {
+    let r: Ranch = { ...createRanch(), animals: [], level: { ...createRanch().level, coop: 2 } }
+    for (let i = 0; i < 8; i++) {
+      const b = buyAnimal(r, 'hen', 1e6)
+      if (b.ok) r = b.ranch
+    }
+    expect(r.animals.map((a) => a.name)).toEqual([...ANIMAL_NAMES.hen, 'เพนนี 2', 'เฮนนี่ 2'])
+    const old = JSON.parse(JSON.stringify(toSave({ ...createNewGame([], 'z01-farm', 0, 0, 1), ranch: { ...r, animals: [{ ...r.animals[0], name: 'ไก่ 1' }] } })))
+    expect(loadAnySave(old).save.state.ranch.animals[0].name).toBe('ไก่ 1')
+  })
+
+  it('ลูกที่ยังไม่ได้ตั้งชื่อแสดงชื่อตั้งต้น ชื่อที่ตั้งเองคงไว้', () => {
+    const kid = { news: 1, born: 5, name: '', heart: 0, played: -1 }
+    expect(childName(kid)).toBe(CHILD_NAME_DEFAULT)
+    expect(childName({ ...kid, name: 'ข้าวหอม' })).toBe('ข้าวหอม')
   })
 
   it('สคริปต์แก้ข้อมูลที่ดึงมา: ใช้ซ้ำได้ และแก้เฉพาะวลีเต็ม ไม่แตะคำสามัญ', () => {

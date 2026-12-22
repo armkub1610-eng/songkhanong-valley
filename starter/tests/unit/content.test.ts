@@ -50,10 +50,10 @@ describe('ตัวโหลดบทจาก docs/content', () => {
     expect(festivalLine(CONTENT, 'nope', 'chan')).toBeNull()
   })
   it('แทน {player} ด้วยชื่อผู้เล่น', () => {
-    expect(fill('คุณ {player} ช่วยจับฝาหน่อยค่ะ {player}', 'ต้นกล้า')).toBe('คุณ ต้นกล้า ช่วยจับฝาหน่อยค่ะ ต้นกล้า')
+    expect(fill('คุณ {player} ช่วยจับฝาหน่อยค่ะ {player}', 'โรบิน')).toBe('คุณ โรบิน ช่วยจับฝาหน่อยค่ะ โรบิน')
     const withName = CONTENT.hearts.ploy.events.flatMap((e) => e.script).filter((l) => l.text.includes('{player}'))
     expect(withName.length).toBeGreaterThan(0)
-    expect(fill(withName[0].text, 'ต้นกล้า')).not.toContain('{player}')
+    expect(fill(withName[0].text, 'โรบิน')).not.toContain('{player}')
   })
   it('ไฟล์เสีย/ผิดรูปแบบ: รายงานปัญหา ไม่ใช้ไฟล์นั้น และไม่แต่งบทแทน', () => {
     const c = buildContent({

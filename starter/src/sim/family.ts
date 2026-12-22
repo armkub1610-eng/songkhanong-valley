@@ -2,6 +2,7 @@
 import { CALENDAR } from '../data/calendar'
 import { FRIENDSHIP } from '../data/gifts'
 import { CHILD, CHILD_ILL, CHILD_ILL_TEXT, MARRIAGE, PAIR_KEY, SPOUSE_HELP, STORY, type CareKind } from '../data/story'
+import { CHILD_NAME_DEFAULT } from '../data/names'
 import { VILLAGER, VILLAGERS } from '../data/town'
 import { dateOf } from './clock'
 import { CANDIDATES, type Content } from './content'
@@ -125,6 +126,8 @@ export function childStage(c: Child, dayIndex: number): ChildStage {
   const age = dayIndex - c.born
   return age < CHILD.crawl ? 'baby' : age < CHILD.walk ? 'crawl' : 'walk'
 }
+/** ชื่อที่แสดง: ยังไม่ได้ตั้ง = ชื่อตั้งต้น (เซฟเก่าที่ช่องชื่อว่างก็ใช้ได้ ไม่แก้ค่าในเซฟ) */
+export const childName = (c: Child | null): string => c?.name || CHILD_NAME_DEFAULT
 export const nameChild = (s: GameState, name: string): GameState => {
   const c = s.life.family.child
   const clean = cleanName(name)
@@ -156,7 +159,7 @@ export function callDoctor(s: GameState): { ok: true; state: GameState } | { ok:
 export function illText(s: GameState, text: string): string {
   const f = s.life.family
   return text
-    .split('{child}').join(f.child?.name || 'ลูก')
+    .split('{child}').join(childName(f.child))
     .split('{spouse}').join(f.spouse ? VILLAGER[f.spouse].name : '')
     .split('{doctor}').join(VILLAGER[DOCTOR].name)
     .split('{fee}').join(String(CHILD_ILL.doctorFee))

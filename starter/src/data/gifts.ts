@@ -137,4 +137,4 @@ export const FRIEND_RECIPE: Record<string, string> = {
 }
 
 /** ชื่อผู้เล่นตั้งต้น (ใช้แทน {player} ในบท) จนกว่าจะมีหน้าตั้งชื่อตอนเริ่มเกม */
-export const PLAYER_NAME_DEFAULT = 'ต้นกล้า'
+export const PLAYER_NAME_DEFAULT = 'โรบิน'
