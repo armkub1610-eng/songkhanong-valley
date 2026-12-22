@@ -213,6 +213,7 @@ const slice = async ({ cuts, images }) => {
       const f = src[file].g.getImageData(sx, sy, sw, sh).data
       for (let y = 0; y < sh * scale; y++) for (let x = 0; x < sw * scale; x++) {
         const s = (Math.floor(y / scale) * sw + Math.floor(x / scale)) * 4
+        if (f[s + 3] < 128) continue
         const [r, g, b] = [f[s], f[s + 1], f[s + 2]]
         if (Math.max(r, g, b) - Math.min(r, g, b) < 44 && L(r, g, b) > 130) continue
         px.set([r, g, b], ((at[1] + y - y0) * W + at[0] + x - x0) * 4)

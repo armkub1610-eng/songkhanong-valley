@@ -6,8 +6,7 @@ import { dataUrl, need } from './art-source.mjs'
 
 /** แผ่นไอคอน: id เรียงซ้าย→ขวา บน→ล่าง (null = ไม่ใช้) */
 const ICONS = {
-  'ui/icons-crops': ['radish', 'morningglory', 'cucumber', 'cabbage', 'strawberry', 'chili', 'tomato', 'corn', 'watermelon', 'pumpkin', 'eggplant', 'lemongrass', 'carrot', 'yam', 'spinach', 'fodder', 'kumquat', 'marigold', 'zinnia', 'jasmine', 'sunflower', 'butterflypea', 'ixora'],
-  'ui/icons-fish': ['barb', 'seabass', 'snakehead', 'koi', 'catfish', 'gourami', 'tilapia', 'carp', 'catla', 'climbingperch', 'mullet', 'needlefish', 'goby', 'eel', 'pangasius', 'trevally', 'pomfret', 'snapper', 'mackerel', 'archer', 'featherback', 'loach', 'ray', 'betta', 'moonfin', 'sunscale', 'reedking', 'fogcarp', 'pearlray', 'thunderbarb'].map((id) => `fish-${id}`),
+  // พืชและปลาวาดเองแล้ว (make-crops.mjs) ไม่ตัดจากแผ่น 2d-v3
   'ui/icons-forage': ['shoot', 'greenherb', 'mushroom', 'berries', 'redherb', 'nipafruit', 'honey', 'blueherb', 'shell'].map((id) => `forage-${id}`),
   'ui/icons-animals': ['egg', 'mayo', 'milk', 'cheese', 'wool', 'yarn', ...Array(18).fill(null)],
   'ui/icons-materials': ['scrap', 'copper', 'silver', 'gold', 'canalstar', 'flake', 'shimmer', 'wood', 'stone', 'chickenfeed', 'fertilizer', null, null, null, null, 'bouquet', null, 'gift', 'coin', 'letter', 'radio'],

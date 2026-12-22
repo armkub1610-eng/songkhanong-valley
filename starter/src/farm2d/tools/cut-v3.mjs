@@ -28,7 +28,7 @@ export const SLOTS_V3 = {
   'b-florist': { file: 'buildings/building-florist.png', width: 320 },
   'b-grocery': { file: 'buildings/building-grocery.png', width: 340,
     // ป้ายเดิมเป็นใบไม้ที่ดูเหมือนกัญชา: ถมลายไม้แล้วแปะแครอท (ไม่แก้ต้นฉบับ)
-    inpaint: [{ box: [706, 118, 964, 276], from: [650, 180, 710, 272] }, { box: [796, 82, 876, 118], from: [650, 180, 710, 272] }], stamp: { file: 'props/crops-carrot.png', crop: [1430, 366, 196, 200], at: [752, 94], scale: 0.88 } },
+    inpaint: [{ box: [706, 118, 964, 276], from: [650, 180, 710, 272] }, { box: [796, 82, 876, 118], from: [650, 180, 710, 272] }], stamp: { file: 'props/sign-carrot.png', crop: [0, 0, 288, 288], at: [752, 94], scale: 0.6 } },
   'b-chief': { file: 'buildings/building-chief.png', width: 440 },
   'b-smith': { file: 'buildings/building-smithy.png', width: 360 },
   'b-market': { file: 'buildings/building-market.png', width: 360 },
@@ -84,7 +84,7 @@ export const SHEETS_V3 = {
 }
 /** พืช 23 ชนิด แผ่นละ 6 ช่อง: งอก ต้นอ่อน โต สุก ตอ (และผล ใช้เป็นไอคอน) — ย่อเท่ากันทั้งแผ่น ให้ต้นสุกกว้างไม่เกิน 43 px */
 export const CROP_IDS = ['radish', 'morningglory', 'cucumber', 'cabbage', 'strawberry', 'chili', 'tomato', 'corn', 'watermelon', 'pumpkin', 'eggplant', 'lemongrass', 'carrot', 'yam', 'spinach', 'fodder', 'kumquat', 'marigold', 'zinnia', 'jasmine', 'sunflower', 'butterflypea', 'ixora']
-for (const id of CROP_IDS) SHEETS_V3[`plant-${id}`] = { file: `props/crops-${id}.png`, grid: [6, 1], cells: [0, 1, 2, 3, 4], scale: 1 / 5.4, fit: [3, 43] }
+for (const id of CROP_IDS) SHEETS_V3[`plant-${id}`] = { file: `props/crops-${id}.png`, grid: [6, 1], cells: [0, 1, 2, 3, 4], scale: 1 / 6, clean: true }
 /** องุ่นบนค้างไม้ (make-wine.mjs วาดที่ 1 พิกเซลเกม = 6 px): ต้นกล้า โต ออกดอก สุก เหี่ยว */
 /** เป็ด (make-ducks.mjs): 0–3 ว่าย 4–5 มุดหากิน */
 SHEETS_V3.duck = { file: 'props/ducks.png', grid: [6, 1], cells: [0, 1, 2, 3, 4, 5], scale: 1 / 6, clean: true }
