@@ -49,7 +49,7 @@ export const OFFERING = { energy: 30, fatigue: 25, spirits: 2, seedAt: 5, turtle
 export const GOLDEN_SEEDS = [
   { id: 'farm', name: 'ไถเจอในสวนตัวเอง' },
   { id: 'yard', name: 'ขุดเจอในเหมืองท้ายอู่' },
-  { id: 'offering', name: 'ถวายผลผลิตครบ 5 ครั้งที่ศาลาบัว' },
+  { id: 'offering', name: 'ถวายผลผลิตครบ 5 ครั้งที่ศาลาริมบึง' },
   { id: 'opening', name: 'ชนะว่ายข้ามคลอง' },
   { id: 'cavemouth', name: 'ซ่อนอยู่หลังปากเหมืองน้ำลด' },
   { id: 'tide', name: 'ขุดเจอในเหมืองน้ำลด' },

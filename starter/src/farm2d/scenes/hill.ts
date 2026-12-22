@@ -67,7 +67,7 @@ export const hillZone: ZoneData = {
   markers: [
     { key: 'door:carpenter', label: 'บ้านช่างไม้', at: [18, 13.4], action: 'enter', building: 'carpenter', range: 4 },
     { key: 'door:mine', label: 'ปากเหมือง', at: [22, -5.6], action: 'enter', building: 'mine', range: 4 },
-    { key: 'door:lotus', label: 'ศาลาบัว', at: [-16.5, 14], action: 'enter', building: 'lotus', range: 4 },
+    { key: 'door:lotus', label: 'ศาลาริมบึง', at: [-16.5, 14], action: 'enter', building: 'lotus', range: 4 },
     { key: 'hotspring', label: 'บ่อน้ำอุ่น', at: [7, -4.6], action: 'soak' },
     { key: 'icecave', label: 'เหมืองน้ำลด', at: [-27, 1.8], action: 'tideMine' },
     { key: 'lotus-pond', label: 'สระบัว', at: [-10.4, 14], action: 'fish' },

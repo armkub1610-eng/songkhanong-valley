@@ -75,7 +75,7 @@ export const EVENTS: EventDef[] = [
   ev('mushroom-share', 'ไอวี่แบ่งเห็ด', 'now', 'ladda', { seasons: ['autumn'], yes: { item: { id: 'mushroom', count: 2 } } }),
   ev('seed-swap', 'ยายโรสแลกเมล็ด', 'ask', 'niam', { seasons: ['spring', 'summer'], cost: { item: 'crop' }, yes: { item: { id: 'seed:jasmine', count: 9 }, points: 2 } }),
   ev('egg-loan', 'ไบรอันขอยืมไข่', 'ask', 'phanadet', { cost: { item: 'egg' }, yes: { points: 6, money: 60 } }),
-  ev('temple-clean', 'ชวนกวาดลานวัด', 'ask', 'waew', { cost: { energy: 20 }, yes: { points: 6 } }),
+  ev('temple-clean', 'ชวนกวาดลานโบสถ์', 'ask', 'waew', { cost: { energy: 20 }, yes: { points: 6 } }),
   ev('rope-help', 'ลุงวอลเตอร์ขอแรงดึงเชือก', 'ask', 'kheng', { cost: { energy: 15 }, yes: { points: 5 } }),
   ev('roof-help', 'ช่างกัสขอคนส่งไม้', 'ask', 'tong', { fromDay: 14, cost: { energy: 20 }, yes: { points: 4, wood: 10 } }),
   ev('donation', 'เรี่ยไรซ่อมสะพาน', 'ask', 'arunee', { fromDay: 25, cost: { money: 300 }, yes: { points: 8 } }),

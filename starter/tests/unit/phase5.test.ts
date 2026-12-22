@@ -76,7 +76,7 @@ describe('ตารางประจำวันและการเข้า�
     expect(canEnter(BUILDING.grocery, MON, 8 * 60, 'sun')).toEqual({ ok: false, reason: 'ร้านของชำ เปิด 09:00–17:00 · หยุด พ, อา' })
     expect(canEnter(BUILDING.grocery, dayIndexOf(1, 0, 9), 10 * 60, 'sun').ok).toBe(false) // วันเทศกาลร้านปิด
     expect(buildingSign(BUILDING.beach)).toBe('ร้านริมหาด เปิด 11:00–19:00 · เฉพาะฤดูร้อน')
-    expect(buildingSign(BUILDING.lotus)).toBe('ศาลาบัว · เปิดตลอด')
+    expect(buildingSign(BUILDING.lotus)).toBe('ศาลาริมบึง · เปิดตลอด')
     expect(canEnter(BUILDING.chief, MON, 7 * 60, 'sun')).toEqual({ ok: false, reason: 'บ้านผู้ใหญ่แฮโรลด์ · มาเยี่ยมได้ 08:00–20:00' })
     expect(canEnter(BUILDING.chief, MON, 10 * 60, 'sun')).toEqual({ ok: true })
     expect(canEnter(BUILDING.chief, MON, 18 * 60, 'sun')).toEqual({ ok: false, reason: 'ผู้ใหญ่แฮโรลด์ไม่อยู่บ้าน' }) // ออกไปลานกลางเมือง
