@@ -82,9 +82,9 @@ export const flower = (sprite: string, x: number, z: number): Prop => ({ sprite,
 export const PROPS: Prop[] = [
   // ---- อาคาร ----
   { sprite: 'house', at: HOUSE, solid: box(-6.1, -4.6, 4.1, -1.1), sort: -1, fade: true, shadow: 'building' },
-  { sprite: 'barn', at: BARN, solid: box(-29.9, -4, -20.9, -1.1), sort: -1.1, fade: true, shadow: 'building' },
+  { sprite: 'barn', at: BARN, solid: box(-30.4, -4, -20.4, -1.1), sort: -1.1, fade: true, shadow: 'building' },
   { sprite: 'coop', at: COOP, solid: box(-17.2, -2.6, -13.6, -1.3), sort: -1.2, fade: true, shadow: 'none' },
-  { sprite: 'gatehut', at: HUT, solid: box(2.3, 9.4, 8.7, 10.8), sort: 10.8, fade: true, shadow: 'none' },
+  { sprite: 'gatehut', at: HUT, solid: box(1.8, 9.4, 9.1, 10.8), sort: 10.8, fade: true, shadow: 'none' },
   { sprite: 'fishpond', at: [3.4, 18.9], solid: box(1.5, 15.2, 5.6, 18.7), sort: 18.6, shadow: 'none' },
   { sprite: 'boat', at: [9.7, 14.2], bob: 1, shadow: 'none' },
   { sprite: 'umbrella', at: [-8.8, -1], foot: [0.6, 0.45], fade: true, shadow: 'round' },
@@ -115,7 +115,7 @@ export const PROPS: Prop[] = [
   bush('bush-flower', -18, 1.9), rock('rock-b', -16.7, 2.2), bush('bush-flower', -20.6, -0.9), bush('bush-yellow', -30, -0.6),
   bush('bush-flower', -23, 2.2), bush('bush-gold', -27.4, 2.2), bush('bush-flower', -33.6, 2.3), rock('rock-a', -36.4, 2.3),
   bush('bush-yellow', -39.2, -1), bush('bush-gold', 6.2, 7), bush('bush-flower', 3, 7), rock('rock-b', 6, 12.4),
-  bush('bush-flower', -0.9, 9.6), bush('bush-flower', 6.2, 14.4), bush('bush-gold', -0.9, 17.4), bush('bush-flower', 2.8, 22.4),
+  bush('bush-yellow', -0.5, 9.6), bush('bush-flower', 6.2, 14.4), bush('bush-gold', -0.9, 17.4), bush('bush-flower', 2.8, 22.4),
   rock('rock-a', 4.4, 28), bush('bush-yellow', 3.1, 27.4), bush('bush-flower', -38.4, 11.4), rock('rock-b', -38.4, 22.4),
   bush('bush-yellow', -30, 32.4), bush('bush-flower', -17.5, 32.5), bush('bush-flower', -6, 32.4), bush('bush-gold', -23.4, 32.6),
   // ---- ของแต่งสวน v4: รังผึ้ง ถัง ดอกไม้ (ริมทาง ไม่ขวางทางเดิน ประตู หรือแปลง) ----
@@ -199,7 +199,18 @@ export function pathDistance(x: number, z: number): number {
   return best
 }
 
-export const footOf = (p: Prop): Box | null => p.solid ?? (p.foot ? box(p.at[0] - p.foot[0], p.at[1] - p.foot[1], p.at[0] + p.foot[0], p.at[1]) : null)
+/** ฐานของภาพที่ชนได้ [ซ้าย, ขวา, ลึก] (ม. จากจุดยึด) วัดจากภาพจริงด้วย tools/audit.mjs — ใช้แทน foot ของทุกโซน */
+export const FOOT: Record<string, [number, number, number]> = {
+  koon: [-0.6, 3.4, 0.6], blossom: [-0.8, 0.8, 0.35], willow: [-0.4, 0.4, 0.3], apple: [-0.4, 0.4, 0.3], pine: [-0.36, 0.36, 0.28], birch: [-0.3, 0.3, 0.26],
+  'rock-a': [-0.36, 0.36, 0.3], 'rock-b': [-0.45, 0.45, 0.4],
+  'bush-flower': [-0.75, 0.75, 0.3], 'bush-green': [-0.75, 0.75, 0.3], 'bush-yellow': [-0.45, 0.45, 0.28], 'bush-gold': [-0.36, 0.36, 0.24],
+  'lamp-wood': [-0.6, -0.14, 0.3], umbrella: [-1.05, 1.05, 0.45], scarecrow: [-0.22, 0.22, 0.25], mailbox: [-0.34, 0.34, 0.25], 'log-pile': [-0.62, 0.82, 0.4], 'hive-box': [-0.55, 0.36, 0.4], 'coconut-basket': [-0.42, 0.42, 0.35],
+}
+export const footOf = (p: Prop): Box | null => {
+  if (p.solid || !p.foot) return p.solid ?? null
+  const [x0, x1, deep] = FOOT[p.sprite] ?? [-p.foot[0], p.foot[0], p.foot[1]]
+  return box(p.at[0] + x0, p.at[1] - deep, p.at[0] + x1, p.at[1])
+}
 
 // ---------- ห้องบ่มไวน์ (ช่างกัสสร้าง) ----------
 /** ลานหญ้าทิศตะวันออกเฉียงใต้ ข้างทางลงหาด: ของแต่งในกรอบนี้ถูกย้ายออกเมื่อสร้าง */

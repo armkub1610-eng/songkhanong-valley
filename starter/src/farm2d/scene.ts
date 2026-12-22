@@ -163,7 +163,7 @@ export type At = [number, number]
 // ---------- ของวางที่ใช้ซ้ำทุกโซน ----------
 /** อาคารหันหน้าเข้าจอ: จุดยึดกลางล่าง · w = กว้าง (ม.) · deep = ตัวชนลึกไปด้านหลัง */
 export const house = (sprite: string, x: number, z: number, w: number, deep = 5, o: Partial<Prop> = {}): Prop => ({ sprite, at: [x, z], solid: box(x - w / 2 + 0.2, z - deep, x + w / 2 - 0.2, z - 0.25), sort: z - 0.25, fade: true, shadow: 'none', ...o })
-export const bush = (sprite: string, x: number, z: number): Prop => ({ sprite, at: [x, z], foot: [0.55, 0.3], sway: 0.6, shadow: 'round' })
+export const bush = (sprite: string, x: number, z: number): Prop => ({ sprite, at: [x, z], ...(sprite === 'wild' ? {} : { foot: [0.55, 0.3] }), sway: 0.6, shadow: 'round' })
 export const tree = (sprite: string, x: number, z: number): Prop => ({ sprite, at: [x, z], foot: [0.4, 0.3], fade: true, sway: 1, shadow: 'tree' })
 export const rock = (sprite: string, x: number, z: number): Prop => ({ sprite, at: [x, z], foot: [0.6, 0.4], shadow: 'round' })
 export const thing = (sprite: string, x: number, z: number, w: number, d = 0.4): Prop => ({ sprite, at: [x, z], foot: [w / 2, d], shadow: 'round' })
