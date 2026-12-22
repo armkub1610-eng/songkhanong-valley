@@ -1,6 +1,6 @@
 // โซน D เมืองทรงคนอง: ลานอิฐกลางเมืองมีน้ำพุ อาคาร 14 หลังสามแถวหันหน้าเข้าจอ ถนนอิฐเชื่อมทุกประตู คลองและท่าเรือด้านใต้ (แบบจัดวาง 2d-v3/scenes/zone-d-town.png)
 import type { ZoneData, ZoneMarker } from '../../world/types'
-import { box, type Prop } from '../layout'
+import { box, flower, type Prop } from '../layout'
 import { bush, flatOne, house, Land, lily, makeScene, rock, sceneColliders, thing, tree, type DoorSpot, type Lamp } from '../scene'
 
 const BOUNDS = box(-42, -22, 42, 36)
@@ -54,6 +54,16 @@ const props: Prop[] = [
   rock('rock-a', -39.4, 31.4), bush('bush-flower', -10, 31.6), bush('bush-gold', 8, 32), bush('bush-flower', 22.4, 31.6), bush('bush-flower', -28, 31.4), bush('bush-yellow', 35.6, 31.4),
   lily(-34, 27.4), lily(-30, 28.6, true), lily(-12, 27.6), lily(-9.4, 28.6, true), lily(6, 28.2), lily(35.4, 28.4), lily(-17, 26.8, true), lily(38, 27, true),
   ...([[3.2, 18.4], [6.4, 18.2], [2.2, 17.4], [7.6, 17.2], [5, 19]] as [number, number][]).map(([x, z], i) => flatOne(`small@${i % 2}`, x, z)),
+  // สวนหลังอาคารสองแถวกลาง: แปลงดอกไม้ โต๊ะปิกนิก และต้นดอกชมพู คั่นทุ่งหญ้าที่เคยโล่ง
+  ...([[-36.4, -0.4], [-14.4, -0.2], [12, -0.6], [33.4, -0.2], [-36.6, 13.6], [34, 13.4]] as [number, number][]).map(([x, z]) => tree('blossom', x, z)),
+  ...([['picnic', -29.6, -0.6, 2.8], ['flower-cart', -20.4, -0.6, 2.2], ['picnic', 18.4, -0.7, 2.8], ['barrel-sun', 15, -0.9, 1], ['barrel-sun', 27.4, -0.8, 1], ['hives', 30, -0.7, 1.8], ['log-pile', -15.2, 14, 1.6], ['chop-block', -13.2, 14.2, 1], ['wheel', -21.8, 14.2, 1.2], ['sacks', 12.4, 14.2, 1.6], ['crate-apple', 15, 14.3, 1.6], ['hay-stack', 28.8, 14.2, 1.7], ['scarecrow', 31.4, 14, 0.8], ['picnic', -30, 14, 2.8],
+    // ริมคลอง: ของขึ้นลงเรือ เว้นทางเดินเลียบน้ำไว้
+    ['crate-apple', -30.4, 24.6, 1.6], ['barrel-sun', -32.4, 24.6, 1], ['barrel-flower', -19.8, 24.6, 1], ['grain-sacks', -9.6, 24.6, 2.4], ['barrel-flower', 8.6, 24.6, 1], ['sacks', 21.4, 24.6, 1.6], ['barrel-sun', 35, 24.6, 1], ['log-pile', 37.4, 24.6, 1.6],
+    // ขอบถนนอิฐ: กระถางถังไม้และรถเข็นดอกไม้ชิดขอบ กลางถนนเดินได้เต็ม
+    ['barrel-flower', -35, -3.2, 1], ['flower-cart', -30.6, -3.3, 2.2], ['barrel-sun', -18.6, -3.2, 1], ['barrel-flower', 13.2, -3.2, 1], ['barrel-sun', 18.4, -3.2, 1], ['barrel-flower', 30.4, -3.2, 1],
+    ['barrel-sun', -35, 11.3, 1], ['barrel-flower', -21, 11.3, 1], ['barrel-flower', 16.4, 11.3, 1], ['barrel-sun', 29.4, 11.3, 1]] as [string, number, number, number][]).map(([s, x, z, w]) => thing(s, x, z, w)),
+  ...([['lupine', -31.6, -1.4], ['daisy', -27.4, -0.6], ['snapdragon', -24, -1.2], ['daisy', -18.2, -0.8], ['lupine', -17, -1.6], ['hydrangea', -12.4, -1.4], ['daisy', 13.6, -1.4], ['lupine', 20.6, -1], ['snapdragon', 24.6, -1.2], ['daisy', 26, -0.8], ['lupine', 31.8, -1.4], ['daisy', 36.2, -0.8],
+    ['daisy', -33.8, 13.4], ['lupine', -27.8, 13.6], ['daisy', -26.4, 14.2], ['snapdragon', -19.6, 13.8], ['daisy', -17.4, 14.2], ['lupine', 10.6, 13.6], ['daisy', 17.4, 14.2], ['lupine', 19.2, 13.8], ['daisy', 25.4, 14.2], ['lupine', 26.8, 13.6], ['snapdragon', 36.4, 14]] as [string, number, number][]).map(([s, x, z]) => flower(s, x, z)),
 ]
 /** พื้นไม้ที่เดินได้เหนือน้ำ: สะพานไปสวน ท่าเรือ และท่าตกปลา */
 const DECKS = [box(-2.3, 25, 0.3, 28.8), box(10, 25, 19, 28), box(29.2, 25, 32.8, 27)]
@@ -84,7 +94,7 @@ export const townScene = makeScene({
     { kind: Land.path, areas: [{ line: [[-1, 30], [-1, 37]], half: 1.2 }] },
   ],
   woods: (x, z) => Math.max(-12 - z, z - 35, Math.abs(x) > 41 ? 0.2 : -9),
-  forest: ['mango', 'coconut', 'mango', 'bamboo', 'mango', 'bush-flower', 'nipa', 'coconut'],
+  forest: ['mango', 'coconut', 'blossom', 'bamboo', 'mango', 'bush-flower', 'nipa', 'blossom'],
   props,
   bridges: [{ sprite: 'bridge-v', at: [-1, 30.2] }],
   lamps,

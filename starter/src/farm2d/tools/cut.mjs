@@ -131,7 +131,7 @@ const slice = async ({ cuts, images }) => {
         // แผ่น 4 ช่อง: หาช่วงคอลัมน์ที่มีภาพ แล้วแบ่งตรงกลางช่องว่าง
         const [nx, ny] = cut.grid ?? [4, 1]
         const all = S.g.getImageData(0, 0, S.w, S.h).data
-        const dark = (i) => L(all[i], all[i + 1], all[i + 2]) < 150 || (cut.grid && Math.max(all[i], all[i + 1], all[i + 2]) - Math.min(all[i], all[i + 1], all[i + 2]) > 70)
+        const dark = (i) => all[i + 3] > 127 && (L(all[i], all[i + 1], all[i + 2]) < 150 || (cut.grid && Math.max(all[i], all[i + 1], all[i + 2]) - Math.min(all[i], all[i + 1], all[i + 2]) > 70))
         if (ny > 1) {
           const lines = []
           for (let y = 0; y < S.h; y++) { let k = 0; for (let x = cut.cropX ?? 0; x < S.w; x++) if (dark((y * S.w + x) * 4)) k++; if (k > 3) { const r = lines.at(-1); if (r && y - r[1] < (cut.join ?? 14)) r[1] = y; else lines.push([y, y]) } }

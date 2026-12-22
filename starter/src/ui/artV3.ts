@@ -13,6 +13,7 @@ export function artV3(category: string, id: string): string {
   if (category === 'fish') return icon(`fish-${id.replace(/-[ml]$/, '')}`)
   if (category === 'forage') return icon(`forage-${id}`)
   if (category === 'products') return icon(id.replace(/-.*$/, ''))
+  if (category === 'seeds' && icon(`seed-${id}`)) return icon(`seed-${id}`)
   return ['harvest', 'seeds', 'ore', 'supplies', 'animals', 'flowers'].includes(category) ? icon(id) : ''
 }
 export const weatherArt = (id: string): string => (WEATHER[id] ? icon(`w-${WEATHER[id]}`) : '')
