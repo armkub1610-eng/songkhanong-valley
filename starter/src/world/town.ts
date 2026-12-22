@@ -151,8 +151,10 @@ const KITCHEN: ZoneMarker[] = [
   { key: 'stove', label: 'ครัว', at: [3.4, -2.6], action: 'cook', range: 4 },
   { key: 'cabinet', label: 'ตู้เก็บของ', at: [3.6, 1.4], action: 'storage', range: 4 },
 ]
-HOME_ROOMS.home1.markers = [BED]
-HOME_ROOMS.home2.markers = HOME_ROOMS.home3.markers = [BED, ...KITCHEN]
+/** วิทยุตั้งบนชั้นชิดผนังเหนือ */
+const radioAt = (x: number): ZoneMarker => ({ key: 'radio', label: 'วิทยุ', at: [x, -2.6], action: 'radio', range: 4 })
+HOME_ROOMS.home1.markers = [BED, radioAt(0.6)]
+HOME_ROOMS.home2.markers = HOME_ROOMS.home3.markers = [BED, radioAt(-0.2), ...KITCHEN]
 
 /** ชั้นเหมือง: "mine:<เหมือง>:<ชั้น>:<seed>" */
 export const MINE_PREFIX = 'mine:'

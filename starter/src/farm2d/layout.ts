@@ -85,7 +85,7 @@ export const PROPS: Prop[] = [
   { sprite: 'barn', at: BARN, solid: box(-29.9, -4, -20.9, -1.1), sort: -1.1, fade: true, shadow: 'building' },
   { sprite: 'coop', at: COOP, solid: box(-17.2, -2.6, -13.6, -1.3), sort: -1.2, fade: true, shadow: 'none' },
   { sprite: 'gatehut', at: HUT, solid: box(2.3, 9.4, 8.7, 10.8), sort: 10.8, fade: true, shadow: 'none' },
-  { sprite: 'fishpond', at: [3.4, 18.9], solid: box(0.8, 15, 6, 18.7), sort: 18.6, shadow: 'none' },
+  { sprite: 'fishpond', at: [3.4, 18.9], solid: box(1.5, 15.2, 5.6, 18.7), sort: 18.6, shadow: 'none' },
   { sprite: 'boat', at: [9.7, 14.2], bob: 1, shadow: 'none' },
   { sprite: 'umbrella', at: [-8.8, -1], foot: [0.6, 0.45], fade: true, shadow: 'round' },
   { sprite: 'dock', at: [8.7, 21.9], flat: true, shadow: 'none' },
@@ -171,10 +171,18 @@ export function moatDepth(x: number, z: number): number {
   const h = Math.min(z - MZ0, MZ1 - z) - 0.35
   return Math.min(inField, Math.max(v, h))
 }
+/** ตลิ่งยื่นฝั่งตะวันออก: ที่ตั้งห้องบ่มไวน์ (มุมมน) */
+export const BANK = box(4, 24.6, 9.1, 29.4)
+function bankDepth(x: number, z: number): number {
+  const r = 1.2
+  const qx = Math.abs(x - (BANK.x0 + BANK.x1) / 2) - (BANK.x1 - BANK.x0) / 2 + r
+  const qz = Math.abs(z - (BANK.z0 + BANK.z1) / 2) - (BANK.z1 - BANK.z0) / 2 + r
+  return -(Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - r)
+}
 /** พื้นดินหรือน้ำ: บวก = แผ่นดินลึกเข้าไปกี่เมตร, ลบ = อยู่ในน้ำ */
 export function landDepth(x: number, z: number): number {
   const d = islandDistance(x, z)
-  return Math.min(Math.max(-d, d - CANAL), -moatDepth(x, z))
+  return Math.min(Math.max(-d, d - CANAL, bankDepth(x, z)), -moatDepth(x, z))
 }
 
 export function pathDistance(x: number, z: number): number {
@@ -192,6 +200,18 @@ export function pathDistance(x: number, z: number): number {
 }
 
 export const footOf = (p: Prop): Box | null => p.solid ?? (p.foot ? box(p.at[0] - p.foot[0], p.at[1] - p.foot[1], p.at[0] + p.foot[0], p.at[1]) : null)
+
+// ---------- ห้องบ่มไวน์ (ช่างกัสสร้าง) ----------
+/** ลานหญ้าทิศตะวันออกเฉียงใต้ ข้างทางลงหาด: ของแต่งในกรอบนี้ถูกย้ายออกเมื่อสร้าง */
+export const CELLAR_AREA = box(2, 22, 7.6, 32)
+export const CELLAR_DOOR: [number, number] = [5.2, 28.9]
+export const BARREL_AT: [number, number][] = [[2.9, 30.8], [4.4, 30.8], [5.9, 30.8]]
+/** ของในฟาร์มเมื่อมีห้องบ่ม (barrels = สถานะถังแต่ละใบ) */
+export const cellarProps = (barrels: string[]): Prop[] => [
+  ...PROPS.filter((p) => p.at[0] < CELLAR_AREA.x0 || p.at[1] < CELLAR_AREA.z0 || p.at[1] > CELLAR_AREA.z1),
+  { sprite: 'wine-cellar', at: [5.4, 28.4], solid: box(2.6, 26.4, 8.3, 28.1), sort: 28.1, fade: true, shadow: 'none' },
+  ...barrels.map((s, i): Prop => ({ sprite: `wine-barrel-${s}`, at: BARREL_AT[i], foot: [0.5, 0.4], shadow: 'round' })),
+]
 
 /** ผืนน้ำ: คลองวงแหวน (เว้นสะพาน; บ่อปลาเป็นชิ้นงานใน PROPS) — คูน้ำกลางไร่มาจาก sim/field.moatRects */
 export function farmWater(): ZoneRect[] {
@@ -212,11 +232,11 @@ export function farmWater(): ZoneRect[] {
     if (b.edge === 'south') d.z1 = b.line + 0.8
     ring = cutRects(ring, toRect(d))
   }
-  return ring
+  return cutRects(ring, toRect(box(BANK.x0, BANK.z0 + 0.5, BANK.x1 - 0.5, BANK.z1 - 0.5)))
 }
 
 /** ตัวชนบนบก: มุมเกาะมน รั้ว และเท้าของสิ่งของ (collision footprint) */
-export function farmBlocks(): ZoneRect[] {
+export function farmBlocks(props: Prop[] = PROPS): ZoneRect[] {
   const I = ISLAND
   const corners: ZoneRect[] = []
   const R = I.radius
@@ -233,6 +253,6 @@ export function farmBlocks(): ZoneRect[] {
     ...corners,
     ...FENCES_H.map(([x0, x1, z]) => toRect(box(x0, z - 0.2, x1, z))),
     ...FENCES_V.map(([z0, z1, x]) => toRect(box(x - 0.12, z0, x + 0.12, z1))),
-    ...PROPS.map(footOf).filter((b): b is Box => !!b).map(toRect),
+    ...props.map(footOf).filter((b): b is Box => !!b).map(toRect),
   ]
 }

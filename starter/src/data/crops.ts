@@ -22,6 +22,8 @@ export interface CropDef {
   color: string
   /** ปลูกได้เฉพาะในเรือนกระจก */
   greenhouseOnly?: boolean
+  /** พืชเสริม: ไม่นับในเงื่อนไขปลดล็อกของฤดู และชาวบ้านไม่ขอ (เซฟเก่าปลดล็อกไว้แล้วไม่เปลี่ยน) */
+  bonus?: boolean
 }
 
 const c = (
@@ -53,6 +55,7 @@ export const CROPS: CropDef[] = [
   c('carrot', 'แครอท', ['autumn'], 280, 7, undefined, 125, 'grocery', '#f2994a'),
   c('yam', 'มันฝรั่ง', ['autumn'], 300, 6, 3, 115, 'boat', '#b5651d'),
   c('spinach', 'ผักโขม', ['autumn'], 200, 5, undefined, 85, 'unlock', '#2e8b57'),
+  c('grape', 'องุ่น', ['autumn'], 600, 10, 4, 120, 'grocery', '#6b3fa0', { bonus: true }),
   c('fodder', 'หญ้าเลี้ยงสัตว์', ['spring', 'summer', 'autumn'], 450, 10, 7, undefined, 'ranch', '#86c64a', { kind: 'fodder' }),
   c('kumquat', 'เลมอน', ['spring', 'summer', 'autumn', 'winter'], 1000, 9, 2, 70, 'boat', '#f5a623', { greenhouseOnly: true }),
   // ดอกไม้: ไม่รับซื้อ ใช้เป็นของขวัญ/เงื่อนไขเมล็ดคูนทอง ซื้อเมล็ดที่ร้านดอกไม้
