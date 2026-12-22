@@ -1,7 +1,7 @@
 // ขอแต่งงาน งานแต่ง ชีวิตคู่ และลูก (HARVEST_PLAN 10.5) — ฟังก์ชันล้วน
 import { CALENDAR } from '../data/calendar'
 import { FRIENDSHIP } from '../data/gifts'
-import { CHILD, MARRIAGE, PAIR_KEY, SPOUSE_HELP, STORY } from '../data/story'
+import { CHILD, CHILD_ILL, CHILD_ILL_TEXT, MARRIAGE, PAIR_KEY, SPOUSE_HELP, STORY, type CareKind } from '../data/story'
 import { VILLAGER, VILLAGERS } from '../data/town'
 import { dateOf } from './clock'
 import { CANDIDATES, type Content } from './content'
@@ -25,6 +25,15 @@ export interface Child {
   heart: number
   /** วันล่าสุดที่เล่นด้วย */
   played: number
+  /** ไม่สบายอยู่: วันที่เริ่ม การดูแลที่ทำแล้ว (วันละอย่างละครั้ง) และตามหมอแล้วหรือยัง */
+  ill?: ChildIll | null
+  /** เคยไม่สบายแล้ว (เกิดครั้งเดียว) */
+  wasIll?: boolean
+}
+export interface ChildIll {
+  day: number
+  care: { kind: CareKind; day: number }[]
+  doctor: boolean
 }
 export interface Family {
   engaged: { id: string; day: number } | null
@@ -53,9 +62,19 @@ export function readFamily(raw: unknown): Family {
         name: typeof c.name === 'string' ? cleanName(c.name) : '',
         heart: typeof c.heart === 'number' && Number.isFinite(c.heart) ? Math.min(CHILD.heartMax, Math.max(0, c.heart)) : 0,
         played: nat(c.played) ? c.played : -1,
+        // เขียนเฉพาะเมื่อมีค่า: เซฟเก่าโหลดแล้วหน้าตาเหมือนเดิมทุกช่อง
+        ...(readIll(c.ill) ? { ill: readIll(c.ill) } : {}),
+        ...(c.wasIll === true ? { wasIll: true } : {}),
       }
   } else if (isCandidate(e.id) && nat(e.day)) out.engaged = { id: e.id, day: e.day }
   return out
+}
+const CARE_KINDS = Object.keys(CHILD_ILL_TEXT.care) as CareKind[]
+function readIll(raw: unknown): ChildIll | null {
+  const r = obj(raw)
+  if (!nat(r.day)) return null
+  const care = (Array.isArray(r.care) ? r.care : []).map(obj).filter((x) => CARE_KINDS.includes(x.kind as CareKind) && nat(x.day)).map((x) => ({ kind: x.kind as CareKind, day: x.day as number }))
+  return { day: r.day, care, doctor: r.doctor === true }
 }
 const setFamily = (s: GameState, patch: Partial<Family>): GameState => withLife(s, { family: { ...s.life.family, ...patch } })
 
@@ -111,6 +130,38 @@ export const nameChild = (s: GameState, name: string): GameState => {
   const clean = cleanName(name)
   return c?.born != null && clean ? setFamily(s, { child: { ...c, name: clean } }) : s
 }
+// ---------- ลูกไม่สบาย: ดูแลเองหรือตามหมอ จบดีเสมอ ----------
+export const childIll = (s: GameState): ChildIll | null => s.life.family.child?.ill ?? null
+/** ดูแลอย่างนี้วันนี้ได้ไหม (อย่างละครั้งต่อวัน) */
+export const canCare = (s: GameState, kind: CareKind): boolean => {
+  const ill = childIll(s)
+  return !!ill && !ill.doctor && !ill.care.some((c) => c.kind === kind && c.day === s.clock.dayIndex)
+}
+export function careForChild(s: GameState, kind: CareKind): GameState | null {
+  const c = s.life.family.child
+  if (!c?.ill || !canCare(s, kind)) return null
+  return setFamily(s, { child: { ...c, ill: { ...c.ill, care: [...c.ill.care, { kind, day: s.clock.dayIndex }] } } })
+}
+/** หมอประจำเมือง (ถ้าคู่ของเราเป็นหมอ = ตรวจเองฟรี) */
+export const DOCTOR = 'rin'
+export const doctorFee = (s: GameState): number => (s.life.family.spouse === DOCTOR ? 0 : CHILD_ILL.doctorFee)
+export function callDoctor(s: GameState): { ok: true; state: GameState } | { ok: false; error: 'money' | 'none' } {
+  const c = s.life.family.child
+  if (!c?.ill || c.ill.doctor) return { ok: false, error: 'none' }
+  const fee = doctorFee(s)
+  if (s.money < fee) return { ok: false, error: 'money' }
+  return { ok: true, state: setFamily({ ...s, money: s.money - fee }, { child: { ...c, ill: { ...c.ill, doctor: true } } }) }
+}
+/** แทนชื่อในบทลูกไม่สบาย */
+export function illText(s: GameState, text: string): string {
+  const f = s.life.family
+  return text
+    .split('{child}').join(f.child?.name || 'ลูก')
+    .split('{spouse}').join(f.spouse ? VILLAGER[f.spouse].name : '')
+    .split('{doctor}').join(VILLAGER[DOCTOR].name)
+    .split('{fee}').join(String(CHILD_ILL.doctorFee))
+}
+
 /** เล่นกับลูกวันละครั้ง */
 export function playWithChild(s: GameState): GameState | null {
   const c = s.life.family.child
@@ -129,8 +180,10 @@ export interface FamilyNight {
   playerBirthday: boolean
   /** เพิ่งเริ่มงอนเช้านี้ */
   sulking: boolean
-  /** ข่าวลูก: รู้ข่าว / คลอด / คลาน / เดินได้ */
-  child: 'news' | 'born' | 'crawl' | 'walk' | null
+  /** ข่าวลูก: รู้ข่าว / คลอด / คลาน / เดินได้ / ไม่สบาย / หายแล้ว */
+  child: 'news' | 'born' | 'crawl' | 'walk' | 'ill' | 'well' | null
+  /** หายเพราะอะไร (เมื่อ child = 'well') */
+  well: 'care' | 'doctor' | 'time' | null
 }
 /**
  * เช้าวันใหม่ (s.clock เป็นวันใหม่แล้ว)
@@ -138,7 +191,7 @@ export interface FamilyNight {
  */
 export function familyMorning(s: GameState, before: GameState): { state: GameState; night: FamilyNight } {
   const day = s.clock.dayIndex
-  const night: FamilyNight = { wedding: null, breakfast: null, helped: 0, anniversary: 0, playerBirthday: false, sulking: false, child: null }
+  const night: FamilyNight = { wedding: null, breakfast: null, helped: 0, anniversary: 0, playerBirthday: false, sulking: false, child: null, well: null }
   let g = s
   const p = s.profile?.birthday
   const d = dateOf(day)
@@ -202,6 +255,21 @@ export function familyMorning(s: GameState, before: GameState): { state: GameSta
       g = setFamily(g, { child: { ...c, born: day } })
       night.child = 'born'
     }
+  } else if (c.ill) {
+    // หายเมื่อหมอมาแล้ว ดูแลครบ หรือครบวัน (หมอแวะมาเอง) — ไม่มีทางแย่ลง
+    const ill = c.ill
+    const kinds = new Set(ill.care.map((x) => x.kind)).size
+    const by = ill.doctor ? 'doctor' : kinds >= CHILD_ILL.care ? 'care' : day - ill.day >= CHILD_ILL.days ? 'time' : null
+    if (by) {
+      const heart = Math.min(CHILD.heartMax, c.heart + CHILD_ILL.heart[by])
+      g = setFamily(g, { child: { ...c, ill: null, wasIll: true, heart } })
+      if (by === 'care') g = addPoints(g, id, MARRIAGE.mend * 10)
+      night.child = 'well'
+      night.well = by
+    }
+  } else if (!c.wasIll && day - c.born >= CHILD_ILL.at && !festivalOn(day)) {
+    g = setFamily(g, { child: { ...c, ill: { day, care: [], doctor: false } } })
+    night.child = 'ill'
   } else if (day - c.born === CHILD.crawl) night.child = 'crawl'
   else if (day - c.born === CHILD.walk) night.child = 'walk'
   return { state: g, night }

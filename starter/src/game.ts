@@ -57,9 +57,9 @@ import { pickFrom, pickLine } from './sim/dialogue'
 import { approach, centerPull, createPress, fieldPace, dirHeading, sameCell, snapDir, stepAim, type Aim } from './sim/aim'
 import { cellAt, cellCenter, cellId, cellOf, ringAround, createField, fieldFromSave, moatRects, packField } from './sim/field'
 import { friendPrices, giftLevel, giveGift, heartColor, isBirthday, talkBonus } from './sim/friendship'
-import { PAIR_KEY } from './data/story'
+import { CHILD_ILL_TEXT, PAIR_KEY, type CareKind } from './data/story'
 import { CANDIDATES } from './sim/content'
-import { pairKeyOffers, propose, PROPOSE_ERROR_TEXT, spouseLine, type FamilyNight } from './sim/family'
+import { callDoctor, canCare, careForChild, childIll, doctorFee, DOCTOR, illText, pairKeyOffers, propose, PROPOSE_ERROR_TEXT, spouseLine, type FamilyNight } from './sim/family'
 import { CATEGORY_NAME, currentGate, epilogue, gateOpensOn, inspectGate, repairGate, talkGate, totalScore, verdictScene, type Category } from './sim/story'
 import { GATE_PLAN, EVALUATION } from './data/story'
 import { seedLuck } from './sim/lotus'
@@ -968,6 +968,53 @@ export async function createGame(opts: GameOptions = {}) {
       body.append(...storyText(w.text))
       if (w.guests.length) body.append(el('p', { className: 'story-guests', textContent: `แขกในงาน: ${w.guests.map((id) => VILLAGER[id].name).join(' · ')}`, testid: 'wedding-guests' }))
       if (then) body.append(el('div', { className: 'gift-actions' }, [storyButton('ต่อ', 'story-next', then)]))
+    })
+  /** ลูกไม่สบาย: ดูแลเอง (อย่างละครั้งต่อวัน ครบ 2 อย่างหายพรุ่งนี้) หรือตามหมอ · จบดีเสมอ */
+  const T = CHILD_ILL_TEXT
+  const lines = (text: string) => illText(toGameState(), text).split('\n').flatMap((t) => storyText(t))
+  const openChildIll = (reply?: string) =>
+    storyPanel(T.title, (body) => {
+      body.dataset.story = 'child-ill'
+      body.append(...(reply ? lines(reply) : [...lines(T.news), ...lines(T.ask)]))
+      const g = toGameState()
+      const ill = childIll(g)
+      if (!ill) return
+      const row = el('div', { className: 'gift-actions' })
+      if (!ill.doctor)
+        for (const kind of Object.keys(T.care) as CareKind[]) {
+          const b = storyButton(T.care[kind].label, `child-care-${kind}`, () => {
+            const next = careForChild(toGameState(), kind)
+            if (!next) return
+            state.life = structuredClone(next.life)
+            sound.sfx('confirm')
+            openChildIll(T.care[kind].reply)
+          })
+          b.disabled = !canCare(g, kind)
+          row.append(b)
+        }
+      if (!ill.doctor) {
+        const self = g.life.family.spouse === DOCTOR
+        row.append(
+          storyButton(illText(g, self ? T.doctorSelf.label : T.doctor.label), 'child-doctor', () => {
+            const r = callDoctor(toGameState())
+            if (!r.ok) return void openChildIll(T.noMoney)
+            state.life = structuredClone(r.state.life)
+            state.money = r.state.money
+            hud.setMoney(state.money)
+            sound.sfx('confirm')
+            openChildIll(self ? T.doctorSelf.reply : T.doctor.reply)
+          }),
+        )
+        if (doctorFee(g)) row.append(el('span', { className: 'story-note', textContent: `ค่าหมอ ${doctorFee(g)} เหรียญ` }))
+      }
+      row.append(storyButton(T.later, 'child-later', () => panel.close()))
+      body.append(row)
+    })
+  const openChildWell = (by: NonNullable<FamilyNight['well']>) =>
+    storyPanel(T.well.title, (body) => {
+      body.dataset.story = 'child-well'
+      body.append(...lines(T.well[by]))
+      body.append(el('div', { className: 'gift-actions' }, [storyButton('ต่อ', 'story-next', () => panel.close())]))
     })
   /** ฉากประเมินเช้าวันแรกของปี 4: คะแนน 4 หมวด คำตัดสิน และเสียงของชาวบ้าน */
   const openVerdict = () => {
@@ -3139,6 +3186,9 @@ export async function createGame(opts: GameOptions = {}) {
     const wedding = report.family.wedding
     if (wedding) openWedding(wedding, report.verdict ? openVerdict : undefined)
     else if (report.verdict) openVerdict()
+    else if (report.family.child === 'ill') openChildIll()
+    else if (report.family.child === 'well' && report.family.well) openChildWell(report.family.well)
+    else if (childIll(toGameState())) hud.toast(illText(toGameState(), T.stillIll))
   }
   const passOut = () => {
     pendingCollapse = false
@@ -3168,6 +3218,7 @@ export async function createGame(opts: GameOptions = {}) {
       b.addEventListener('click', () => void goToSleep())
       row.append(b)
       body.append(row)
+      if (childIll(toGameState())) body.append(actionRow([{ id: 'child-care', label: 'ดูแลลูก', run: () => openChildIll() }]))
       if (!zone.indoor)
         body.append(
           actionRow([
