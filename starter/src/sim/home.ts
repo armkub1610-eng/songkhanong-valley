@@ -20,6 +20,8 @@ export interface Home {
   cooked: Record<string, number>
   /** สัปดาห์ล่าสุดที่อ่านตำราห้องสมุด */
   readWeek: number
+  /** เรือนกระจกพังเพราะพายุ (พืชในเรือนไม่โตจนกว่าจะซ่อม) — เซฟเก่าไม่มี = ไม่พัง */
+  greenhouseBroken?: boolean
 }
 
 export const createHome = (): Home => ({ wood: 0, built: [], job: null, cookware: [], orders: [], storage: [], recipes: [...FIRST_RECIPES], cooked: {}, readWeek: -1 })
@@ -45,6 +47,7 @@ export function readHome(raw: unknown): Home {
     recipes: [...new Set([...FIRST_RECIPES, ...strings(r.recipes).filter((id) => Object.hasOwn(RECIPE, id))])],
     cooked: Object.fromEntries(Object.entries((r.cooked ?? {}) as object).filter(([, n]) => nat(n))) as Record<string, number>,
     readWeek: typeof r.readWeek === 'number' ? r.readWeek : -1,
+    ...(r.greenhouseBroken === true ? { greenhouseBroken: true } : {}),
   }
 }
 
