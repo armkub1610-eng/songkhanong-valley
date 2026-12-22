@@ -195,7 +195,7 @@ describe('ตู้จดหมาย', () => {
     expect(r.night.mail).toEqual(['letter:a', 'letter:b'])
     expect(dailyMorning(r.state, letters, 'sun').night.mail).toEqual([])
     const c: Content = { ...CONTENT, letters }
-    expect(openMail(c, r.state.life.daily.mail[0])).toEqual({ from: 'kheng', title: 'จดหมายจากลุงเข่ง', text: '-' })
+    expect(openMail(c, r.state.life.daily.mail[0])).toEqual({ from: 'kheng', title: 'จดหมายจากลุงวอลเตอร์', text: '-' })
     expect(unread(readMail(r.state, 'letter:a', 2))).toBe(1)
   })
   it('คำเชิญมาวันก่อนงาน พร้อมบทประกาศจริง', () => {

@@ -14,7 +14,7 @@ export interface SpiritDef {
 }
 const s = (id: string, name: string, season: Season, day: number, loved: string, good: SpiritTask): SpiritDef => ({ id, name, birthday: { season, day }, loved: loved.split(' '), good })
 export const SPIRITS: SpiritDef[] = [
-  s('rain', 'หยดฝน', 'summer', 3, 'cucumber watermelon', 'water'),
+  s('rain', 'ดิว', 'summer', 3, 'cucumber watermelon', 'water'),
   s('leaf', 'ใบอ่อน', 'spring', 11, 'morningglory cabbage', 'harvest'),
   s('stem', 'สายบัว', 'autumn', 16, 'lemongrass spinach', 'water'),
   s('pod', 'ฝักบัว', 'summer', 27, 'corn egg', 'animals'),
@@ -49,13 +49,13 @@ export const OFFERING = { energy: 30, fatigue: 25, spirits: 2, seedAt: 5, turtle
 export const GOLDEN_SEEDS = [
   { id: 'farm', name: 'ไถเจอในสวนตัวเอง' },
   { id: 'yard', name: 'ขุดเจอในเหมืองท้ายอู่' },
-  { id: 'offering', name: 'ถวายผลผลิตครบ 5 ครั้งที่ศาลาบัว' },
+  { id: 'offering', name: 'ถวายผลผลิตครบ 5 ครั้งที่ศาลาริมบึง' },
   { id: 'opening', name: 'ชนะว่ายข้ามคลอง' },
   { id: 'cavemouth', name: 'ซ่อนอยู่หลังปากเหมืองน้ำลด' },
   { id: 'tide', name: 'ขุดเจอในเหมืองน้ำลด' },
   { id: 'radio', name: 'สั่งทางวิทยุ' },
   { id: 'mouth', name: 'ตกได้ที่ปากคลอง' },
-  { id: 'flowers', name: 'ปลูกดอกไม้ 80 ต้นให้นวลมาเก็บ' },
+  { id: 'flowers', name: 'ปลูกดอกไม้ 80 ต้นให้เกรซมาเก็บ' },
   { id: 'coins', name: 'แลกเหรียญงานแข่งเรือ' },
   { id: 'indigo', name: 'จากเต่าเฒ่า (สีคราม)' },
 ] as const

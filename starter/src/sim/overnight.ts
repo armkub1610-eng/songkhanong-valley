@@ -18,6 +18,7 @@ import { pickupIfDue } from './shipping'
 import { socialMorning, type SocialNight } from './social'
 import { evaluateIfDue, type Verdict } from './story'
 import { gatherOvernight } from './tools'
+import { greenhouseBroken, stormGreenhouse } from './workshop'
 import type { LevelTool } from '../data/gather'
 import { isStormy, isWet, weatherOn } from './weather'
 
@@ -28,6 +29,8 @@ export interface MorningReport {
   damaged: string[]
   /** ช่องที่พืชเหี่ยว (เปลี่ยนฤดู) */
   wilted: string[]
+  /** เรือนกระจกพังเพราะพายุเมื่อวาน */
+  greenhouseBroke?: boolean
   fee: number
   /** เงินจากกล่องส่งของ ถ้าเข้านอนก่อน 17:00 (ชิดยังมาเก็บตามเวลา) */
   shipped: number
@@ -63,6 +66,7 @@ export function nextMorning(state: GameState, wake: Wake, forcedToday: Weather |
   const plots = state.plots.map((p): PlotState => {
     if (!p.crop) return { ...p, wet: false }
     if (isGreenhousePlot(p.id)) {
+      if (greenhouseBroken(state.home)) return { ...p, wet: false } // เรือนกระจกพัง: พืชในเรือนหยุดโตจนกว่าจะซ่อม
       const r = growOvernight(p, { rained: false, nextSeason, seasonChanged: false })
       if (r.grew) grown.push(p.id)
       if (r.wilted) wilted.push(p.id)
@@ -88,7 +92,10 @@ export function nextMorning(state: GameState, wake: Wake, forcedToday: Weather |
 
   const herd = ranchOvernight(state.ranch, { weather: todayWeather, tomorrow, hard: hardAnimals })
 
-  const house = homeOvernight(state.home, herd.ranch, tomorrow)
+  const built = homeOvernight(state.home, herd.ranch, tomorrow)
+  // พายุวันนี้: เรือนกระจกมีโอกาสพัง (HARVEST_PLAN 4)
+  const storm = isStormy(todayWeather) ? stormGreenhouse(built.home, state.weatherSeed, today) : { home: built.home, broke: false }
+  const house = { ...built, home: storm.home }
 
   const smith = gatherOvernight(state.gather, state.inventory, state.chest, tomorrow)
 
@@ -114,6 +121,6 @@ export function nextMorning(state: GameState, wake: Wake, forcedToday: Weather |
   const judged = evaluateIfDue(family.state)
   return {
     state: judged.state,
-    report: { dayIndex: tomorrow, weather, grown, damaged, wilted, fee: wake.fee, shipped: pickup.paid, animals: herd.night, home: house.night, tool: smith.done, social: social.night, thanks: fest.thanks, spirits: lotus.night, daily: daily.night, family: family.night, verdict: judged.verdict },
+    report: { dayIndex: tomorrow, weather, grown, damaged, wilted, fee: wake.fee, shipped: pickup.paid, animals: herd.night, home: house.night, tool: smith.done, social: social.night, thanks: fest.thanks, spirits: lotus.night, daily: daily.night, family: family.night, verdict: judged.verdict, greenhouseBroke: storm.broke },
   }
 }

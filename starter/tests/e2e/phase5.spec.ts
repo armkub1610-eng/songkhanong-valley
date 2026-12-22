@@ -299,7 +299,7 @@ test('ร้านอื่นในเมือง: กินข้าวที
   await expect.poll(async () => (await snap(page)).building).toBe('lotus')
   await goTo(page, 0, -0.4, 'counter')
   await page.getByTestId('btn-use').tap()
-  await expect(page.getByTestId('toast')).toHaveText('ศาลาบัว · ถวายของ จ้างภูตบัว')
+  await expect(page.getByTestId('toast')).toHaveText('ศาลาริมบึง · ถวายของ จ้างภูตน้ำค้าง')
   // หมดสติ → ตื่นที่คลินิกในเมือง 10:00 วันถัดไป
   await g(page, 'leaveBuilding')
   const day = (await snap(page)).clock.dayIndex

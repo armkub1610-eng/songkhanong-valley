@@ -81,4 +81,4 @@ export const MEAL_ICON: Record<string, string> = {
 }
 
 /** กล่องส่งของ (5.5): ชิดมาเก็บ 17:00 ทุกวัน เว้นวันเทศกาล */
-export const SHIPPING = { pickupMinute: 17 * 60, collector: 'ชิด' } as const
+export const SHIPPING = { pickupMinute: 17 * 60, collector: 'แจ็ค' } as const

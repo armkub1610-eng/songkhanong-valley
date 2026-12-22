@@ -65,6 +65,7 @@ export function validateSave(raw: unknown): SaveV3 {
   s.life = readLife(s.life) // เพิ่มในเฟส 9–12 และบ่อน้ำอุ่น
   s.profile = readProfile(s.profile)
   if (s.profile === undefined) delete s.profile
+  if (s.hearts === undefined) s.hearts = {} // เซฟรุ่น 3 ช่วงแรกยังไม่มีตารางหัวใจ
   if (!isObj(s.hearts)) throw new SaveError('เซฟเสียหาย: หัวใจ')
   s.hearts = counts(s.hearts)
   // บทสนทนาล่าสุด (เพิ่มในเฟส 5): เซฟรุ่นก่อนไม่มี → เริ่มว่าง; รายการที่รูปร่างผิดถูกทิ้ง

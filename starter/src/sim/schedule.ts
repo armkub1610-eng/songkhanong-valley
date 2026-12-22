@@ -3,6 +3,7 @@
 import { BUILDING, ROUTINE, VILLAGER, type BuildingDef, type VillagerDef, type ZoneKey } from '../data/town'
 import type { Weather } from '../data/weather'
 import { dateOf, isFestival } from './clock'
+import { presentInside, presentOutside } from './routine'
 import { isStormy, isWet } from './weather'
 
 export type Activity = 'home' | 'work' | 'leisure' | 'away'
@@ -54,15 +55,12 @@ export function whereIs(v: VillagerDef, dayIndex: number, minute: number, weathe
 
 /** ชาวบ้านที่อยู่กลางแจ้งในโซนนี้ตอนนี้ */
 export function villagersOutside(zone: ZoneKey, dayIndex: number, minute: number, weather: Weather): VillagerDef[] {
-  return Object.values(VILLAGER).filter((v) => {
-    const w = whereIs(v, dayIndex, minute, weather)
-    return w.activity !== 'away' && w.inside === null && w.zone === zone
-  })
+  return presentOutside(zone, dayIndex, minute, weather) // กิจวัตรเต็ม: รวมจุดแวะ นัดเจอ และคนที่กำลังเดินผ่าน
 }
 
 /** ชาวบ้านที่อยู่ในอาคารนี้ตอนนี้ */
 export function villagersInside(buildingId: string, dayIndex: number, minute: number, weather: Weather): VillagerDef[] {
-  return Object.values(VILLAGER).filter((v) => whereIs(v, dayIndex, minute, weather).inside === buildingId)
+  return presentInside(buildingId, dayIndex, minute, weather)
 }
 
 export type EntryCheck = { ok: true } | { ok: false; reason: string }

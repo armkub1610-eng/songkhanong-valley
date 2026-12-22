@@ -1,6 +1,6 @@
 // ไร่ตาราง 36×28 ของสวนกลาง (HARVEST_PLAN 6.1): ไถได้ทุกช่องที่ไม่ใช่คูน้ำ (884) วันแรกถางไว้ 6×6 ที่เหลือรกแบบสุ่ม (seeded) — ฟังก์ชันล้วน
 // ช่องหนึ่งช่องใช้ PlotState ชุดเดียวกับแปลงเดิม กติกาเครื่องมือ/พืชทั้งหมด (sim/farm, sim/crops) จึงใช้ได้ทันที
-import { FIELD } from '../data/farm'
+import { FIELD, LEGACY_PLOTS } from '../data/farm'
 import { createPlot, type Debris, type PlotState } from './plot'
 import { createRng, hashSeed } from './rng'
 
@@ -173,6 +173,11 @@ export function migratePlotsToField(
 export function packField(field: PlotState[], seed: number): PlotState[] {
   const fresh = new Map(createField(seed).map((p) => [p.id, JSON.stringify(p)]))
   return field.filter((p) => JSON.stringify(p) !== fresh.get(p.id))
+}
+
+/** ไร่จากแปลงในเซฟ (ตอนโหลดเกม): ช่องตารางที่บีบไว้ + แปลงเดิม p1–p18 ของเซฟรุ่นก่อนย้ายเข้าช่องตาราง ส่วนแปลงอื่น (เรือนกระจก) ไม่เกี่ยว */
+export function fieldFromSave(plots: PlotState[], seed: number): { field: PlotState[]; moved: Record<string, string>; lost: string[] } {
+  return migratePlotsToField(plots.filter((p) => cellOf(p.id) || LEGACY_PLOTS.some((l) => l.id === p.id)), LEGACY_PLOTS, seed)
 }
 
 /** คืนไร่เต็มจากเซฟที่บีบไว้ */

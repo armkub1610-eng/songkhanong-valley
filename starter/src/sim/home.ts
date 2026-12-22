@@ -20,6 +20,8 @@ export interface Home {
   cooked: Record<string, number>
   /** สัปดาห์ล่าสุดที่อ่านตำราห้องสมุด */
   readWeek: number
+  /** เรือนกระจกพังเพราะพายุ (พืชในเรือนไม่โตจนกว่าจะซ่อม) — เซฟเก่าไม่มี = ไม่พัง */
+  greenhouseBroken?: boolean
 }
 
 export const createHome = (): Home => ({ wood: 0, built: [], job: null, cookware: [], orders: [], storage: [], recipes: [...FIRST_RECIPES], cooked: {}, readWeek: -1 })
@@ -45,6 +47,7 @@ export function readHome(raw: unknown): Home {
     recipes: [...new Set([...FIRST_RECIPES, ...strings(r.recipes).filter((id) => Object.hasOwn(RECIPE, id))])],
     cooked: Object.fromEntries(Object.entries((r.cooked ?? {}) as object).filter(([, n]) => nat(n))) as Record<string, number>,
     readWeek: typeof r.readWeek === 'number' ? r.readWeek : -1,
+    ...(r.greenhouseBroken === true ? { greenhouseBroken: true } : {}),
   }
 }
 
@@ -56,7 +59,7 @@ export const houseLevel = (h: Home): 1 | 2 | 3 => (h.built.includes('house2') ? 
 export const nextBuild = (h: Home): BuildDef | null => BUILDS.find((b) => !h.built.includes(b.id) && h.job?.id !== b.id) ?? null
 
 export type BuildError = 'busy' | 'money' | 'wood' | 'done'
-export const BUILD_ERROR_TEXT: Record<BuildError, string> = { busy: 'ช่างโต้งกำลังทำงานเดิมอยู่', money: 'เงินไม่พอ', wood: 'ไม้ไม่พอ ฟันกิ่งไม้ ตอไม้ หรือซื้อที่นี่', done: 'ต่อเติมครบแล้ว' }
+export const BUILD_ERROR_TEXT: Record<BuildError, string> = { busy: 'ช่างกัสกำลังทำงานเดิมอยู่', money: 'เงินไม่พอ', wood: 'ไม้ไม่พอ ฟันกิ่งไม้ ตอไม้ หรือซื้อที่นี่', done: 'ต่อเติมครบแล้ว' }
 export function startBuild(h: Home, money: number, today: number): { ok: true; home: Home; money: number } | { ok: false; error: BuildError } {
   if (h.job) return { ok: false, error: 'busy' }
   const b = nextBuild(h)

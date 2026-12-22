@@ -9,7 +9,10 @@ export interface Profile {
   dog: string
 }
 export const NAME_MAX = 8
-export const DOG_NAME_DEFAULT = 'ข้าวตัง'
+/** ชื่อหมาเริ่มต้นของเกมใหม่ (รุ่น Honey Hill) */
+export const DOG_NAME_DEFAULT = 'บิสกิต'
+/** ชื่อหมาของเซฟก่อนรุ่น Honey Hill ที่ไม่ได้เก็บชื่อหมาไว้ (ผู้เล่นรู้จักชื่อนี้มาแต่แรก) */
+export const DOG_NAME_LEGACY = 'ข้าวตัง'
 
 // ภาษาไทยนับเป็นกลุ่มอักษร สระและวรรณยุกต์ไม่กินโควตา
 const segmenter = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter('th', { granularity: 'grapheme' }) : null
@@ -26,7 +29,7 @@ export function readProfile(raw: unknown): Profile | undefined {
   const r = raw as Record<string, unknown>
   const s = (v: unknown) => (typeof v === 'string' ? cleanName(v) : '')
   const b = (typeof r.birthday === 'object' && r.birthday !== null ? r.birthday : {}) as Record<string, unknown>
-  const p = { player: s(r.player), farm: s(r.farm), dog: s(r.dog) || DOG_NAME_DEFAULT }
+  const p = { player: s(r.player), farm: s(r.farm), dog: s(r.dog) || DOG_NAME_LEGACY } // ชื่อที่ผู้เล่นตั้งเองคงไว้เสมอ
   if (!p.player || !p.farm) return undefined
   const season = SEASONS.find((x) => x === b.season) ?? 'spring'
   const day = typeof b.day === 'number' && Number.isInteger(b.day) && b.day >= 1 && b.day <= 30 ? b.day : 1

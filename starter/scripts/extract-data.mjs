@@ -74,3 +74,7 @@ const story = {
 }
 writeFileSync(path.join(out, 'story.json'), JSON.stringify(story, null, 1) + '\n')
 console.log(`story: gates ${gates.length}, clues ${clues.length} → src/data/generated/story.json`)
+
+// ชื่อรุ่น Honey Hill: แก้วลีที่อ่านทวนแล้วทับข้อมูลที่เพิ่งดึง (ดู scripts/v4-names.mjs)
+const { applyV4Files } = await import('./v4-names.mjs')
+applyV4Files()

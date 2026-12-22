@@ -180,7 +180,7 @@ export const ENTRY_ERROR_TEXT: Record<EntryError, string> = {
   wrong: 'งานนี้ไม่มีรายการนี้',
   item: 'ของในมือใช้กับงานนี้ไม่ได้',
   animal: 'ตัวนี้ยังส่งประกวดไม่ได้',
-  dog: 'ข้าวตังยังไม่คุ้นมือพอ เล่นบอลด้วยกันบ่อย ๆ ก่อน',
+  dog: 'หมายังไม่คุ้นมือพอ เล่นบอลด้วยกันบ่อย ๆ ก่อน',
 }
 const rank = (board: Standing[]): number => board.findIndex((b) => b.id === 'player') + 1
 const sorted = (player: number, rivals: Standing[]): Standing[] => [...rivals, { id: 'player', score: player }].sort((a, b) => b.score - a.score || (a.id === 'player' ? -1 : 1))

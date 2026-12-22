@@ -95,7 +95,7 @@ export function areaCells(id: string, dir: [number, number], [across, forward]: 
 export type UpgradeError = 'max' | 'busy' | 'skill' | 'ore' | 'money' | 'missing'
 export const UPGRADE_ERROR_TEXT: Record<UpgradeError, string> = {
   max: 'ชิ้นนี้ดีที่สุดแล้ว',
-  busy: 'ช่างบูรณ์ทำได้ทีละชิ้น รอชิ้นที่ฝากไว้ก่อน',
+  busy: 'ช่างแบรมทำได้ทีละชิ้น รอชิ้นที่ฝากไว้ก่อน',
   skill: 'ยังใช้ไม่ชำนาญพอ ใช้บ่อย ๆ ให้ครบ 100% ก่อน',
   ore: 'ยังไม่มีแร่ที่ต้องใช้ในกระเป๋า',
   money: 'เงินไม่พอ',
@@ -140,7 +140,7 @@ export const levelName = (tool: string, level: number): string => (tool === 'rod
 
 // ---------- เครื่องแปรรูป ----------
 export type MachineError = 'owned' | 'house' | 'ore' | 'money'
-export const MACHINE_ERROR_TEXT: Record<MachineError, string> = { owned: 'มีเครื่องนี้แล้ว', house: 'ต้องขยายเล้าหรือโรงนากับช่างโต้งก่อน', ore: 'ต้องมีแร่เกล็ดน้ำ 1 ก้อน (เหมืองน้ำลด ฤดูหนาว)', money: 'เงินไม่พอ' }
+export const MACHINE_ERROR_TEXT: Record<MachineError, string> = { owned: 'มีเครื่องนี้แล้ว', house: 'ต้องขยายเล้าหรือโรงนากับช่างกัสก่อน', ore: 'ต้องมีแร่เกล็ดน้ำ 1 ก้อน (เหมืองน้ำลด ฤดูหนาว)', money: 'เงินไม่พอ' }
 export function buyMachine(g: Gather, inv: Inventory, ranch: Ranch, money: number, id: Machine): { ok: true; gather: Gather; inv: Inventory; money: number } | { ok: false; error: MachineError } {
   if (g.machines.includes(id)) return { ok: false, error: 'owned' }
   if (ranch.level[MACHINES[id].house] < 2) return { ok: false, error: 'house' }
