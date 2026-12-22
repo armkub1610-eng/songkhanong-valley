@@ -53,7 +53,7 @@ const props: Prop[] = [
   ...([[-5.6, 21.4], [1.8, 21.2]] as [number, number][]).map(([x, z]) => bush('bush-flower', x, z)),
   rock('rock-a', -39.4, 31.4), bush('bush-flower', -10, 31.6), bush('bush-gold', 8, 32), bush('bush-flower', 22.4, 31.6), bush('bush-flower', -28, 31.4), bush('bush-yellow', 35.6, 31.4),
   lily(-34, 27.4), lily(-30, 28.6, true), lily(-12, 27.6), lily(-9.4, 28.6, true), lily(6, 28.2), lily(35.4, 28.4), lily(-17, 26.8, true), lily(38, 27, true),
-  ...([[3.2, 18.4], [6.4, 18.2], [2.2, 17.4], [7.6, 17.2], [5, 19]] as [number, number][]).map(([x, z], i) => flatOne(`fallen-${'ab'[i % 2]}`, x, z)),
+  ...([[3.2, 18.4], [6.4, 18.2], [2.2, 17.4], [7.6, 17.2], [5, 19]] as [number, number][]).map(([x, z], i) => flatOne(`small@${i % 2}`, x, z)),
 ]
 /** พื้นไม้ที่เดินได้เหนือน้ำ: สะพานไปสวน ท่าเรือ และท่าตกปลา */
 const DECKS = [box(-2.3, 25, 0.3, 28.8), box(10, 25, 19, 28), box(29.2, 25, 32.8, 27)]

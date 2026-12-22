@@ -20,6 +20,9 @@ const pots = [put('r-flowerpot', -1.9, 3.8, 0.9, 0.4), put('r-flowerpot', 1.9, 3
 const wood: RoomLook = { wall: 'wood', floor: 'wood' }
 const plaster: RoomLook = { wall: 'plaster', floor: 'tile' }
 
+/** ของไทยที่ยังไม่มีภาพแทนแบบบ้านไร่: ซ่อนไว้จนกว่าจะมีไฟล์ใหม่ (docs/ART_MISSING.md) */
+const HIDDEN = new Set(['r-altar', 'r-garlands', 'r-lotus-stand', 'coconut-crate'])
+
 const ROOMS: Record<string, { look: RoomLook; items: Item[]; lamps?: Lamp[] }> = {
   home1: { look: wood, items: [hang('r-window', 0.4, 0.85), hang('r-calendar', -2.2, 1.2), hang('r-lantern', -3.6, 1.2), put('r-bed', -3.8, -1.7, 1.8, 1.7), put('r-nightstand', -2.4, -3.2, 0.7, 0.5), put('r-shelf', 0.6, -3.2, 2.6, 0.5), put('pot-fern', 4.2, -3, 0.8, 0.4), mat, lay('r-slippers', -1.2, 3.6), ...pots] },
   home2: { look: wood, items: [hang('r-window', -0.2, 0.85), hang('r-calendar', -2.4, 1.2), hang('r-lantern', -3.8, 1.2), hang('r-kitchenwall', 3.4, 1.15), put('r-bed', -3.8, -1.7, 1.8, 1.7), put('r-nightstand', -2.4, -3.2, 0.7, 0.5), put('r-shelf', -0.2, -3.2, 2.6, 0.5), put('r-fridge', 1.7, -3.1, 0.9, 0.6), put('r-stovetop', 3.4, -3.1, 2.2, 0.6), put('r-table', -2.4, 1.6, 2.7, 1.2), put('chest', 4.2, 1.3, 0.9, 0.5), mat, lay('r-slippers', -1.2, 3.6), ...pots] },
@@ -60,7 +63,7 @@ export function roomScene(id: string): Scene | undefined {
       id, atlas: 'room', room: r.look,
       bounds: box(-HW - 0.6, -HD - WALL - 1.5, HW + 0.6, HD + 0.8),
       land: () => Land.path, depth: () => 9, path: () => -1, woods: () => -9,
-      forest: [], props: r.items, bridges: [], fencesH: [], fencesV: [], roamers: [], doors: [], seed: 1,
+      forest: [], props: r.items.filter((p) => !HIDDEN.has(p.sprite)), bridges: [], fencesH: [], fencesV: [], roamers: [], doors: [], seed: 1,
       lamps: r.lamps ?? [[-3, -3.4, 60, 90, 0xffc27a, 0.5], [3, -3.4, 60, 90, 0xffc27a, 0.5], [0, 1, 0, 130, 0xffb060, 0.35]],
     }
     made.set(id, s)

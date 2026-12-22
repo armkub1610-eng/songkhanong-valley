@@ -96,7 +96,12 @@ export const ZONE_OF = {
   beach: ['b-beach', 'b-boat', 'mangrove', 'egret', 'crab', 'shell-a', 'shell-b', 'shell-c', 'shell-d', 'starfish', 'coconut-basket', 'coconut-crate'],
 }
 export const RETIRED = ['house', 'watergate', 'palm-a', 'tree-yellow', 'tree-small', 'bridge-h', 'bridge-h.front', 'bush-pink', 'bush-pink2', 'lotus-a', 'lotus-b', 'crop-cabbage', 'crop-eggplant', 'crop-corn', 'crop-tomato', ...Object.keys(SHEETS_V3)]
-export const SLOT_HEIGHT = { house: 250, barn: 230, coop: 160, gatehut: 150, koon: 236 }
+export const SLOT_HEIGHT = {
+  house: 250, barn: 230, coop: 160, gatehut: 150, koon: 236,
+  // ชิ้นใน art-made ที่สัดส่วนต่างจากของเดิม
+  'r-tv': 54, 'r-stove': 44, 'r-stovetop': 48, 'r-fridge': 64, 'r-lantern': 30, 'r-slippers': 11, 'r-crates-a': 50, 'r-crates-b': 56,
+  fountain: 116, 'lamp-post': 104, 'stall-table': 112, 'stall-fruit': 134, 'stall-pair': 158, 'stall-sweet': 134, umbrella: 88, 'coconut-basket': 26, starfish: 11, 'shell-b': 10, egret: 19,
+}
 
 /** ภาพที่ตัดตามพิกัด: เจาะจง 2d-v3 เสมอ เพราะพิกัดใช้กับภาพใหม่ไม่ได้ — จะเปลี่ยนชิ้นไหนให้วางภาพเดี่ยว <ชื่อชิ้น>.png (ดูรายชื่อ: npm run art:status) */
 export const SOURCES_V3 = { M: '2d-v3/scenes/zone-a-farm-morning.png', D3: '2d-v3/scenes/zone-d-town.png', B3: '2d-v3/scenes/zone-b-bamboo-hill.png', E3: '2d-v3/scenes/zone-e-beach.png', H: '2d-v3/scenes/house-interior.png',
