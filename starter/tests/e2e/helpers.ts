@@ -78,3 +78,20 @@ export async function center(page: Page, testid: string) {
   const b = (await page.getByTestId(testid).boundingBox())!
   return { x: b.x + b.width / 2, y: b.y + b.height / 2, left: b.x, top: b.y, w: b.width, h: b.height }
 }
+
+/** หยิบเครื่องมือแบบผู้เล่น: แตะช่องในแถบ ถ้าไม่อยู่ในแถบให้หยิบจากกระเป๋า */
+export async function pickTool(page: Page, tool: string) {
+  const s = await snap(page)
+  if (s.tool !== tool) {
+    const slot = page.locator(`.bar-slot[data-kind="${tool}"][data-missing="0"]`)
+    if (await slot.count()) await slot.tap()
+    else {
+      await page.getByTestId('btn-bag').tap()
+      await page.getByTestId(`bag-tool-${s.inventory.tools.indexOf(tool)}`).tap()
+      await page.getByTestId('bag-act-hold').tap()
+      await page.getByTestId('panel-close').tap()
+    }
+  }
+  const now = (await snap(page)).tool
+  if (now !== tool) throw new Error(`หยิบ ${tool} ไม่ได้ (ถือ ${now})`)
+}

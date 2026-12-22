@@ -36,7 +36,7 @@ import { createPlotView, type PlotView } from './render/plotView'
 import { createSky } from './render/sky'
 import { createAtmosphere } from './render/atmosphere'
 import { iconUrl } from './art/icons'
-import { artV3, weatherArt } from './ui/artV3'
+import { artV3, barArt, seasonArt, weatherArt } from './ui/artV3'
 import { portraitFor } from './art/portraits3d'
 import { SOUND } from './data/sound'
 import { TEXT_SPEED_NAME, type TextSpeed } from './data/voices'
@@ -69,6 +69,7 @@ import {
   consumeHand,
   createInventory,
   cycleItem,
+  hasTool,
   cycleTool,
   emptyBasket,
   holdItem,
@@ -100,7 +101,8 @@ import type { SaveV3 } from './sim/save'
 import { createGate, GATES, type GameState } from './sim/state'
 import { isWet, toolCostMultiplier, weatherOn } from './sim/weather'
 import { exportSave, importSave, listSlots, readSlot, writeSlot, type SlotId } from './storage/saveStore'
-import { createHud, type WheelOption } from './ui/hud'
+import { createHud, type SlotView } from './ui/hud'
+import { isSeed, pickSlot, slotStack, thirdChoice, toolSlots } from './sim/toolbar'
 import { el, type IconName } from './ui/icons'
 import { createLabels, type WorldLabel } from './ui/labels'
 import { renderMap } from './ui/map'
@@ -457,8 +459,9 @@ export async function createGame(opts: GameOptions = {}) {
     gesture = { clip, start: simTime, until: simTime + seconds }
   }
   const fx = (kind: Burst, x: number, y: number, z: number) => (zone.flat ? flat!.burst(kind, x, z) : air.burst(kind, x, y, z))
-  let itemWheel: number[] = []
-  let toolWheel: number[] = []
+  /** แถบเครื่องมือ: ชิ้นที่เลือกไว้ช่องที่ 3 และมือที่เลือกล่าสุด (กรอบเรือง) */
+  let third = 'axe'
+  let activeHand: 'tool' | 'seed' | 'item' = 'tool'
   // ---- สลับแล้วต้องรู้ทันทีว่าถืออะไร (HARVEST_PLAN 3.0): ชูชิ้นใหม่เหนือหัว + ป้ายชื่อ และภาพจริงบนปุ่ม ----
   const ownThumbs = createThumbs()
   // ภาพไอคอนของชิ้น: ใช้ของ registry (ฝั่งกราฟิก) ก่อน; ชิ้นที่ยังเป็นกล่องชั่วคราวใช้ภาพเรนเดอร์ของเราแทน
@@ -470,13 +473,59 @@ export async function createGame(opts: GameOptions = {}) {
   const toolAsset = (id: string): [string, string] => (id === 'rod' ? ['gear', 'rod'] : ['tools', id])
   const toolLook = (id: string) => ({ level: levelOf(state.gather, id) })
   const toolThumb = (id: string) => thumbs.get(...toolAsset(id), toolLook(id))
-  const showToolThumb = () => {
-    const tool = inv().handTool
-    hud.setThumb('tool', tool ? toolThumb(tool) : null, tool ? `${TOOLS.find((x) => x.id === tool)?.short ?? ''}${tool === 'can' ? ` ${state.gather.water}` : ''}` : 'ไม่มี')
-    hud.setWater(tool === 'can' ? state.gather.water / canCapacity(state.gather) : null)
+  /** วาดแถบ 5 ช่องใหม่ทั้งแถบจากกระเป๋า */
+  const refreshToolbar = () => {
+    third = thirdChoice(inv(), third)
+    const active = activeHand !== 'tool' && slotStack(inv(), activeHand).held ? activeHand : 'tool'
+    const tools = toolSlots(inv(), third).map((id): SlotView => {
+      const t = TOOLS.find((x) => x.id === id)!
+      const level = levelOf(state.gather, id)
+      const owned = hasTool(inv(), id)
+      const held = inv().handTool === id
+      return {
+        kind: id,
+        label: `${t.label}${owned ? '' : ' (ไม่ได้พก)'}${owned && id === 'can' ? ` น้ำ ${state.gather.water}/${canCapacity(state.gather)}` : ''}`,
+        art: (level === 1 && barArt(id)) || toolThumb(id),
+        missing: !owned,
+        held,
+        selected: held && active === 'tool',
+        water: owned && id === 'can' ? state.gather.water / canCapacity(state.gather) : undefined,
+      }
+    })
+    const items = (['seed', 'item'] as const).map((kind): SlotView => {
+      const { stack, held } = slotStack(inv(), kind)
+      const name = kind === 'seed' ? 'เมล็ด' : 'ของในมือ'
+      if (!stack) return { kind, label: `${name}: ไม่มี`, art: '', missing: true, held: false, selected: false }
+      return {
+        kind,
+        label: itemName(stack.id),
+        art: (kind === 'seed' && barArt('seeds')) || thumbs.get(...assetOf(stack.id)),
+        tag: kind === 'seed' ? thumbs.get(...assetOf(stack.id)) : undefined,
+        count: stack.id === BASKET.id ? basketCount(inv()) : stack.count,
+        missing: false,
+        held,
+        selected: held && active === kind,
+      }
+    })
+    hud.setSlots([...tools, ...items])
+  }
+  /** แตะช่องในแถบ */
+  const tapSlot = (i: number) => {
+    if (i < 3) {
+      const id = toolSlots(inv(), third)[i] as ToolId
+      if (!hasTool(inv(), id)) return hud.toast(`ไม่ได้พก${TOOLS.find((x) => x.id === id)!.label}`)
+      activeHand = 'tool'
+      return setTool(id)
+    }
+    const kind = i === 3 ? 'seed' : 'item'
+    if (!slotStack(inv(), kind).stack) return hud.toast(kind === 'seed' ? 'ไม่มีเมล็ดในกระเป๋า' : 'ไม่มีของในกระเป๋า')
+    setInventory(pickSlot(inv(), kind))
+    activeHand = kind
+    refreshToolbar()
+    hud.toast(handName())
+    showItem()
   }
   const pic = (src: string) => el('img', { src, alt: '', className: 'hud-pic' })
-  const shortName = (itemId: string) => (ITEMS[itemId]?.kind === 'seed' ? 'เมล็ด' : itemName(itemId))
   let show: { kind: 'tool' | 'item'; id: string; label: string; obj: THREE.Object3D | null; t: number; at: THREE.Vector3 } | null = null
   let showHeld = false
   const endShow = () => {
@@ -533,7 +582,6 @@ export async function createGame(opts: GameOptions = {}) {
     const h = inv().handItem
     startShow('item', h?.id ?? null, h ? `${itemName(h.id)}${h.count > 1 ? ` ×${h.count}` : ''}` : 'มือเปล่า')
   }
-  const iconOf = (id: string): IconName => (ITEMS[id]?.kind === 'seed' ? 'seed' : ITEMS[id]?.kind === 'basket' ? 'bag' : 'crop')
   const refreshInventoryHud = () => {
     const h = inv().handItem
     const want = h && ITEMS[h.id]?.kind === 'crop' ? h.id : null
@@ -548,33 +596,19 @@ export async function createGame(opts: GameOptions = {}) {
         act('lift', 0.34)
       }
     }
-    if (!h) hud.setItem('มือเปล่า', 'hand', '#9aa39c', 0)
-    else hud.setItem(itemName(h.id), iconOf(h.id), ITEMS[h.id]?.color ?? '#e0b23c', h.id === BASKET.id ? basketCount(inv()) : h.count)
-    hud.setThumb('item', h ? thumbs.get(...assetOf(h.id)) : null, h ? shortName(h.id) : 'ว่าง')
     hud.setCarrying(!!h)
-    itemWheel = inv().items.map((st, i) => (st ? i : -1)).filter((i) => i >= 0)
-    hud.setItemOptions(
-      itemWheel.map<WheelOption>((i) => {
-        const st = inv().items[i]!
-        return { label: `${itemName(st.id)} ×${st.count}`, icon: iconOf(st.id), color: ITEMS[st.id]?.color }
-      }),
-    )
     const tool = inv().handTool as ToolId | null
     for (const [id, obj] of toolObjs) if (id !== tool) obj.visible = false
-    hud.setTool(tool)
-    showToolThumb()
-    toolWheel = inv().tools.map((t, i) => (t ? i : -1)).filter((i) => i >= 0)
-    hud.setToolOptions(
-      toolWheel.map<WheelOption>((i) => {
-        const t = inv().tools[i] as ToolId
-        return { label: TOOLS.find((x) => x.id === t)?.label ?? t, icon: t }
-      }),
-    )
+    refreshToolbar()
   }
   const setInventory = (next: Inventory) => {
     const toolChanged = next.handTool !== state.inventory.handTool
+    const itemChanged = next.handItem?.id !== state.inventory.handItem?.id
     state.inventory = next
-    if (toolChanged) hand.scale = 0
+    if (toolChanged) {
+      hand.scale = 0
+      activeHand = 'tool'
+    } else if (itemChanged && next.handItem) activeHand = isSeed(next.handItem) ? 'seed' : 'item'
     refreshInventoryHud()
     refreshTarget()
   }
@@ -608,11 +642,6 @@ export async function createGame(opts: GameOptions = {}) {
   }
   const nextItem = () => {
     setInventory(cycleItem(inv()))
-    hud.toast(handName())
-    showItem()
-  }
-  const pickItemSlot = (slot: number) => {
-    setInventory(holdItem(inv(), slot))
     hud.toast(handName())
     showItem()
   }
@@ -698,7 +727,7 @@ export async function createGame(opts: GameOptions = {}) {
     hud.setUseIcon(useIcon)
     // ปุ่มใช้: ถ้าสิ่งที่จะทำคือใช้เครื่องมือหรือหว่านเมล็ด แสดงภาพจริงของชิ้นนั้น
     const h = inv().handItem
-    hud.setThumb('use', TOOLS.some((x) => x.id === useIcon) ? toolThumb(useIcon) : useIcon === 'seed' && h ? thumbs.get(...assetOf(h.id)) : null)
+    hud.setUseArt(TOOLS.some((x) => x.id === useIcon) ? toolThumb(useIcon) : useIcon === 'seed' && h ? thumbs.get(...assetOf(h.id)) : null)
   }
 
   // ---------- การกระทำ ----------
@@ -1105,7 +1134,7 @@ export async function createGame(opts: GameOptions = {}) {
         done++
         if (tool === 'can') state.gather = { ...state.gather, water: state.gather.water - 1 }
       }
-      if (tool === 'can') showToolThumb()
+      if (tool === 'can') refreshToolbar()
       hud.toast(done > 1 ? `${TOOL_DONE[tool]} ${done} ช่อง${tool === 'can' ? ` · น้ำเหลือ ${state.gather.water}` : ''}` : message)
       refreshTarget()
     })
@@ -1421,7 +1450,7 @@ export async function createGame(opts: GameOptions = {}) {
       clip: 'refill',
       apply: () => {
         state.gather = refill(state.gather)
-        showToolThumb()
+        refreshToolbar()
         sound.cue('refill')
         fx('splash', curr.x + Math.sin(heading) * FIELD_REACH, 0.25, curr.z + Math.cos(heading) * FIELD_REACH)
         hud.toast(`เติมน้ำเต็มบัว ${state.gather.water}`)
@@ -2588,6 +2617,7 @@ export async function createGame(opts: GameOptions = {}) {
       renderFacts(body, [
         { icon: iconUrl(weatherToday()), label: 'วันนี้', value: WEATHER_NAME[weatherToday()] },
         { icon: iconUrl(tomorrow), label: 'พรุ่งนี้', value: WEATHER_NAME[tomorrow], testid: 'forecast-tomorrow' },
+        { icon: iconUrl(weatherToday()), label: 'ระดับน้ำตอนนี้', value: tide(hour()) > 0 ? 'น้ำสูง' : 'น้ำต่ำ' },
         ...(fest ? [{ icon: iconUrl('happy'), label: 'เทศกาลพรุ่งนี้', value: fest.name }] : []),
       ])
     })
@@ -2655,7 +2685,7 @@ export async function createGame(opts: GameOptions = {}) {
   const refreshStatus = () => {
     hud.setClock(formatTime(state.clock.minute), hour(), tide(hour()) > 0)
     const d = dateOf(state.clock.dayIndex)
-    hud.setDate(`${SEASON_NAME[d.season]} ${d.day} · ปี ${d.year}`, `วัน${WEEKDAY_FULL[d.weekday]}`)
+    hud.setDate(`${SEASON_NAME[d.season]} ${d.day}`, `วัน${WEEKDAY_FULL[d.weekday]}`, seasonArt(d.season))
     hud.setWeather(WEATHER_NAME[weatherToday()], weatherArt(weatherToday()) || iconUrl(weatherToday()))
     hud.setMoney(state.money)
     hud.setEnergy(state.vitals.energy, state.vitals.energyMax)
@@ -2953,13 +2983,7 @@ export async function createGame(opts: GameOptions = {}) {
           if (!active && !seq.busy()) place() // กดค้างแล้วปล่อย = วางลงพื้น
         } else state.running = active
       },
-      onToolNext: guard(nextTool),
-      onToolPick: (i) => {
-        setInventory(holdTool(inv(), toolWheel[i]))
-        showTool()
-      },
-      onItemNext: guard(nextItem),
-      onItemPick: (i) => pickItemSlot(itemWheel[i]),
+      onSlot: guard(tapSlot),
       onBag: queued(() => !modal() && openBag()),
       onMap: queued(() => !modal() && openMap()),
       onMenu: queued(() => !modal() && openMenu()),
@@ -3462,13 +3486,13 @@ export async function createGame(opts: GameOptions = {}) {
     showTitle: () => showTitle(),
     setCan: (water: number) => {
       state.gather = { ...state.gather, water }
-      showToolThumb()
+      refreshToolbar()
     },
     /** ตั้งเครื่องมือ/เหมือง/สมุดปลา (เฉพาะเทสต์/ดีบัก) */
     setGather(patch: Partial<GameState['gather']>) {
       state.gather = { ...state.gather, ...structuredClone(patch) }
       syncForage()
-      showToolThumb()
+      refreshToolbar()
     },
     enterMine,
     openSmith: () => openSmith(),

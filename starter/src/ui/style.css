@@ -73,35 +73,13 @@ html, body {
 [data-testid='btn-map'] { right: calc(var(--safe-r) + var(--top) + var(--gap)); }
 [data-testid='btn-bag'] { right: calc(var(--safe-r) + (var(--top) + var(--gap)) * 2); }
 
-/* มุมขวาล่าง: ใช้ (หลัก) · เก็บอยู่ซ้าย · สลับเครื่องมือ/ของโค้งอยู่เหนือ */
+/* มุมขวาล่าง: ใช้ (หลัก) · เก็บอยู่ซ้าย */
 [data-testid='btn-use'] { width: var(--use); height: var(--use); right: var(--safe-r); bottom: var(--safe-b); background: var(--color-accent); color: #fff; }
 [data-testid='btn-stow'] { width: var(--sec); height: var(--sec); right: calc(var(--safe-r) + var(--use) + var(--gap)); bottom: var(--safe-b); }
-[data-testid='btn-tool'] { width: var(--sec); height: var(--sec); right: calc(var(--safe-r) + (var(--use) - var(--sec)) / 2); bottom: calc(var(--safe-b) + var(--use) + var(--gap)); }
-[data-testid='btn-item'] { width: var(--sec); height: var(--sec); right: calc(var(--safe-r) + var(--use) + var(--gap)); bottom: calc(var(--safe-b) + var(--sec) + var(--gap)); }
 
 /* สลับมือ: ปุ่มล่างย้ายไปซ้าย (จอยไปขวา) */
 #hud[data-hand='left'] [data-testid='btn-use'] { right: auto; left: var(--safe-l); }
 #hud[data-hand='left'] [data-testid='btn-stow'] { right: auto; left: calc(var(--safe-l) + var(--use) + var(--gap)); }
-#hud[data-hand='left'] [data-testid='btn-tool'] { right: auto; left: calc(var(--safe-l) + (var(--use) - var(--sec)) / 2); }
-#hud[data-hand='left'] [data-testid='btn-item'] { right: auto; left: calc(var(--safe-l) + var(--use) + var(--gap)); }
-
-.hud-badge {
-  position: absolute; right: -2px; bottom: -2px; min-width: 18px; padding: 0 4px; border-radius: 9px;
-  background: var(--color-dark); color: #fff; font-size: 16px; line-height: 18px; font-weight: 700; text-align: center;
-}
-.hud-badge:empty { display: none; }
-
-/* ---- วงล้อเลือก ---- */
-.hud-wheel {
-  position: absolute; right: var(--safe-r); pointer-events: auto; display: flex; flex-direction: column; gap: 6px;
-  padding: 8px; border-radius: 16px; background: var(--color-card); border: 2px solid var(--color-card-border); box-shadow: var(--shadow-card);
-}
-.hud-wheel[data-side='left'] { right: auto; left: var(--safe-l); }
-.hud-wheel-item {
-  display: flex; align-items: center; gap: 8px; min-height: 44px; min-width: 120px; padding: 0 12px;
-  border: none; border-radius: 12px; background: var(--color-button); color: var(--color-ink); font: inherit; font-weight: 700; cursor: pointer;
-}
-.hud-wheel-item .hud-icon { width: 20px; height: 20px; }
 
 /* ---- จอยลอย ---- */
 .hud-stick {
@@ -250,10 +228,6 @@ html, body {
 /* ---- ไอคอนรูปจริงบนปุ่ม + ชื่อสั้น (HARVEST_PLAN 3.0) ---- */
 .hud-btn .hud-thumb { width: 84%; height: 84%; object-fit: contain; grid-area: 1 / 1; pointer-events: none; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 1px 1.5px rgba(0, 0, 0, .55)); }
 .hud-btn[data-thumb='1'] > .hud-icon { display: none; }
-.hud-btn .hud-cap { position: absolute; left: 1px; right: 1px; bottom: 2px; font-size: 16px; line-height: 12px; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff; }
-.hud-btn[data-cap='1'] .hud-thumb, .hud-btn[data-cap='1'] > .hud-icon { transform: translateY(-6px); width: 72%; height: 72%; }
-[data-testid='btn-item'] .hud-badge { top: -2px; bottom: auto; }
-.hud-btn[data-cap='1'] > .hud-icon { width: 44%; height: 44%; }
 .world-label[data-label='show'] { font-weight: 700; font-size: 16px; }
 
 /* ---- สีหน้าในกล่องบทพูด + ฟองอารมณ์ (CAST_AND_TOWN 5.1) ---- */
@@ -311,12 +285,6 @@ html, body {
 .reel-needle { position: absolute; top: -4px; width: 6px; height: 34px; margin-left: -3px; border-radius: 3px; background: #1f3d38; }
 .hud-panel progress { width: 100%; height: 14px; }
 .hud-panel .reel-pull { width: 100%; min-height: 72px; margin-top: 8px; touch-action: none; user-select: none; }
-
-/* แถบน้ำบนปุ่มบัว */
-.hud-water { position: absolute; left: 14%; right: 14%; top: 5px; height: 5px; border-radius: 3px; background: #1f3d3866; overflow: hidden; pointer-events: none; }
-.hud-water[hidden] { display: none; }
-.hud-water i { display: block; height: 100%; background: #3aa8e0; }
-.hud-water[data-empty='1'] { background: #d9482b; }
 
 /* ม่านเปลี่ยนฉาก + ป้ายชื่อโซน */
 .curtain { --curtain-cream: #fff4d6; position: fixed; inset: 0; z-index: 41; opacity: 0; pointer-events: none; }

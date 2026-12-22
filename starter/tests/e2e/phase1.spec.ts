@@ -1,26 +1,21 @@
 // เฟส 1 — บังคับมือถือ: ปุ่ม 7 ปุ่มชิดขอบ + จอยลอย (HARVEST_PLAN 3.0) ทดสอบด้วยนิ้วจำลองล้วน ไม่ใช้คีย์บอร์ด
 import { expect, test, type Page } from '@playwright/test'
-import { center, fingers, openGame, shot, snap, waitSim } from './helpers'
+import { center, fingers, openGame, shot, snap, waitSim, pickTool } from './helpers'
 
 test.beforeEach(({}, info) => {
   test.skip(!info.project.use.hasTouch, 'เฟส 1 ตัดสินที่จอมือถือแบบ touch')
 })
 
 const plot = async (page: Page, id: string) => (await snap(page)).plots.find((p) => p.id === id)!
-const BUTTONS = ['btn-use', 'btn-stow', 'btn-tool', 'btn-item', 'btn-bag', 'btn-map', 'btn-menu']
+const BUTTONS = ['btn-use', 'btn-stow', 'btn-bag', 'btn-map', 'btn-menu']
 
-/** แตะปุ่มสลับเครื่องมือจนได้ชิ้นที่ต้องการ */
-async function pickTool(page: Page, tool: string) {
-  for (let i = 0; i < 4 && (await snap(page)).tool !== tool; i++) await page.getByTestId('btn-tool').tap()
-  expect((await snap(page)).tool).toBe(tool)
-}
 /** กดปุ่มใช้แล้วรอให้ท่าใช้จบ */
 async function pressUse(page: Page) {
   await page.getByTestId('btn-use').tap()
   await expect.poll(async () => (await snap(page)).using, { timeout: 30_000 }).toBeNull()
 }
 
-test('ผังปุ่ม 7 ปุ่ม: พื้นที่รวม ≤ 12% ชิดขอบ ไม่บังตัวละคร จางเมื่อไม่ได้แตะ', async ({ page }, info) => {
+test('ผัง HUD v4: พื้นที่รวม ≤ 16% ชิดขอบ ไม่บังตัวละคร จางเมื่อไม่ได้แตะ', async ({ page }, info) => {
   const errors = await openGame(page)
   const vp = page.viewportSize()!
   const rects = await page.evaluate(() =>
@@ -29,28 +24,28 @@ test('ผังปุ่ม 7 ปุ่ม: พื้นที่รวม ≤ 1
       return { id: e.dataset.testid!, x: r.x, y: r.y, w: r.width, h: r.height, label: e.getAttribute('aria-label') }
     }),
   )
-  expect(rects.map((r) => r.id).sort()).toEqual([...BUTTONS, 'status', 'clockface'].sort()) // ปุ่มค้างบนจอ 7 ปุ่ม + แถบสถานะ ไม่มากกว่านี้
+  expect(rects.map((r) => r.id).sort()).toEqual([...BUTTONS, 'toolbar', 'status', 'clockface'].sort()) // ปุ่ม 5 ปุ่ม + แถบเครื่องมือ + กรอบสองอัน ไม่มากกว่านี้
   const area = rects.reduce((sum, r) => sum + r.w * r.h, 0)
   const ratio = area / (vp.width * vp.height)
   info.annotations.push({ type: 'hud-area', description: `${(ratio * 100).toFixed(1)}% ของจอ ${vp.width}x${vp.height}` })
-  expect(ratio).toBeLessThanOrEqual(0.12)
+  expect(ratio).toBeLessThanOrEqual(0.16) // แถบเครื่องมือที่เจ้าของเกมสั่ง (2d-v4) กิน ~5% ของจอ 844×390
 
   const by = Object.fromEntries(rects.map((r) => [r.id, r]))
   // จอเตี้ยกว่า 420 (มือถือแนวนอน): ปุ่มเล็กลง แถบบนบางแถวเดียว
   const short = vp.height < 420
   expect(by['btn-use'].w).toBe(short ? 56 : 64)
-  for (const id of ['btn-stow', 'btn-tool', 'btn-item']) expect(by[id].w).toBe(short || vp.width < vp.height ? 44 : 48)
+  expect(by['btn-stow'].w).toBe(short || vp.width < vp.height ? 44 : 48)
   for (const id of ['btn-bag', 'btn-map', 'btn-menu']) expect(by[id].w).toBe(short ? 36 : 44)
   expect(by.status.h).toBeLessThanOrEqual(short ? 36 : 68)
   if (short) expect(by.clockface.h).toBeLessThanOrEqual(36)
-  expect(by.status.w).toBeLessThanOrEqual(vp.width * 0.4)
   for (const id of BUTTONS) expect(by[id].label, id).toMatch(/[\u0E00-\u0E7F]/) // aria-label ภาษาไทย
 
-  // ชิดขอบ: ปุ่มใช้มุมขวาล่าง, เมนูมุมขวาบน, สถานะมุมซ้ายบน
+  // ชิดขอบ: ปุ่มใช้มุมขวาล่าง, เวลามุมซ้ายบน, เงินและพลังมุมขวาบน
   expect(vp.width - (by['btn-use'].x + by['btn-use'].w)).toBeLessThanOrEqual(16)
   expect(vp.height - (by['btn-use'].y + by['btn-use'].h)).toBeLessThanOrEqual(16)
-  expect(by['btn-menu'].y).toBeLessThanOrEqual(16)
-  expect(by.status.x).toBeLessThanOrEqual(16)
+  expect(by.clockface.x).toBeLessThanOrEqual(16)
+  expect(by.clockface.y).toBeLessThanOrEqual(16)
+  expect(vp.width - (by.status.x + by.status.w)).toBeLessThanOrEqual(16)
   // ไม่ซ้อนกัน และห่างกัน ≥ 8px
   for (let i = 0; i < rects.length; i++)
     for (let j = i + 1; j < rects.length; j++) {
@@ -72,7 +67,7 @@ test('ผังปุ่ม 7 ปุ่ม: พื้นที่รวม ≤ 1
   for (const gone of ['tool-hoe', 'zoom-in', 'zoom-out', 'action']) await expect(page.getByTestId(gone)).toHaveCount(0)
 
   // โปร่ง 70% → จาง 35% เมื่อไม่ได้แตะ 4 วินาที → กลับมาชัดทันทีเมื่อแตะจอ
-  const opacity = () => page.getByTestId('btn-tool').evaluate((e) => Number(getComputedStyle(e).opacity))
+  const opacity = () => page.getByTestId('btn-stow').evaluate((e) => Number(getComputedStyle(e).opacity))
   const f = await fingers(page)
   await f.tap(1, vp.width * 0.7, vp.height * 0.45)
   await expect.poll(opacity).toBeCloseTo(0.7, 1)
@@ -159,12 +154,12 @@ test('ไถ หว่าน รด เก็บ ด้วยปุ่ม: เ�
   await expect.poll(async () => (await snap(page)).using, { timeout: 30_000 }).toBeNull()
 
   // หว่าน: เมล็ดเป็น "ของในมือ" (ซองแรกจากลุงเข่ง 9 เมล็ด) — กดใช้ที่แปลงพรวนแล้ว
-  await expect(page.getByTestId('btn-item')).toHaveAttribute('data-item', 'เมล็ดหัวไชเท้า')
-  await expect(page.getByTestId('item-count')).toHaveText('9')
+  await expect(page.getByTestId('slot-3')).toHaveAttribute('data-item', 'เมล็ดหัวไชเท้า')
+  await expect(page.getByTestId('slot-3-count')).toHaveText('9')
   await expect(page.getByTestId('btn-use')).toHaveAttribute('data-icon', 'seed') // แปลงนี้ต้องการเมล็ด
   await pressUse(page)
   expect(await plot(page, 'p1')).toMatchObject({ crop: 'radish', stage: 0, wet: false })
-  await expect(page.getByTestId('item-count')).toHaveText('8')
+  await expect(page.getByTestId('slot-3-count')).toHaveText('8')
   await pickTool(page, 'can')
   await pressUse(page)
   expect((await plot(page, 'p1')).wet).toBe(true)
@@ -198,8 +193,8 @@ test('ไถ หว่าน รด เก็บ ด้วยปุ่ม: เ�
   s = await snap(page)
   expect(s.carried).toBeNull()
   expect(s.inventory.items[1]).toEqual({ id: 'eggplant', count: 1 })
-  // สลับของวนไปถึงมะเขือในกระเป๋า → หยิบขึ้นมาถือ
-  for (let i = 0; i < 4 && (await snap(page)).carried !== 'eggplant'; i++) await page.getByTestId('btn-item').tap()
+  // แตะช่องของในมือ: มะเขือในกระเป๋า → หยิบขึ้นมาถือ
+  await page.getByTestId('slot-4').tap()
   s = await snap(page)
   expect(s.carried).toBe('eggplant')
   // กดปุ่มเก็บค้างแล้วปล่อย = วางลงพื้นตรงหน้า
@@ -282,16 +277,6 @@ test('กระเป๋า วงล้อเลือก เมนูตั้
   await f.tap(1, vp.width / 2, 12)
   await expect(page.getByTestId('panel')).toBeHidden()
   expect((await snap(page)).panel).toBe(false)
-
-  // กดปุ่มสลับเครื่องมือค้าง = วงล้อ เลือกด้วยการแตะ
-  const want = (await snap(page)).inventory.tools[0]!
-  const tool = await center(page, 'btn-tool')
-  await f.tap(1, tool.x, tool.y, 650)
-  await expect(page.getByTestId('wheel')).toBeVisible()
-  await shot(page, info, 1, '09-tool-wheel')
-  await page.getByTestId('wheel-0').tap()
-  expect((await snap(page)).tool).toBe(want)
-  await expect(page.getByTestId('wheel')).toBeHidden()
 
   // เมนู: สลับมือ → ปุ่มใช้ย้ายไปซ้าย และจอยทำงานที่ครึ่งขวา
   await page.getByTestId('btn-menu').tap()
