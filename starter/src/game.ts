@@ -127,6 +127,7 @@ import { RIVALS } from './data/romance'
 import { craftJewelry, finishScene, sceneNow } from './sim/social'
 import { createWorkshopScreens, digCellNear, digFind, digSpots } from './systems/workshop'
 import { barrelState, hasCellar, wineOf } from './sim/wine'
+import { dressZone } from './world/fair'
 import { setCellar } from './world/farm2dZone'
 import { renderMap } from './ui/map'
 import { createMinimap, type MapExit } from './ui/minimap'
@@ -993,6 +994,8 @@ export async function createGame(opts: GameOptions = {}) {
   /** จุดร่วมงานเทศกาล: ขึ้นในโซนที่จัดเฉพาะช่วงเวลางาน */
   let fairKey = ''
   const syncFair = () => {
+    // วันงาน: เวที เสาโคม และธงราวขึ้นทั้งวัน (ข้ามวันขณะอยู่ในโซน = สร้างโซนใหม่)
+    if (dressZone(zone, state.clock.dayIndex)) loadZone(zone.id, { x: curr.x, z: curr.z }, true)
     const f = zone.indoor ? null : fair.spot(zoneKeyOf(zone.id))
     const key = `${zone.id}|${f?.name ?? ''}`
     if (key === fairKey) return
@@ -3003,6 +3006,7 @@ export async function createGame(opts: GameOptions = {}) {
   const loadZone = (id: string, at?: { x: number; z: number; facing?: number; view?: number }, quiet = false) => {
     syncCellar(true)
     const next = getZone(id) // โยน error ถ้าไม่มีโซนนี้ ก่อนจะรื้อฉากเดิม
+    dressZone(next, state.clock.dayIndex)
     if (!quiet) fade.dataset.on = '1'
     // ของที่วางบนพื้นอยู่กับโซนเดิม
     for (const g of state.ground.splice(0)) {

@@ -1,13 +1,16 @@
-// โซน E หาดเปลือกหอยปากคลอง: ร้านริมหาด หาดทราย ท่าเรือ เรือสินค้า คลองแยก และหาดเปลือกหอยโกงกาง (แบบจัดวาง 2d-v3/scenes/zone-e-beach.png)
+// โซน E หาดเปลือกหอย (docs/GAME_V5.md ข้อ 2): บันไดลงจากลานเทศกาล ร้านริมหาด ท่าเรือเมือง เรือสินค้า จุดตกปลาสองจุด และหาดเลนข้ามลำธาร
 import type { ZoneData } from '../../world/types'
 import { box, flower, type Prop } from '../layout'
 import { bush, flatOne, glow, house, Land, makeScene, rail, rock, sceneColliders, thing, tree, zoneFrame, type At, type Lamp } from '../scene'
 
 const BOUNDS = box(-36, -22, 34, 24)
-const DECKS = [box(1.7, 7, 4.3, 18.4), box(8, -6.6, 14, -5.3), box(-22.8, 8, -19.2, 12)]
+const DECKS = [box(1.7, 7, 4.3, 18.4), box(8, -6.95, 14, -4.85), box(-22.8, 8, -19.2, 12), box(-14, 11, -5, 14.8)]
 const props: Prop[] = [
   house('b-beach', -13, -3, 15, 5),
   { sprite: 'b-boat', at: [10.2, 15.6], bob: 1, shadow: 'none' },
+  // ท่าเรือเมือง: เรือนไม้บนเสา เดินขึ้นจากหาด
+  { sprite: 'b-pier', at: [-9, 16.6], sort: 15.4, fade: true, shadow: 'none' },
+  ...([[1.5, -17.4], [1.5, -20], [1.5, -22.4]] as At[]).map(([x, z]): Prop => ({ sprite: 'stairs', at: [x, z], flat: true, shadow: 'none' })),
   { sprite: 'dock', at: [-21, 12.5], flat: true, shadow: 'none' },
   { sprite: 'boat', at: [-29, 14.6], bob: 1, shadow: 'none' }, { sprite: 'boat', at: [22, 16], bob: 1, shadow: 'none' },
   thing('coconut-basket', -20.6, -1.6, 1.3, 0.5),
@@ -47,13 +50,13 @@ export const beachScene = makeScene({
   ground: [
     { kind: Land.sand, areas: [{ box: box(-60, -1.6, 9.6, 40), radius: 2 }, { line: [[-24, -2], [-2, -2]], half: 1.6 }] },
     { kind: Land.mud, areas: [{ box: box(12, -8, 60, 40), radius: 3 }, { box: box(16, -14, 60, 0), radius: 3 }] },
-    { kind: Land.path, areas: [{ line: [[1.5, -25], [1.5, -10], [0.6, -5.9], [-1.4, -2.4]], half: 1.2 }, { line: [[0.6, -5.9], [8.4, -5.9]], half: 1 }, { line: [[-29, -4.2], [-25.6, -2]], half: 1.2 }] },
+    { kind: Land.path, areas: [{ line: [[1.5, -25], [1.5, -10], [0.6, -5.9], [-1.4, -2.4]], half: 1.2 }, { line: [[0.6, -5.9], [16, -5.9]], half: 1 }, { line: [[-29, -4.2], [-25.6, -2]], half: 1.2 }] },
   ],
   woods: (x, z) => Math.max(-14.4 - z, Math.min(x - 32.4, 8 - z), Math.min(-33.8 - x, 6 - z)),
   forest: ['pine', 'birch', 'willow', 'apple', 'bush-flower', 'pine', 'willow'],
   props,
   ducks: [[10.7, -1.8], [10.9, 2.2], [9.9, 5.4]],
-  bridges: [{ sprite: 'bridge@0', at: [11, -4.3] }, { sprite: 'bridge-v', at: [3, 18.8] }, { sprite: 'bridge-v', at: [3, 14.4] }],
+  bridges: [{ sprite: 'bridge@0', at: [11, -3.85] }, { sprite: 'bridge-v', at: [3, 18.8] }, { sprite: 'bridge-v', at: [3, 14.4] }],
   lamps: [...props.filter((p) => p.sprite === 'lamp-wood').map((p): Lamp => [p.at[0] + 0.6, p.at[1], 58, 90, 0xffc46a, 0.85]), ...glow(-13, -3, 14), [10.2, 15.6, 70, 110, 0xffb347, 0.6], [3, 18, 20, 70, 0xffd27a, 0.5]],
   roamers: [['hen', [-31, -2, -26, 1], 0.5, 0.6]],
   seed: 8181,
@@ -68,17 +71,18 @@ export const beachZone: ZoneData = {
   blocks,
   plaza: [-11, 1.6],
   plazaSpread: [1.1, 0.3],
-  hangouts: { natee: [2.2, 9.4], saeng: [-20.4, 9.4], june: [18, -5.6], sampao: [2.4, 14.4], khram: [-10, -1.4] },
+  hangouts: { rin: [-11.6, 9.6], chit: [-6, 10.4], natee: [2.2, 9.4], saeng: [-20.4, 9.4], june: [18, -5.6], sampao: [2.4, 14.4], khram: [-10, -1.4] },
   markers: [
     { key: 'door:beach', label: 'ร้านริมหาด', at: [-14, -2.4], action: 'enter', building: 'beach', range: 4 },
     { key: 'door:boat', label: 'เรือสินค้ากัปตันแซม', at: [3.3, 15.4], action: 'enter', building: 'boat', range: 4 },
+    { key: 'door:pier', label: 'ท่าเรือเมือง', at: [-9, 14], action: 'enter', building: 'pier', range: 4 },
     { key: 'pier', label: 'ท่าเรือ', at: [3, 18], action: 'fish' },
     { key: 'fishing', label: 'จุดตกปลา', at: [-21, 11.3], action: 'fish' },
     { key: 'shells', label: 'หาดเปลือกหอย', at: [20, -5.4], range: 4 },
-    { key: 'to-farm', label: '↑ กลับฟาร์ม', at: [1.5, -20], range: 9 },
+    { key: 'to-plaza', label: '↑ ไปลานเทศกาล', at: [1.5, -20], range: 9 },
   ],
   exits: [
-    { to: 'z01-farm', edge: 'north', span: [0.1, 2.9] },
+    { to: 'z03-plaza', edge: 'north', span: [0.1, 2.9] },
   ],
   forage: [[-30, 3.4], [-15, 6.4], [-24, 8.6], [16.4, 1.4], [24.4, -7], [-6.4, 6.4]],
 }
