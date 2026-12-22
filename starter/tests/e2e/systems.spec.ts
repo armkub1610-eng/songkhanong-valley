@@ -2,6 +2,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
+import { VILLAGER } from '../../src/data/town'
+import { FESTIVALS } from '../../src/data/festivals'
+import { dayIndexOf } from '../../src/sim/clock'
 import { atSpot, openGame, shotsRoot, snap } from './helpers'
 
 test.beforeEach(({}, info) => {
@@ -75,5 +78,107 @@ test('วิทยุที่บ้านและตู้จดหมาย: 
   await tap(page, 'porch-take')
   await expect(page.getByTestId('porch-list')).toHaveCount(0)
   expect(await held()).toBeGreaterThan(had)
+  expect(errors, errors.join('\n')).toEqual([])
+})
+
+const mudDay = FESTIVALS.find((f) => f.id === 'mud')!
+const MUD_DAY = dayIndexOf(2, ['spring', 'summer', 'autumn', 'winter'].indexOf(mudDay.season), mudDay.day)
+/** เล่นจังหวะอัตโนมัติ: กดปุ่มที่ถูกเมื่อถึงจังหวะ */
+const autoplay = (page: Page) =>
+  page.evaluate(() => {
+    let last = ''
+    let prev = Infinity
+    const tick = () => {
+      const lane = document.querySelector<HTMLElement>('[data-testid="rhythm-lane"]')
+      if (!lane?.isConnected) return
+      const [wait, key] = (lane.dataset.next ?? '').split(':')
+      const w = Number(wait)
+      if (w > prev + 0.1) last = ''
+      if (lane.dataset.next && w < 0.03 && !last) {
+        last = key
+        document.querySelector(`[data-testid="rhythm-key-${key}"]`)!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }))
+      }
+      prev = w
+      requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  })
+const festivalDay = async (page: Page, day: number, hour: number, zone: string) => {
+  await page.evaluate(([d, h, z]) => {
+    const g = window.__valley!
+    g.setDay(d as number)
+    g.setHour(h as number)
+    g.gotoZone(z as string)
+  }, [day, hour, zone])
+  await expect.poll(async () => (await snap(page)).spots.some((s) => s.key === 'festival')).toBe(true)
+  await atSpot(page, 'festival', 0, 0.2)
+  await tap(page, 'btn-use')
+}
+
+test('เทศกาล: เข้าร่วม ชวนคู่ไปงาน แข่งพายได้คะแนน อันดับ และรางวัล ทายเรือ ปาโคลน', async ({ page }, info) => {
+  const errors = await openGame(page, '?time=9:00&weather=sun&money=1000', '')
+  // วันปีใหม่ (วันแรกของเกม): ร่วมวงที่ลานเมือง
+  await festivalDay(page, 0, 9, 'z02-riverside')
+  await expect(page.getByTestId('festival-info')).toContainText('มาร่วมงานแล้ว')
+  await tap(page, 'play-young')
+  await expect(page.getByTestId('festival-score')).toContainText('ทักทาย')
+  await tap(page, 'festival-back')
+  await expect(page.getByTestId('festival-played')).toBeVisible()
+  await tap(page, 'panel-close')
+  // นอกเวลางาน: จุดร่วมงานหายไป
+  await page.evaluate(() => window.__valley!.setHour(16))
+  await expect.poll(async () => (await snap(page)).spots.some((s) => s.key === 'festival')).toBe(false)
+
+  // วันก่อนเทศกาลดอกไม้: ชวนคู่จีบ แล้วไปงานด้วยกัน
+  await page.evaluate(() => {
+    const g = window.__valley!
+    g.setInventory({ ...g.snapshot().inventory, handItem: null })
+    g.setFriendship('rin', 500)
+    g.setDay(7)
+    g.setHour(18)
+  })
+  await expect.poll(async () => (await snap(page)).npcs.some((n) => n.id === 'rin')).toBe(true)
+  const b = (await snap(page)).npcs.find((n) => n.id === 'rin')!
+  await page.evaluate(([x, z]) => window.__valley!.teleport(x, z), [b.x, b.z + 1])
+  await expect.poll(async () => (await snap(page)).target?.id).toBe('rin')
+  await tap(page, 'btn-use')
+  await tap(page, 'invite-yes')
+  const warmth = (await snap(page)).friendship.rin
+  await festivalDay(page, 8, 11, 'z02-riverside')
+  await expect(page.getByTestId('festival-partner')).toContainText(VILLAGER.rin.name)
+  expect((await snap(page)).friendship.rin).toBe(warmth + 30)
+  await tap(page, 'panel-close')
+
+  // แข่งเรือพายปีที่สอง: กดตรงทุกจังหวะต้องชนะ
+  await festivalDay(page, 138, 11, 'z08-mudflat')
+  await tap(page, 'coins-buy-10')
+  await expect(page.getByTestId('festival-coins')).toHaveText('เหรียญงาน 10')
+  await page.getByTestId('bet-kingfisher').scrollIntoViewIfNeeded()
+  await fits(page)
+  await tap(page, 'bet-kingfisher')
+  await expect(page.getByTestId('bet-kingfisher')).toHaveCount(0)
+  const money = (await snap(page)).money
+  await tap(page, 'play-start')
+  await autoplay(page)
+  await page.waitForTimeout(3500)
+  await fits(page)
+  await shot(page, info.project.name, '03-rowing')
+  await expect(page.getByTestId('festival-rank')).toHaveText('ได้ที่ 1 จาก 6', { timeout: 40_000 })
+  await expect(page.getByTestId('festival-prize')).toContainText('3,000 เหรียญ')
+  expect((await snap(page)).money).toBe(money + 3000)
+  await shot(page, info.project.name, '04-festival-result')
+  await tap(page, 'panel-close')
+
+  // ศึกปาโคลน (ฤดูร้อนปีที่สอง): ย้ายเลนและปาได้ ปิดแผ่น = เลิกเล่น ยังลงใหม่ได้
+  await festivalDay(page, MUD_DAY, 11, 'z08-mudflat')
+  await tap(page, 'play-start')
+  await expect(page.getByTestId('mud-field')).toHaveAttribute('data-lane', /\d/)
+  const lane = Number(await page.getByTestId('mud-field').getAttribute('data-lane'))
+  await tap(page, 'mud-left')
+  await tap(page, 'mud-throw')
+  await expect.poll(async () => Number(await page.getByTestId('mud-field').getAttribute('data-lane'))).toBe(lane - 1)
+  await tap(page, 'panel-close')
+  await tap(page, 'btn-use')
+  await expect(page.getByTestId('play-start')).toBeVisible()
   expect(errors, errors.join('\n')).toEqual([])
 })

@@ -110,6 +110,7 @@ import { el, type IconName } from './ui/icons'
 import { createLabels, type WorldLabel } from './ui/labels'
 import type { Ctx } from './systems/ctx'
 import { createDailyScreens } from './systems/daily'
+import { createFestivalScreens } from './systems/festival'
 import { renderMap } from './ui/map'
 import { createDialogue, createPanel, createStickRing } from './ui/overlays'
 import { loadSettings, saveSettings } from './ui/settings'
@@ -924,6 +925,20 @@ export async function createGame(opts: GameOptions = {}) {
     row: (buttons) => el('div', { className: 'gift-actions' }, buttons),
   }
   const daily = createDailyScreens(ctx)
+  const fair = createFestivalScreens(ctx, () => playerName())
+  /** จุดร่วมงานเทศกาล: ขึ้นในโซนที่จัดเฉพาะช่วงเวลางาน */
+  let fairKey = ''
+  const syncFair = () => {
+    const f = zone.indoor ? null : fair.spot(zoneKeyOf(zone.id))
+    const key = `${zone.id}|${f?.name ?? ''}`
+    if (key === fairKey) return
+    fairKey = key
+    spots = spotsOf(zone)
+    labels.remove('festival')
+    if (!f) return
+    spots.push({ key: 'festival', at: [f.at[0], f.at[1]], action: 'festival', building: undefined })
+    labels.add('festival', f.name, new THREE.Vector3(f.at[0], 1.2, f.at[1]), 9)
+  }
   /** หน้าประตูน้ำ: ความคืบหน้า ขั้นของบานที่ทำอยู่ ตรวจจุด เลือกวิธีซ่อม */
   const openGate = (done?: { text: string | null; note: string | null }) => {
     const gs = toGameState()
@@ -1119,6 +1134,7 @@ export async function createGame(opts: GameOptions = {}) {
       }
       state.talk[def.id] = { day: today, line, face }
     }
+    fair.meet(def.id, zoneKeyOf(zone.id))
     // คุยกับคนเปิดเรื่องครั้งแรก: บทเปิดเรื่องของประตูบานนั้นต่อท้าย (บานแรกไม่มีบท)
     const opened = talkGate(toGameState(), def.id)
     if (opened) state.life = structuredClone(opened.state.life)
@@ -1142,7 +1158,8 @@ export async function createGame(opts: GameOptions = {}) {
           panel.close()
           talkTo(def, obj)
         })
-        body.append(el('div', { className: 'gift-actions' }, [yes, talk]))
+        const sweet = fair.sweetButton(def.id)
+        body.append(el('div', { className: 'gift-actions' }, [yes, ...(sweet ? [sweet] : []), talk]))
       },
       true,
     )
@@ -1182,7 +1199,7 @@ export async function createGame(opts: GameOptions = {}) {
         const kind = h ? ITEMS[h.id]?.kind : undefined
         if (h?.id === PAIR_KEY.id && CANDIDATES.includes(def.id)) askPropose(def, npc.obj)
         else if (h && (kind === 'crop' || kind === 'flower' || kind === 'product' || kind === 'food' || kind === 'forage' || kind === 'fish' || kind === 'ore' || kind === 'gift')) askGift(def, npc.obj, h.id)
-        else talkTo(def, npc.obj)
+        else if (!fair.askInvite(def.id, () => talkTo(def, npc.obj))) talkTo(def, npc.obj)
         refreshTarget()
         return
       } else {
@@ -1881,6 +1898,7 @@ export async function createGame(opts: GameOptions = {}) {
       return hud.toast(text.length ? `วันนี้มี: ${text.join(' · ')}` : 'ส่องกล้องแล้ว วันนี้เก็บของป่าไปหมดแล้ว')
     }
     if (action === 'tap') return hud.toast(inv().handTool === 'can' ? 'น้ำเต็มบัวแล้ว' : 'ถือบัวรดน้ำมาเติมที่ก๊อกนี้ได้')
+    if (action === 'festival') return fair.open()
     if (action === 'radio') return daily.openRadio()
     if (action === 'mailbox') return daily.openMailbox()
     if (action === 'tideMine') return openMineGate('tide')
@@ -2593,6 +2611,7 @@ export async function createGame(opts: GameOptions = {}) {
     tagOf = ''
     buildPlotViews()
     spots = spotsOf(zone)
+    fairKey = ''
     syncCrowd()
     syncHerd()
     const mine = state.groundElsewhere.filter((g) => g.zone === zone.id)
@@ -3229,7 +3248,7 @@ export async function createGame(opts: GameOptions = {}) {
     hud.toast(
       reason === 'collapse'
         ? `หมดสติ… ตื่นที่คลินิก เสียค่ารักษา ${report.fee} เหรียญ`
-        : `${formatDate(report.dayIndex)} · ${WEATHER_NAME[report.weather]}${grew}${wilt}${lost}${sold}${forged}${work}${parcel}${herdNews}${daily.morningNote()}`,
+        : `${formatDate(report.dayIndex)} · ${WEATHER_NAME[report.weather]}${grew}${wilt}${lost}${sold}${forged}${work}${parcel}${herdNews}${fair.morningNote()}${daily.morningNote()}`,
     )
     // ฉากของเช้านี้: งานแต่ง แล้วตามด้วยผลประเมิน (ถ้าตรงวัน)
     const wedding = report.family.wedding
@@ -3671,6 +3690,7 @@ export async function createGame(opts: GameOptions = {}) {
         a.position.y = 0
         animate(a, 'idle', time + i * 1.3)
       }
+      syncFair()
       if (crowdStamp !== crowdKey()) syncCrowd() // ชาวบ้านมา/ไปตามตารางเวลา
       crowd.update(time, drawn.x, drawn.z)
       herd.update(time, drawn.x, drawn.z)
