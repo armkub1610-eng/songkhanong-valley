@@ -5,11 +5,12 @@ import { CROPS } from './crops'
 import { GIFT_WRAP, JEWELRY } from './gifts'
 import { PAIR_KEY } from './story'
 import { FISH, FISH_SIZE, ORES } from './gather'
+import { WINE_GRADES } from './wine'
 import { BURNT, RECIPES } from './home'
 
 export { CROPS }
 
-export type ItemKind = 'crop' | 'flower' | 'seed' | 'basket' | 'material' | 'product' | 'food' | 'pantry' | 'forage' | 'fish' | 'ore' | 'gift'
+export type ItemKind = 'crop' | 'flower' | 'seed' | 'basket' | 'material' | 'product' | 'food' | 'pantry' | 'forage' | 'fish' | 'ore' | 'gift' | 'wine'
 
 export interface ItemDef {
   id: string
@@ -32,7 +33,7 @@ const PRODUCT_ITEMS = (Object.keys(PRODUCT_PRICE) as Product[]).flatMap((p) =>
     .map((g): ItemDef => ({ id: g === 'normal' ? p : `${p}-${g}`, name: PRODUCT_NAME[p] + GRADE_NAME[g], kind: 'product', sell: PRODUCT_PRICE[p][g], color: PRODUCT_COLOR[p] })),
 )
 /** ชนิดของผลผลิตไม่รวมเกรด ("milk-good" → "milk") */
-export const baseItem = (id: string) => (ITEMS[id]?.kind === 'product' ? id.split('-')[0] : id)
+export const baseItem = (id: string) => (ITEMS[id]?.kind === 'product' || ITEMS[id]?.kind === 'wine' ? id.split('-')[0] : id)
 
 /** เครื่องปรุงจากร้านของชำ (ราคาตั้งเอง) */
 export const PANTRY = { flour: { name: 'แป้ง', price: 50 }, oil: { name: 'น้ำมัน', price: 50 }, paste: { name: 'เครื่องแกง', price: 80 } } as const
@@ -76,6 +77,7 @@ export const ITEMS: Record<string, ItemDef> = Object.fromEntries([
   // อาหาร: id ขึ้นต้น food: เพราะบางชื่อซ้ำกับพืช (chili)
   ...[...RECIPES, { ...BURNT, sell: undefined }].map((r): [string, ItemDef] => [foodId(r.id), { id: foodId(r.id), name: r.name, kind: 'food', sell: r.sell, color: '#e0a050' }]),
   ...PRODUCT_ITEMS.map((p): [string, ItemDef] => [p.id, p]),
+  ...WINE_GRADES.map((w): [string, ItemDef] => [w.id, { id: w.id, name: w.name, kind: 'wine', sell: w.sell, color: '#7a1f3d' }]),
   [BASKET.id, { id: BASKET.id, name: BASKET.name, kind: 'basket', color: '#c49a5a' } satisfies ItemDef],
   [GIFT_WRAP.id, { id: GIFT_WRAP.id, name: GIFT_WRAP.name, kind: 'material', color: '#f0a8b8' } satisfies ItemDef],
   [JEWELRY.id, { id: JEWELRY.id, name: JEWELRY.name, kind: 'gift', sell: 1200, color: '#c9a8f0' } satisfies ItemDef],

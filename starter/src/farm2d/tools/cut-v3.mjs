@@ -57,10 +57,11 @@ const S4 = [0, 1, 2, 3]
 export const SHEETS_V3 = {
   // ต้นคูนยักษ์แยกไฟล์ต่อฤดู (ในภาพมีผู้เล่นยืนเทียบขนาดทางซ้าย ตัดออกด้วย cropX) — สูงราว 4 เท่าผู้เล่น
   koon: { files: ['spring', 'summer', 'autumn', 'winter'].map((s) => `props/trees-kun-${s}.png`), cropX: 118, width: 470, split: 0.66 },
-  mango: { file: 'props/trees-mango.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 184, split: 0.66 },
-  coconut: { file: 'props/trees-coconut.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 170, split: 0.66 },
-  bamboo: { file: 'props/trees-bamboo.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 156, split: 0.66 },
-  nipa: { file: 'props/trees-nipa.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 140, split: 0.66 },
+  // ต้นไม้วาดเอง 4 ชนิด (make-trees.mjs): พื้นโปร่งอยู่แล้ว ห้ามลบสีขาวในภาพ (เปลือกเบิร์ช หิมะ ดอกแอปเปิล)
+  apple: { file: 'props/trees-apple.png', grid: [4, 1], cells: S4, scale: 1 / 6, split: 0.66, clean: true },
+  pine: { file: 'props/trees-pine.png', grid: [4, 1], cells: S4, scale: 1 / 6, split: 0.66, clean: true },
+  willow: { file: 'props/trees-willow.png', grid: [4, 1], cells: S4, scale: 1 / 6, split: 0.66, clean: true },
+  birch: { file: 'props/trees-birch.png', grid: [4, 1], cells: S4, scale: 1 / 6, split: 0.66, clean: true },
   blossom: { file: 'props/trees-blossom.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 176, split: 0.66 },
   'bush-flower': { file: 'props/bushes-flowering.png', cells: S4, width: 62 },
   'bush-green': { file: 'props/bushes-green.png', cells: S4, width: 58 },
@@ -85,6 +86,8 @@ export const SHEETS_V3 = {
 export const CROP_IDS = ['radish', 'morningglory', 'cucumber', 'cabbage', 'strawberry', 'chili', 'tomato', 'corn', 'watermelon', 'pumpkin', 'eggplant', 'lemongrass', 'carrot', 'yam', 'spinach', 'fodder', 'kumquat', 'marigold', 'zinnia', 'jasmine', 'sunflower', 'butterflypea', 'ixora']
 for (const id of CROP_IDS) SHEETS_V3[`plant-${id}`] = { file: `props/crops-${id}.png`, grid: [6, 1], cells: [0, 1, 2, 3, 4], scale: 1 / 5.4, fit: [3, 43] }
 /** องุ่นบนค้างไม้ (make-wine.mjs วาดที่ 1 พิกเซลเกม = 6 px): ต้นกล้า โต ออกดอก สุก เหี่ยว */
+/** เป็ด (make-ducks.mjs): 0–3 ว่าย 4–5 มุดหากิน */
+SHEETS_V3.duck = { file: 'props/ducks.png', grid: [6, 1], cells: [0, 1, 2, 3, 4, 5], scale: 1 / 6, clean: true }
 SHEETS_V3['plant-grape'] = { file: 'props/crops-grape.png', grid: [6, 1], cells: [0, 1, 2, 3, 4], scale: 1 / 6 }
 /** ของแต่งพื้น 14 ชิ้น: กอหญ้า ดอกขาว ดอกชมพู แผ่นหิน ใบเหลือง ใบส้ม รอยเท้า รอยไก่ รอยหมา เมล็ด ก้อนดิน ฟาง กองฟาง ปุ๋ย */
 SHEETS_V3.decor = { file: 'tiles/decor-ground.png', grid: [7, 2], cells: [...Array(14).keys()], scale: 1 / 6.4 }
@@ -96,17 +99,20 @@ export const ZONE_OF = {
   hill: ['b-carpenter', 'b-mine', 'b-lotus', 'b-pavilion', 'b-hotspring', 'b-icecave', 'waterfall'],
   ranch: ['b-ranch', 'b-barn2', 'b-stable', 'b-poultry', 'b-silo', 'b-arena'],
   room: ['r-bed', 'r-nightstand', 'r-shelf', 'r-fridge', 'r-stovetop', 'r-table', 'r-tv', 'r-lantern', 'r-calendar', 'r-window', 'r-kitchenwall', 'r-flowerpot', 'r-mat', 'r-slippers', 'r-stove', 'r-diner', 'r-crates-a', 'r-crates-b', 'r-jars', 'r-flowers', 'r-garlands', 'r-lotus-stand', 'r-forge', 'r-anvil', 'r-toolwall', 'r-coal', 'r-grind', 'r-workbench', 'r-planks', 'r-lumber', 'r-saws', 'r-sacks', 'r-feed', 'r-cans', 'r-medshelf', 'r-bar', 'r-counter', 'r-cafe', 'r-altar', 'r-books', 'r-studio', 'r-ward', 'r-cross', 'r-nests', 'r-eggs'],
-  beach: ['b-beach', 'b-boat', 'egret', 'crab', 'shell-a', 'shell-b', 'shell-c', 'shell-d', 'starfish', 'coconut-basket', 'surfboard'],
+  beach: ['b-beach', 'b-boat', 'duck', 'crab', 'shell-a', 'shell-b', 'shell-c', 'shell-d', 'starfish', 'coconut-basket', 'surfboard'],
 }
 /** ชิ้นใหม่ที่ไม่มีของเดิมให้แทน (ไฟล์ใน art-made/props) → ความสูงในเกม (px) */
 export const EXTRA = { 'wine-cellar': 162, 'wine-barrel-empty': 44, 'wine-barrel-aging': 52, 'wine-barrel-ready': 51, 'hive-straw': 42, 'hive-box': 52, barrel: 30, 'barrel-flower': 54, lupine: 36, daisy: 24, cattail: 46, snapdragon: 28, hydrangea: 38,
   sacks: 48, 'grain-sacks': 44, 'barrel-sun': 54, 'crate-apple': 42, picnic: 52, 'flower-cart': 74, surfboard: 62, scarecrow: 60, hives: 52, 'chop-block': 38, 'log-pile': 48, 'hay-stack': 50, 'milk-can': 32, 'lamp-wood': 92, wheel: 42 }
-export const RETIRED = ['mangrove', 'coconut-crate', 'r-altar', 'r-garlands', 'r-lotus-stand', 'fallen-a', 'fallen-b', 'house', 'watergate', 'palm-a', 'tree-yellow', 'tree-small', 'bridge-h', 'bridge-h.front', 'bush-pink', 'bush-pink2', 'lotus-a', 'lotus-b', 'crop-cabbage', 'crop-eggplant', 'crop-corn', 'crop-tomato', ...Object.keys(SHEETS_V3)]
+/** ชิ้นวาดเองขนาดจริง (1 พิกเซลเกม = 6 px พื้นโปร่ง จาก make-*.mjs): ย่อตรงๆ ไม่ลบสีขาวในภาพ */
+export const MADE = ['r-altar', 'r-garlands', 'r-lotus-stand', 'coconut-crate', 'busstop', 'bike-a', 'bike-b', 'waterfall',
+  'r-table', 'r-diner', 'r-shelf', 'r-nightstand', 'r-counter', 'r-bar', 'r-cafe', 'r-forge', 'r-anvil', 'r-coal', 'r-grind', 'r-toolwall', 'r-saws', 'r-workbench', 'r-planks', 'r-lumber', 'r-jars', 'r-medshelf', 'r-books', 'r-kitchenwall', 'r-calendar', 'r-studio', 'r-ward', 'r-flowers', 'r-sacks', 'r-feed', 'r-cans', 'r-nests', 'r-eggs', 'r-flowerpot']
+export const RETIRED = ['egret', 'mangrove', 'fallen-a', 'fallen-b', 'house', 'watergate', 'palm-a', 'tree-yellow', 'tree-small', 'bridge-h', 'bridge-h.front', 'bush-pink', 'bush-pink2', 'lotus-a', 'lotus-b', 'crop-cabbage', 'crop-eggplant', 'crop-corn', 'crop-tomato', ...Object.keys(SHEETS_V3)]
 export const SLOT_HEIGHT = {
   house: 250, barn: 230, coop: 160, gatehut: 150, koon: 236,
   // ชิ้นใน art-made ที่สัดส่วนต่างจากของเดิม
   'r-tv': 54, 'r-stove': 44, 'r-stovetop': 48, 'r-fridge': 64, 'r-lantern': 30, 'r-slippers': 11, 'r-crates-a': 50, 'r-crates-b': 56,
-  fountain: 116, 'lamp-post': 104, 'stall-table': 112, 'stall-fruit': 134, 'stall-pair': 158, 'stall-sweet': 134, umbrella: 88, 'coconut-basket': 26, starfish: 11, 'shell-b': 10, egret: 19,
+  fountain: 116, 'lamp-post': 104, 'stall-table': 112, 'stall-fruit': 134, 'stall-pair': 158, 'stall-sweet': 134, umbrella: 88, 'coconut-basket': 26, starfish: 11, 'shell-b': 10,
 }
 
 /** ภาพที่ตัดตามพิกัด: เจาะจง 2d-v3 เสมอ เพราะพิกัดใช้กับภาพใหม่ไม่ได้ — จะเปลี่ยนชิ้นไหนให้วางภาพเดี่ยว <ชื่อชิ้น>.png (ดูรายชื่อ: npm run art:status) */

@@ -1,6 +1,7 @@
 // มิตรภาพและการให้ของขวัญ (CAST_AND_TOWN 5.1, HARVEST_PLAN 10.1, 10.3) — ฟังก์ชันล้วน
 import { FRIEND_PERK, FRIEND_RECIPE, FRIENDSHIP, GIFT_ALIAS, GIFT_PREFS, GIFT_WRAP, GIFT_REACTION, GIFT_REPEAT, HATED_EXEMPT, UNIVERSAL_HATED, type Bubble, type Face, type GiftLevel } from '../data/gifts'
 import { baseItem, ITEMS } from '../data/items'
+import { CHILDREN } from '../data/wine'
 import { BUILDING, VILLAGER } from '../data/town'
 import { dateOf } from './clock'
 import type { HeartColor } from './content'
@@ -52,6 +53,9 @@ export function giftLevel(id: string, itemId: string): GiftLevel {
   return 'neutral'
 }
 
+/** ให้ของชิ้นนี้กับคนนี้ได้ไหม: ไวน์ให้ได้เฉพาะผู้ใหญ่ */
+export const canGive = (id: string, itemId: string): boolean => !(ITEMS[itemId]?.kind === 'wine' && CHILDREN.includes(id))
+
 export interface GiftResult {
   friendship: Friendship
   /** null = ให้ซ้ำวันเดียวกัน (ของไม่ถูกรับ) */
@@ -66,7 +70,7 @@ export interface GiftResult {
 }
 
 export function giveGift(f: Friendship, id: string, itemId: string, dayIndex: number, wrapped = false): GiftResult {
-  if (f.gifted[id] === dayIndex)
+  if (f.gifted[id] === dayIndex || !canGive(id, itemId))
     return { friendship: f, level: null, delta: 0, face: GIFT_REPEAT.face, bubble: GIFT_REPEAT.bubble, pose: null, birthday: false, taken: false }
   const level = giftLevel(id, itemId)
   const birthday = isBirthday(id, dayIndex)

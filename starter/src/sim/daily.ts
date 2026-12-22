@@ -236,7 +236,7 @@ function makeRequest(s: GameState, e: EventDef): Request {
   const season = dateOf(s.clock.dayIndex).season
   // ขอของที่ผู้เล่นหาได้จริง: ที่เคยส่ง + พืชพื้นฐานของฤดู
   const shipped = Object.keys(s.shipping.shipped).filter((id) => ['crop', 'product', 'forage'].includes(ITEMS[id]?.kind ?? '') && (ITEMS[id].sell ?? 0) <= 150)
-  const basic = CROPS.filter((c) => c.source === 'grocery' && c.kind === 'crop' && c.seasons.includes(season)).map((c) => c.id)
+  const basic = CROPS.filter((c) => c.source === 'grocery' && c.kind === 'crop' && !c.bonus && c.seasons.includes(season)).map((c) => c.id)
   const pool = [...new Set([...shipped, ...basic])]
   const item = pool.length ? pool[r.int(pool.length)] : 'egg'
   const [lo, hi] = EVENT_RULES.requestCount

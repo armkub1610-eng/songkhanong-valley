@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { art, dataUrl, find, folders, need } from './art-source.mjs'
 import { CUTS as BASE, SOURCES } from './cut-manifest.mjs'
 import { leafTones } from './leaves.mjs'
-import { CUTS_V3, EXTRA, RETIRED, SHEETS_V3, SLOT_HEIGHT, SLOTS_V3, SOURCES_V3, SWAP_DIRS, ZONE_OF } from './cut-v3.mjs'
+import { CUTS_V3, EXTRA, MADE, RETIRED, SHEETS_V3, SLOT_HEIGHT, SLOTS_V3, SOURCES_V3, SWAP_DIRS, ZONE_OF } from './cut-v3.mjs'
 
 /** ชิ้นจาก 2d/ วัดเทียบผู้เล่น 56 px; ผู้เล่น v3 สูง 64 px */
 const GROW = 64 / 56
@@ -55,7 +55,7 @@ for (const [name, s] of Object.entries(SHEETS_V3)) {
   const b = art(s.file)
   if (!b) { console.log('ไม่พบ', s.file); continue }
   images[s.file] = dataUrl(b)
-  s.cells.forEach((cell, i) => CUTS.push({ name: `${name}@${i}`, src: s.file, whole: true, cell, grid: s.grid, join: s.join, cropX: s.cropX, scale0: s.scale, fit: s.fit, width: s.width, splitAt: s.split, bg: ['white', 'paper'], paperFrom: 0.72, minIsland: 120, gaps: s.split ? 14 : 40 }))
+  s.cells.forEach((cell, i) => CUTS.push({ name: `${name}@${i}`, src: s.file, whole: true, cell, grid: s.grid, join: s.join, cropX: s.cropX, scale0: s.scale, fit: s.fit, width: s.width, splitAt: s.split, clean: s.clean, bg: s.clean ? [] : ['white', 'paper'], paperFrom: 0.72, minIsland: 120, gaps: s.clean ? undefined : s.split ? 14 : 40 }))
 }
 /** ภาพเดี่ยวของชิ้นนี้ ถ้าวางไว้ใน 2 โฟลเดอร์ย่อย ภาพชุดใหม่กว่าชนะ */
 const swap = (name) => SWAP_DIRS.map((d) => find(`${d}/${name}.png`)).filter(Boolean).sort((a, b) => folderRank(a.path) - folderRank(b.path))[0]
@@ -67,6 +67,15 @@ for (const [i, c] of CUTS.entries()) {
   images[c.name] = dataUrl(file.data)
   CUTS[i] = { name: c.name, src: c.name, whole: true, height: SLOT_HEIGHT[c.name], like: c, bg: ['white'] }
   console.log('ใช้ภาพใหม่', file.path)
+}
+for (const name of MADE) {
+  const file = swap(name)
+  if (!file) { console.log('ไม่พบ', name); continue }
+  images[name] = dataUrl(file.data)
+  const cut = { name, src: name, whole: true, scale0: 1 / 6, bg: [], clean: true, outline: !/^(bike|busstop|waterfall)/.test(name) }
+  const i = CUTS.findIndex((c) => c.name === name)
+  if (i < 0) CUTS.push(cut)
+  else CUTS[i] = cut
 }
 for (const [name, height] of Object.entries(EXTRA)) {
   const file = swap(name)
@@ -131,7 +140,7 @@ const slice = async ({ cuts, images }) => {
         // แผ่น 4 ช่อง: หาช่วงคอลัมน์ที่มีภาพ แล้วแบ่งตรงกลางช่องว่าง
         const [nx, ny] = cut.grid ?? [4, 1]
         const all = S.g.getImageData(0, 0, S.w, S.h).data
-        const dark = (i) => all[i + 3] > 127 && (L(all[i], all[i + 1], all[i + 2]) < 150 || (cut.grid && Math.max(all[i], all[i + 1], all[i + 2]) - Math.min(all[i], all[i + 1], all[i + 2]) > 70))
+        const dark = (i) => all[i + 3] > 127 && (cut.clean || L(all[i], all[i + 1], all[i + 2]) < 150 || (cut.grid && Math.max(all[i], all[i + 1], all[i + 2]) - Math.min(all[i], all[i + 1], all[i + 2]) > 70))
         if (ny > 1) {
           const lines = []
           for (let y = 0; y < S.h; y++) { let k = 0; for (let x = cut.cropX ?? 0; x < S.w; x++) if (dark((y * S.w + x) * 4)) k++; if (k > 3) { const r = lines.at(-1); if (r && y - r[1] < (cut.join ?? 14)) r[1] = y; else lines.push([y, y]) } }
@@ -163,7 +172,7 @@ const slice = async ({ cuts, images }) => {
       const rows = new Uint16Array(S.h)
       for (let y = cy0; y < cy1; y++) for (let x = cx0; x < cx1; x++) {
         const i = (y * S.w + x) * 4
-        if (d[i + 3] < 128 || L(d[i], d[i + 1], d[i + 2]) > 150) continue
+        if (d[i + 3] < 128 || (!cut.clean && L(d[i], d[i + 1], d[i + 2]) > 150)) continue
         cols[x]++; rows[y]++
       }
       for (let x = 0; x < S.w; x++) if (cols[x] > 5) { l = Math.min(l, x); r = Math.max(r, x) }

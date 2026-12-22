@@ -32,7 +32,7 @@ describe('ผังฟาร์ม 2D', () => {
     const has = (s: string) => [s, `${s}.top`, `${s}@0`, `${s}@0.top`].some((n) => n in atlas.frames)
     const miss = PROPS.map((p) => p.sprite).filter((s) => !has(s) && !code.includes(s))
     expect([...new Set(miss)]).toEqual([])
-    for (const s of ['koon', 'mango', 'coconut', 'bamboo', 'nipa', 'bush-flower', 'bush-green', 'wild', 'lotus']) for (const k of [0, 1, 2, 3]) expect(`${s}@${k}` in atlas.frames || `${s}@${k}.top` in atlas.frames, `${s} ฤดู ${k}`).toBe(true)
+    for (const s of ['koon', 'apple', 'pine', 'willow', 'birch', 'blossom', 'bush-flower', 'bush-green', 'wild', 'lotus']) for (const k of [0, 1, 2, 3]) expect(`${s}@${k}` in atlas.frames || `${s}@${k}.top` in atlas.frames, `${s} ฤดู ${k}`).toBe(true)
     for (const n of [1, 2, 3]) expect(`house-${n}` in atlas.frames).toBe(true)
   })
   it('แผ่นภาพผู้เล่นครบสามขนาดเป้และครบท่าที่เกมใช้', () => {

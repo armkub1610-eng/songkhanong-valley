@@ -1,6 +1,6 @@
 // บ้านผู้เล่น: ต่อเติมกับช่างโต้ง ครัว อุปกรณ์ สูตรอาหาร (HARVEST_PLAN 9.1–9.2) — ข้อมูลล้วน
 // id อาหารและอุปกรณ์ตรงกับ docs/ASSETS.md หมวด food / cookware · ราคาอุปกรณ์ เครื่องปรุง และค่าพลังของอาหารตั้งเอง ปรับตอนทำสมดุล
-export type BuildId = 'coop' | 'house1' | 'barn' | 'house2' | 'greenhouse'
+export type BuildId = 'coop' | 'house1' | 'barn' | 'house2' | 'greenhouse' | 'winecellar'
 export interface BuildDef {
   id: BuildId
   name: string
@@ -16,6 +16,9 @@ export const BUILDS: BuildDef[] = [
   { id: 'house2', name: 'ต่อเติมบ้าน 2', money: 12000, wood: 600, gives: 'ห้องนอนเตียงคู่' },
   { id: 'greenhouse', name: 'เรือนกระจก', money: 30000, wood: 500, gives: 'ปลูกได้ทุกฤดู 12 ช่อง' },
 ]
+/** งานเสริม: สั่งเมื่อไรก็ได้ ไม่อยู่ในลำดับต่อเติม */
+export const EXTRA_BUILDS: BuildDef[] = [{ id: 'winecellar', name: 'ห้องบ่มไวน์', money: 12000, wood: 150, gives: 'ถังหมัก 3 ใบ และชั้นบ่มไวน์' }]
+export const ALL_BUILDS: BuildDef[] = [...BUILDS, ...EXTRA_BUILDS]
 export const BUILD_DAYS = 3
 export const WOOD = { pack: 10, price: 50 } as const
 

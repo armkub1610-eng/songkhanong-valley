@@ -1,5 +1,6 @@
 // ฟาร์ม 2D (docs/tasks/remodel-2d-farm.md): เส้นทางเล่นรอบแรก บ้าน → คูน → เล้าไก่ → ไถ รด เก็บ → ริมคลอง + เข้าออกบ้าน เซฟ และแตะจอ
 import { expect, test, type Page } from '@playwright/test'
+import { PLAYER } from '../../src/data/player'
 import { openGame, snap } from './helpers'
 
 const open = (page: Page, q = '?time=9:00&weather=sun') => openGame(page, q, '')
@@ -38,16 +39,18 @@ test('เดินจากบ้าน ผ่านคูน ถึงเล้
   test.skip(info.project.name !== 'desktop', 'คีย์บอร์ด')
   const errors = await open(page)
   expect(await page.evaluate(() => !!window.__valley!.flat())).toBe(true)
+  await walk(page, -1.3, 1.2) // ลงบันไดก่อน: กล่องส่งของวางอยู่ข้างบ้าน (−5.1, 0.5)
   await walk(page, -10.5, 1.2)
   await walk(page, -14.5, 1.2)
+  // คอลัมน์ 26–28: หน้าแปลงตรงนี้ไม่มีพุ่มไม้ขวาง
   // ช่องหน้าแปลงมุมบนขวา: เตรียมสามช่องคนละขั้น แล้วทำงานจริงด้วยปุ่มใช้
   const ids = await page.evaluate(() => {
     const g = window.__valley!
     const id = (c: number) => `f${c}-0`
-    g.setPlot(id(23), { debris: null, tilled: false, crop: null })
-    g.setPlot(id(24), { debris: null, tilled: true, wet: false, crop: 'radish', stage: 1 })
-    g.setPlot(id(25), { debris: null, tilled: true, wet: true, crop: 'radish', stage: 3 })
-    return [id(23), id(24), id(25)]
+    g.setPlot(id(26), { debris: null, tilled: false, crop: null })
+    g.setPlot(id(27), { debris: null, tilled: true, wet: false, crop: 'radish', stage: 1 })
+    g.setPlot(id(28), { debris: null, tilled: true, wet: true, crop: 'radish', stage: 3 })
+    return [id(26), id(27), id(28)]
   })
   const cell = await page.evaluate((k) => window.__valley!.plotAt(k), ids[0]) as unknown as [number, number] | { x: number; z: number }
   const [cx, cz] = Array.isArray(cell) ? cell : [cell.x, cell.z]
@@ -89,14 +92,20 @@ test('ความเร็วเดิน 3.6 วิ่ง 6 ม./วิ เท
     await page.evaluate(() => window.__valley!.teleport(-9, 0.8))
     for (const k of keys) await page.keyboard.down(k)
     await page.waitForTimeout(350)
-    const [a, ta] = [await at(page), (await snap(page)).simTime]
+    // อ่านตำแหน่งและเวลาจาก snapshot เดียวกัน (คนละครั้ง = เวลาเหลื่อมกันจนวัดเกินจริง)
+    const mark = () => page.evaluate(() => { const s = window.__valley!.snapshot(); return { x: s.player.x, z: s.player.z, t: s.simTime } })
+    const a = await mark()
     await page.waitForTimeout(ms)
-    const [b, tb] = [await at(page), (await snap(page)).simTime]
+    const b = await mark()
     for (const k of keys) await page.keyboard.up(k)
-    return Math.hypot(b[0] - a[0], b[1] - a[1]) / (tb - ta)
+    return Math.hypot(b.x - a.x, b.z - a.z) / (b.t - a.t)
   }
-  expect(Math.abs((await speed(['a'], 700)) - 3.6)).toBeLessThan(0.3)
-  expect(await speed(['a', 's'], 250)).toBeLessThan(3.9)
+  // จุดเริ่มอยู่บนลาน: ทางเดินเร็วขึ้น 10% (PLAYER.pathBoost) ความเร็วจึงอยู่ระหว่าง 3.6 ถึงเพดาน 3.96 ทุกทิศ
+  const cap = PLAYER.walkSpeed * PLAYER.pathBoost
+  const straight = await speed(['a'], 700)
+  expect(straight).toBeGreaterThan(PLAYER.walkSpeed - 0.3)
+  expect(straight).toBeLessThan(cap + 0.05)
+  expect(await speed(['a', 's'], 250)).toBeLessThan(cap + 0.05)
   expect(await speed(['Shift', 'a'], 400)).toBeGreaterThan(5.4)
   await page.evaluate(() => window.__valley!.teleport(-3, 0.4))
   await page.keyboard.down('w')
@@ -142,7 +151,7 @@ test('แตะตัวละครในฉากแล้วเดินไ�
 })
 
 test('ป้ายชื่อในฉาก 2D ตรงตำแหน่งหลังเปลี่ยนขนาดจอ', async ({ page }) => {
-  await openGame(page, '?time=17:00&weather=sun')
+  await openGame(page, '?time=17:00&weather=sun', '')
   const check = async () => {
     // ยืนข้างมะปรางตามตำแหน่งจริงของตาราง (ป้ายแสดงในระยะ 3.2)
     await page.evaluate(() => { const g = window.__valley!; const n = g.snapshot().npcs.find((x: { id: string }) => x.id === 'maprang')!; g.teleport(n.x + 1.2, n.z + 0.6) })

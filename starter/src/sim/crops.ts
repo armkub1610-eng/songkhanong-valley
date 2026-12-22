@@ -75,7 +75,7 @@ export const clearPlot = (p: PlotState): PlotState => ({ id: p.id, tilled: false
 /** พืชที่ร้านของชำขายในฤดูนี้: พืชพื้นฐาน + พืชปลดล็อกเมื่อส่งอีก 4 ชนิดของฤดูครบชนิดละ 60 */
 export function grocerySeeds(season: Season, shipped: Record<string, number>): CropDef[] {
   const ofSeason = CROPS.filter((c) => c.kind === 'crop' && !c.greenhouseOnly && c.seasons.length === 1 && c.seasons[0] === season)
-  const others = ofSeason.filter((c) => c.source !== 'unlock')
+  const others = ofSeason.filter((c) => c.source !== 'unlock' && !c.bonus)
   const unlocked = others.every((c) => (shipped[c.id] ?? 0) >= UNLOCK_SHIPPED)
   return ofSeason.filter((c) => c.source === 'grocery' || (c.source === 'unlock' && unlocked))
 }

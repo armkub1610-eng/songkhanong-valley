@@ -87,7 +87,7 @@ export const SHIPPING = { pickupMinute: 17 * 60, collector: 'แจ็ค' } as 
 export const SHOP_DISPLAY: Record<string, string[]> = {
   grocery: [
     'seed:radish', 'seed:morningglory', 'seed:cucumber', 'seed:strawberry', 'seed:chili', 'seed:tomato', 'seed:corn', 'seed:pumpkin', 'paste', 'giftwrap',
-    'bag', 'basket', 'seed:eggplant', 'seed:lemongrass', 'seed:carrot', 'seed:spinach', 'flour', 'oil',
+    'bag', 'basket', 'seed:eggplant', 'seed:lemongrass', 'seed:carrot', 'seed:spinach', 'flour', 'oil', 'seed:grape',
   ],
   florist: ['seed:marigold', 'seed:zinnia', 'seed:jasmine', 'seed:sunflower', 'seed:butterflypea', 'seed:ixora'],
 }
