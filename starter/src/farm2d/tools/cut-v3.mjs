@@ -102,7 +102,9 @@ export const ZONE_OF = {
 /** ชิ้นใหม่ที่ไม่มีของเดิมให้แทน (ไฟล์ใน art-made/props) → ความสูงในเกม (px) */
 export const EXTRA = { 'wine-cellar': 162, 'wine-barrel-empty': 44, 'wine-barrel-aging': 52, 'wine-barrel-ready': 51, 'hive-straw': 42, 'hive-box': 52, barrel: 30, 'barrel-flower': 54, lupine: 36, daisy: 24, cattail: 46, snapdragon: 28, hydrangea: 38,
   sacks: 48, 'grain-sacks': 44, 'barrel-sun': 54, 'crate-apple': 42, picnic: 52, 'flower-cart': 74, surfboard: 62, scarecrow: 60, hives: 52, 'chop-block': 38, 'log-pile': 48, 'hay-stack': 50, 'milk-can': 32, 'lamp-wood': 92, wheel: 42 }
-export const RETIRED = ['mangrove', 'coconut-crate', 'r-altar', 'r-garlands', 'r-lotus-stand', 'fallen-a', 'fallen-b', 'house', 'watergate', 'palm-a', 'tree-yellow', 'tree-small', 'bridge-h', 'bridge-h.front', 'bush-pink', 'bush-pink2', 'lotus-a', 'lotus-b', 'crop-cabbage', 'crop-eggplant', 'crop-corn', 'crop-tomato', ...Object.keys(SHEETS_V3)]
+/** ชิ้นวาดเองขนาดจริง (1 พิกเซลเกม = 6 px พื้นโปร่ง จาก make-*.mjs): ย่อตรงๆ ไม่ลบสีขาวในภาพ */
+export const MADE = ['r-altar', 'r-garlands', 'r-lotus-stand', 'coconut-crate']
+export const RETIRED = ['mangrove', 'fallen-a', 'fallen-b', 'house', 'watergate', 'palm-a', 'tree-yellow', 'tree-small', 'bridge-h', 'bridge-h.front', 'bush-pink', 'bush-pink2', 'lotus-a', 'lotus-b', 'crop-cabbage', 'crop-eggplant', 'crop-corn', 'crop-tomato', ...Object.keys(SHEETS_V3)]
 export const SLOT_HEIGHT = {
   house: 250, barn: 230, coop: 160, gatehut: 150, koon: 236,
   // ชิ้นใน art-made ที่สัดส่วนต่างจากของเดิม

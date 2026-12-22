@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { art, dataUrl, find, folders, need } from './art-source.mjs'
 import { CUTS as BASE, SOURCES } from './cut-manifest.mjs'
 import { leafTones } from './leaves.mjs'
-import { CUTS_V3, EXTRA, RETIRED, SHEETS_V3, SLOT_HEIGHT, SLOTS_V3, SOURCES_V3, SWAP_DIRS, ZONE_OF } from './cut-v3.mjs'
+import { CUTS_V3, EXTRA, MADE, RETIRED, SHEETS_V3, SLOT_HEIGHT, SLOTS_V3, SOURCES_V3, SWAP_DIRS, ZONE_OF } from './cut-v3.mjs'
 
 /** ชิ้นจาก 2d/ วัดเทียบผู้เล่น 56 px; ผู้เล่น v3 สูง 64 px */
 const GROW = 64 / 56
@@ -67,6 +67,15 @@ for (const [i, c] of CUTS.entries()) {
   images[c.name] = dataUrl(file.data)
   CUTS[i] = { name: c.name, src: c.name, whole: true, height: SLOT_HEIGHT[c.name], like: c, bg: ['white'] }
   console.log('ใช้ภาพใหม่', file.path)
+}
+for (const name of MADE) {
+  const file = swap(name)
+  if (!file) { console.log('ไม่พบ', name); continue }
+  images[name] = dataUrl(file.data)
+  const cut = { name, src: name, whole: true, scale0: 1 / 6, bg: [] }
+  const i = CUTS.findIndex((c) => c.name === name)
+  if (i < 0) CUTS.push(cut)
+  else CUTS[i] = cut
 }
 for (const [name, height] of Object.entries(EXTRA)) {
   const file = swap(name)
