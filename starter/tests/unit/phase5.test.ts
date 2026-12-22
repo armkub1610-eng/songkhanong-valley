@@ -69,7 +69,7 @@ describe('ตารางประจำวันและการเข้า�
         expect(total + VILLAGERS.filter((v) => whereIs(v, MON + d, minute, 'sun').activity === 'away').length).toBe(35)
       }
     expect(villagersInside('grocery', MON, 10 * 60, 'sun').map((v) => v.id).sort()).toEqual(['chan', 'nueng'])
-    expect(villagersOutside('A', MON, 17 * 60, 'sun').map((v) => v.id)).toContain('maprang') // มะปรางมาที่แปลงสวนกลางหลังเลิกงาน
+    expect(villagersOutside('A', MON, 17 * 60, 'sun').map((v) => v.id)).toContain('maprang') // มะปรางมาที่แปลงฟาร์มหลังเลิกงาน
   })
   it('กติกาเข้าอาคาร: ร้านตามเวลาเปิด ป้ายบอกเวลา บ้านคน 08–20 ถ้าเจ้าของอยู่', () => {
     expect(canEnter(BUILDING.grocery, MON, 10 * 60, 'sun')).toEqual({ ok: true })
@@ -269,7 +269,7 @@ describe('แผนที่', () => {
   it('แสดง 5 โซน อาคารครบ สถานะเปิดปิดตามเวลา และคนที่อยู่ตอนนี้', () => {
     const map = mapZones('A', MON, 10 * 60, 'sun')
     expect(map.map((z) => z.key)).toEqual(['A', 'B', 'C', 'D', 'E'])
-    expect(map.filter((z) => z.here).map((z) => z.name)).toEqual(['สวนกลาง'])
+    expect(map.filter((z) => z.here).map((z) => z.name)).toEqual(['ฟาร์ม'])
     expect(map.reduce((n, z) => n + z.buildings.length, 0)).toBe(22)
     const town = map.find((z) => z.key === 'D')!
     const grocery = town.buildings.find((b) => b.id === 'grocery')!

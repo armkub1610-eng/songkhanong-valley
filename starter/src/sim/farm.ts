@@ -23,6 +23,9 @@ export function plotNeed(p: PlotState): PlotNeed | null {
   return p.wet ? null : 'can'
 }
 
+/** ผลสุกที่เก็บด้วยมือเปล่าได้ */
+export const pickable = (p: PlotState): boolean => !p.debris && !!p.crop && !p.withered && isRipe(p) && CROP[p.crop]?.kind !== 'fodder'
+
 export const needHint = (need: PlotNeed): string =>
   need === 'sow' ? 'ถือเมล็ดไว้ในมือแล้วกดใช้ (ปุ่มสลับของ)' : `ลองใช้${TOOL_NAME[need]}`
 

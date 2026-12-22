@@ -19,7 +19,7 @@ const rect = (x0: number, z0: number, x1: number, z1: number): ZoneRect => ({ at
 
 const zone: ZoneData = {
   id: 'z01-farm',
-  name: 'สวนกลาง',
+  name: 'ฟาร์ม',
   center: [(FIELD_X0 + EAST) / 2, (NORTH + FIELD_Z1) / 2],
   size: [EAST - FIELD_X0, FIELD_Z1 - NORTH],
   spawn: { at: [0, 6], facing: 180 },

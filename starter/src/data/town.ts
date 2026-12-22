@@ -7,7 +7,7 @@ export type ZoneKey = 'A' | 'B' | 'C' | 'D' | 'E'
 
 /** รหัสโซนตาม docs/ASSETS.md: z01=A, z05(+z09 z10)=B, z07=C, z02(+z03 z04 z06)=D, z08=E */
 export const ZONES: Record<ZoneKey, { id: string; name: string }> = {
-  A: { id: 'z01-farm', name: 'สวนกลาง' },
+  A: { id: 'z01-farm', name: 'ฟาร์ม' },
   B: { id: 'z05-nipa-forest', name: 'เนินไผ่' },
   C: { id: 'z07-ranch', name: 'ทุ่งลมใต้' },
   D: { id: 'z02-riverside', name: 'เมืองฮันนี่ฮิลล์' },
@@ -64,7 +64,7 @@ export const BUILDINGS: BuildingDef[] = [
   b('lab', 'เรือนทดลองดิน', 'D', 'lab', 'public', ['maprang', 'dao'], [9, 16], [SUN], 'ตรวจดิน ปุ๋ย'),
   b('chief', 'บ้านผู้ใหญ่แฮโรลด์', 'D', 'chief', 'home', ['sombat', 'jet'], null, [], 'เควสต์ชุมชน'),
   b('hall', 'ศาลากลาง', 'D', 'hall', 'public', ['arunee', 'pan'], [9, 16], [SAT, SUN], 'ประกาศเทศกาล แผนที่ ถ่ายรูปที่ระลึก'),
-  b('temple', 'ศาลาโบสถ์', 'D', 'temple', 'public', ['waew', 'piak'], [8, 18], [], 'ระฆัง งานแต่ง งานดนตรี'),
+  b('temple', 'โบสถ์', 'D', 'temple', 'public', ['waew', 'piak'], [8, 18], [], 'ระฆัง งานแต่ง งานดนตรี'),
   b('market', 'แผงตลาดลานกลาง', 'D', 'market', 'shop', ['lamiet'], [7, 13], [MON], 'ขนมอบ รับฝากขายของแปรรูป'),
   b('niam', 'บ้านยายโรส', 'D', 'house', 'home', ['niam'], null, [], 'แลกเมล็ดหายาก'),
   b('pier', 'ท่าเรือเมือง', 'D', 'pierhouse', 'public', ['saeng', 'chit'], null, [], 'สอนตกปลา ขายเหยื่อ'),
@@ -126,7 +126,7 @@ export const VILLAGERS: VillagerDef[] = [
   v('nuan', 'นวล', 'ช่างย้อมผ้า', 'florist', 'B', 'ทุ่งดอกไม้ป่า'),
   v('june', 'จูน', 'นักจัดรายการวิทยุ', 'radio', 'E', 'หาดเลน', { candidate: true }),
   v('phakin', 'ภาคิน', 'ช่างเสียง (พี่ชายโรซี่)', 'radio', 'D', 'ลานโบสถ์'),
-  v('maprang', 'มะปราง', 'นักวิจัยดิน', 'lab', 'A', 'แปลงในสวนกลาง', { candidate: true }),
+  v('maprang', 'มะปราง', 'นักวิจัยดิน', 'lab', 'A', 'แปลงในฟาร์ม', { candidate: true }),
   v('dao', 'ดาว', 'ผู้ช่วยวิจัย', 'lab', 'D', 'ห้องสมุด'),
   v('sombat', 'ผู้ใหญ่สมบัติ', 'หัวหน้าหมู่บ้าน', 'chief', 'D', 'ลานกลางเมือง'),
   v('jet', 'เจตน์', 'อาสาลาดตระเวน (ลูกชายหัวหน้าหมู่บ้าน)', 'chief', 'C', 'ทุ่งลมใต้'),
@@ -134,7 +134,7 @@ export const VILLAGERS: VillagerDef[] = [
   v('pan', 'ป่าน', 'ช่างเขียนแบบและช่างภาพ', 'hall', 'B', 'ยอดเนิน'),
   v('waew', 'ครูแววดาว', 'ครูเกษียณ', 'temple', 'D', 'ห้องสมุด'),
   v('piak', 'เปี๊ยก', 'ช่างระฆัง', 'temple', 'D', 'อู่ช่างแบรม'),
-  v('lamiet', 'ป้าละเมียด', 'แม่ค้าขนมอบ', 'market', 'D', 'ศาลาโบสถ์'),
+  v('lamiet', 'ป้าละเมียด', 'แม่ค้าขนมอบ', 'market', 'D', 'โบสถ์'),
   v('niam', 'ยายเนียม', 'คนเก็บเมล็ดพันธุ์', 'niam', 'D', 'แผงตลาด'),
   v('saeng', 'แสง', 'คนตกปลา', 'pier', 'E', 'จุดตกปลาปากลำธาร', { worksOutside: true }),
   v('chit', 'ชิด', 'คนส่งของ', 'pier', 'D', 'เรือนครัวมาร์ธา'),

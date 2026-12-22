@@ -65,7 +65,7 @@ export const SHOP_STOCK: Record<string, StockDef[]> = {
   clinic: [{ kind: 'meal', id: 'meal:tonic', name: 'ยาบำรุง', price: 200, energy: 60, fatigue: 30 }],
   beach: [
     { kind: 'meal', id: 'meal:shaved-ice', name: 'น้ำแข็งไส', price: 40, energy: 15, fatigue: 5 },
-    { kind: 'meal', id: 'meal:coconut', name: 'น้ำมะพร้าว', price: 35, energy: 12, fatigue: 6 },
+    { kind: 'meal', id: 'meal:coconut', name: 'น้ำเลมอนเย็น', price: 35, energy: 12, fatigue: 6 },
   ],
 }
 

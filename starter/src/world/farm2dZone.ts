@@ -6,7 +6,7 @@ import type { ZoneData } from './types'
 
 export const farm2dZone: ZoneData = {
   id: 'z01-farm',
-  name: 'สวนกลาง',
+  name: 'ฟาร์ม',
   flat: true,
   center: [(BOUNDS.x0 + BOUNDS.x1) / 2, (BOUNDS.z0 + BOUNDS.z1) / 2],
   size: [BOUNDS.x1 - BOUNDS.x0, BOUNDS.z1 - BOUNDS.z0],

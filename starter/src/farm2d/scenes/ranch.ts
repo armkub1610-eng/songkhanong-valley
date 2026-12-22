@@ -67,7 +67,7 @@ export const ranchZone: ZoneData = {
     { key: 'arena', label: 'ลานประกวดสัตว์', at: [26.6, -0.4], range: 3 },
     { key: 'pasture', label: 'ทุ่งวัว', at: [0.7, 4.4], range: 3 },
     { key: 'to-town', label: 'ไปเมืองฮันนี่ฮิลล์', at: [-33.6, 2.4], range: 4 },
-    { key: 'to-farm', label: 'ไปสวนกลาง', at: [-33.6, 14.6], range: 4 },
+    { key: 'to-farm', label: 'กลับฟาร์ม', at: [-33.6, 14.6], range: 4 },
     { key: 'to-beach', label: 'ไปหาดเลน', at: [35.8, 1.9], range: 4 },
   ],
   exits: [
