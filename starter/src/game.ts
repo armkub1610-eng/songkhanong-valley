@@ -1770,6 +1770,17 @@ export async function createGame(opts: GameOptions = {}) {
     if (action === 'cook') return openKitchen()
     if (action === 'fish') return fishAt(key)
     if (action === 'soak') return soak()
+    if (action === 'view') {
+      // ส่องกล้องจากยอดเนิน: บอกว่าวันนี้ยังมีของป่ากับดอกไม้ให้เก็บที่ไหนบ้าง
+      const left = (id: string) => forageLeft(state.gather, id, state.clock.dayIndex, state.weatherSeed, weatherToday())
+      const seen = [['เนิน', left(ZONES.B.id)], ['ทุ่งสัตว์', left(ZONES.C.id)], ['หาด', left(ZONES.E.id)]] as const
+      const text = seen.filter(([, f]) => f.length).map(([z, f]) => {
+        const flowers = f.filter((x) => ITEMS[x.item]?.kind === 'flower').length
+        const rest = f.length - flowers
+        return `${z} ${[rest ? `ของป่า ${rest}` : '', flowers ? `ดอกไม้ ${flowers}` : ''].filter(Boolean).join(' ')}`
+      })
+      return hud.toast(text.length ? `วันนี้มี: ${text.join(' · ')}` : 'ส่องกล้องแล้ว วันนี้เก็บของป่าไปหมดแล้ว')
+    }
     if (action === 'tap') return hud.toast(inv().handTool === 'can' ? 'น้ำเต็มบัวแล้ว' : 'ถือบัวรดน้ำมาเติมที่ก๊อกนี้ได้')
     if (action === 'tideMine') return openMineGate('tide')
     if (action === 'mineUp') return leaveBuilding()

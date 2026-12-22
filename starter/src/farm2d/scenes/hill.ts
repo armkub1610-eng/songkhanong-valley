@@ -1,6 +1,6 @@
 // โซน B เนินไผ่: ลำธารจากน้ำตกไหลผ่ากลาง สะพานสองแห่ง บ่อน้ำอุ่น เหมือง บ้านช่างไม้ สระบัว ศาลายอดเนิน (แบบจัดวาง 2d-v3/scenes/zone-b-bamboo-hill.png)
 import type { ZoneData } from '../../world/types'
-import { box, type Prop } from '../layout'
+import { box, toRect, type Prop } from '../layout'
 import { bush, flatOne, glow, house, Land, lily, makeScene, rock, sceneColliders, thing, tree, zoneFrame, type At } from '../scene'
 
 const BOUNDS = box(-34, -24, 31, 25)
@@ -10,7 +10,8 @@ const DECKS = [box(-7, 1.9, -1, 3.2), box(-5, 14.9, 1, 16.2)]
 const props: Prop[] = [
   { sprite: 'waterfall', at: [-12, -12.2], solid: box(-18, -18, -7.4, -12.6), sort: -12.6, shadow: 'none' },
   house('b-hotspring', 7, -5, 11.6, 6.5), house('b-mine', 22, -6, 10.3, 5), house('b-carpenter', 18, 13, 11.3, 5),
-  house('b-pavilion', -23, -10, 8.4, 4), house('b-icecave', -27, 1.4, 9.4, 4.4), house('b-lotus', -16.5, 13.6, 8, 3.6),
+  // ศาลายอดเนิน: ขึ้นบันไดไปยืนส่องกล้องได้ (ราวหน้าสองข้างอยู่ใน RAILS)
+  { sprite: 'b-pavilion', at: [-23, -10], solid: box(-27, -14, -19, -11.5), sort: -11.6, shadow: 'building' }, house('b-icecave', -27, 1.4, 9.4, 4.4), house('b-lotus', -16.5, 13.6, 8, 3.6),
   // ต้นคูนริมสะพาน และไผ่กอใหญ่
   { sprite: 'koon', at: [-14, 0.4], foot: [1.05, 0.6], fade: true, sway: 1, shadow: 'tree' },
   ...([[-0.6, -9], [0, -5.4], [14.2, -7.4], [14.6, -3.8], [28.6, -2.6], [28.8, 8], [26.2, 12], [10.6, 9.4], [3.2, 21.4], [12, 21.6], [22.4, 20.4], [-31, 8.6], [-29.4, 18], [-18, -4.4]] as At[]).map(([x, z]) => tree('bamboo', x, z)),
@@ -53,7 +54,9 @@ export const hillScene = makeScene({
   smoke: [[5.4, -8.6], [8.4, -8.9], [15.2, 7.6]],
   seed: 5151,
 })
-const { water, blocks } = sceneColliders(hillScene, DECKS)
+const { water, blocks: solids } = sceneColliders(hillScene, DECKS)
+const RAILS = [box(-27, -11.6, -24.2, -10.1), box(-21.8, -11.6, -19, -10.1)]
+const blocks = [...solids, ...RAILS.map(toRect)]
 export const hillZone: ZoneData = {
   id: 'z05-nipa-forest',
   name: 'เนินไผ่',
@@ -72,7 +75,7 @@ export const hillZone: ZoneData = {
     { key: 'icecave', label: 'เหมืองน้ำลด', at: [-27, 1.8], action: 'tideMine' },
     { key: 'lotus-pond', label: 'สระบัว', at: [-10.4, 14], action: 'fish' },
     { key: 'waterfall', label: 'น้ำตก', at: [-9, -9.6] },
-    { key: 'summit', label: 'ยอดเนิน', at: [-23, -9.4] },
+    { key: 'summit', label: 'ยอดเนิน · ส่องกล้อง', at: [-23, -12.4], action: 'view' },
     { key: 'to-farm', label: '→ กลับฟาร์ม', at: [28.8, 3.5], range: 9 },
   ],
   exits: [{ to: 'z01-farm', edge: 'east', span: [2.1, 4.9] }],
