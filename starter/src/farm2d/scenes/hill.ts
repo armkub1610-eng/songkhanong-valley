@@ -76,5 +76,5 @@ export const hillZone: ZoneData = {
     { to: 'z06-mountain', edge: 'east', span: [2.75, 5.25] },
   ],
   forage: FORAGE,
-  soakAt: [SPRING[0] - 0.7, SPRING[1] - 2.9],
+  soakAt: [SPRING[0] + 0.95, SPRING[1] - 3.15],
 }
