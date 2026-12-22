@@ -7,7 +7,7 @@ import type { Weather } from '../data/weather'
 import { dateOf, type Clock } from './clock'
 import type { Vitals } from './energy'
 import { consumeHand, pickUp, type Inventory } from './inventory'
-import { whereIs } from './schedule'
+import { routineAt } from './routine'
 
 export interface Spring {
   /** ไข่ในบ่อ: เวลาที่สุก (นาทีนับจากวันแรกของเกม) */
@@ -62,8 +62,8 @@ export function whoSoaks(dayIndex: number, minute: number, weather: Weather): st
   return Object.keys(SOAKERS).filter((id) => {
     const [from, to] = SOAKERS[id]
     if (hour < from || hour >= to) return false
-    const w = whereIs(VILLAGER[id], dayIndex, minute, weather)
-    return w.activity === 'leisure' && w.zone === 'B'
+    const at = routineAt(VILLAGER[id], dayIndex, minute, weather)
+    return at.kind === 'stay' && at.seg.activity === 'leisure' && at.seg.zone === 'B'
   })
 }
 

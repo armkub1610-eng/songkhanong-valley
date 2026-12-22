@@ -5,7 +5,7 @@ import { createFollowCamera } from './camera/followCamera'
 import { CALENDAR, SEASONS } from './data/calendar'
 import { POND, RANCH_ENERGY, RANCH_GEAR, SPECIES, SUPPLIES, type House } from './data/animals'
 import { ALL_BUILDS, EXTRA_BUILDS, BUILD_DAYS, BURNT, COOKWARE, DELIVERY_DAYS, GREENHOUSE_PLOTS, RECIPE, RECIPES } from './data/home'
-import { CHARGE_SECONDS, FISH, FISH_SIZE, FISH_SPOTS, MACHINE_COST, MACHINES, MINE, MINE_NAME, ORES, PATTERN, UPGRADE_DAYS, WATER_NAME, type LevelTool, type Machine, type MineId } from './data/gather'
+import { STUMP, CHARGE_SECONDS, FISH, FISH_SIZE, FISH_SPOTS, MACHINE_COST, MACHINES, MINE, MINE_NAME, ORES, PATTERN, UPGRADE_DAYS, WATER_NAME, type LevelTool, type Machine, type MineId } from './data/gather'
 import { CONTROLS, FARM_AIM, SWITCH_SHOW, TOOL_HIT, TOOL_USE, TRAVEL } from './data/controls'
 import { ENERGY } from './data/energy'
 import { CROP } from './data/crops'
@@ -17,7 +17,7 @@ import { FESTIVALS } from './data/festivals'
 import { JEWELRY, GIFT_REACTION, GIFT_REPEAT, GIFT_WRAP, PLAYER_NAME_DEFAULT, type Bubble, type Face } from './data/gifts'
 import { sceneOf } from './farm2d/scenes'
 import { SHIPPING, SHOPS, SHOP_DISPLAY, SHOP_STOCK, MEAL_ICON } from './data/shops'
-import { BUILDING, VILLAGER, ZONES } from './data/town'
+import { BUILDING, VILLAGER, ZONES, type ZoneKey } from './data/town'
 import { VISUAL, type Quality } from './data/visual'
 import { WEATHER_NAME, type Weather } from './data/weather'
 import { villagerByName } from './data/villagers'
@@ -130,14 +130,15 @@ import { barrelState, hasCellar, wineOf } from './sim/wine'
 import { dressZone } from './world/fair'
 import { setCellar } from './world/farm2dZone'
 import { renderMap } from './ui/map'
-import { createMinimap, type MapExit } from './ui/minimap'
+import { createMinimap, mapArt, type MapExit } from './ui/minimap'
 import { createDialogue, createPanel, createStickRing } from './ui/overlays'
 import { loadSettings, saveSettings } from './ui/settings'
-import { CLUE_AT, INTERIOR_PREFIX, mineZoneId } from './world/town'
+import { CLUE_AT, INTERIOR_PREFIX, MINE_PREFIX, mineZoneId, SPOT_ACTION } from './world/town'
 import { EDGE_ARROW, routeTo, arrivalPoint, exitAt, exitLine, zoneKeyOf } from './world/travel'
 import { alongPath, exitPoint, lanePath, routePoints } from './world/routes'
 import { onFlatPath } from './world/pens'
 import type { ZoneData, ZoneExit, ZoneMarker } from './world/types'
+import { reachable } from './world/reach'
 import { getZone, zoneSource, useFlatFarm } from './world/zones'
 import { BUMP, DOOR_KIND, REFILL_SECONDS, TRANSITION, ZONE_BANNER, type DoorKind } from './data/transition'
 import { createTapQueue, createSequence, type Step } from './engine/sequence'
@@ -151,7 +152,7 @@ import { completion } from './sim/summary'
 import { createNaming } from './ui/naming'
 import './ui/fonts'
 import { animate, isSprite, skin, updateActors } from './render/actor'
-import { PIXEL_MAP, pixelate, pixelateImages, pixelFace } from './ui/pixelArt'
+import { pixelate, pixelateImages, pixelFace } from './ui/pixelArt'
 import { zoneBounds } from './world/geometry'
 import { createDoorway, type Doorway } from './render/doorway'
 import { createCurtain, type Shade } from './ui/curtain'
@@ -412,7 +413,7 @@ export async function createGame(opts: GameOptions = {}) {
   // จุดที่กดใช้ได้: markers ที่มี action + ประตูของอาคารที่เข้าได้
   type Spot = { key: string; at: [number, number]; action: NonNullable<ZoneMarker['action']>; building?: string }
   const spotsOf = (z: ZoneData): Spot[] => [
-    ...(z.markers ?? []).filter((m) => m.action).map((m) => ({ key: m.key, at: m.at, action: m.action!, building: m.building })),
+    ...(z.markers ?? []).flatMap((m) => { const action = m.action ?? SPOT_ACTION[`${z.id}:${m.key.split(':')[0]}`]; return action ? [{ key: m.key, at: m.at, action, building: m.building }] : [] }),
     ...z.objects.filter((o) => o.building && o.door).map((o) => ({ key: `door:${o.building}`, at: o.door!, action: 'enter' as const, building: o.building })),
   ]
   let spots = spotsOf(zone)
@@ -1620,6 +1621,18 @@ export async function createGame(opts: GameOptions = {}) {
       apply()
     })
   }
+  /** ผ่าตอไม้ในป่าเมเปิล: จุดละครั้งต่อวัน (จดรวมกับของป่าที่เก็บแล้ว) */
+  const chopStump = (key: string, at: readonly [number, number]) => {
+    const id = `${zone.id}:${key}`
+    const day = state.clock.dayIndex
+    if (state.gather.forage.day === day && state.gather.forage.taken.includes(id)) return hud.toast('วันนี้ผ่าท่อนนี้ไปแล้ว พรุ่งนี้มาใหม่')
+    if (!holding('axe')) return
+    swing('axe', at[0], at[1] - 0.5, () => {
+      state.gather = takeForage(state.gather, day, id)
+      state.home = { ...state.home, wood: state.home.wood + STUMP.wood }
+      hud.toast(`ได้ไม้ ${STUMP.wood} ท่อน · กองไม้ ${state.home.wood}`)
+    })
+  }
   const holding = (tool: LevelTool) => {
     if (inv().handTool === tool) return true
     hud.toast(needHint(tool))
@@ -1650,8 +1663,8 @@ export async function createGame(opts: GameOptions = {}) {
     panel.close()
     if (!zone.mine) {
       mineVisit++
-      const cave = getZone(ZONES.B.id).markers!.find((x) => x.key === 'icecave')!
-      state.returnTo = mine === 'yard' ? doorOf('mine') : { zone: ZONES.B.id, x: cave.at[0], z: cave.at[1] }
+      const cave = getZone(ZONES.H.id).markers!.find((x) => x.key === 'icecave')!
+      state.returnTo = mine === 'yard' ? doorOf('mine') : { zone: ZONES.H.id, x: cave.at[0], z: cave.at[1] }
     }
     if (level > state.gather.mine[mine]) state.gather = { ...state.gather, mine: { ...state.gather.mine, [mine]: level } }
     loadZone(mineZoneId(mine, level, mineSeed(state.weatherSeed, state.clock.dayIndex, mineVisit, mine, level)))
@@ -2242,7 +2255,7 @@ export async function createGame(opts: GameOptions = {}) {
     if (action === 'view') {
       // ส่องกล้องจากยอดเนิน: บอกว่าวันนี้ยังมีของป่ากับดอกไม้ให้เก็บที่ไหนบ้าง
       const left = (id: string) => forageLeft(state.gather, id, state.clock.dayIndex, state.weatherSeed, weatherToday())
-      const seen = [['เนิน', left(ZONES.B.id)], ['ทุ่งสัตว์', left(ZONES.C.id)], ['หาด', left(ZONES.E.id)]] as const
+      const seen = ([ZONES.B, ZONES.G, ZONES.H, ZONES.C, ZONES.E] as const).map((z) => [z.name, left(z.id)] as const)
       const text = seen.filter(([, f]) => f.length).map(([z, f]) => {
         const flowers = f.filter((x) => ITEMS[x.item]?.kind === 'flower').length
         const rest = f.length - flowers
@@ -2252,6 +2265,8 @@ export async function createGame(opts: GameOptions = {}) {
     }
     if (action === 'tap') return hud.toast(inv().handTool === 'can' ? 'น้ำเต็มบัวแล้ว' : 'ถือบัวรดน้ำมาเติมที่ก๊อกนี้ได้')
     if (action === 'clue') return searchHome()
+    if (action === 'notice') return story.openNotice()
+    if (action === 'chop') return chopStump(key, spot!.at)
     if (action === 'festival') return fair.open()
     if (action === 'cellar') return cellar.openCellar()
     if (action === 'barrel') return cellar.useBarrel(Number(key.split(':')[1]))
@@ -2661,7 +2676,7 @@ export async function createGame(opts: GameOptions = {}) {
     after()
   }
   const openKitchen = () => {
-    if (!hasKitchen(state.home)) return hud.toast('ต้องต่อเติมบ้าน 1 ก่อน คุยกับช่างกัสที่เนินเมเปิล')
+    if (!hasKitchen(state.home)) return hud.toast('ต้องต่อเติมบ้าน 1 ก่อน คุยกับช่างกัสที่ป่าเมเปิล')
     const have = pantry(state.home, inv())
     panel.open('ครัว', (body) => {
       body.append(
@@ -2698,18 +2713,25 @@ export async function createGame(opts: GameOptions = {}) {
     hud.setModal(true)
   }
   /** ตู้เย็นและตู้เก็บของ: แตะเพื่อย้ายทั้งกอง */
+  const toPick = (st: Stack): Pick => ({ id: st.id, name: itemName(st.id), icon: thumbs.get(...assetOf(st.id)), count: st.count })
+  /** หยิบของที่ฝากไว้ (ตู้ในครัวและหีบหน้าบ้านใช้ที่เก็บเดียวกัน) */
+  const takeStored = (id: string): boolean => {
+    const st = state.home.storage.find((x) => x.id === id)!
+    const r = pickUp(inv(), id, st.count)
+    if (r.left === st.count) {
+      hud.toast('มือและกระเป๋าเต็ม')
+      return false
+    }
+    state.home = unstore(state.home, id, st.count - r.left)
+    setInventory(r.inv)
+    return true
+  }
   const openStorage = () => {
     if (!hasKitchen(state.home)) return hud.toast('ต้องต่อเติมบ้าน 1 ก่อน')
-    const toPick = (st: Stack): Pick => ({ id: st.id, name: itemName(st.id), icon: thumbs.get(...assetOf(st.id)), count: st.count })
     panel.open('ตู้เก็บของ', (body) => {
       body.append(backButton(openKitchen, '‹ ครัว'), el('h3', { textContent: 'ในตู้ (แตะเพื่อหยิบ)' }))
       renderPicks(body, state.home.storage.map(toPick), [], 'take', 'ตู้ว่าง', (id) => {
-        const st = state.home.storage.find((x) => x.id === id)!
-        const r = pickUp(inv(), id, st.count)
-        if (r.left === st.count) return hud.toast('มือและกระเป๋าเต็ม')
-        state.home = unstore(state.home, id, st.count - r.left)
-        setInventory(r.inv)
-        openStorage()
+        if (takeStored(id)) openStorage()
       })
       body.append(el('h3', { textContent: 'ในกระเป๋า (แตะเพื่อเก็บเข้าตู้)' }))
       const bag = inv().items.filter((st): st is Stack => !!st && st.id !== BASKET.id)
@@ -2790,7 +2812,15 @@ export async function createGame(opts: GameOptions = {}) {
         })
         inChest.append(b)
       })
-      body.append(inChest, el('h3', { textContent: 'ที่พกอยู่ (แตะเพื่อเก็บใส่หีบ)' }))
+      body.append(inChest)
+      if (state.home.storage.length) {
+        // ของที่ฝากไว้ (ย้ายมาจากพื้นตอนแผนที่เปลี่ยน หรือฝากจากตู้ในครัว)
+        body.append(el('h3', { textContent: 'ของที่เก็บไว้ (แตะเพื่อหยิบ)' }))
+        renderPicks(body, state.home.storage.map(toPick), [], 'chest-item', '', (id) => {
+          if (takeStored(id)) openChest()
+        })
+      }
+      body.append(el('h3', { textContent: 'ที่พกอยู่ (แตะเพื่อเก็บใส่หีบ)' }))
       const carried = el('div', { className: 'hud-panel-row' })
       for (const t of [inv().handTool, ...inv().tools].filter((x): x is string => !!x)) {
         const b = el('button', { type: 'button', testid: `chest-store-${t}` }, [pic(toolThumb(t)), el('span', { textContent: label(t) })])
@@ -3298,6 +3328,9 @@ export async function createGame(opts: GameOptions = {}) {
     if (!steps) return undefined
     return steps.length ? `ทางไป: ${steps.map((x) => `ออกทาง ${EDGE_ARROW[x.edge]} ${getZone(x.to).name}`).join(' แล้ว')}` : 'คุณอยู่ที่นี่'
   }
+  /** ทางเชื่อมทั้งหมดของโลก คู่ละเส้น (จากทางออกจริงของทุกโซน) */
+  const mapLinks = () =>
+    (Object.keys(ZONES) as ZoneKey[]).flatMap((a) => getZone(ZONES[a].id).exits.flatMap((e): [ZoneKey, ZoneKey][] => { const b = zoneKeyOf(e.to); return b && a < b ? [[a, b]] : [] }))
   const openMap = (selected = zoneKeyOf(zone.indoor ? (state.returnTo?.zone ?? '') : zone.id) ?? 'A') => {
     learn('map')
     const here = zoneKeyOf(zone.indoor ? (state.returnTo?.zone ?? '') : zone.id)
@@ -3307,7 +3340,8 @@ export async function createGame(opts: GameOptions = {}) {
       'แผนที่ฮันนี่ฮิลล์',
       (body) =>
         renderMap(body, mapZones(here, state.clock.dayIndex, state.clock.minute, weatherToday()), selected, (key) => openMap(key), {
-          image: PIXEL_MAP,
+          art: (key) => mapArt(ZONES[key].id, Math.floor((state.clock.dayIndex % 120) / 30)),
+          links: mapLinks(),
           way: here ? wayTo(ZONES[here].id, ZONES[selected].id) : undefined,
           player: here ? { key: here, u: (at.x - (on.center?.[0] ?? 0)) / on.size[0] + 0.5, v: (at.z - (on.center?.[1] ?? 0)) / on.size[1] + 0.5 } : undefined,
         }),
@@ -3579,13 +3613,29 @@ export async function createGame(opts: GameOptions = {}) {
     gifted: { ...state.gifted },
     giftLog: structuredClone(state.giftLog),
     ...(state.profile ? { profile: structuredClone(state.profile) } : {}),
+    ground: [...state.groundElsewhere, ...state.ground.filter((x) => !x.forage).map((x) => ({ zone: zone.id, stack: x.stack, x: x.x, z: x.z }))].map((x) => ({ zone: x.zone, id: x.stack.id, count: x.stack.count, x: x.x, z: x.z })),
   })
+  /** โซนของตำแหน่งในเซฟ ถ้ายังเดินถึงได้ในแผนที่ปัจจุบัน */
+  const placeIn = (id: string, x: number, z: number): ZoneData | null => {
+    if (id.startsWith(MINE_PREFIX)) return null // ชั้นเหมืองสร้างใหม่ทุกครั้งที่ลง
+    try {
+      const at = getZone(id)
+      return reachable(at, x, z) ? at : null
+    } catch {
+      return null
+    }
+  }
   const applyGameState = (g: GameState, movePlayer: boolean) => {
     for (const item of state.ground.splice(0)) {
       item.obj.removeFromParent()
       assets.dispose(item.obj)
     }
     state.groundElsewhere = []
+    const lost: Stack[] = []
+    for (const { zone: at, id, count, x, z } of g.ground ?? []) {
+      if (placeIn(at, x, z)) state.groundElsewhere.push({ zone: at, stack: { id, count }, x, z })
+      else lost.push({ id, count })
+    }
     state.talk = structuredClone(g.talk ?? {})
     state.gifted = { ...(g.gifted ?? {}) }
     state.giftLog = structuredClone(g.giftLog ?? {})
@@ -3600,7 +3650,8 @@ export async function createGame(opts: GameOptions = {}) {
     state.chest = [...g.chest]
     state.hay = g.hay
     state.ranch = structuredClone(g.ranch)
-    state.home = structuredClone(g.home)
+    // ของบนพื้นในที่ที่แผนที่ใหม่ไปไม่ถึงแล้ว: ย้ายเข้าหีบ ไม่มีของหาย
+    state.home = lost.reduce((h, st) => store(h, st), structuredClone(g.home))
     state.gather = structuredClone(g.gather)
     state.life = structuredClone(g.life)
     // ระดับเครื่องมืออาจเปลี่ยน: สร้างชิ้นในมือใหม่
@@ -3620,17 +3671,16 @@ export async function createGame(opts: GameOptions = {}) {
     }
     if (movePlayer) {
       // โหลดเซฟ: ไปยังโซนที่บันทึกไว้ (เซฟจากฉากภายในหรือโซนที่ไม่มีแล้ว → กลับสวน)
-      let target = g.player.zone
-      try {
-        if (target.startsWith(INTERIOR_PREFIX)) throw new Error('indoor')
-        getZone(target)
-      } catch {
-        target = FARM_ZONE
-      }
+      // ตำแหน่งที่แผนที่ใหม่เดินไปไม่ถึงแล้ว → ตื่นหน้าบ้าน
+      const { zone: id, x, z } = g.player
+      const to = !id.startsWith(INTERIOR_PREFIX) && placeIn(id, x, z) ? g.player : homeDoor()
       state.returnTo = null
-      if (target !== zone.id) loadZone(target, target === g.player.zone ? { x: g.player.x, z: g.player.z } : undefined)
-      else teleport(g.player.x, g.player.z)
+      if (to.zone !== zone.id) loadZone(to.zone, { x: to.x, z: to.z })
+      else teleport(to.x, to.z)
     }
+    for (const it of state.groundElsewhere.filter((x) => x.zone === zone.id)) dropOnGround(it.stack, it.x, it.z)
+    state.groundElsewhere = state.groundElsewhere.filter((x) => x.zone !== zone.id)
+    if (lost.length) hud.toast('ย้ายของที่วางไว้บนพื้นเข้าหีบหน้าบ้านแล้ว')
     useAnim = null
     soaking = null
     dip.k = 0

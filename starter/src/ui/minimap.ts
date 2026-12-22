@@ -44,6 +44,8 @@ function paintPlain(s: Scene, season: number): HTMLCanvasElement {
 /** ฉากจริงของเกมย่อส่วน (tools/minimap.mjs): <โซน>-<ฤดู>.webp โหลดเมื่อเข้าโซน */
 const ART = import.meta.glob<string>('./minimap-art/*.webp', { query: '?url', import: 'default' })
 export const hasMapArt = (zone: string, season: number): boolean => `./minimap-art/${zone}-${SEASON_KEY[season]}.webp` in ART
+/** ที่อยู่ภาพฉากย่อของโซนตามฤดู (หน้าแผนที่ใช้ร่วมกัน) */
+export const mapArt = (zone: string, season: number): Promise<string> | undefined => ART[`./minimap-art/${zone}-${SEASON_KEY[season]}.webp`]?.()
 const SEASON_KEY = ['spring', 'summer', 'autumn', 'winter'] as const
 
 /** สามเหลี่ยมชี้ทาง (0 = ขึ้นบน ตามเข็มนาฬิกา) */

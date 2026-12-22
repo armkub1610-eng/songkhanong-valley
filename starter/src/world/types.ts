@@ -53,7 +53,7 @@ export interface ZoneMarker {
   range?: number
   /** จุดที่กดใช้ได้: sleep = เข้านอน/สมุดบันทึกข้างเตียง, ship = กล่องส่งของ, shop = ร้านค้า */
   /** gate = ประตูน้ำ (ดูสถานะการซ่อม), chest = หีบเครื่องมือ, exit = ประตูออกจากอาคาร, counter = เคาน์เตอร์ในอาคาร */
-  action?: 'clue' | 'view' | 'sleep' | 'ship' | 'shop' | 'gate' | 'chest' | 'exit' | 'counter' | 'enter' | 'ranch' | 'cook' | 'storage' | 'fish' | 'soak' | 'tideMine' | 'mineUp' | 'mineDown' | 'tap' | 'radio' | 'mailbox' | 'festival' | 'cellar' | 'barrel'
+  action?: 'clue' | 'chop' | 'notice' | 'view' | 'sleep' | 'ship' | 'shop' | 'gate' | 'chest' | 'exit' | 'counter' | 'enter' | 'ranch' | 'cook' | 'storage' | 'fish' | 'soak' | 'tideMine' | 'mineUp' | 'mineDown' | 'tap' | 'radio' | 'mailbox' | 'festival' | 'cellar' | 'barrel'
   /** อาคารที่เข้า (เมื่อ action = 'enter') */
   building?: string
 }

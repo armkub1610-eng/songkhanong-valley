@@ -1,21 +1,16 @@
-// หน้าแผนที่: ผังโซน 5 โซนแบบย่อ แตะโซนเพื่อดูอาคาร เวลาเปิด และคนที่อยู่ตอนนี้
+// หน้าแผนที่: ผังโลก 8 โซนจากภาพย่อของฉากจริง แตะโซนเพื่อดูอาคาร เวลาเปิด และคนที่อยู่ตอนนี้
 import type { ZoneKey } from '../data/town'
 import type { MapZone } from '../sim/townMap'
 import { el } from './icons'
 
-/** ตำแหน่งในผัง 3 คอลัมน์ × 2 แถว: เนินเมเปิลซ้าย เมืองบน สวนกลางล่างกลาง ทุ่งโคลเวอร์ล่างขวา หาดเปลือกหอยบนขวา */
-const CELL: Record<ZoneKey, string> = { B: '1 / 1 / 3 / 2', D: '1 / 2 / 2 / 3', E: '1 / 3 / 2 / 4', A: '2 / 2 / 3 / 3', C: '2 / 3 / 3 / 4' }
-
-/** ตำแหน่งชื่อโซนบนภาพแผนที่ (สัดส่วนของภาพ ซ้าย/บน %) */
-export const MAP_PIN: Record<ZoneKey, [number, number]> = { B: [15, 50], D: [50, 7], E: [50, 93], A: [50, 63], C: [82, 24] }
-/** กรอบของแต่ละโซนบนภาพ [ซ้าย บน ขวา ล่าง] % — ใช้วางจุดผู้เล่นตามตำแหน่งในโซน */
-export const MAP_AREA: Record<ZoneKey, [number, number, number, number]> = {
-  B: [5, 17, 33, 73],
-  D: [27, 10, 77, 31],
-  E: [24, 75, 76, 95],
-  A: [34, 38, 66, 61],
-  C: [67, 28, 92, 67],
-}
+/** ผังโลก 4 คอลัมน์ × 3 แถว (docs/GAME_V5.md ข้อ 1): [คอลัมน์ แถว] */
+export const MAP_CELL: Record<ZoneKey, [number, number]> = { D: [0, 0], A: [1, 0], B: [2, 0], H: [3, 0], F: [0, 1], C: [1, 1], G: [2, 1], E: [0, 2] }
+/** ช่องหนึ่งกว้าง 25% สูง 33.3% ของแผ่น 4:3 (เป็นจัตุรัส) เว้นขอบไว้ให้เส้นทางและชื่อ */
+const TILE = { w: 25, h: 100 / 3, x: 2, top: 6, tall: 20 } as const
+/** กรอบของแต่ละโซนบนแผ่น [ซ้าย บน ขวา ล่าง] % — ใช้วางภาพโซนและจุดผู้เล่น */
+export const MAP_AREA = Object.fromEntries(
+  Object.entries(MAP_CELL).map(([k, [c, r]]) => [k, [c * TILE.w + TILE.x, r * TILE.h + TILE.top, (c + 1) * TILE.w - TILE.x, r * TILE.h + TILE.top + TILE.tall]]),
+) as Record<ZoneKey, [number, number, number, number]>
 /** ตำแหน่งบนภาพ (%) ของผู้เล่นที่อยู่ในโซน key ที่สัดส่วน u, v (0–1 จากซ้าย/บนของโซน) */
 export function mapDot(key: ZoneKey, u: number, v: number): [number, number] {
   const [x0, y0, x1, y1] = MAP_AREA[key]
@@ -28,32 +23,41 @@ export function renderMap(
   zones: MapZone[],
   selected: ZoneKey,
   onSelect: (key: ZoneKey) => void,
-  opts: { image?: { url: string; aspect: number }; player?: { key: ZoneKey; u: number; v: number }; /** ทางไปโซนที่เลือกจากตรงนี้ */ way?: string } = {},
+  opts: { /** ภาพย่อของแต่ละโซนตามฤดู */ art?: (key: ZoneKey) => Promise<string> | undefined; /** ทางเชื่อมระหว่างโซน */ links?: [ZoneKey, ZoneKey][]; player?: { key: ZoneKey; u: number; v: number }; /** ทางไปโซนที่เลือกจากตรงนี้ */ way?: string } = {},
 ): void {
   const grid = el('div', { className: 'map-grid', testid: 'map-grid' })
-  if (opts.image) {
-    // มีภาพแผนที่: ใช้เป็นพื้นหลัง วางชื่อโซนและจุดตำแหน่งผู้เล่นทับ
-    grid.classList.add('map-image')
-    grid.style.backgroundImage = `url("${opts.image.url}")`
-    grid.style.aspectRatio = String(opts.image.aspect)
-    if (opts.player) {
-      const dot = el('span', { className: 'map-dot', testid: 'map-dot', ariaLabel: 'ตำแหน่งของคุณ' })
-      const [x, y] = mapDot(opts.player.key, opts.player.u, opts.player.v)
-      dot.style.left = `${x}%`
-      dot.style.top = `${y}%`
-      grid.append(dot)
-    }
+  grid.classList.add('map-image')
+  Object.assign(grid.style, { aspectRatio: '4 / 3', background: '#8fbf62' })
+  const middle = (k: ZoneKey) => [(MAP_AREA[k][0] + MAP_AREA[k][2]) / 2, (MAP_AREA[k][1] + MAP_AREA[k][3]) / 2]
+  for (const [a, b] of opts.links ?? []) {
+    const [ax, ay] = middle(a), [bx, by] = middle(b)
+    const road = el('span', { className: 'map-link', testid: `map-link-${a}${b}` })
+    const flat = ay === by
+    Object.assign(road.style, { position: 'absolute', background: '#e0b56c', left: `calc(${Math.min(ax, bx)}% - ${flat ? 0 : 5}px)`, top: `calc(${Math.min(ay, by)}% - ${flat ? 5 : 0}px)`, width: flat ? `${Math.abs(bx - ax)}%` : '10px', height: flat ? '10px' : `${Math.abs(by - ay)}%` })
+    grid.append(road)
+  }
+  for (const { key } of zones) {
+    const [x0, y0, x1, y1] = MAP_AREA[key]
+    const tile = el('span', { className: 'map-tile' })
+    Object.assign(tile.style, { position: 'absolute', left: `${x0}%`, top: `${y0}%`, width: `${x1 - x0}%`, height: `${y1 - y0}%`, borderRadius: '6px', boxShadow: '0 0 0 3px #7a4a22', backgroundColor: '#b9d67f', backgroundSize: '100% 100%' })
+    void opts.art?.(key)?.then((url) => (tile.style.backgroundImage = `url("${url}")`))
+    grid.append(tile)
+  }
+  if (opts.player) {
+    const dot = el('span', { className: 'map-dot', testid: 'map-dot', ariaLabel: 'ตำแหน่งของคุณ' })
+    const [x, y] = mapDot(opts.player.key, opts.player.u, opts.player.v)
+    dot.style.left = `${x}%`
+    dot.style.top = `${y}%`
+    grid.append(dot)
   }
   for (const z of zones) {
     const b = el('button', { type: 'button', className: 'map-zone', testid: `map-zone-${z.key}` }, [
       el('b', { textContent: z.name }),
       el('small', { textContent: z.here ? 'คุณอยู่ที่นี่' : `${z.buildings.length} อาคาร` }),
     ])
-    if (opts.image) {
-      b.style.left = `${MAP_PIN[z.key][0]}%`
-      b.style.top = `${MAP_PIN[z.key][1]}%`
-    } else b.style.gridArea = CELL[z.key]
-    if (opts.image) b.lastElementChild!.remove() // บนภาพแสดงแค่ชื่อ (จุดแดงบอกตำแหน่งแล้ว)
+    b.style.left = `${(MAP_AREA[z.key][0] + MAP_AREA[z.key][2]) / 2}%`
+    b.style.top = `${MAP_AREA[z.key][3]}%`
+    b.lastElementChild!.remove() // บนภาพแสดงแค่ชื่อ (จุดแดงบอกตำแหน่งแล้ว)
     b.setAttribute('aria-pressed', String(z.key === selected))
     if (z.here) b.dataset.here = '1'
     b.addEventListener('click', () => onSelect(z.key))

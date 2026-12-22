@@ -267,7 +267,8 @@ export function simulate(player: Player, seed: number, years = 3): Result {
       // 7) ของป่า ตกปลา ด้วยเวลาที่เหลือ
       if (player.forage && time > 60 && day % 2 === 0) {
         time -= 45
-        for (const f of forageOn('z05-nipa-forest', day, seed, weather)) if (time > 0) ship(f.item, 1, 'forage'), (time -= player.perAction)
+        // ของป่ากระจายอยู่ 3 โซนที่เดินต่อกัน: น้ำพุร้อน ป่าเมเปิล ยอดเนิน
+        for (const f of ['z05-nipa-forest', 'z04-forest', 'z06-mountain'].flatMap((z) => forageOn(z, day, seed, weather))) if (time > 0) ship(f.item, 1, 'forage'), (time -= player.perAction)
       }
       for (let m = Math.min(time, player.fishing); m >= 14; m -= 14) {
         if (!act('rod')) break

@@ -23,6 +23,8 @@ export interface RoutineStop {
   days?: number[]
   /** ใช้เฉพาะวันที่อาคารนี้เปิดทำการ (ไม่ระบุ = ทุกวัน) */
   whenOpen?: string
+  /** โซนของจุด hang (ไม่ระบุ = โซนบ้านของคนนั้น) */
+  zone?: ZoneKey
 }
 
 const MON = 0, TUE = 1, WED = 2, THU = 3, FRI = 4, SUN = 6
@@ -44,6 +46,9 @@ export const ROUTINE_STOPS: Record<string, RoutineStop[]> = {
   yaibua: [{ from: 6, to: 7, spot: 'door:lotus', pose: 'sweep' }],
   // บัวผันให้อาหารม้าก่อนเปิดคอก
   bua: [{ from: 7, to: 8.5, spot: 'hang:bua', pose: 'feed' }],
+  // นวลกับป่านแวะแช่บ่อน้ำอุ่นตอนค่ำ (data/spring SOAKERS)
+  nuan: [{ from: 19, to: 20, spot: 'hang:nuan', pose: 'stand', zone: 'B' }],
+  pan: [{ from: 18, to: 20, spot: 'hang:pan', pose: 'stand', zone: 'B' }],
   // เดชให้อาหารไก่ก่อนเปิดเล้า
   phanadet: [{ from: 7, to: 8.5, spot: 'door:coop', pose: 'feed' }],
 }
@@ -86,8 +91,11 @@ export const WALK = {
 /** แนวถนนหลักของแต่ละโซน (z ของถนนแนวนอน) — คนเดินลงถนนก่อนแล้วเดินตามถนน ไม่ตัดผ่านอาคาร */
 export const WALK_LANES: Record<ZoneKey, number[]> = {
   A: [1],
-  B: [3, 15.5],
-  C: [2.2, 14.6],
-  D: [-5.5, 9.5, 23.4],
-  E: [-2],
+  B: [4],
+  C: [2.4],
+  D: [-5.5, 16],
+  E: [-2, 9.6],
+  F: [3.4],
+  G: [2, 15.6],
+  H: [15],
 }

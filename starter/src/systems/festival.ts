@@ -15,7 +15,7 @@ const hours = (n: FestivalNow) => n.rule.hours.map((h) => `${String(h % 24).padS
 const prizeText = (p: Prize | null) => [p?.money ? `${p.money.toLocaleString('en-US')} เหรียญ` : '', p?.coins ? `เหรียญงาน ${p.coins}` : '', p?.item ? itemName(p.item) : ''].filter(Boolean).join(' · ')
 const TASTE = { great: 'อร่อยมาก', good: 'อร่อยดี', bad: 'รสแปลก' } as const
 /** จุดร่วมงานของแต่ละโซน: ที่ว่างกลางลาน ไม่ทับที่ยืนของชาวบ้าน */
-export const FESTIVAL_SPOT = { A: [-10.5, 1.2], B: [2.6, 7.2], C: [6, 2.9], D: [-1, 9.6], E: [-11, 1.6] } as const
+export const FESTIVAL_SPOT = { A: [-10.5, 1.2], B: [-4, 4], C: [6, 2.9], D: [0, 16.4], E: [-11, 1.6], F: [0, 4.6], G: [11, 3], H: [-3, -14.6] } as const
 
 export function createFestivalScreens(c: Ctx, playerName: () => string) {
   const now = () => {

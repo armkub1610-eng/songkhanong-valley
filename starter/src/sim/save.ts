@@ -119,6 +119,9 @@ export function validateSave(raw: unknown): SaveV3 {
   if (!isObj(s.player) || typeof s.player.zone !== 'string') throw new SaveError('เซฟเสียหาย: ตำแหน่งผู้เล่น')
   num(s.player.x, 'x')
   num(s.player.z, 'z')
+  // ของบนพื้น: ทิ้งเฉพาะรายการที่อ่านไม่ได้
+  if (s.ground !== undefined)
+    s.ground = (Array.isArray(s.ground) ? s.ground : []).filter((g) => isObj(g) && typeof g.zone === 'string' && typeof g.id === 'string' && [g.count, g.x, g.z].every((v) => typeof v === 'number' && Number.isFinite(v)) && (g.count as number) > 0)
   if (typeof raw.savedAt !== 'string') throw new SaveError('เซฟเสียหาย: เวลาบันทึก')
   return raw as unknown as SaveV3
 }

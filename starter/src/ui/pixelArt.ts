@@ -1,6 +1,5 @@
 // ภาพใน UI แบบพิกเซล: รูปหน้าและแผนที่จาก 2d/ (scripts/bake-2d.mjs) + ย่อไอคอน/ภาพอื่นทุกชิ้นใน HUD ให้เป็นเม็ดพิกเซล
 import type { Expression } from '../assets/registry'
-import mapUrl from './pixel/map.png'
 
 const files = import.meta.glob('./pixel/faces/*/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
 
@@ -9,7 +8,6 @@ export function pixelFace(id: string, face: Expression = 'normal'): string | und
   const who = id === 'playera' || id === 'playerb' ? 'player' : id
   return files[`./pixel/faces/${who}/${face}.png`] ?? files[`./pixel/faces/${who}/normal.png`]
 }
-export const PIXEL_MAP = { url: mapUrl, aspect: 4 / 3 }
 
 const done = new Map<string, Promise<string>>()
 /** ย่อภาพให้ด้านยาวเหลือ size px สีหยาบ ขอบคม → data URL */

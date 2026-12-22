@@ -27,7 +27,7 @@ export const REFILL_SECONDS = 0.6
 /** เดินชนประตู: อยู่ใกล้จุดหน้าประตู หันเข้า และเดินไม่ไปต่อ นานเท่านี้ */
 export const BUMP = { range: 1.5, facing: 0.7, slowed: 0.35, seconds: 0.12 } as const
 
-export const ZONE_BANNER: Record<ZoneKey, string> = { A: 'สวนของเรา', B: 'เนินเมเปิล', C: 'ทุ่งโคลเวอร์', D: 'ตัวเมืองฮันนี่ฮิลล์', E: 'หาดเปลือกหอย' }
+export const ZONE_BANNER: Record<ZoneKey, string> = { A: 'สวนของเรา', B: 'ธารน้ำพุร้อน', C: 'ทุ่งโคลเวอร์', D: 'ตัวเมืองฮันนี่ฮิลล์', E: 'หาดเปลือกหอย', F: 'ลานเทศกาล', G: 'ป่าเมเปิล', H: 'ยอดเนินเมเปิล' }
 
 /** ชนิดบานประตู: ร้าน = กระจก + กระดิ่ง, ที่สาธารณะ = บานเลื่อน, บ้าน = ไม้ */
 export type DoorKind = 'wood' | 'slide' | 'glass'
