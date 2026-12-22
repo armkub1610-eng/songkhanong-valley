@@ -6,6 +6,8 @@ export const ENERGY = {
   perGoldenSeed: 10,
   hardMax: 200,
   fatigueMax: 100,
+  /** ไอคอนเตือนความล้าบน HUD: เริ่มล้า · ล้ามาก · ใกล้หมดสติ (ถึง fatigueMax = หมดสติ) */
+  fatigueWarn: [1, 40, 75],
   toolCost: { hoe: 2, can: 2, sickle: 2, axe: 3, hammer: 3, rod: 2 } as Record<ToolId, number>,
   /** หว่านเมล็ด 1 ช่อง */
   sowCost: 1,

@@ -105,6 +105,34 @@ export function treeShadow(width: number): Frame {
   if (!f) frames.set(name, (f = { texture: fromCanvas(dapple(w, h)), ax: w / 2, ay: h / 2 }))
   return f
 }
+/** เงาอาคาร: ทรงหลังคาจั่วทอดไปทางขวา (แดดซ้ายบน) ขอบนุ่มเป็นขั้นพิกเซล · จุดอ้างอิง = มุมซ้ายบนของฐานอาคาร w×h */
+export function roofShadow(w: number, h: number): Frame {
+  const name = `shadow-roof-${w}x${h}`
+  let f = frames.get(name)
+  if (f) return f
+  const pad = 8
+  const reach = Math.round(Math.min(46, h * 0.42)) // ปลายจั่วทอดไกลสุด
+  // ชายคาหลัง → ปลายจั่ว → ชายคาหน้า → ใต้หน้าบ้าน
+  const shape = [[w - 30, 8], [w + reach * 0.45, h * 0.2], [w + reach, h * 0.55], [w + reach * 0.55, h + 6], [24, h + 10], [6, h - 6]]
+  const canvas = document.createElement('canvas')
+  canvas.width = w + reach + pad * 2
+  canvas.height = h + 10 + pad * 2
+  const g = canvas.getContext('2d')!
+  // ระยะจากขอบ (บวก = ข้างใน): รูปนูนเรียงตามเข็ม ใช้ระยะถึงเส้นที่ใกล้สุด
+  const inset = (x: number, y: number): number => Math.min(...shape.map(([ax, ay], i) => {
+    const [bx, by] = shape[(i + 1) % shape.length]
+    return ((bx - ax) * (y - ay) - (by - ay) * (x - ax)) / Math.hypot(bx - ax, by - ay)
+  }))
+  for (let y = 0; y < canvas.height; y++) for (let x = 0; x < canvas.width; x++) {
+    const d = inset(x - pad + 0.5, y - pad + 0.5) + Math.sin(x * 0.7) * 0.6 + Math.sin(y * 0.9) * 0.6
+    const a = d > 7 ? 1 : d > 4 ? 0.75 : d > 1 ? 0.5 : d > -2 ? 0.25 : 0
+    if (!a) continue
+    g.fillStyle = `rgba(255,255,255,${a})`
+    g.fillRect(x, y, 1, 1)
+  }
+  frames.set(name, (f = { texture: fromCanvas(canvas), ax: pad, ay: pad }))
+  return f
+}
 function dapple(w: number, h: number): HTMLCanvasElement {
   const many = Math.max(1, (w * h) / (128 * 48))
   const canvas = document.createElement('canvas')

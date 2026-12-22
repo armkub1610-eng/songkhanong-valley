@@ -108,7 +108,6 @@
 .hud-dialogue p { font-size: 18px; }
 .hud-dialogue-face { width: 176px; height: 176px; left: 6px; }
 .hud-dialogue-face img { filter: none; width: 100%; height: 100%; }
-.hud-btn .hud-cap { line-height: 18px; bottom: 0; left: 0; right: 0; overflow: visible; letter-spacing: -0.02em; }
 .map-grid.map-image { image-rendering: pixelated; }
 .farm-owner img { width: 96px; height: 96px; }
 .hud-backdrop[data-look='farm'] { background-size: 48px 48px; }
@@ -209,8 +208,65 @@ body:has(.hud-dialogue:not([hidden])) #labels .world-label:not(.emote) { visibil
 .hud-panel .bag-grid .hud-slot .hud-pic { width: 42px; height: 42px; }
 .bag-grid .hud-slot small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; }
 .bag-actions { position: sticky; bottom: calc(-8px - env(safe-area-inset-bottom)); padding: 6px 0 8px; background: var(--paper); }
-@media (max-height: 520px) { .hud-backdrop[data-sheet='1'] .hud-panel { max-height: calc(100% - 12px); } }
+@media (max-height: 520px) { .hud-backdrop[data-sheet='1'] .hud-panel { max-height: calc(100% - 24px); } }
 /* ==== กระเป๋า แผนที่ เมนู: พื้นที่แตะอย่างน้อย 48×48 และไม่ซ้อนกัน ==== */
 #hud { --nav-gap: max(var(--gap), calc(48px - var(--top))); }
 .hud-top .hud-btn::before { content: ''; position: absolute; top: 0; left: min(0px, calc((100% - 48px) / 2)); right: min(0px, calc((100% - 48px) / 2)); height: max(100%, 54px); }
 .hud-backdrop[data-sheet='1'] .hud-panel-head { top: -8px; margin: -8px -12px 6px; }
+/* ==== HUD v4 (2d-v4/README.md): เวลาซ้ายบน · เงินกับพลังขวาบน · แถบเครื่องมือล่างกลาง ==== */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hud-clockface.paper { left: var(--safe-l); right: auto; width: max-content; padding: 0 2px; gap: 8px; }
+.hud-clockface > .hud-pic { width: 30px; height: 30px; margin: 0; flex: none; }
+.hud-clockface > div { flex: none; }
+.hud-corner { position: absolute; right: var(--safe-r); top: var(--safe-t); display: flex; align-items: flex-start; gap: var(--gap); }
+.hud-status { position: static; max-width: none; max-height: 68px; }
+.hud-coin { width: 22px; height: 22px; margin: -1px 1px; flex: none; background: url('./pixel/v3/icons/coin.png') 0 0 / 100% 100%; image-rendering: pixelated; }
+.hud-top { display: flex; gap: var(--nav-gap); }
+.hud-top .hud-btn { position: relative; top: auto; right: auto; }
+/* จอแคบ: ชื่อวันยาวกับเงินหลายหลักไม่พอแถวเดียว กรอบเงินลงแถวสอง ชิดขวา */
+@media (max-width: 600px) {
+  .hud-corner { top: calc(var(--safe-t) + 76px); }
+  .hud-status progress { width: 40px; }
+  .hud-toast { top: calc(var(--safe-t) + 176px); }
+}
+@media (max-height: 420px) {
+  .hud-clockface.paper { padding: 0; gap: 6px; }
+  .hud-clockface > .hud-pic, .hud-coin { width: 22px; height: 22px; }
+}
+/* แถบเครื่องมือ: ภาพ 286×60 เม็ดพิกเซลจริง ช่องห่างกัน 51.4 px — ขยายตามขนาดปุ่มได้ แต่ไม่ย่อ (ช่องต้อง ≥ 48 px) */
+#hud { --bar: calc(1px * max(1, var(--btn-scale))); }
+.hud-bar {
+  position: absolute; left: 50%; bottom: var(--safe-b); transform: translateX(-50%); width: calc(286 * var(--bar)); height: calc(60 * var(--bar)); padding: 0 calc(14.6 * var(--bar));
+  display: flex; background: url('./pixel/v4/bar.png') 0 0 / 100% 100%; image-rendering: pixelated; pointer-events: auto; touch-action: none; transition: opacity 0.3s;
+}
+#hud[data-idle='1'] .hud-bar { opacity: 0.8; }
+#hud[data-modal='1'] .hud-bar, #hud:has(.title-screen, .naming) .hud-bar { display: none; }
+.bar-slot {
+  position: relative; flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; background: none; color: #3a1f12; font: inherit; cursor: pointer; pointer-events: auto; touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.bar-slot[data-selected='1']::before {
+  content: ''; position: absolute; left: 50%; top: calc(8 * var(--bar)); width: calc(49 * var(--bar)); height: calc(45 * var(--bar)); transform: translateX(-50%); background: url('./pixel/v4/on.png') 0 0 / 100% 100%;
+}
+/* อีกมือหนึ่งยังถืออยู่ (เครื่องมือกับของถือพร้อมกันได้): ขีดเหลืองใต้รูป */
+.bar-slot[data-held='1']:not([data-selected='1'])::after { content: ''; position: absolute; left: 30%; right: 30%; bottom: calc(10 * var(--bar)); height: calc(3 * var(--bar)); background: #ffd23f; box-shadow: 0 0 0 1px #7a4310; }
+.bar-slot:focus-visible { outline: 3px solid #f2b705; outline-offset: -4px; }
+.bar-slot.pressed .bar-art { transform: translate(-50%, -50%) scale(0.92); }
+.bar-art { position: absolute; left: 50%; top: 50%; width: calc(40 * var(--bar)); height: calc(40 * var(--bar)); transform: translate(-50%, -50%); object-fit: contain; }
+.bar-slot[data-missing='1'] .bar-art { opacity: 0.3; filter: grayscale(1); }
+.bar-tag { position: absolute; left: calc(3 * var(--bar)); top: calc(9 * var(--bar)); width: calc(20 * var(--bar)); height: calc(20 * var(--bar)); }
+.bar-count {
+  position: absolute; right: calc(5 * var(--bar)); bottom: calc(7 * var(--bar)); font-size: 16px; line-height: 16px; font-weight: 700; color: #fff; -webkit-text-stroke: 4px #3a1f12; paint-order: stroke fill; pointer-events: none;
+}
+.hud-water { position: absolute; right: calc(5 * var(--bar)); top: calc(12 * var(--bar)); bottom: calc(12 * var(--bar)); width: calc(6 * var(--bar)); background: #5b3516; border: 1px solid #3a1f12; pointer-events: none; }
+.hud-water i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(90deg, #7fd4f5, #2f9be0); }
+.hud-water[data-empty='1'] { background: #d9482b; }
+/* แนวตั้ง: จอยกับปุ่มใช้กินมุมล่างทั้งสองข้าง แถบจึงอยู่เหนือขึ้นไป */
+@media (max-width: 600px) and (orientation: portrait) { .hud-bar { bottom: calc(var(--safe-b) + 136px); } }
+/* ==== ไอคอนเตือนความล้า: ขึ้นข้างแถบพลังเมื่อเริ่มล้า ระดับสุดท้ายเต้น และกรอบไม่จางเมื่อไม่ได้แตะจอ ==== */
+.hud-fatigue { position: relative; width: 24px; height: 24px; margin: -3px 0; flex: none; }
+.hud-fatigue .hud-icon { width: 100%; height: 100%; display: block; }
+.hud-fatigue[data-level='3'] .hud-icon { animation: hud-tired 0.8s steps(2, jump-none) infinite; }
+@keyframes hud-tired { from { transform: none; } to { transform: scale(1.2); } }
+@media (prefers-reduced-motion: reduce) { .hud-fatigue[data-level='3'] .hud-icon { animation: none; } }
+#hud[data-idle='1'] .hud-status:is([data-fatigue='2'], [data-fatigue='3']) { opacity: 1; }

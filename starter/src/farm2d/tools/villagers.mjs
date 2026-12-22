@@ -1,13 +1,13 @@
-// ชาวบ้านและรูปหน้าจาก 2d-v3/villagers → actors/<id>.webp + json (8 ทิศ) และ src/ui/pixel/faces/<id>/*.png
+// ชาวบ้านและรูปหน้าจาก villagers/ ในโฟลเดอร์ภาพ → actors/<id>.webp + json (8 ทิศ) และ src/ui/pixel/faces/<id>/*.png
 // ใช้: node src/farm2d/tools/villagers.mjs   (ทำทุกคนที่มี <id>-sprite.png / <id>-portrait.png ใน branch ภาพ; คนอื่นใช้แผ่นที่ bake จากโมเดลไปก่อน)
 // ภาพต้นฉบับมี 4 ท่ายืน (หน้า ขวา หลัง ซ้าย): ท่าเดินเกิดจากโยกตัวกับสลับขาซ้ายขวาที่ความละเอียดเกม
 import { chromium } from '@playwright/test'
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { art, dataUrl, list } from './art-source.mjs'
+import { dataUrl, list, need } from './art-source.mjs'
 
-const all = list('2d-v3/villagers')
-const ids = [...new Set(all.map((f) => /^([a-z-]+)-sprite\.png$/.exec(f.split("/").pop())?.[1]).filter(Boolean))]
-const jobs = ids.map((id) => ({ id, sprite: dataUrl(art(`2d-v3/villagers/${id}-sprite.png`)), face: all.includes(`2d-v3/villagers/${id}-portrait.png`) ? dataUrl(art(`2d-v3/villagers/${id}-portrait.png`)) : null }))
+const all = list('villagers')
+const ids = [...new Set(all.map((f) => /^([a-z-]+)-sprite\.png$/.exec(f)?.[1]).filter(Boolean))]
+const jobs = ids.map((id) => ({ id, sprite: dataUrl(need(`villagers/${id}-sprite.png`)), face: all.includes(`${id}-portrait.png`) ? dataUrl(need(`villagers/${id}-portrait.png`)) : null }))
 const browser = await chromium.launch({ channel: 'msedge' })
 const page = await browser.newPage()
 const made = await page.evaluate(async (jobs) => {

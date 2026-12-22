@@ -12,8 +12,11 @@ import { footOf, type Prop } from '../layout'
 import { Land, type Scene } from '../scene'
 import { sceneOf } from '../scenes'
 import { burst, createLife, createParticles, createWanderer, rand, type Burst } from './life'
-import { clipTexture, frame, fromCanvas, hasFrame, hasSheet, itemTexture, loadArt, sheet, treeShadow } from './sheets'
+import { clipTexture, frame, fromCanvas, hasFrame, hasSheet, itemTexture, loadArt, roofShadow, sheet, treeShadow } from './sheets'
+import { WALL } from '../scenes/rooms'
+import { paintRoom } from './room'
 import { CHUNK, loadTiles, paintChunk, paintSoil, paintWater } from './terrain'
+import { ZOOM, clampLevel, nearestLevel, renderScale, zoomScales, type ZoomLevel } from './zoom'
 
 const PX = LOOK2D.px
 const TAU = Math.PI * 2
@@ -53,7 +56,14 @@ export interface Farm2d {
   resize(width: number, height: number): void
   /** เห็นทั้งฟาร์มในภาพเดียว (ถ่ายภาพตรวจเท่านั้น) */
   overview(on: boolean): void
-  stats(): { scale: number; width: number; height: number; sprites: number; particles: number; chunks: number; chunksAll: number; frameMs: number; /** จำนวนเฟรมที่ออกจอโดยมีพื้นในจอขาด (ต้องเป็น 0) */ bare: number; /** ของที่จางอยู่เพราะบังผู้เล่น */ faded: number }
+  /** ไปยังระดับซูม (เลื่อนนุ่ม ๆ ~150 ms ถ้า animate) คืนระดับที่ใช้ */
+  zoomTo(level: ZoomLevel, animate?: boolean): ZoomLevel
+  zoomLevel(): ZoomLevel
+  /** บีบสองนิ้ว: ตัวคูณระยะ (มากกว่า 1 = นิ้วหุบเข้า = ถอยออก) ภาพขยายตามนิ้วทันที */
+  pinch(factor: number): void
+  /** ปล่อยนิ้ว: ดีดเข้าระดับที่ใกล้ที่สุด คืนระดับนั้น (null = ไม่ได้บีบอยู่) */
+  pinchEnd(): ZoomLevel | null
+  stats(): { scale: number; /** ระดับซูม และตัวคูณที่เห็นจริงตอนนี้ (ระหว่างเลื่อนไม่เป็นจำนวนเต็ม) */ zoom: ZoomLevel; shown: number; width: number; height: number; sprites: number; particles: number; chunks: number; chunksAll: number; frameMs: number; /** จำนวนเฟรมที่ออกจอโดยมีพื้นในจอขาด (ต้องเป็น 0) */ bare: number; /** ของที่จางอยู่เพราะบังผู้เล่น */ faded: number }
 }
 
 const mixColor = (a: number, b: number, k: number): number => {
@@ -222,11 +232,13 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     if (kind === 'building' && p.solid) {
       // แดดจากซ้ายบน: เงาทอดไปขวาล่าง
       const b = p.solid
-      const g = new Graphics()
-      const [x0, x1, z0, z1] = [b.x0 * PX, b.x1 * PX, b.z0 * PX, b.z1 * PX]
-      g.poly([x0 + 6, z1, x1, z1, x1, z0 + 10, x1 + 24, z0 + 26, x1 + 24, z1 + 12, x0 + 24, z1 + 12]).fill({ color: LOOK2D.shadow.color, alpha: LOOK2D.shadow.alpha })
-      shadows.addChild(g)
-      return g
+      const f = roofShadow(Math.round((b.x1 - b.x0) * PX), Math.round((b.z1 - b.z0) * PX))
+      const s = new Sprite(f.texture)
+      s.position.set(Math.round(b.x0 * PX) - f.ax, Math.round(b.z0 * PX) - f.ay)
+      s.tint = LOOK2D.shadow.color
+      s.alpha = LOOK2D.shadow.alpha
+      shadows.addChild(s)
+      return s
     }
     const f = p.foot ?? [0.5, 0.4]
     const big = kind === 'tree'
@@ -334,7 +346,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
   const blocked = scene.props.map(footOf).filter((b) => !!b)
   flowerSpots = []
   const F = scene.field
-  for (let i = 0, n = Math.round((BOUNDS.x1 - BOUNDS.x0) * (BOUNDS.z1 - BOUNDS.z0) * 0.24); i < n; i++) {
+  if (!scene.room) for (let i = 0, n = Math.round((BOUNDS.x1 - BOUNDS.x0) * (BOUNDS.z1 - BOUNDS.z0) * 0.24); i < n; i++) {
     const x = BOUNDS.x0 + 6 + rng() * (BOUNDS.x1 - BOUNDS.x0 - 12)
     const z = BOUNDS.z0 + 6 + rng() * (BOUNDS.z1 - BOUNDS.z0 - 12)
     const pd = scene.path(x, z)
@@ -517,10 +529,75 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
   let frameMs = 0
   const bounds = { x0: 0, y0: 0, x1: 0, y1: 0 }
   const clampAxis = (v: number, size: number, a: number, b: number) => (size >= b - a ? Math.round((a + b - size) / 2) : Math.min(b - size, Math.max(a, v)))
+  // ซูม: วาดด้วยตัวคูณจำนวนเต็มเสมอ ระหว่างเลื่อน/บีบนิ้วขยายผืนภาพด้วย CSS (vis) แล้วจบที่จำนวนเต็มพอดี
+  let zoomAt: ZoomLevel = 0
+  let scales: [number, number, number] = [1, 1, 1]
+  /** ตัวคูณที่เห็นตอนนี้ (พิกเซลจอต่อพิกเซลภาพ) */
+  let shown = 1
+  let pinching = false
+  let tween: { from: number; to: number; t: number; sx: number; sy: number } | null = null
+  /** จอ = (x, y) + k × ผืนภาพ (px ของ CSS) */
+  const vis = { k: 1, x: 0, y: 0 }
+  const player = { x: 0, y: 0 }
+  const placeAt = (w: number, h: number): [number, number] => [
+    clampAxis(Math.round(player.x) + Math.round(focus.x - player.x) - (w >> 1), w, bounds.x0, bounds.x1),
+    clampAxis(Math.round(player.y) + Math.round(focus.y - player.y) - (h >> 1), h, bounds.y0, bounds.y1),
+  ]
+  const fitCanvas = () => {
+    const dpr = window.devicePixelRatio || 1
+    view.w = Math.ceil((css[0] * dpr) / scale)
+    view.h = Math.ceil((css[1] * dpr) / scale)
+    canvas.style.width = `${(view.w * scale) / dpr}px`
+    canvas.style.height = `${(view.h * scale) / dpr}px`
+    app.renderer.resize(view.w, view.h)
+    waterBase.width = waterGlint.width = mist.width = view.w
+    waterBase.height = waterGlint.height = mist.height = view.h
+    mood.scale.set(view.w, view.h)
+  }
+  const setVis = (k: number, x: number, y: number) => {
+    const still = Math.abs(k - 1) < 1e-4 && Math.abs(x) < 0.05 && Math.abs(y) < 0.05
+    ;[vis.k, vis.x, vis.y] = still ? [1, 0, 0] : [k, x, y]
+    canvas.style.transform = still ? '' : `translate(${x}px, ${y}px) scale(${k})`
+  }
+  /** ตำแหน่งผู้เล่นบนจอ (px ของ CSS) ตอนนี้ */
+  const playerOnScreen = (): [number, number] => {
+    const dpr = window.devicePixelRatio || 1
+    return [vis.x + (vis.k * (player.x - view.x) * scale) / dpr, vis.y + (vis.k * (player.y - view.y) * scale) / dpr]
+  }
+  /** ทุกเฟรม: เลือกตัวคูณที่วาด แล้ววางผืนภาพให้ผู้เล่นอยู่ตรงจุดที่ควรเห็น */
+  const zoomFrame = (dt: number) => {
+    if (whole || (!tween && !pinching)) return
+    const dpr = window.devicePixelRatio || 1
+    let sx: number
+    let sy: number
+    if (tween) {
+      tween.t += dt
+      const u = Math.min(1, tween.t / ZOOM.settle)
+      const ease = 1 - (1 - u) ** 3
+      shown = u >= 1 ? tween.to : tween.from * (tween.to / tween.from) ** ease
+      // ผู้เล่นเลื่อนจากจุดเดิมบนจอไปยังจุดที่ระดับใหม่วาดไว้ จบแล้วผืนภาพไม่มีการขยายเหลือ
+      const [w, h] = [Math.ceil((css[0] * dpr) / tween.to), Math.ceil((css[1] * dpr) / tween.to)]
+      const [vx, vy] = placeAt(w, h)
+      sx = tween.sx + (((player.x - vx) * tween.to) / dpr - tween.sx) * ease
+      sy = tween.sy + (((player.y - vy) * tween.to) / dpr - tween.sy) * ease
+      if (u >= 1) tween = null
+    } else [sx, sy] = [((player.x - view.x) * scale) / dpr, ((player.y - view.y) * scale) / dpr]
+    const s = renderScale(scales, shown)
+    if (s !== scale) {
+      scale = s
+      fitCanvas()
+      ;[view.x, view.y] = placeAt(view.w, view.h)
+    }
+    const k = shown / scale
+    setVis(k, sx - (k * (player.x - view.x) * scale) / dpr, sy - (k * (player.y - view.y) * scale) / dpr)
+  }
 
   const resize = (width: number, height: number) => {
     css = [width, height]
     const dpr = window.devicePixelRatio || 1
+    tween = null
+    pinching = false
+    setVis(1, 0, 0)
     if (whole) {
       view.w = bounds.x1 - bounds.x0
       view.h = bounds.y1 - bounds.y0
@@ -531,17 +608,14 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
       canvas.style.imageRendering = 'auto'
       scale = k * dpr
     } else {
-      const [dw, dh] = [width * dpr, height * dpr]
-      const long = Math.max(dw, dh)
-      const short = Math.min(dw, dh)
-      // ตัวคูณเต็มจำนวน: 1 พิกเซลภาพ = scale × scale พิกเซลจอ ทุกเม็ดเท่ากัน
-      scale = Math.max(1, Math.round(Math.min(long / LOOK2D.view[0], short / LOOK2D.view[1]) - 0.1))
-      view.w = Math.ceil(dw / scale)
-      view.h = Math.ceil(dh / scale)
-      canvas.style.width = `${(view.w * scale) / dpr}px`
-      canvas.style.height = `${(view.h * scale) / dpr}px`
+      // ตัวคูณเต็มจำนวน: 1 พิกเซลภาพ = scale × scale พิกเซลจอ ทุกเม็ดเท่ากัน · ระดับไกลไม่เห็นเลยขอบแผนที่
+      scales = zoomScales(width * dpr, height * dpr, bounds.x1 - bounds.x0, bounds.y1 - bounds.y0, LOOK2D.view)
+      scale = shown = scales[zoomAt + 1]
       canvas.style.left = '0'
+      canvas.style.transformOrigin = '0 0'
       canvas.style.imageRendering = 'pixelated'
+      fitCanvas()
+      return
     }
     app.renderer.resize(view.w, view.h)
     waterBase.width = waterGlint.width = mist.width = view.w
@@ -560,8 +634,9 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
       focus.y += (ty - focus.y) * k
     }
     // ปัดตำแหน่งผู้เล่นกับระยะเยื้องแยกกัน: ผู้เล่นไม่สั่นเทียบกับจอขณะเดิน
-    view.x = clampAxis(Math.round(px) + Math.round(focus.x - px) - (view.w >> 1), view.w, bounds.x0, bounds.x1)
-    view.y = clampAxis(Math.round(py) + Math.round(focus.y - py) - (view.h >> 1), view.h, bounds.y0, bounds.y1)
+    ;[player.x, player.y] = [px, py]
+    ;[view.x, view.y] = placeAt(view.w, view.h)
+    zoomFrame(f.dt)
   }
 
   const cull = (time: number, dt: number, player: Actor) => {
@@ -624,6 +699,14 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     cx1 = Math.floor((bounds.x1 - 1) / CHUNK)
     cy0 = Math.floor(bounds.y0 / CHUNK)
     cy1 = Math.floor((bounds.y1 - 1) / CHUNK)
+    if (scene.room) {
+      // ห้อง: ฉากหลังผืนเดียว ไม่มีก้อนพื้น
+      cx1 = cx0 - 1
+      const pad = 320
+      const back = new Sprite(fromCanvas(paintRoom(scene.room, 10, 8, WALL, pad)))
+      back.position.set(-5 * PX - pad, -4 * PX - Math.round(WALL * PX) - pad)
+      extras.push(ground.addChild(back))
+    }
     populate()
     const home = scene.props.find((p) => p.sprite === 'house')
     ;[hx, hy] = home ? [home.at[0] * PX, home.at[1] * PX] : [0, 0]
@@ -643,10 +726,11 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     }
     paintPanes()
     houses.forEach((s, i) => { s.visible = i === level - 1 })
-    life = createLife({ under, over, glowing: lights, particles, flowers: [...scene.props.filter((p) => p.sprite.startsWith('bush')).map((p): [number, number] => p.at), ...flowerSpots].slice(0, 34), scene })
+    life = scene.room ? null : createLife({ under, over, glowing: lights, particles, flowers: [...scene.props.filter((p) => p.sprite.startsWith('bush')).map((p): [number, number] => p.at), ...flowerSpots].slice(0, 34), scene })
     wanderers = scene.roamers.map(([asset, area, speed, rest]) => createWanderer(asset, area, speed, rest))
     focus.fresh = true
-    if (whole) resize(...css)
+    // ขอบแผนที่ใหม่ = ระดับไกลของโซนนี้อาจต่างจากโซนก่อน
+    resize(...css)
   }
   build(scene)
 
@@ -699,12 +783,14 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     project(camera) {
       // x ขวา = +1, z ลงล่าง, ความสูงยกขึ้น lift px ต่อเมตร — ndc จาก matrix เดียว ไม่มี perspective
       const dpr = window.devicePixelRatio || 1
-      const [w, h] = whole ? [view.w, view.h] : [(css[0] * dpr) / scale, (css[1] * dpr) / scale]
+      // ระหว่างซูม ผืนภาพถูกขยาย/เลื่อนด้วย CSS (vis): ป้ายและวงกลมเปลี่ยนฉากตามไปด้วย
+      const [w, h] = whole ? [view.w, view.h] : [(css[0] * dpr) / scale / vis.k, (css[1] * dpr) / scale / vis.k]
+      const [ox, oy] = whole ? [0, 0] : [(2 * vis.x) / css[0], (-2 * vis.y) / css[1]]
       camera.matrixWorldInverse.identity()
       camera.matrixWorld.identity()
       camera.projectionMatrix.set(
-        (2 * PX) / w, 0, 0, (-2 * view.x) / w - 1,
-        0, (2 * LOOK2D.lift) / h, (-2 * PX) / h, (2 * view.y) / h + 1,
+        (2 * PX) / w, 0, 0, (-2 * view.x) / w - 1 + ox,
+        0, (2 * LOOK2D.lift) / h, (-2 * PX) / h, (2 * view.y) / h + 1 + oy,
         0, 0, 0, 0,
         0, 0, 0, 1,
       )
@@ -713,14 +799,44 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     },
     ground(x, y) {
       const dpr = window.devicePixelRatio || 1
-      return { x: ((x * dpr) / scale + view.x) / PX, z: ((y * dpr) / scale + view.y) / PX }
+      const [cx, cy] = whole ? [x, y] : [(x - vis.x) / vis.k, (y - vis.y) / vis.k]
+      return { x: ((cx * dpr) / scale + view.x) / PX, z: ((cy * dpr) / scale + view.y) / PX }
     },
     resize,
     overview(on) {
       whole = on
       resize(...css)
     },
-    stats: () => ({ scale, width: view.w, height: view.h, sprites: things.children.length + solids.length, particles: particles.count(), chunks: chunks.size, chunksAll: (cx1 - cx0 + 1) * (cy1 - cy0 + 1), frameMs, bare, faded: solids.filter((o) => o.root.alpha < 0.45).length }),
+    zoomTo(next, animate = true) {
+      zoomAt = clampLevel(next)
+      pinching = false
+      const to = scales[zoomAt + 1]
+      if (whole) return zoomAt
+      if (!animate || !active) {
+        resize(...css)
+        return zoomAt
+      }
+      if (Math.abs(to - shown) < 1e-6 && !tween) return zoomAt
+      const [sx, sy] = playerOnScreen()
+      tween = { from: shown, to, t: 0, sx, sy }
+      return zoomAt
+    },
+    zoomLevel: () => zoomAt,
+    pinch(factor) {
+      if (whole || !active || !(factor > 0)) return
+      tween = null
+      pinching = true
+      shown = Math.min(scales[2] * ZOOM.overshoot, Math.max(scales[0], shown / factor))
+    },
+    pinchEnd() {
+      if (!pinching) return null
+      pinching = false
+      zoomAt = nearestLevel(scales, shown)
+      const [sx, sy] = playerOnScreen()
+      tween = { from: shown, to: scales[zoomAt + 1], t: 0, sx, sy }
+      return zoomAt
+    },
+    stats: () => ({ scale, zoom: zoomAt, shown, width: view.w, height: view.h, sprites: things.children.length + solids.length, particles: particles.count(), chunks: chunks.size, chunksAll: (cx1 - cx0 + 1) * (cy1 - cy0 + 1), frameMs, bare, faded: solids.filter((o) => o.root.alpha < 0.45).length }),
     update(f) {
       if (!active) return
       const t0 = performance.now()
@@ -737,8 +853,10 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
       if (scene.field) refreshCells()
       for (const c of cells.values()) if (c.plant && c.key.at(-1) === 'l') c.plant.skew.x = 0.04 * Math.sin(f.time * 1.6 + c.plant.x * 0.05)
 
-      const day = daylight(f.hour)
-      const w = WEATHER_LOOK[f.weather]
+      const out = daylight(f.hour)
+      // ในอาคาร: ไฟในห้องเปิดอยู่ สีอุ่นคงที่ มืดลงนิดเดียวตอนกลางคืน ไม่มีฝนและหมอก
+      const day = scene.room ? { tint: mixColor(0xffffff, 0xf2c79a, out.dark), dark: out.dark * 0.45, mist: 0 } : out
+      const w = scene.room ? undefined : WEATHER_LOOK[f.weather]
       const rainy = !!w?.rain
       for (const a of wanderers) a.update(f.dt, f.player.x, f.player.z, day.dark > 0.8)
       if (f.season !== decor) {
@@ -821,7 +939,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
         for (let i = 0; i < 2; i++) particles.add(frame('dot').texture, (f.player.x + sx * 0.62) * PX + rand(-3, 3), (f.player.z + sz * 0.45) * PX - 18, { vx: sx * 34 + rand(-9, 9), vy: sz * 20, g: 210, life: 0.42, floor: (f.player.z + sz * 0.85) * PX + 8, tint: i ? 0x9be8f6 : 0x54bfe0, h: 3 })
       }
 
-      life!.update(f.dt, f.time, view, f.player, day.dark, rainy)
+      life?.update(f.dt, f.time, view, f.player, day.dark, rainy)
       particles.update(f.dt)
 
       // แสงและอากาศ

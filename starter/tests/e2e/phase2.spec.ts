@@ -1,15 +1,12 @@
 // เฟส 2 — เวลา ปฏิทิน อากาศ พลัง/ล้า นอน เซฟรุ่น 3 + ย้ายเซฟรุ่น 2 (HARVEST_PLAN 4, 13.4) บนจอมือถือแบบ touch
 import { expect, test, type Page } from '@playwright/test'
-import { openGame, shot, snap, waitSim } from './helpers'
+import { openGame, shot, snap, waitSim, pickTool } from './helpers'
 
 test.beforeEach(({}, info) => {
   test.skip(!info.project.use.hasTouch, 'ตัดสินที่จอมือถือแบบ touch')
 })
 
 const plot = async (page: Page, id: string) => (await snap(page)).plots.find((p) => p.id === id)!
-async function pickTool(page: Page, tool: string) {
-  for (let i = 0; i < 4 && (await snap(page)).tool !== tool; i++) await page.getByTestId('btn-tool').tap()
-}
 async function pressUse(page: Page) {
   await page.getByTestId('btn-use').tap()
   await expect.poll(async () => (await snap(page)).using, { timeout: 30_000 }).toBeNull()

@@ -1,8 +1,8 @@
-// UI และไอคอนจาก 2d-v3/ui → src/ui/pixel/v3/{frames,tools,icons}/*.png (อ่านโดย src/ui/artV3.ts และ paper.css)
+// UI และไอคอนจาก ui/ ในโฟลเดอร์ภาพ → src/ui/pixel/v3/{frames,tools,icons}/*.png (อ่านโดย src/ui/artV3.ts และ paper.css)
 // ใช้: node src/farm2d/tools/ui.mjs
 import { chromium } from '@playwright/test'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { art, dataUrl } from './art-source.mjs'
+import { dataUrl, need } from './art-source.mjs'
 
 /** แผ่นไอคอน: id เรียงซ้าย→ขวา บน→ล่าง (null = ไม่ใช้) */
 const ICONS = {
@@ -16,7 +16,7 @@ const TOOLS = ['hoe', 'can', 'sickle', 'axe', 'hammer', 'rod', 'brush', 'milker'
 const WEATHER = ['sun', 'cloud', 'rain', 'storm', 'wind', 'snow']
 const ANIMALS = { hen: 'chicken', chick: 'chick', cow: 'cow', calf: 'calf', dog: 'dog', horse: 'horse', foal: 'foal', sheep: 'sheep', lamb: 'lamb' }
 
-const url = (n) => dataUrl(art(`2d-v3/${n}.png`))
+const url = (n) => dataUrl(need(`${n}.png`))
 const input = {
   sheets: Object.entries(ICONS).map(([f, ids]) => ({ f, ids, url: url(f) })),
   animals: Object.entries(ANIMALS).map(([id, f]) => ({ id, url: url(`props/animals-${f}`) })),

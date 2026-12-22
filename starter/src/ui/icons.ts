@@ -82,19 +82,42 @@ const BACKPACK = [
   'kdkbbbkyykbbdkdk', 'kdkbbbbkkbbbdkdk', 'kdkbkkkkkkkkdkdk', 'kdkbklllllmkdkdk', 'kdkbklllllmkdkdk', '.kkbkmmmmmmkdkk.', '..kdkkkkkkkkdk..', '..kkkkkkkkkkkk..',
 ]
 const PACK_COLOR: Record<string, string> = { k: '#3a1f12', l: '#ee6a4a', m: '#b83a2c', b: '#d94f36', d: '#8f2a22', y: '#ffd45a' }
-export function backpackIcon(): SVGSVGElement {
+export const backpackIcon = (): SVGSVGElement => pixelArt(BACKPACK, PACK_COLOR)
+
+function pixelArt(rows: readonly string[], colors: Record<string, string>): SVGSVGElement {
   const svg = icon('bag')
   svg.replaceChildren(
-    ...Object.entries(PACK_COLOR).map(([key, color]) => {
+    ...Object.entries(colors).map(([key, color]) => {
       const p = document.createElementNS(SVG, 'path')
       p.setAttribute('fill', color)
       p.setAttribute('shape-rendering', 'crispEdges')
-      p.setAttribute('d', BACKPACK.flatMap((row, y) => [...row].map((c, x) => (c === key ? `M${x} ${y}h1v1h-1z` : ''))).join(''))
+      p.setAttribute('d', rows.flatMap((row, y) => [...row].map((c, x) => (c === key ? `M${x} ${y}h1v1h-1z` : ''))).join(''))
       return p
     }),
   )
   return svg
 }
+
+/** หน้าล้า 3 ระดับ (พิกเซล 16×16): ตาปรือ → ตาหลับเหงื่อหยด → ตากากบาทอ้าปาก — ต่างกันที่หน้าตาด้วย ไม่ใช่สีอย่างเดียว */
+const TIRED = [
+  [
+    '................', '....kkkkkkkk....', '...kffffffffk...', '..kffffffffffk..', '.kffffffffffffk.', '.kffffffffffffk.', '.kfkkkffffkkkfk.', '.kffkkffffkkffk.',
+    '.kffffffffffffk.', '.kffffffffffffk.', '.kffffkkkkffffk.', '.kffffffffffffk.', '..kffffffffffk..', '...kffffffffk...', '....kkkkkkkk....', '................',
+  ],
+  [
+    '.............b..', '....kkkkkkkk.bb.', '...kfffffffkbbbb', '..kffffffffkbwbb', '.kffffffffffkbb.', '.kffffffffffffk.', '.kfkffkffkffkfk.', '.kffkkffffkkffk.',
+    '.kffffffffffffk.', '.kfffffkkfffffk.', '.kffffkffkffffk.', '.kffffffffffffk.', '..kffffffffffk..', '...kffffffffk...', '....kkkkkkkk....', '................',
+  ],
+  [
+    '.b...........b..', 'bb..kkkkkkkk.bb.', 'bbbkfffffffkbbbb', 'bwkffffffffkbwbb', '.kffffffffffkbb.', '.kfkfkffffkfkfk.', '.kffkffffffkffk.', '.kfkfkffffkfkfk.',
+    '.kffffffffffffk.', '.kffffkkkkffffk.', '.kfffkrrrrkfffk.', '.kfffkrrrrkfffk.', '..kfffkkkkfffk..', '...kffffffffk...', '....kkkkkkkk....', '................',
+  ],
+] as const
+const TIRED_COLOR = ['#ffd45a', '#f59a3c', '#ee5a44']
+export const fatigueIcon = (level: 1 | 2 | 3): SVGSVGElement => pixelArt(TIRED[level - 1], { k: '#3a1f12', f: TIRED_COLOR[level - 1], b: '#4fb4ea', w: '#e8f8ff', r: '#8f2a22' })
+
+/** click จากคีย์บอร์ด โปรแกรมอ่านจอ หรือ .click() — ไม่ใช่นิ้ว/เมาส์ (อย่าใช้ detail: บางเบราว์เซอร์ส่ง 0 จากนิ้วด้วย) */
+export const isKeyClick = (e: MouseEvent): boolean => e.detail === 0 && !(e as PointerEvent).pointerType
 
 export function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,

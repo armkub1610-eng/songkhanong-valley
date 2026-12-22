@@ -31,6 +31,10 @@ export interface ActionHandlers {
   openMenu(): void
   orbit(dx: number, dy: number): void
   zoom(factor: number): void
+  /** ยกนิ้วจากการบีบ */
+  zoomEnd(): void
+  /** ล้อเมาส์/ทัชแพด (ตัวคูณระยะ มากกว่า 1 = ถอยออก) */
+  wheel(factor: number): void
   cameraReset(): void
   cameraBehind(): void
   /** วงแหวนจอยล่องหน (ตำแหน่งศูนย์กลางเป็นพิกัดจอ) */
@@ -68,6 +72,7 @@ export function createActions(canvas: HTMLElement, h: ActionHandlers): Actions {
       tap: (x, y) => h.tapScene(x, y),
       orbit: (dx, dy) => h.orbit(dx, dy),
       pinch: (f) => h.zoom(f),
+      pinchEnd: () => h.zoomEnd(),
       doubleTap: () => h.cameraBehind(),
     },
     () => canvas.clientWidth || window.innerWidth,
@@ -155,7 +160,7 @@ export function createActions(canvas: HTMLElement, h: ActionHandlers): Actions {
     'wheel',
     (e) => {
       e.preventDefault()
-      h.zoom(Math.exp(Math.min(0.32, Math.max(-0.32, e.deltaY * (e.deltaMode ? 0.032 : 0.0015)))))
+      h.wheel(Math.exp(Math.min(0.32, Math.max(-0.32, e.deltaY * (e.deltaMode ? 0.032 : 0.0015)))))
     },
     { passive: false },
   )

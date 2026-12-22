@@ -19,10 +19,12 @@ export interface Settings {
   hardAnimals: boolean
   /** ลดการเคลื่อนไหว: เปลี่ยนโซน/เข้าประตูเป็นจางธรรมดา */
   reduceMotion: boolean
+  /** ระยะภาพฉาก 2D: −1 ไกล · 0 ปกติ · 1 ใกล้ */
+  zoom: -1 | 0 | 1
 }
 
 const KEY = 'songkhanong.settings.v2'
-const DEFAULTS: Settings = { leftHanded: false, buttonScale: 1, buttonOpacity: 0.7, vibrate: true, music: 0.6, sfx: 0.8, voice: true, textSpeed: 'mid', hardAnimals: false, reduceMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false }
+const DEFAULTS: Settings = { leftHanded: false, buttonScale: 1, buttonOpacity: 0.7, vibrate: true, music: 0.6, sfx: 0.8, voice: true, textSpeed: 'mid', hardAnimals: false, reduceMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false, zoom: 0 }
 
 export function loadSettings(): Settings {
   try {

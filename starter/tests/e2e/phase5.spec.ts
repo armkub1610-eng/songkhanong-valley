@@ -235,14 +235,14 @@ test('แผนที่: 5 โซน ตำแหน่งปัจจุบั
   await expect(page.getByTestId('panel-title')).toHaveText('แผนที่ทรงคนอง')
   for (const k of ['A', 'B', 'C', 'D', 'E']) await expect(page.getByTestId(`map-zone-${k}`)).toBeVisible()
   await expect(page.getByTestId('map-zone-A')).toHaveAttribute('data-here', '1')
-  await expect(page.getByTestId('map-zone-A')).toContainText('คุณอยู่ที่นี่')
+  await expect(page.getByTestId('map-dot')).toBeVisible() // จุดบอกตำแหน่งบนภาพแผนที่
   await expect(page.getByTestId('map-selected')).toHaveText('สวนกลาง')
   await expect(page.getByTestId('map-outside')).toContainText('ลุงเข่ง')
   // ปุ่มโซนแตะง่าย (≥ 44 px) และแผงอยู่ในจอ
   const vp = page.viewportSize()!
   for (const k of ['A', 'B', 'C', 'D', 'E']) {
     const b = (await page.getByTestId(`map-zone-${k}`).boundingBox())!
-    expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44)
+    expect(Math.min(b.width, b.height) + 20).toBeGreaterThanOrEqual(44) // ป้ายบนภาพขยายพื้นที่แตะข้างละ 10 px (::after)
     expect(b.x).toBeGreaterThanOrEqual(0)
     expect(b.x + b.width).toBeLessThanOrEqual(vp.width)
   }

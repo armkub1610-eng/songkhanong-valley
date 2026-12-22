@@ -1,10 +1,9 @@
-// HUD มือถือตาม HARVEST_PLAN 3.0: ปุ่ม 7 ปุ่มชิดขอบ + แถบสถานะซ้ายบน (พื้นที่รวม ≤ 12% ของจอ)
-//   ขวาล่าง: ใช้ (64) · เก็บ/วาง (48) · สลับเครื่องมือ (48) · สลับของ (48)   ขวาบน: กระเป๋า · แผนที่ · เมนู (44)
+// HUD ตาม 2d-v4/README.md: เวลาซ้ายบน · เงิน พลัง กระเป๋า แผนที่ เมนู ขวาบน · แถบเครื่องมือ 5 ช่องล่างกลาง · ใช้ + เก็บ ขวาล่าง
 // ปุ่มทุกปุ่มเรียก handlers ของ action map เดียวกับคีย์บอร์ด/จอยเกม — แผงทดสอบแสดงเฉพาะ ?debug=1
 import { CONTROLS } from '../data/controls'
-import { TOOLS, type ToolId } from '../data/hud'
+import { SLOT_COUNT } from '../sim/toolbar'
 import { QUALITY_ORDER, VISUAL, type Quality } from '../data/visual'
-import { backpackIcon, el, icon, setIcon, type IconName } from './icons'
+import { backpackIcon, fatigueIcon, isKeyClick, el, icon, setIcon, type IconName } from './icons'
 import type { Settings } from './settings'
 
 export interface HudCallbacks {
@@ -14,11 +13,8 @@ export interface HudCallbacks {
   onStow(): void
   /** กดปุ่มเก็บค้าง / ปล่อย */
   onStowHold(active: boolean): void
-  onToolNext(): void
-  /** เลือกจากวงล้อเครื่องมือ (ลำดับตาม setToolOptions) */
-  onToolPick(index: number): void
-  onItemNext(): void
-  onItemPick(index: number): void
+  /** แตะช่องในแถบเครื่องมือ (0–4) */
+  onSlot(index: number): void
   onBag(): void
   onMap(): void
   onMenu(): void
@@ -28,34 +24,44 @@ export interface HudCallbacks {
   onQuality(q: Quality): void
 }
 
-export interface WheelOption {
+/** หนึ่งช่องของแถบเครื่องมือ */
+export interface SlotView {
+  /** id เครื่องมือ หรือ 'seed' / 'item' */
+  kind: string
+  /** ชื่อเต็มสำหรับโปรแกรมอ่านจอ */
   label: string
-  icon: IconName
-  color?: string
+  art: string
+  /** ภาพเล็กมุมช่อง (ชนิดของเมล็ด) */
+  tag?: string
+  count?: number
+  /** น้ำในบัว 0–1 */
+  water?: number
+  /** ไม่มีของชิ้นนี้ติดตัว */
+  missing: boolean
+  /** อยู่ในมือตอนนี้ (เครื่องมือกับของถือพร้อมกันได้) */
+  held: boolean
+  /** ช่องที่เลือกล่าสุด: กรอบเรือง */
+  selected: boolean
 }
 
 export interface Hud {
   /** นาฬิกา + น้ำขึ้นลง (hour = ชั่วโมงทศนิยมสำหรับแถบเวลาในแผงทดสอบ) */
   setClock(text: string, hour: number, highTide: boolean): void
-  setDate(text: string, weekday: string): void
+  /** art: URL ไอคอนฤดู */
+  setDate(text: string, weekday: string, art: string): void
   /** icon: URL ภาพอากาศ */
   setWeather(text: string, icon?: string): void
   setEnergy(energy: number, max: number): void
+  /** ไอคอนเตือนความล้า: 0 = ไม่แสดง */
+  setFatigue(level: 0 | 1 | 2 | 3): void
   setZone(name: string): void
   setMoney(amount: number): void
   setUseIcon(name: IconName): void
-  /** ภาพเรนเดอร์ของชิ้นจริงบนปุ่ม (null = ใช้ไอคอนเส้น) + ชื่อสั้นใต้ภาพของปุ่มสลับ */
-  setThumb(button: 'use' | 'tool' | 'item', url: string | null, caption?: string): void
-  setTool(tool: ToolId | null): void
-  /** แถบน้ำเล็กบนปุ่มเครื่องมือ (0–1) — null = ไม่ได้ถือบัว */
-  setWater(ratio: number | null): void
-  /** ของในมือ: ชื่อ รูป สี และจำนวน (0 = ไม่แสดงตัวเลข) */
-  setItem(label: string, iconName: IconName, color: string, count: number): void
-  setToolOptions(options: WheelOption[]): void
+  /** ภาพของชิ้นที่จะใช้บนปุ่มใช้ (null = ไอคอนเส้น) */
+  setUseArt(url: string | null): void
+  setSlots(slots: SlotView[]): void
   /** มีของยกอยู่ไหม (เปลี่ยนไอคอนปุ่มเก็บ) */
   setCarrying(on: boolean): void
-  /** รายการของสำหรับวงล้อ (กดปุ่มสลับของค้าง) */
-  setItemOptions(options: WheelOption[]): void
   /** ซ่อนปุ่มขณะมีกล่องบทพูด/เมนู */
   setModal(on: boolean): void
   applySettings(s: Settings): void
@@ -65,7 +71,7 @@ export interface Hud {
   wake(): void
 }
 
-const TOOL_ICON: Record<ToolId, IconName> = { hoe: 'hoe', can: 'can', sickle: 'sickle', axe: 'axe', hammer: 'hammer', rod: 'rod' }
+const FATIGUE_TEXT = ['เริ่มล้า', 'ล้ามาก ควรพัก', 'ใกล้หมดสติ รีบพัก']
 
 export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): Hud {
   let vibrate = true
@@ -78,11 +84,11 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
     testid: string,
     label: string,
     kids: (Node | string)[],
-    opts: { tap(): void; hold?(active: boolean): void; immediate?: boolean; up?(): void },
+    opts: { tap(): void; hold?(active: boolean): void; immediate?: boolean; up?(): void; slot?: boolean },
   ): HTMLButtonElement {
-    const b = el('button', { type: 'button', className: 'hud-btn', testid }, kids)
+    const b = el('button', { type: 'button', className: opts.slot ? 'bar-slot' : 'hud-btn', testid }, kids)
     b.setAttribute('aria-label', label)
-    b.dataset.hudArea = '1'
+    if (!opts.slot) b.dataset.hudArea = '1'
     let id = -1
     let timer = 0
     let held = false
@@ -115,30 +121,36 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
     b.addEventListener('contextmenu', (e) => e.preventDefault())
     // คีย์บอร์ด/โปรแกรมอ่านจอ: Enter หรือ Space บนปุ่ม
     b.addEventListener('click', (e) => {
-      if (e.detail !== 0) return
+      if (!isKeyClick(e)) return
       opts.tap()
       opts.up?.()
     })
     return b
   }
 
-  // ---- แถบสถานะ (ซ้ายบน) — ข้อมูล ไม่ใช่ปุ่ม ----
-  const zone = el('b', { testid: 'zone' })
+  // ---- กรอบเงินและพลัง (ขวาบน) — ข้อมูล ไม่ใช่ปุ่ม ----
+  // ชื่อโซนมีป้ายบอกตอนเปลี่ยนฉาก และระดับน้ำอยู่หน้าพยากรณ์: บนจอเหลือไว้ให้โปรแกรมอ่านจอ
+  const zone = el('b', { testid: 'zone', className: 'sr-only' })
   const clock = el('span', { className: 'hud-clock', testid: 'clock' })
-  const tide = el('span', { testid: 'tide' })
+  const tide = el('span', { testid: 'tide', className: 'sr-only' })
   const money = el('span', { testid: 'money' })
   const energy = el('progress', { max: 100, value: 100 })
   energy.setAttribute('aria-label', 'พลัง')
   const energyText = el('span', { testid: 'energy' })
+  const fatigue = el('span', { className: 'hud-fatigue', testid: 'fatigue', hidden: true })
+  fatigue.setAttribute('role', 'status')
   const date = el('span', { testid: 'date' })
   const weather = el('span', { testid: 'weather' })
   const status = el('aside', { className: 'hud-status', testid: 'status' }, [
-    el('div', {}, [zone, tide]),
-    el('div', {}, [money, el('i', { className: 'hud-sprout' }), energy, energyText]),
+    zone,
+    tide,
+    el('div', {}, [el('i', { className: 'hud-coin' }), money]),
+    el('div', {}, [el('i', { className: 'hud-sprout' }), energy, energyText, fatigue]),
   ])
-  // ---- กรอบนาฬิกากระดาษครีม (ขวาบน): อากาศ วันที่ วันในสัปดาห์ เวลา — กดค้าง = ข้อมูลฟาร์ม ----
+  // ---- กรอบเวลา (ซ้ายบน): ฤดู วันที่ วันในสัปดาห์ เวลา อากาศ — กดค้าง = ข้อมูลฟาร์ม ----
+  const season = el('img', { className: 'hud-pic', alt: '', testid: 'season' })
   const weekday = el('span', { testid: 'weekday' })
-  const face = el('aside', { className: 'hud-clockface paper', testid: 'clockface' }, [weather, el('div', {}, [date, el('div', { className: 'hud-clockrow' }, [weekday, clock])])])
+  const face = el('aside', { className: 'hud-clockface paper', testid: 'clockface' }, [season, el('div', {}, [date, el('div', { className: 'hud-clockrow' }, [weekday, clock])]), weather])
   face.dataset.hudArea = '1'
   let press = 0
   face.addEventListener('pointerdown', () => (press = window.setTimeout(cb.onClockHold, CONTROLS.holdMs)))
@@ -153,67 +165,39 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
     button('btn-menu', 'เมนู', [icon('menu')], { tap: cb.onMenu, immediate: true }),
   ])
 
-  // ---- ขวาล่าง: ใช้ · เก็บ · สลับเครื่องมือ · สลับของ ----
+  const corner = el('div', { className: 'hud-corner' }, [top, status])
+
+  // ---- ขวาล่าง: ใช้ · เก็บ ----
   const useIcon = icon('hand')
   const use = button('btn-use', 'ใช้', [useIcon], { tap: cb.onUse, immediate: true, up: cb.onUseEnd })
   const stowIcon = icon('run')
   const stow = button('btn-stow', 'วิ่ง หรือยกเลิก', [stowIcon], { tap: cb.onStow, hold: cb.onStowHold })
-  const toolIcon = icon('can')
-  let toolOptions: WheelOption[] = []
-  const tool = button('btn-tool', 'สลับเครื่องมือ', [toolIcon], {
-    tap: cb.onToolNext,
-    hold: (on) => on && wheel(tool, toolOptions, cb.onToolPick),
+  const pad = el('div', { className: 'hud-pad' }, [use, stow])
+  const useArt = el('img', { className: 'hud-thumb', alt: '', hidden: true })
+  use.append(useArt)
+
+  // ---- ล่างกลาง: แถบเครื่องมือ 5 ช่อง แตะ = เลือก ----
+  const slots = Array.from({ length: SLOT_COUNT }, (_, i) => {
+    const art = el('img', { className: 'bar-art', alt: '' })
+    const tag = el('img', { className: 'bar-tag', alt: '' })
+    const count = el('span', { className: 'bar-count', testid: `slot-${i}-count` })
+    const fill = el('i')
+    const water = el('span', { className: 'hud-water', testid: `slot-${i}-water` }, [fill])
+    const b = button(`slot-${i}`, '', [art, tag, count, water], { tap: () => cb.onSlot(i), immediate: true, slot: true })
+    return { b, art, tag, count, water, fill }
   })
-  const waterFill = el('i')
-  const waterBar = el('span', { className: 'hud-water', testid: 'can-water' }, [waterFill])
-  waterBar.hidden = true
-  tool.append(waterBar)
-  const itemIcon = icon('seed')
-  let itemOptions: WheelOption[] = []
-  const itemBadge = el('span', { className: 'hud-badge', testid: 'item-count' })
-  const item = button('btn-item', 'สลับของ', [itemIcon, itemBadge], {
-    tap: cb.onItemNext,
-    hold: (on) => on && wheel(item, itemOptions, cb.onItemPick),
-  })
-  const pad = el('div', { className: 'hud-pad' }, [use, stow, tool, item])
-  const thumbs = { use, tool, item }
-  const thumbParts = new Map<HTMLElement, { img: HTMLImageElement; cap: HTMLElement }>()
-  for (const b of Object.values(thumbs)) {
-    const img = el('img', { className: 'hud-thumb', alt: '' })
-    img.hidden = true
-    const cap = el('span', { className: 'hud-cap' })
-    b.append(img, cap)
-    thumbParts.set(b, { img, cap })
+  const bar = el('div', { className: 'hud-bar', testid: 'toolbar' }, slots.map((s) => s.b))
+  bar.setAttribute('role', 'toolbar')
+  bar.setAttribute('aria-label', 'แถบเครื่องมือ')
+  bar.dataset.hudArea = '1'
+  const picture = (img: HTMLImageElement, url: string) => {
+    img.hidden = !url
+    if (url && img.getAttribute('src') !== url) img.src = url
   }
 
-  // ---- วงล้อเลือก (กดปุ่มสลับค้าง) — เลือกด้วยการแตะ ----
-  const wheelBox = el('div', { className: 'hud-wheel', testid: 'wheel' })
-  wheelBox.hidden = true
-  function wheel(anchor: HTMLElement, options: WheelOption[], pick: (index: number) => void) {
-    wheelBox.replaceChildren(
-      ...options.map((o, i) => {
-        const b = el('button', { type: 'button', className: 'hud-wheel-item', testid: `wheel-${i}` }, [
-          icon(o.icon, o.color),
-          el('span', { textContent: o.label }),
-        ])
-        b.addEventListener('click', () => {
-          wheelBox.hidden = true
-          pick(i)
-        })
-        return b
-      }),
-    )
-    const r = anchor.getBoundingClientRect()
-    wheelBox.style.bottom = `${window.innerHeight - r.top + 8}px`
-    wheelBox.dataset.side = r.left > window.innerWidth / 2 ? 'right' : 'left'
-    wheelBox.hidden = false
-  }
   document.addEventListener(
     'pointerdown',
-    (e) => {
-      if (!wheelBox.hidden && !wheelBox.contains(e.target as Node)) wheelBox.hidden = true
-      hud.wake()
-    },
+    () => hud.wake(),
     true,
   )
 
@@ -223,7 +207,7 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
   let toastTimer = 0
   let idleTimer = 0
 
-  root.append(status, face, top, pad, wheelBox, toast)
+  root.append(face, corner, pad, bar, toast)
 
   // ---- แผงทดสอบ (เฉพาะโหมด debug) ----
   const slider = el('input', { type: 'range', min: '0', max: '24', step: '0.25', id: 'hud-time', testid: 'time' })
@@ -254,7 +238,8 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
       const t = highTide ? 'น้ำสูง' : 'น้ำต่ำ'
       if (tide.textContent !== t) tide.textContent = t
     },
-    setDate(text, day) {
+    setDate(text, day, art) {
+      picture(season, art)
       if (date.textContent !== text) date.textContent = text
       if (weekday.textContent !== day) weekday.textContent = day
     },
@@ -267,58 +252,46 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
       const t = String(Math.round(value))
       if (energyText.textContent !== t) energyText.textContent = t
     },
+    setFatigue(level) {
+      if (fatigue.dataset.level === String(level)) return
+      fatigue.dataset.level = String(level)
+      fatigue.hidden = !level
+      status.dataset.fatigue = String(level)
+      fatigue.replaceChildren(...(level ? [fatigueIcon(level), el('span', { className: 'sr-only', textContent: FATIGUE_TEXT[level - 1] })] : []))
+    },
     setZone(name) {
       zone.textContent = name
     },
     setMoney(amount) {
       money.textContent = `${amount} ฿`
     },
-    setThumb(which, url, caption = '') {
-      const b = thumbs[which]
-      const { img, cap } = thumbParts.get(b)!
-      if (url) {
-        if (img.getAttribute('src') !== url) img.src = url
-        img.hidden = false
-        b.dataset.thumb = '1'
-      } else {
-        img.hidden = true
-        delete b.dataset.thumb
-      }
-      if (cap.textContent !== caption) cap.textContent = caption
-      b.dataset.cap = caption ? '1' : '0'
+    setUseArt(url) {
+      picture(useArt, url ?? '')
+      if (url) use.dataset.thumb = '1'
+      else delete use.dataset.thumb
     },
     setUseIcon(name) {
       setIcon(useIcon, name)
       use.dataset.icon = name
     },
-    setTool(t) {
-      setIcon(toolIcon, t ? TOOL_ICON[t] : 'hand')
-      tool.dataset.tool = t ?? ''
-      tool.setAttribute('aria-label', `สลับเครื่องมือ (ตอนนี้: ${t ? TOOLS.find((x) => x.id === t)!.label : 'ไม่มี'})`)
-    },
-    setWater(ratio) {
-      waterBar.hidden = ratio === null
-      waterFill.style.width = `${Math.round((ratio ?? 0) * 100)}%`
-      waterBar.dataset.empty = ratio === 0 ? '1' : '0'
-    },
-    setToolOptions(options) {
-      toolOptions = options
-    },
-    setItem(label, iconName, color, count) {
-      const badge = count > 1 ? String(count) : ''
-      if (itemBadge.textContent !== badge) itemBadge.textContent = badge
-      // ชื่อของยาวเกินปุ่ม 48px (ป้ายเล็กสุดต้อง ≥ 12px) จึงบอกด้วยรูป+สี ชื่ออยู่ใน aria-label และข้อความแจ้งตอนสลับ
-      setIcon(itemIcon, iconName, color)
-      item.dataset.item = label
-      item.setAttribute('aria-label', `สลับของ (ตอนนี้: ${label})`)
+    setSlots(views) {
+      views.forEach((v, i) => {
+        const s = slots[i]
+        picture(s.art, v.art)
+        picture(s.tag, v.tag ?? '')
+        s.count.textContent = v.count && !v.missing ? String(v.count) : ''
+        s.water.hidden = v.water === undefined
+        s.fill.style.height = `${Math.round((v.water ?? 0) * 100)}%`
+        s.water.dataset.empty = v.water === 0 ? '1' : '0'
+        Object.assign(s.b.dataset, { kind: v.kind, item: v.label, held: v.held ? '1' : '0', selected: v.selected ? '1' : '0', missing: v.missing ? '1' : '0' })
+        s.b.setAttribute('aria-label', `${v.label}${v.count && v.count > 1 ? ` ${v.count} ชิ้น` : ''}${v.held ? ' (อยู่ในมือ)' : ''}`)
+        s.b.setAttribute('aria-pressed', String(v.held))
+      })
     },
     setCarrying(on) {
       setIcon(stowIcon, on ? 'stow' : 'run')
       stow.dataset.carrying = on ? '1' : '0'
       stow.setAttribute('aria-label', on ? 'เก็บเข้ากระเป๋า กดค้างเพื่อวางลงพื้น' : 'วิ่ง หรือยกเลิก')
-    },
-    setItemOptions(options) {
-      itemOptions = options
     },
     setModal(on) {
       root.dataset.modal = on ? '1' : '0'

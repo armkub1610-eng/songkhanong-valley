@@ -81,3 +81,17 @@ test('เข้าร้านของชำทางประตูในเ�
   expect(Math.hypot(p.x - door.x, p.z - door.z)).toBeLessThan(2.5)
   expect(errors, errors.join('\n')).toEqual([])
 })
+
+test('ภายในอาคารเป็นฉาก 2D ชุดเดียวกัน: เข้าแล้วเดินถึงเคาน์เตอร์ และเดินออกได้', async ({ page }) => {
+  await openGame(page, '?zone=z02-riverside&time=10:00&day=2', '')
+  for (const id of ['grocery', 'kitchen', 'clinic', 'smith']) {
+    await page.evaluate((x) => window.__valley!.enterBuilding(x), id)
+    await expect.poll(async () => (await snap(page)).zone).toBe(`in:${id}`)
+    expect(await page.evaluate(() => !!window.__valley!.flat?.() && getComputedStyle(document.querySelector('#farm2d')!).display !== 'none'), id).toBe(true)
+    await page.keyboard.down('KeyW')
+    await expect.poll(async () => (await snap(page)).player.z, { timeout: 8000 }).toBeLessThan(-0.9)
+    await page.keyboard.up('KeyW')
+    await page.evaluate(() => window.__valley!.leaveBuilding())
+    await expect.poll(async () => (await snap(page)).zone).toBe('z02-riverside')
+  }
+})

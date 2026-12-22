@@ -3,7 +3,7 @@
 // ไม่แก้ไฟล์ใน 2d/ — อ่านอย่างเดียว แล้วตัด ลบพื้นหลัง ย่อ และเติมเส้นขอบเข้ม 1 พิกเซลให้อ่านเป็นพิกเซลอาร์ตชัด
 import { chromium } from '@playwright/test'
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { art, dataUrl } from './art-source.mjs'
+import { art, dataUrl, find, folders, need } from './art-source.mjs'
 import { CUTS as BASE, SOURCES } from './cut-manifest.mjs'
 import { CUTS_V3, RETIRED, SHEETS_V3, SLOT_HEIGHT, SLOTS_V3, SOURCES_V3, SWAP_DIRS, ZONE_OF } from './cut-v3.mjs'
 
@@ -19,7 +19,7 @@ for (const [k, p] of Object.entries({ ...SOURCES, ...SOURCES_V3 })) {
   if (b) images[k] = dataUrl(b)
   else console.log('ไม่พบ', p)
 }
-// ลำดับความสำคัญ: ภาพเดี่ยวใน 2d-v3/ → ตัดจากฉาก v3 → ตัดจาก 2d/ (ของชั่วคราว)
+// ลำดับความสำคัญ: ภาพเดี่ยวในโฟลเดอร์ภาพ (2d-v4 ก่อน 2d-v3) → ตัดจากฉาก v3 → ตัดจาก 2d/ (ของชั่วคราว)
 const v3 = CUTS_V3.filter((c) => images[c.src])
 const taken = new Set([...v3.map((c) => c.name), ...RETIRED])
 const CUTS = [...v3.filter((c) => !RETIRED.includes(c.name)), ...BASE.filter((c) => !taken.has(c.name)).map((c) => ({ ...c, scale: c.scale * GROW, placeholder: true }))]
@@ -33,7 +33,7 @@ const OPEN = {
   'b-beach': [[0.62, 0.38, 0.92, 0.72]], 'b-boat': [[0.04, 0.22, 0.8, 0.53]],
 }
 for (const [name, slot] of Object.entries(SLOTS_V3)) {
-  const b = art('2d-v3/' + slot.file)
+  const b = art(slot.file)
   if (!b) { console.log('ไม่พบ', slot.file); continue }
   images[name] = dataUrl(b)
   const cut = { name, src: name, whole: true, width: slot.width, holes: slot.holes, gaps: OPEN[name] && 220, gapIn: OPEN[name], bg: ['white', 'paper'], minIsland: 400 }
@@ -44,23 +44,26 @@ for (const [name, slot] of Object.entries(SLOTS_V3)) {
 for (const [name, s] of Object.entries(SHEETS_V3)) {
   if (s.files) {
     s.files.forEach((file, i) => {
-      images[file] = dataUrl(art('2d-v3/' + file))
+      images[file] = dataUrl(need(file))
       CUTS.push({ name: `${name}@${i}`, src: file, whole: true, cropX: s.cropX, width: s.width, splitAt: s.split, bg: ['white', 'paper'], paperFrom: 0.85, minIsland: 200, gaps: 14 })
     })
     continue
   }
-  const b = art('2d-v3/' + s.file)
+  const b = art(s.file)
   if (!b) { console.log('ไม่พบ', s.file); continue }
   images[s.file] = dataUrl(b)
   s.cells.forEach((cell, i) => CUTS.push({ name: `${name}@${i}`, src: s.file, whole: true, cell, grid: s.grid, join: s.join, cropX: s.cropX, scale0: s.scale, fit: s.fit, width: s.width, splitAt: s.split, bg: ['white', 'paper'], paperFrom: 0.72, minIsland: 120, gaps: s.split ? 14 : 40 }))
 }
+/** ภาพเดี่ยวของชิ้นนี้ ถ้าวางไว้ใน 2 โฟลเดอร์ย่อย ภาพชุดใหม่กว่าชนะ */
+const swap = (name) => SWAP_DIRS.map((d) => find(`${d}/${name}.png`)).filter(Boolean).sort((a, b) => folderRank(a.path) - folderRank(b.path))[0]
+const folderRank = (path) => folders.findIndex((f) => path.startsWith(f.dir + '/'))
 for (const [i, c] of CUTS.entries()) {
   if (c.whole) continue
-  const file = SWAP_DIRS.map((d) => `${d}${c.name}.png`).map((p) => [p, art(p)]).find(([, b]) => b)
+  const file = swap(c.name)
   if (!file) continue
-  images[c.name] = dataUrl(file[1])
+  images[c.name] = dataUrl(file.data)
   CUTS[i] = { name: c.name, src: c.name, whole: true, height: SLOT_HEIGHT[c.name], like: c, bg: ['white'] }
-  console.log('ใช้ภาพใหม่', file[0])
+  console.log('ใช้ภาพใหม่', file.path)
 }
 
 const browser = await chromium.launch({ channel: 'msedge' })

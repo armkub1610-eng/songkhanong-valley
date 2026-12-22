@@ -1,16 +1,12 @@
 // เฟส 4 — ไร่: เศษซาก พืชทุกฤดู เก็บซ้ำ เหี่ยวเมื่อเปลี่ยนฤดู การรดน้ำ หว่าน 3×3 หีบเครื่องมือ (HARVEST_PLAN 6) บนจอมือถือ touch
 import { expect, test, type Page } from '@playwright/test'
-import { openGame, shot, snap } from './helpers'
+import { openGame, shot, snap, pickTool } from './helpers'
 
 test.beforeEach(({}, info) => {
   test.skip(!info.project.use.hasTouch, 'ตัดสินที่จอมือถือแบบ touch')
 })
 
 const plot = async (page: Page, id: string) => (await snap(page)).plots.find((p) => p.id === id)!
-async function pickTool(page: Page, tool: string) {
-  for (let i = 0; i < 6 && (await snap(page)).tool !== tool; i++) await page.getByTestId('btn-tool').tap()
-  expect((await snap(page)).tool).toBe(tool)
-}
 async function pressUse(page: Page) {
   await page.getByTestId('btn-use').tap()
   await expect.poll(async () => (await snap(page)).using, { timeout: 30_000 }).toBeNull()
@@ -102,7 +98,7 @@ test('ช่องรก: หยิบขวาน/ค้อนจากหี�
     expect((await plot(page, id)).tilled).toBe(true)
   }
   await page.getByTestId('btn-stow').tap() // เก็บไม้
-  for (let i = 0; i < 4 && !(await snap(page)).handItem?.id.startsWith('seed:'); i++) await page.getByTestId('btn-item').tap()
+  if (!(await snap(page)).handItem?.id.startsWith('seed:')) await page.getByTestId('slot-3').tap()
   await goTo(page, -6.65, 4.5, 'p14') // ช่องกลาง: รอบตัวมี p13 และ p15
   await pressUse(page)
   await expect(page.getByTestId('toast')).toHaveText('ปลูกหัวไชเท้า 3 ช่อง')

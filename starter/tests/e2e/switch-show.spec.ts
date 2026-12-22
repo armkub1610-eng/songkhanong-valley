@@ -9,12 +9,12 @@ test.beforeEach(({}, info) => {
 })
 
 const TOOLS = [
-  ['hoe', 'จอบ', 'จอบ'],
-  ['can', 'บัวรดน้ำ', 'บัว'],
-  ['sickle', 'เคียว', 'เคียว'],
-  ['axe', 'ขวาน', 'ขวาน'],
-  ['hammer', 'ค้อน', 'ค้อน'],
-  ['rod', 'เบ็ดตกปลา', 'เบ็ด'],
+  ['hoe', 'จอบ'],
+  ['can', 'บัวรดน้ำ'],
+  ['sickle', 'เคียว'],
+  ['axe', 'ขวาน'],
+  ['hammer', 'ค้อน'],
+  ['rod', 'เบ็ดตกปลา'],
 ] as const
 
 async function giveAllTools(page: Page) {
@@ -40,7 +40,7 @@ for (const [w, h] of [
     await giveAllTools(page)
     await page.evaluate(() => window.__valley!.teleport(-0.5, 3)) // ที่โล่งกลางสวน ไม่มีอะไรบังหัว
     await expect.poll(async () => (await snap(page)).showing).toBeNull()
-    for (const [id, label, short] of TOOLS) {
+    for (const [id, label] of TOOLS) {
       // ค้างท่าโชว์ไว้กลางช่วงเพื่อถ่ายภาพ (จังหวะเวลาจริงตรวจด้านล่างและในเทสต์สลับรัว)
       await page.evaluate((t) => {
         const game = window.__valley!
@@ -56,26 +56,22 @@ for (const [w, h] of [
       expect(s.showing).toMatchObject({ kind: 'tool', id, label, hasObject: true })
       expect(s.tool).toBe(id)
       expect(s.toolInHand).toBe(0) // ไม่ได้ถือในมือ: ชูโชว์แล้วกลับเป็นมือเปล่า
-      // ปุ่มสลับเครื่องมือ: ภาพจริงของชิ้น + ชื่อสั้น
-      const btn = page.getByTestId('btn-tool')
-      await expect(btn).toHaveAttribute('data-thumb', '1')
-      await expect(btn.locator('.hud-cap')).toHaveText(id === 'can' ? /^บัว( \d+)?$/ : short) // บัวบอกน้ำที่เหลือด้วย
-      expect(await btn.locator('img.hud-thumb').getAttribute('src')).toMatch(/^data:image\/png;base64,.{500,}/)
-      const cap = (await btn.locator('.hud-cap').boundingBox())!
-      const box = (await btn.boundingBox())!
-      expect(cap.x).toBeGreaterThanOrEqual(box.x - 0.5) // ชื่อสั้นอยู่ในปุ่ม ไม่เพิ่มพื้นที่ HUD
-      expect(cap.y + cap.height).toBeLessThanOrEqual(box.y + box.height + 0.5)
+      // แถบเครื่องมือ: ช่องของชิ้นนั้นเรืองและมีภาพ
+      const lit = page.locator('.bar-slot[data-selected="1"]')
+      await expect(lit).toHaveCount(1)
+      await expect(lit).toHaveAttribute('data-kind', id)
+      expect(await lit.locator('.bar-art').evaluate((e) => (e as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
       // โชว์จบแล้วหายเอง ป้ายชื่อถูกถอด
       await expect.poll(async () => (await snap(page)).showing, { timeout: 20_000 }).toBeNull()
       await expect(page.locator('[data-label="show"]')).toHaveCount(0)
       s = await snap(page)
       expect(s.toolInHand).toBe(0)
     }
-    // ภาพบนปุ่มของแต่ละชิ้นต้องไม่เหมือนกัน (ดูออกว่าเป็นคนละชิ้น)
+    // ภาพในช่องของแต่ละชิ้นต้องไม่เหมือนกัน (ดูออกว่าเป็นคนละชิ้น)
     const urls = new Set<string>()
     for (const [id] of TOOLS) {
       await page.evaluate((t) => window.__valley!.setTool(t), id)
-      urls.add((await page.getByTestId('btn-tool').locator('img.hud-thumb').getAttribute('src'))!)
+      urls.add((await page.locator(`.bar-slot[data-kind="${id}"] .bar-art`).getAttribute('src'))!)
     }
     expect(urls.size).toBe(6)
     expect(errors, errors.join('\n')).toEqual([])
@@ -86,10 +82,9 @@ test('สลับรัว: ตัดของเดิมแล้วโชว
   await giveAllTools(page)
   await page.evaluate(() => window.__valley!.setTool('hoe'))
   await expect.poll(async () => (await snap(page)).showing, { timeout: 20_000 }).toBeNull()
-  // แตะปุ่มสลับเครื่องมือ 3 ครั้งติดกัน: จอบ → บัว → เคียว → ขวาน
-  const btn = page.getByTestId('btn-tool')
-  for (const want of ['can', 'sickle', 'axe']) {
-    await btn.tap()
+  // แตะช่องติดกัน: บัว → จอบ → ขวาน
+  for (const want of ['can', 'hoe', 'axe']) {
+    await page.locator(`.bar-slot[data-kind="${want}"]`).tap()
     await expect.poll(async () => (await snap(page)).tool).toBe(want)
   }
   let s = await snap(page)
@@ -100,14 +95,12 @@ test('สลับรัว: ตัดของเดิมแล้วโชว
   await expect(page.locator('[data-label="show"]')).toHaveCount(1)
   // สลับของ: มือถือเมล็ดอยู่ → ชิ้นถัดไป
   await expect.poll(async () => (await snap(page)).showing, { timeout: 20_000 }).toBeNull()
-  await page.getByTestId('btn-item').tap()
+  await page.getByTestId('slot-4').tap()
   s = await snap(page)
   expect(s.showing?.kind).toBe('item')
   expect(s.handItem).not.toBeNull()
   await expect(page.locator('[data-label="show"]')).toContainText(s.showing!.label)
-  const item = page.getByTestId('btn-item')
-  await expect(item).toHaveAttribute('data-thumb', '1')
-  expect((await item.locator('.hud-cap').textContent())!.length).toBeGreaterThan(0)
+  await expect(page.getByTestId('slot-4')).toHaveAttribute('data-selected', '1')
   // เดินระหว่างโชว์ได้ (คีย์บอร์ดบนโปรเจกต์นี้ใช้ทดสอบการเคลื่อนที่อย่างเดียว)
   await page.evaluate(() => window.__valley!.setTool('hammer'))
   await page.keyboard.down('KeyW')
