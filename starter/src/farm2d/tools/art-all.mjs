@@ -29,5 +29,6 @@ if (process.argv.includes('--status')) {
       done(code)
     })
   })
-  if ((await Promise.all(TOOLS.map(run))).some(Boolean)) process.exitCode = 1
+  // ภาพหน้าหนาวทาทับ atlas ที่เพิ่งตัด จึงรันหลังสุด
+  if ([...(await Promise.all(TOOLS.map(run))), await run('winter')].some(Boolean)) process.exitCode = 1
 }

@@ -16,22 +16,23 @@ async function cross(page: Page, x: number, z: number, [dx, dz]: Dir, want: stri
   // ฉาก 2D ของโซนใหม่ขึ้นครบ
   await expect.poll(() => page.evaluate(() => { const s = window.__valley!.flat()?.stats(); return !!s && s.chunks === s.chunksAll }), { timeout: 15_000 }).toBe(true)
 }
+// ฟาร์มเป็นศูนย์กลาง: บน=เมือง ซ้าย=เนิน ขวา=ทุ่งสัตว์ ล่าง=หาด และเมืองต่อกับทุ่งสัตว์ — ผ่านทุกทางออกอย่างน้อยหนึ่งครั้ง
 const ROUTE: [number, number, Dir, string][] = [
   [-18.7, -8, N, 'z02-riverside'],
-  [38, -5.5, E, 'z08-mudflat'],
-  [-32, -4.6, W, 'z07-ranch'],
+  [38, -5.5, E, 'z07-ranch'],
   [-32, 14.6, W, 'z01-farm'],
   [-38, 1, W, 'z05-nipa-forest'],
   [27, 3.5, E, 'z01-farm'],
+  [1, 32, S, 'z08-mudflat'],
+  [1.5, -18, N, 'z01-farm'],
   [6, 5, E, 'z07-ranch'],
-  [34, 1.9, E, 'z08-mudflat'],
-  [1.5, -18, N, 'z02-riverside'],
+  [-32, 2.4, W, 'z02-riverside'],
   [38, 9.5, E, 'z07-ranch'],
   [-32, 2.4, W, 'z02-riverside'],
   [-1, 24, S, 'z01-farm'],
 ]
 
-for (const [name, from, legs] of [['ครึ่งแรก', 'z01-farm', ROUTE.slice(0, 6)], ['ครึ่งหลัง', 'z01-farm', ROUTE.slice(6)]] as const) test(`เดินวนครบทุกโซน 2D ด้วยจอย (${name})`, async ({ page }) => {
+for (const [name, from, legs] of [['ครึ่งแรก', 'z01-farm', ROUTE.slice(0, 7)], ['ครึ่งหลัง', 'z01-farm', ROUTE.slice(7)]] as const) test(`เดินวนครบทุกโซน 2D ด้วยจอย (${name})`, async ({ page }) => {
   test.setTimeout(120_000)
   const errors = await openGame(page, '?day=2&time=10:00&weather=sun', '')
   expect((await snap(page)).zone).toBe(from)
