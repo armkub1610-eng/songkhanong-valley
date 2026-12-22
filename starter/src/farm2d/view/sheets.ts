@@ -27,6 +27,13 @@ export function loadAtlas(name: string): Promise<void> {
   return p
 }
 
+/** ชิ้นหน้าหนาว (<ชิ้น>@w จาก tools/winter.mjs) แผ่นใหญ่: โหลดตั้งแต่ใบไม้ร่วง ไม่รวมในการโหลดเปิดเกม */
+let winterReady = false
+export function winterArt(): boolean {
+  if (!winterReady) void loadAtlas('atlas-winter').then(() => { winterReady = true })
+  return winterReady
+}
+
 async function image(url: string): Promise<Texture> {
   const img = new Image()
   img.src = url
@@ -311,7 +318,7 @@ let ready: Promise<void> | null = null
 /** โหลดของที่ต้องมีก่อนเฟรมแรก: ฉาก พืช ผู้เล่น และสัตว์ประจำฟาร์ม */
 export function loadArt(): Promise<void> {
   return (ready ??= (async () => {
-    await Promise.all(Object.keys(atlasMetas).map((k) => loadAtlas(k.slice(k.lastIndexOf('/') + 1, -5))))
+    await Promise.all(Object.keys(atlasMetas).filter((k) => !k.includes('winter')).map((k) => loadAtlas(k.slice(k.lastIndexOf('/') + 1, -5))))
     drawSmall()
     await Promise.all(['player', 'dog', 'hen', 'chick', 'cow'].map(loadSheet))
   })())

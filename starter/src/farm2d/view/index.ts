@@ -13,7 +13,7 @@ import { footOf, type Prop } from '../layout'
 import { Land, type Scene } from '../scene'
 import { sceneOf } from '../scenes'
 import { burst, createLife, createParticles, createWanderer, rand, type Burst } from './life'
-import { clipTexture, frame, fromCanvas, hasFrame, hasSheet, itemTexture, loadArt, roofShadow, sheet, treeShadow } from './sheets'
+import { clipTexture, frame, fromCanvas, hasFrame, hasSheet, itemTexture, loadArt, roofShadow, sheet, treeShadow, winterArt } from './sheets'
 import { WALL } from '../scenes/rooms'
 import { paintRoom } from './room'
 import { CHUNK, loadTiles, paintChunk, paintSoil, paintWater } from './terrain'
@@ -224,7 +224,9 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
   const homes = new Map<Sprite, number>()
   /** ฤดูของชุดภาพที่วางอยู่: ชิ้นชื่อ <ช่อง>@0..3 เลือกตามฤดู (มีน้อยกว่า 4 แบบ = ใช้แบบ 0) */
   let decor = 0
-  const look = (name: string): string => (hasFrame(`${name}@${decor}`) || hasFrame(`${name}@${decor}.top`) ? `${name}@${decor}` : hasFrame(`${name}@0`) ? `${name}@0` : name)
+  const look = (name: string): string => snowy(hasFrame(`${name}@${decor}`) || hasFrame(`${name}@${decor}.top`) ? `${name}@${decor}` : hasFrame(`${name}@0`) ? `${name}@0` : name)
+  /** หน้าหนาวใช้ชิ้นที่มีหิมะ (<ชิ้น>@w) ถ้ามี */
+  const snowy = (name: string): string => (decor === 3 && hasFrame(`${name}@w`) ? `${name}@w` : name)
   const place = (name: string, x: number, y: number): Sprite => {
     const f = frame(name)
     const s = new Sprite(f.texture)
@@ -272,7 +274,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     const skew: Sprite[] = []
     if (p.sprite === 'house') {
       HOUSES.forEach((h, i) => {
-        const s = place(`house-${i + 1}`, h.dx, 0)
+        const s = place(snowy(`house-${i + 1}`), h.dx, 0)
         s.visible = i === 0
         houses.push(s)
         root.addChild(s)
@@ -298,12 +300,19 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
   }
   /** รั้วและของที่วางตรงลงชั้นภาพ (ล้างเมื่อเปลี่ยนฉาก) */
   const extras: Container[] = []
+  /** รั้วและสะพานในฉาก: เปลี่ยนภาพเมื่อเปลี่ยนฤดู (ขนาดและจุดยึดเท่าเดิม) */
+  const rails: [Sprite, string][] = []
+  const railing = (name: string, x: number, y: number): Sprite => {
+    const s = place(snowy(name), x, y)
+    rails.push([s, name])
+    return s
+  }
   let flowerSpots: [number, number][] = []
   const populate = () => {
   const BOUNDS = scene.bounds
   for (const b of scene.bridges) {
     const [x, y] = [Math.round(b.at[0] * PX), Math.round(b.at[1] * PX)]
-    extras.push(flat.addChild(place(look(b.sprite), x, y)))
+    extras.push(flat.addChild(railing(hasFrame(`${b.sprite}@0`) ? `${b.sprite}@0` : b.sprite, x, y)))
   }
   for (const b of scene.field ? FIELD.bridges : []) {
     const x = (FIELD.origin.x + (b.cols[0] + b.cols[1] + 1) / 2) * PX
@@ -317,7 +326,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     const n = Math.max(1, Math.round(((x1 - x0) * PX) / (w - 10)))
     for (let i = 0; i < n; i++) {
       const y = Math.round(z * PX)
-      const s = place(`fence@${i % 5 === 1 ? 2 : i % 5 === 3 ? 3 : 0}`, Math.round((x0 + ((x1 - x0) * (i + 0.5)) / n) * PX), y)
+      const s = railing(`fence@${i % 5 === 1 ? 2 : i % 5 === 3 ? 3 : 0}`, Math.round((x0 + ((x1 - x0) * (i + 0.5)) / n) * PX), y)
       s.zIndex = y
       extras.push(things.addChild(s))
     }
@@ -326,7 +335,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     const n = Math.max(1, Math.round((z1 - z0) / 1.3))
     for (let i = 0; i <= n; i++) {
       const y = Math.round((z0 + ((z1 - z0) * i) / n) * PX)
-      const post = place('fence-post', Math.round(x * PX), y)
+      const post = railing('fence-post', Math.round(x * PX), y)
       post.zIndex = y
       extras.push(things.addChild(post))
       if (i === n) continue
@@ -721,6 +730,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     for (const o of solids) { o.root.destroy({ children: true }); o.shadow?.destroy() }
     solids.length = houses.length = placed.length = 0
     homes.clear()
+    rails.length = 0
     for (const e of extras.splice(0)) e.destroy()
     for (const s of chunks.values()) { s.texture.destroy(true); s.destroy() }
     chunks.clear()
@@ -904,13 +914,15 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
       const w = scene.room ? undefined : WEATHER_LOOK[f.weather]
       const rainy = !!w?.rain
       for (const a of wanderers) a.update(f.dt, f.player.x, f.player.z, day.dark > 0.8)
-      if (f.season !== decor) {
+      if (f.season >= 2) winterArt()
+      if (f.season !== decor && (f.season !== 3 || winterArt())) {
         // เปลี่ยนฤดู: วางของชุดเดิมใหม่ด้วยภาพของฤดูนั้น
         decor = f.season
         for (const o of solids) { o.root.destroy({ children: true }); o.shadow?.destroy() }
         solids.length = houses.length = 0
         homes.clear()
         for (const p of placed.splice(0)) addProp(p)
+        for (const [s, name] of rails) s.texture = frame(snowy(name)).texture
         houses.forEach((s, i) => { s.visible = i === level - 1 })
       }
       if (f.house !== level) {

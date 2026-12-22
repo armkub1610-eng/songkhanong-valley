@@ -43,4 +43,11 @@ for (const scene of [...allScenes(), ...roomScenes()])
       const has = (s: string) => [s, `${s}.top`, `${s}@0`, `${s}@0.top`].some((n) => n in frames)
       expect([...new Set([...scene.props.map((p) => p.sprite), ...scene.forest])].filter((s) => !has(s) && !['chest', 'tap', 'house', 'shop-shelf-3', 'shop-shelf-5'].includes(s))).toEqual([])
     })
+  
+  it('อาคารทุกหลังมีภาพหน้าหนาว ขนาดและจุดยึดเท่าภาพเดิม (ประตู แสงหน้าต่าง กรอบชนใช้ค่าเดิม)', () => {
+    const all = frames as Record<string, { w: number; h: number; ax: number; ay: number }>
+    const buildings = Object.keys(all).filter((n) => /^(house-\d|b-[a-z0-9]+|barn|coop|gatehut|doghouse|busstop)$/.test(n) && n !== 'b-icecave') // ถ้ำน้ำแข็งมีหิมะในภาพเดิม
+    expect(buildings.length).toBeGreaterThan(25)
+    for (const n of buildings) expect(all[`${n}@w`] ?? all[`${n}@3@w`], n).toMatchObject({ w: all[n].w, h: all[n].h, ax: all[n].ax, ay: all[n].ay })
   })
+})
