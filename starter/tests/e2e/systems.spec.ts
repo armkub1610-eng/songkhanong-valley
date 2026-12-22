@@ -337,3 +337,75 @@ test('ขี่ม้า: เป่านกหวีด ขึ้นขี่ �
   await expect(ride).toBeHidden()
   expect(errors, errors.join('\n')).toEqual([])
 })
+
+test('แร่และช่าง: ขุดพื้นเหมืองด้วยจอบ ขายแร่ หลอมแร่ ซ่อมเรือนกระจก', async ({ page }, info) => {
+  const errors = await openGame(page, '?time=12:00&weather=sun&money=10000', '')
+  // เข้าเหมือง ถือจอบ ขุดช่องที่มีของซ่อน (คำนวณจากกติกาเดียวกับเกม)
+  await page.evaluate(() => {
+    const g = window.__valley!
+    g.setDay(1) // วันแรกเป็นวันเทศกาล ร้านปิด
+    g.enterMine('yard', 1)
+    const inv = g.snapshot().inventory
+    const others = ['hoe', 'can', 'hammer'].filter((t) => t !== 'hoe')
+    g.setInventory({ ...inv, handTool: 'hoe', tools: others, handItem: null, items: inv.items.map(() => null) } as never)
+  })
+  await expect.poll(async () => !!(await snap(page)).mine).toBe(true)
+  const { at: spot, found } = (await page.evaluate(() => window.__valley!.digSpots())).find((d) => d.found)!
+  const h = (await snap(page)).player.heading
+  await page.evaluate(([x, z]) => window.__valley!.teleport(x, z), [spot[0] - Math.sin(h) * 0.6, spot[1] - Math.cos(h) * 0.6])
+  await page.waitForTimeout(300)
+  await tap(page, 'btn-use')
+  await expect(page.getByTestId('toast')).toContainText('ขุดเจอ')
+  expect((await snap(page)).inventory.handItem?.id ?? (await snap(page)).inventory.items.find(Boolean)?.id).toBe(found)
+  await shot(page, info.project.name, '08-dig')
+  await page.waitForTimeout(900)
+  await tap(page, 'btn-use')
+  await expect(page.getByTestId('toast')).toContainText('ขุดแล้ว')
+
+  // ขายแร่ที่ปากเหมือง
+  await page.evaluate(() => {
+    const g = window.__valley!
+    g.gotoZone('z01-farm')
+    g.enterBuilding('mine')
+    g.setInventory({ ...g.snapshot().inventory, handItem: { id: 'gold', count: 2 }, items: g.snapshot().inventory.items.map((_, i) => (i ? null : { id: 'scrap', count: 5 })) })
+  })
+  await expect.poll(async () => (await snap(page)).spots.some((s) => s.key === 'counter')).toBe(true)
+  await atSpot(page, 'counter', 0, 0.4)
+  await tap(page, 'btn-use')
+  await tap(page, 'mine-ores')
+  await expect(page.getByTestId('ore-gold')).toContainText('2 ก้อน · ก้อนละ 36')
+  await fits(page)
+  await shot(page, info.project.name, '09-ores')
+  await tap(page, 'ore-sell')
+  expect((await snap(page)).money).toBe(10000 + 72 + 5)
+  await expect(page.getByTestId('ore-none')).toBeVisible()
+  await tap(page, 'panel-close')
+
+  // หลอมแร่ขยะ 10 = ทองแดง 1
+  await page.evaluate(() => {
+    const g = window.__valley!
+    g.setInventory({ ...g.snapshot().inventory, handItem: { id: 'scrap', count: 10 } })
+    g.openShop('smith')
+  })
+  await tap(page, 'shop-smith')
+  await page.getByTestId('card-smelt').tap()
+  await expect(page.getByTestId('toast')).toContainText('ได้แร่ทองแดง')
+  const bag = (await snap(page)).inventory
+  expect([bag.handItem, ...bag.items].filter(Boolean)).toEqual([{ id: 'copper', count: 1 }])
+  expect((await snap(page)).money).toBe(9977)
+  await tap(page, 'panel-close')
+
+  // เรือนกระจกพัง: ซ่อมกับช่างไม้
+  await page.evaluate(() => {
+    const g = window.__valley!
+    g.setHome({ built: ['coop', 'house1', 'barn', 'house2', 'greenhouse'], greenhouseBroken: true, wood: 100 })
+    g.openShop('carpenter')
+  })
+  await tap(page, 'shop-build')
+  await shot(page, info.project.name, '10-repair')
+  await tap(page, 'build-repair')
+  await expect(page.getByTestId('build-repair')).toHaveCount(0)
+  const after = await page.evaluate(() => window.__valley!.gameState())
+  expect([after.money, after.home.wood, after.home.greenhouseBroken]).toEqual([3977, 0, false])
+  expect(errors, errors.join('\n')).toEqual([])
+})
