@@ -96,6 +96,9 @@ export function backpackIcon(): SVGSVGElement {
   return svg
 }
 
+/** click จากคีย์บอร์ด โปรแกรมอ่านจอ หรือ .click() — ไม่ใช่นิ้ว/เมาส์ (อย่าใช้ detail: บางเบราว์เซอร์ส่ง 0 จากนิ้วด้วย) */
+export const isKeyClick = (e: MouseEvent): boolean => e.detail === 0 && !(e as PointerEvent).pointerType
+
 export function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   props: Partial<HTMLElementTagNameMap[K]> & { testid?: string } = {},

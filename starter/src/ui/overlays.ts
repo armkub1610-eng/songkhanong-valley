@@ -1,7 +1,7 @@
 // ชั้น UI ที่ลอยเหนือฉากเป็นครั้งคราว: กล่องบทสนทนา, แผ่นเมนู/กระเป๋า, วงแหวนจอยลอย
 import { CONTROLS } from '../data/controls'
 import { TEXT_PAUSE, TEXT_SPEED, type TextSpeed } from '../data/voices'
-import { el } from './icons'
+import { isKeyClick, el } from './icons'
 
 // ---------- กล่องบทสนทนา ----------
 export interface DialogueLook {
@@ -167,7 +167,7 @@ export function createPanel(root: HTMLElement, onChange: (open: boolean) => void
   backdrop.addEventListener(
     'click',
     (e) => {
-      if (armed || e.detail === 0) return
+      if (armed || isKeyClick(e)) return
       e.stopPropagation()
       e.preventDefault()
     },

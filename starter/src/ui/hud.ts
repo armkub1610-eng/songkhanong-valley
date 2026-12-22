@@ -4,7 +4,7 @@
 import { CONTROLS } from '../data/controls'
 import { TOOLS, type ToolId } from '../data/hud'
 import { QUALITY_ORDER, VISUAL, type Quality } from '../data/visual'
-import { backpackIcon, el, icon, setIcon, type IconName } from './icons'
+import { backpackIcon, isKeyClick, el, icon, setIcon, type IconName } from './icons'
 import type { Settings } from './settings'
 
 export interface HudCallbacks {
@@ -115,7 +115,7 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
     b.addEventListener('contextmenu', (e) => e.preventDefault())
     // คีย์บอร์ด/โปรแกรมอ่านจอ: Enter หรือ Space บนปุ่ม
     b.addEventListener('click', (e) => {
-      if (e.detail !== 0) return
+      if (!isKeyClick(e)) return
       opts.tap()
       opts.up?.()
     })
