@@ -173,7 +173,7 @@ test('กระเป๋าและเมนูตั้งค่า: ถือ
 
 test('เดินด้วยนิ้วซ้ายพร้อมกดใช้ด้วยนิ้วขวา 60 วินาที ไม่มีการกดพลาด', async ({ page }, info) => {
   test.setTimeout(240_000)
-  await open(page)
+  await open(page, '?time=20:30&weather=sun') // หลังสองทุ่มชาวบ้านกลับบ้านหมด กดใช้แล้วไม่เปิดบทพูด
   const home = YARD // กดใช้แล้วไม่มีอะไรตรงหน้า (ถือบัวรดน้ำ: กดเปล่าไม่เหวี่ยง เดินต่อได้)
   await page.evaluate(([x, z]) => window.__valley!.teleport(x, z), [home.x, home.z])
   const vp = page.viewportSize()!

@@ -24,7 +24,7 @@ async function hold(page: Page, id: string, count: number) {
 }
 async function near(page: Page, id: string) {
   const n = (await snap(page)).npcs.find((x) => x.id === id)!
-  const [dx, dz] = id === 'kheng' ? [-0.8, -0.4] : [-0.2, 1.1] // ลุงเข่งยืนติดประตูน้ำ เข้าหาจากฝั่งบ้าน
+  const [dx, dz] = id === 'kheng' ? [0.6, 0.6] : [-0.2, 1.1] // ลุงวอลเตอร์ยืนข้างประตูกระท่อม เข้าหาจากฝั่งตรงข้ามประตู
   await page.evaluate(([x, z]) => window.__valley!.teleport(x, z), [n.x + dx, n.z + dz])
   await expect.poll(async () => (await snap(page)).target?.id).toBe(id)
 }
@@ -72,7 +72,7 @@ test('ให้ของโปรดกับมะปราง: ยืนยั
   await page.getByTestId('gift-yes').tap()
   await expect(page.getByTestId('dialogue-text')).toHaveText('วันนี้ให้แล้วนี่')
   await expect(page.getByTestId('dialogue')).toHaveAttribute('data-face', 'surprised')
-  expect(await face.getAttribute('src')).toMatch(/maprang-surprised/)
+  expect(await face.getAttribute('src')).toMatch(/maprang[-/]surprised/)
   s = await snap(page)
   expect(s.lastGift).toMatchObject({ level: null, delta: 0, bubble: 'surprise' })
   expect(s.friendship.maprang).toBe(20)
@@ -108,7 +108,7 @@ test('แผ่นยืนยันของขวัญไม่ปิดห�
   await expect(page.getByTestId('panel')).toBeHidden()
 })
 
-test('คนทั่วไป: มีรูปหน้าแต่ไม่มีหัวใจ; เลือก "แค่คุย" ได้; ให้ของคนทั่วไปแจ้งผลสั้น ๆ ไม่แต่งบทแทน', async ({ page }, info) => {
+test('คนทั่วไป: มีรูปหน้าแต่ไม่มีหัวใจ; เลือก "แค่คุย" ได้; ให้ของแล้วพูดบทจาก docs/content', async ({ page }, info) => {
   const errors = await openGame(page, '?day=2&time=10:00&weather=sun', '')
   await hold(page, 'carrot', 2)
   await near(page, 'kheng')
@@ -128,8 +128,8 @@ test('คนทั่วไป: มีรูปหน้าแต่ไม่ม
   await near(page, 'kheng')
   await page.getByTestId('btn-use').tap()
   await page.getByTestId('gift-yes').tap()
-  await expect(page.getByTestId('toast')).toHaveText('ให้แครอทกับลุงวอลเตอร์แล้ว · เฉย ๆ')
-  await expect(page.getByTestId('dialogue')).toBeHidden()
+  await expect(page.getByTestId('dialogue-text')).toHaveText(content('gifts.json').kheng.neutral) // บทตอบรับจาก docs/content
+  await closeDialogue(page)
   s = await snap(page)
   expect(s.lastGift).toMatchObject({ to: 'kheng', level: 'neutral', delta: 2, bubble: 'dots' })
   expect(s.friendship.kheng).toBe(3)

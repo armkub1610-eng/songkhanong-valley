@@ -60,6 +60,7 @@ test('ช่องรก: หยิบขวาน/ค้อนจากหี�
   await pickTool(page, 'hoe')
   await page.getByTestId('btn-use').tap()
   await expect(page.getByTestId('toast')).toHaveText('ลองใช้ค้อน')
+  await expect.poll(async () => (await snap(page)).using).toBeNull() // จอบเหวี่ยงเปล่าหนึ่งครั้ง รอให้จบท่า
   expect((await plot(page, cell(1, 0))).debris).toBe('stone')
 
   // หีบเครื่องมือข้างบ้าน: ช่องเครื่องมือเต็ม ต้องเก็บชิ้นอื่นก่อน

@@ -9,9 +9,10 @@ export const shotsRoot = path.resolve(here, '../../../docs/shots')
 
 export type Snapshot = ReturnType<Game['snapshot']>
 
-/** ชุดเทสต์ 3D เดิมที่ยังเหลือ (phase0, 2, 5) ผูกกับพิกัดของฟาร์ม 3D จึงเปิดด้วย ?render=3d; ฟาร์ม 2D มีชุดของตัวเองใน farm2d.spec.ts (render = '') */
+/** ชุดเทสต์ 3D เดิมที่ยังเหลือ ผูกกับพิกัดของฟาร์ม 3D จึงเปิดด้วย ?render=3d; ฟาร์ม 2D มีชุดของตัวเองใน farm2d.spec.ts (render = '') */
 export async function openGame(page: Page, query = '', render = 'render=3d'): Promise<string[]> {
   if (render) query = query ? `${query}&${render}` : `?${render}`
+  if (!query) query = '?title=0' // เปิดเปล่า ๆ เกมจะขึ้นหน้า "แตะเพื่อเริ่ม" บังปุ่ม
   const errors: string[] = []
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text())
