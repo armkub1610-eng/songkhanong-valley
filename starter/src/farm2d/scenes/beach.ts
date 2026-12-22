@@ -64,7 +64,7 @@ export const beachScene = makeScene({
   props,
   ducks: [[10.7, -1.8], [10.9, 2.2], [9.9, 5.4]],
   bridges: [{ sprite: 'bridge@0', at: [11, -3.85] }, { sprite: 'bridge-v', at: [3, 18.8] }, { sprite: 'bridge-v', at: [3, 14.4] }],
-  lamps: [...props.filter((p) => p.sprite === 'lamp-wood').map((p): Lamp => [p.at[0] + 0.6, p.at[1], 58, 90, 0xffc46a, 0.85]), ...glow(-13, -3, 14), [10.2, 15.6, 70, 110, 0xffb347, 0.6], [3, 18, 20, 70, 0xffd27a, 0.5]],
+  lamps: [...props.filter((p) => p.sprite === 'lamp-wood').map((p): Lamp => [p.at[0] + 0.6, p.at[1], 58, 90, 0xffc46a, 0.85]), ...glow(-13, -3, 14), [10.2, 15.6, 70, 110, 0xffb347, 0.6]],
   roamers: [['hen', [-31, -2, -26, 1], 0.5, 0.6]],
   seed: 8181,
 })
