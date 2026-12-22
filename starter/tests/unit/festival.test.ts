@@ -35,7 +35,7 @@ describe('ปฏิทินงาน 20 งาน', () => {
       expect(announcement(CONTENT, day - 1), f.id).toMatchObject({ festival: { id: f.id }, text: expect.any(String) })
       const [from, to] = FESTIVAL_RULE[f.id].hours
       expect([from * 60 - 1, from * 60, to * 60 - 1, to * 60].map((m) => festivalNow(day, m)?.phase)).toEqual(['before', 'open', 'open', 'over'])
-      expect(festivalCrowd(day).length).toBeGreaterThan(20)
+      expect(festivalCrowd(day).length).toBeGreaterThan(day === 0 ? 19 : 20) // วันแรกของเกมร้านเปิด คนเฝ้าร้านไม่มา
     }
     expect(announcement(CONTENT, dayOf('tea', 1))).toBeNull()
     expect(festivalNow(dayOf('tea', 1) + 1, 800)).toBeNull()

@@ -99,7 +99,10 @@ describe('ชาวบ้านไม่กระจุก (งาน 21 ธ.ค
         for (let h = 6; h < 24; h++) {
           // คนที่ยืนอยู่ (ไม่นับคนกำลังเดินผ่าน): จุดประจำต้องมีในฉาก ส่วนจุดแวะหน้าประตูมาจาก data/routines
           const who = villagersOutside(key, day, h * 60, 'sun')
-            .filter((v) => routineAt(v, day, h * 60, 'sun').kind === 'stay')
+            .filter((v) => {
+              const st = routineAt(v, day, h * 60, 'sun')
+              return st.kind === 'stay' && !st.seg.spot.startsWith('fair:') // คนในงานเทศกาลตรวจแยกใน festivalcrowd.test
+            })
             .map((v) => v.id)
           const missing = who.filter((v) => {
             const st = routineAt(VILLAGER[v], day, h * 60, 'sun')

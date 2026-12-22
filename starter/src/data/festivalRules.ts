@@ -38,6 +38,9 @@ export const FESTIVAL_RULE: Record<string, FestivalRule> = {
   farewell: { zone: 'H', hours: [16, 24], play: 'summary' },
 }
 
+/** จุดร่วมงานของแต่ละโซน: ที่ว่างกลางลาน ไม่ทับที่ยืนของชาวบ้าน */
+export const FESTIVAL_SPOT = { A: [-10.5, 1.2], B: [-4, 4], C: [6, 2.9], D: [0, 16.4], E: [-11, 1.6], F: [0, 4.6], G: [11, 3], H: [-3, -14.6] } as const
+
 /** ทักคนในงานครั้งแรกของงานนั้น: ชาวบ้าน / คู่จีบ (คนละสเกล) */
 export const FESTIVAL_POINTS = { greet: 2, greetCandidate: 8, sweets: 3, sweetsCandidate: 16, stew: 2, stewCandidate: 8 } as const
 
