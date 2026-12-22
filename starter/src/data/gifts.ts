@@ -126,7 +126,7 @@ export const GIFT_ALIAS: Record<string, string[]> = {
 /** ห่อของขวัญ (HARVEST_PLAN 10.1): ผลบวก ×1.5 ใช้กระดาษ 1 แผ่น — ราคาตั้งเอง */
 export const GIFT_WRAP = { id: 'giftwrap', name: 'กระดาษห่อของขวัญ', price: 60, multiplier: 1.5 } as const
 /** เครื่องประดับจากแร่ประกายคลอง ทำที่อู่ช่างบูรณ์ (ราคาตั้งเอง) */
-export const JEWELRY = { id: 'jewelry', name: 'เครื่องประดับประกายคลอง', ore: 'shimmer', fee: 1500 } as const
+export const JEWELRY = { id: 'jewelry', name: 'เครื่องประดับประกายลำธาร', ore: 'shimmer', fee: 1500 } as const
 
 /** สนิทถึงสัดส่วนนี้ของแต้มเต็ม → สอนสูตรอาหาร / ลดราคาในร้านตัวเอง (ตั้งเอง) */
 export const FRIEND_PERK = { recipeAt: 0.4, discountAt: 0.7, discount: 0.1 } as const

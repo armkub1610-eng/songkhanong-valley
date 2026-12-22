@@ -22,7 +22,7 @@ const props: Prop[] = [
   // แผ่นหินทางเดิน
   ...([[7, -3.6], [7.2, -2.2], [6.8, -0.8], [7, 0.6], [21.8, -4], [22.2, -2.2], [21.9, -0.4], [-23, -8.6], [-22.8, -7]] as At[]).map(([x, z], i) => flatOne(`step-${'abcd'[i % 4]}`, x, z)),
   lily(-22, 8), lily(-19, 9.6, true), lily(-12, 8.2), lily(-10.6, 10.6), lily(-22.4, 11), lily(-14.8, 6.8, true), lily(-10, 12.2, true),
-  ...([[-15, 1.4], [-12.6, 1.6], [-13.8, 2.2], [-16.2, 0.8]] as At[]).map(([x, z], i) => flatOne(`fallen-${'ab'[i % 2]}`, x, z)),
+  ...([[-15, 1.4], [-12.6, 1.6], [-13.8, 2.2], [-16.2, 0.8]] as At[]).map(([x, z], i) => flatOne(`small@${i % 2}`, x, z)),
 ]
 export const hillScene = makeScene({
   id: 'z05-nipa-forest',
@@ -50,7 +50,7 @@ export const hillScene = makeScene({
   lamps: [...glow(18, 13, 11), ...glow(22, -6, 9), ...glow(-16.5, 13.6, 8), ...glow(-23, -10, 8), [4.4, -5, 70, 80, 0xffb347, 0.7], [9.6, -5, 70, 80, 0xffb347, 0.7], [-27, 1.4, 60, 90, 0x9fd8ff, 0.4]],
   roamers: [['hen', [10, 5, 15, 8], 0.5, 0.6]],
   petals: [-14, 0.4],
-  smoke: [[5.4, -11], [8.4, -11.4]],
+  smoke: [[5.4, -8.6], [8.4, -8.9], [15.2, 7.6]],
   seed: 5151,
 })
 const { water, blocks } = sceneColliders(hillScene, DECKS)
@@ -73,7 +73,7 @@ export const hillZone: ZoneData = {
     { key: 'lotus-pond', label: 'สระบัว', at: [-10.4, 14], action: 'fish' },
     { key: 'waterfall', label: 'น้ำตก', at: [-9, -9.6] },
     { key: 'summit', label: 'ยอดเนิน', at: [-23, -9.4] },
-    { key: 'to-farm', label: 'ไปสวนกลาง', at: [28.8, 3.5], range: 4 },
+    { key: 'to-farm', label: 'กลับฟาร์ม', at: [28.8, 3.5], range: 4 },
   ],
   exits: [{ to: 'z01-farm', edge: 'east', span: [2.1, 4.9] }],
   forage: [[-27, -12.4], [25.4, 0.6], [-2.4, -7.6], [-10.6, 17.6], [-19.6, -1.4], [5.4, 13.4], [-29, -4], [-26.6, -4], [-30, 5.8], [-29.4, 13], [25.4, 6.6], [12.8, 7.6], [2.6, 18.4], [-17.6, -7.6], [15.4, 18.4], [-10.4, -1.4]],

@@ -38,14 +38,14 @@ export const baseItem = (id: string) => (ITEMS[id]?.kind === 'product' ? id.spli
 export const PANTRY = { flour: { name: 'แป้ง', price: 50 }, oil: { name: 'น้ำมัน', price: 50 }, paste: { name: 'เครื่องแกง', price: 80 } } as const
 /** ของป่า (HARVEST_PLAN 9.5, ราคาตั้งเอง) */
 const FORAGE: [id: string, name: string, sell: number, color: string][] = [
-  ['shoot', 'หน่อไม้', 50, '#c9b56a'],
+  ['shoot', 'แอสพารากัสป่า', 50, '#c9b56a'],
   ['mushroom', 'เห็ด', 60, '#d9a066'],
   ['berries', 'ผลไม้ป่า', 40, '#b03a6a'],
   ['redherb', 'สมุนไพรแดง', 35, '#d6452b'],
   ['blueherb', 'สมุนไพรฟ้า', 45, '#4a8ac9'],
   ['greenherb', 'สมุนไพรเขียว', 30, '#5cb536'],
   ['honey', 'น้ำผึ้ง', 90, '#f0a020'],
-  ['nipafruit', 'ลูกจาก', 45, '#7a5a3a'],
+  ['nipafruit', 'ยางเมเปิล', 45, '#7a5a3a'],
   ['seashell', 'เปลือกหอย', 30, '#f3d9c9'],
 ]
 

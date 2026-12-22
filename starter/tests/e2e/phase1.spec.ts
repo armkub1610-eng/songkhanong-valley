@@ -154,7 +154,7 @@ test('ไถ หว่าน รด เก็บ ด้วยปุ่ม: เ�
   await expect.poll(async () => (await snap(page)).using, { timeout: 30_000 }).toBeNull()
 
   // หว่าน: เมล็ดเป็น "ของในมือ" (ซองแรกจากลุงเข่ง 9 เมล็ด) — กดใช้ที่แปลงพรวนแล้ว
-  await expect(page.getByTestId('slot-3')).toHaveAttribute('data-item', 'เมล็ดหัวไชเท้า')
+  await expect(page.getByTestId('slot-3')).toHaveAttribute('data-item', 'เมล็ดหัวแรดิช')
   await expect(page.getByTestId('slot-3-count')).toHaveText('9')
   await expect(page.getByTestId('btn-use')).toHaveAttribute('data-icon', 'seed') // แปลงนี้ต้องการเมล็ด
   await pressUse(page)

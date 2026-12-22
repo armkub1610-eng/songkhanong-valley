@@ -24,8 +24,8 @@ describe('โฟลเดอร์ภาพ', () => {
     expect(src.find('2d-v3/scenes/a.png')?.path).toBe('2d-v3/scenes/a.png')
     expect(src.find('2d/maps/old.png')?.path).toBe('2d/maps/old.png')
   })
-  it('สลับลำดับในค่าตั้งได้ และค่าตั้งจริงคือ 2d-v4 ก่อน 2d-v3', () => {
+  it('สลับลำดับในค่าตั้งได้ และค่าตั้งจริงคือ 2d-v4 → ชิ้นที่ทำเอง → 2d-v3', () => {
     expect(createArtSource(root, [{ dir: '2d-v3' }, { dir: '2d-v4' }]).find('props/cow.png')?.path).toBe('2d-v3/props/cow.png')
-    expect(folders.map((f) => f.dir)).toEqual(['2d-v4', '2d-v3'])
+    expect(folders.map((f) => f.dir)).toEqual(['2d-v4', 'starter/src/farm2d/art-made', '2d-v3'])
   })
 })

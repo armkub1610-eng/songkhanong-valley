@@ -1,6 +1,7 @@
 {
   "folders": [
-    { "dir": "2d-v4" },
+    { "dir": "2d-v4", "branch": "origin/art2d/gpt-v4" },
+    { "dir": "starter/src/farm2d/art-made" },
     { "dir": "2d-v3", "branch": "origin/art2d/gpt-v3" }
   ]
 }

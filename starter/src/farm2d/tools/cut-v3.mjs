@@ -8,43 +8,45 @@ const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
 export const SWAP_DIRS = ['buildings', 'props', 'nature', 'plants', 'crops', 'tiles', 'farm', 'objects']
 /** ช่องที่ใช้ภาพเดี่ยวชื่ออื่น: ช่อง → ไฟล์ใต้โฟลเดอร์ภาพ และความกว้างในเกม (px; 32 = 1 ม.) */
 export const SLOTS_V3 = {
-  'house-1': { file: 'buildings/building-playerhouse-1.png', width: 340 },
-  'house-2': { file: 'buildings/building-playerhouse-2.png', width: 340 },
-  'house-3': { file: 'buildings/building-playerhouse-3.png', width: 350 },
-  barn: { file: 'buildings/building-barn-1.png', width: 300 },
+  'house-1': { file: 'buildings/building-playerhouse-1.png', width: 376 },
+  'house-2': { file: 'buildings/building-playerhouse-2.png', width: 404, min: 12000 },
+  'house-3': { file: 'buildings/building-playerhouse-3.png', width: 436, min: 12000 },
+  barn: { file: 'buildings/building-barn-1.png', width: 340 },
   coop: { file: 'buildings/building-coop-1.png', width: 132 },
-  gatehut: { file: 'buildings/building-gatehut.png', width: 214 },
-  doghouse: { file: 'buildings/building-doghouse.png', width: 72 },
+  gatehut: { file: 'buildings/building-gatehut.png', width: 250 },
+  doghouse: { file: 'buildings/building-doghouse.png', width: 112 },
   fishpond: { file: 'buildings/building-fishpond.png', width: 184 },
   dock: { file: 'buildings/building-dock.png', width: 132, holes: true },
   // เมือง (โซน D) — ความกว้างเลือกให้ประตูสูงราว 1.1–1.3 เท่าของผู้เล่น
   'b-radio': { file: 'buildings/building-radio.png', width: 400 },
   'b-clinic': { file: 'buildings/building-clinic.png', width: 400 },
   'b-hall': { file: 'buildings/building-hall.png', width: 540 },
-  'b-lab': { file: 'buildings/building-lab.png', width: 340 },
+  'b-lab': { file: 'buildings/building-lab.png', width: 370, min: 12000 },
   'b-temple': { file: 'buildings/building-temple-hall.png', width: 420 },
   'b-library': { file: 'buildings/building-library.png', width: 440 },
-  'b-kitchen': { file: 'buildings/building-kitchen.png', width: 360 },
+  'b-kitchen': { file: 'buildings/building-kitchen.png', width: 360, min: 12000 },
   'b-florist': { file: 'buildings/building-florist.png', width: 320 },
-  'b-grocery': { file: 'buildings/building-grocery.png', width: 340 },
+  'b-grocery': { file: 'buildings/building-grocery.png', width: 340,
+    // ป้ายเดิมเป็นใบไม้ที่ดูเหมือนกัญชา: ถมลายไม้แล้วแปะแครอท (ไม่แก้ต้นฉบับ)
+    inpaint: [{ box: [706, 118, 964, 276], from: [650, 180, 710, 272] }, { box: [796, 82, 876, 118], from: [650, 180, 710, 272] }], stamp: { file: 'props/crops-carrot.png', crop: [1430, 366, 196, 200], at: [752, 94], scale: 0.88 } },
   'b-chief': { file: 'buildings/building-chief.png', width: 440 },
   'b-smith': { file: 'buildings/building-smithy.png', width: 360 },
   'b-market': { file: 'buildings/building-market.png', width: 360 },
   'b-niam': { file: 'buildings/building-yainiam.png', width: 400 },
   'b-pier': { file: 'buildings/building-town-pier.png', width: 400, holes: true },
   // เนินไผ่ (B)
-  'b-carpenter': { file: 'buildings/building-carpenter.png', width: 360 },
+  'b-carpenter': { file: 'buildings/building-carpenter.png', width: 360, min: 12000 },
   'b-mine': { file: 'buildings/building-mine.png', width: 330 },
   'b-lotus': { file: 'buildings/building-lotus-pavilion.png', width: 300 },
   'b-pavilion': { file: 'buildings/building-hill-pavilion.png', width: 270 },
-  'b-hotspring': { file: 'buildings/building-hot-spring.png', width: 370 },
+  'b-hotspring': { file: 'buildings/building-hot-spring.png', width: 370, min: 12000 },
   'b-icecave': { file: 'buildings/building-winter-mine.png', width: 300 },
   // ทุ่งสัตว์ (C)
   'b-ranch': { file: 'buildings/building-ranch.png', width: 420 },
   'b-barn2': { file: 'buildings/building-barn-2.png', width: 460 },
   'b-stable': { file: 'buildings/building-stable.png', width: 410 },
   'b-poultry': { file: 'buildings/building-poultry.png', width: 400 },
-  'b-silo': { file: 'buildings/building-silo.png', width: 150 },
+  'b-silo': { file: 'buildings/building-silo.png', width: 236 },
   'b-arena': { file: 'buildings/building-arena.png', width: 520 },
   // หาด (E)
   'b-beach': { file: 'buildings/building-beach-shop.png', width: 480 },
@@ -55,10 +57,10 @@ const S4 = [0, 1, 2, 3]
 export const SHEETS_V3 = {
   // ต้นคูนยักษ์แยกไฟล์ต่อฤดู (ในภาพมีผู้เล่นยืนเทียบขนาดทางซ้าย ตัดออกด้วย cropX) — สูงราว 4 เท่าผู้เล่น
   koon: { files: ['spring', 'summer', 'autumn', 'winter'].map((s) => `props/trees-kun-${s}.png`), cropX: 118, width: 470, split: 0.66 },
-  mango: { file: 'props/trees-mango.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 190, split: 0.62 },
-  coconut: { file: 'props/trees-coconut.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 180, split: 0.5 },
-  bamboo: { file: 'props/trees-bamboo.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 186, split: 0.7 },
-  nipa: { file: 'props/trees-nipa.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 178, split: 0.7 },
+  mango: { file: 'props/trees-mango.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 184, split: 0.66 },
+  coconut: { file: 'props/trees-coconut.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 170, split: 0.66 },
+  bamboo: { file: 'props/trees-bamboo.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 156, split: 0.66 },
+  nipa: { file: 'props/trees-nipa.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 140, split: 0.66 },
   'bush-flower': { file: 'props/bushes-flowering.png', cells: S4, width: 62 },
   'bush-green': { file: 'props/bushes-green.png', cells: S4, width: 58 },
   wild: { file: 'props/flowers-wild.png', cells: S4, width: 52 },
@@ -91,10 +93,15 @@ export const ZONE_OF = {
   hill: ['b-carpenter', 'b-mine', 'b-lotus', 'b-pavilion', 'b-hotspring', 'b-icecave', 'waterfall'],
   ranch: ['b-ranch', 'b-barn2', 'b-stable', 'b-poultry', 'b-silo', 'b-arena'],
   room: ['r-bed', 'r-nightstand', 'r-shelf', 'r-fridge', 'r-stovetop', 'r-table', 'r-tv', 'r-lantern', 'r-calendar', 'r-window', 'r-kitchenwall', 'r-flowerpot', 'r-mat', 'r-slippers', 'r-stove', 'r-diner', 'r-crates-a', 'r-crates-b', 'r-jars', 'r-flowers', 'r-garlands', 'r-lotus-stand', 'r-forge', 'r-anvil', 'r-toolwall', 'r-coal', 'r-grind', 'r-workbench', 'r-planks', 'r-lumber', 'r-saws', 'r-sacks', 'r-feed', 'r-cans', 'r-medshelf', 'r-bar', 'r-counter', 'r-cafe', 'r-altar', 'r-books', 'r-studio', 'r-ward', 'r-cross', 'r-nests', 'r-eggs'],
-  beach: ['b-beach', 'b-boat', 'mangrove', 'egret', 'crab', 'shell-a', 'shell-b', 'shell-c', 'shell-d', 'starfish', 'coconut-basket', 'coconut-crate'],
+  beach: ['b-beach', 'b-boat', 'egret', 'crab', 'shell-a', 'shell-b', 'shell-c', 'shell-d', 'starfish', 'coconut-basket'],
 }
-export const RETIRED = ['house', 'watergate', 'palm-a', 'tree-yellow', 'tree-small', 'bridge-h', 'bridge-h.front', 'bush-pink', 'bush-pink2', 'lotus-a', 'lotus-b', 'crop-cabbage', 'crop-eggplant', 'crop-corn', 'crop-tomato', ...Object.keys(SHEETS_V3)]
-export const SLOT_HEIGHT = { house: 250, barn: 230, coop: 160, gatehut: 150, koon: 236 }
+export const RETIRED = ['mangrove', 'coconut-crate', 'r-altar', 'r-garlands', 'r-lotus-stand', 'fallen-a', 'fallen-b', 'house', 'watergate', 'palm-a', 'tree-yellow', 'tree-small', 'bridge-h', 'bridge-h.front', 'bush-pink', 'bush-pink2', 'lotus-a', 'lotus-b', 'crop-cabbage', 'crop-eggplant', 'crop-corn', 'crop-tomato', ...Object.keys(SHEETS_V3)]
+export const SLOT_HEIGHT = {
+  house: 250, barn: 230, coop: 160, gatehut: 150, koon: 236,
+  // ชิ้นใน art-made ที่สัดส่วนต่างจากของเดิม
+  'r-tv': 54, 'r-stove': 44, 'r-stovetop': 48, 'r-fridge': 64, 'r-lantern': 30, 'r-slippers': 11, 'r-crates-a': 50, 'r-crates-b': 56,
+  fountain: 116, 'lamp-post': 104, 'stall-table': 112, 'stall-fruit': 134, 'stall-pair': 158, 'stall-sweet': 134, umbrella: 88, 'coconut-basket': 26, starfish: 11, 'shell-b': 10, egret: 19,
+}
 
 /** ภาพที่ตัดตามพิกัด: เจาะจง 2d-v3 เสมอ เพราะพิกัดใช้กับภาพใหม่ไม่ได้ — จะเปลี่ยนชิ้นไหนให้วางภาพเดี่ยว <ชื่อชิ้น>.png (ดูรายชื่อ: npm run art:status) */
 export const SOURCES_V3 = { M: '2d-v3/scenes/zone-a-farm-morning.png', D3: '2d-v3/scenes/zone-d-town.png', B3: '2d-v3/scenes/zone-b-bamboo-hill.png', E3: '2d-v3/scenes/zone-e-beach.png', H: '2d-v3/scenes/house-interior.png',

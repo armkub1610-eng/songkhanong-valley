@@ -18,7 +18,7 @@ test('เวลาเดินกลางแจ้ง หยุดเมื่�
   expect(s0.clock).toMatchObject({ year: 1, season: 'spring', day: 1, weekday: 0 })
   expect(s0.clock.minute).toBeLessThan(366) // ตื่น 06:00
   await expect(page.getByTestId('date')).toHaveText('ปี 1 · ใบไม้ผลิ 1 จ.')
-  await expect(page.getByTestId('money')).toHaveText('500 ฿')
+  await expect(page.getByTestId('money')).toHaveText('500 เหรียญ')
   await expect(page.getByTestId('energy')).toHaveText('100')
   await waitSim(page, 2.8) // 2.8 วินาที = 4 นาทีในเกม
   const s1 = await snap(page)
@@ -95,7 +95,7 @@ test('นอนที่บ้านด้วยสมุดบันทึก�
   expect((await snap(page)).clock.day).toBe(4)
   await page.getByTestId('btn-menu').tap()
   await page.getByTestId('menu-saves').tap()
-  await expect(page.getByTestId('slot-2')).toContainText('ปี 1 · ใบไม้ผลิ 2 อ. · 500 ฿')
+  await expect(page.getByTestId('slot-2')).toContainText('ปี 1 · ใบไม้ผลิ 2 อ. · 500 เหรียญ')
   await expect(page.getByTestId('slot-auto')).toContainText('ใบไม้ผลิ 4') // autosave ตอนเช้า
   await expect(page.getByTestId('slot-1')).toContainText('ว่าง')
   await shot(page, info, 2, '05-save-slots')
@@ -221,7 +221,7 @@ test('โหลดเซฟรุ่น 2 ของเกมเดิมได�
   await page.getByTestId('btn-menu').tap()
   await page.getByTestId('menu-saves').tap()
   await expect(page.getByTestId('slot-1')).toContainText('ปี 1 · ร้อน 7')
-  await expect(page.getByTestId('slot-1')).toContainText('785 ฿') // 285 + ชดเชย 500
+  await expect(page.getByTestId('slot-1')).toContainText('785 เหรียญ') // 285 + ชดเชย 500
   await expect(page.getByTestId('slot-1')).toContainText('ย้ายจากเกมเดิม')
   await shot(page, info, 2, '08-v2-save-migrated')
   await page.getByTestId('load-1').tap()

@@ -5,7 +5,7 @@ import { BAG_SIZES, BASKET, ITEMS, SEEDS_PER_POUCH, seedId, type BagSize } from 
 import { CROPS } from '../data/crops'
 import { COOKWARE, WOOD, type Cookware } from '../data/home'
 import { SHOP_STOCK, type ShopDef } from '../data/shops'
-import { adoptHorse, buyAnimal, type Ranch } from './animals'
+import { HORSE_NAME, adoptHorse, buyAnimal, type Ranch } from './animals'
 import { dateOf, isFestival } from './clock'
 import { grocerySeeds, inSeason } from './crops'
 import type { Vitals } from './energy'
@@ -60,7 +60,7 @@ export function shopOffers(shopId: string, season: Season, inv: Inventory, shipp
       if (sp.price !== undefined) offers.push({ id: `animal:${st.animal}`, name: sp.name, price: sp.price, give: { animal: st.animal }, single: true })
       // ลมใต้: บัวผันฝากเลี้ยงต้นปี (ฤดูใบไม้ผลิ) เมื่อยังไม่มีม้า
       else if (ranch && season === 'spring' && !ranch.animals.some((a) => a.kind === st.animal))
-        offers.push({ id: `animal:${st.animal}`, name: 'รับฝากลูกม้า "ลมใต้"', price: 0, give: { animal: st.animal }, single: true })
+        offers.push({ id: `animal:${st.animal}`, name: `รับฝากลูกม้า "${HORSE_NAME}"`, price: 0, give: { animal: st.animal }, single: true })
     } else if (st.kind === 'supply') {
       const s = SUPPLIES[st.supply]
       offers.push({ id: `supply:${st.supply}`, name: s.pack > 1 ? `${s.name} ${s.pack} ที่` : s.name, price: RANCH_PRICE[st.supply] * s.pack, give: { supply: st.supply, count: s.pack } })

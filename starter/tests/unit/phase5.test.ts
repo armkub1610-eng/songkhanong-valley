@@ -69,7 +69,7 @@ describe('ตารางประจำวันและการเข้า�
         expect(total + VILLAGERS.filter((v) => whereIs(v, MON + d, minute, 'sun').activity === 'away').length).toBe(35)
       }
     expect(villagersInside('grocery', MON, 10 * 60, 'sun').map((v) => v.id).sort()).toEqual(['chan', 'nueng'])
-    expect(villagersOutside('A', MON, 17 * 60, 'sun').map((v) => v.id)).toContain('maprang') // มะปรางมาที่แปลงสวนกลางหลังเลิกงาน
+    expect(villagersOutside('A', MON, 17 * 60, 'sun').map((v) => v.id)).toContain('maprang') // มะปรางมาที่แปลงฟาร์มหลังเลิกงาน
   })
   it('กติกาเข้าอาคาร: ร้านตามเวลาเปิด ป้ายบอกเวลา บ้านคน 08–20 ถ้าเจ้าของอยู่', () => {
     expect(canEnter(BUILDING.grocery, MON, 10 * 60, 'sun')).toEqual({ ok: true })
@@ -241,7 +241,7 @@ describe('ร้านทั้งหมด (HARVEST_PLAN 8.3)', () => {
     expect(isOpen(SHOPS.beach, MON, 12 * 60)).toBe(false) // ร้านริมหาดเปิดเฉพาะฤดูร้อน
     expect(isOpen(SHOPS.beach, dayIndexOf(1, 1, 5), 12 * 60)).toBe(true)
   })
-  it('สินค้าตามร้าน: ของชำขายเมล็ดพืช+กระเป๋า+ตะกร้า เรือนดอกไม้ขายเมล็ดดอกไม้ ช่างไม้ขายไม้ 50 ฿', () => {
+  it('สินค้าตามร้าน: ของชำขายเมล็ดพืช+กระเป๋า+ตะกร้า เรือนดอกไม้ขายเมล็ดดอกไม้ ช่างไม้ขายไม้ 50 เหรียญ', () => {
     const grocery = shopOffers('grocery', 'spring', inv)
     expect(grocery.map((o) => o.id)).toEqual(expect.arrayContaining(['seed:radish', 'bag:medium', 'basket']))
     const florist = shopOffers('florist', 'spring', inv)
@@ -269,7 +269,7 @@ describe('แผนที่', () => {
   it('แสดง 5 โซน อาคารครบ สถานะเปิดปิดตามเวลา และคนที่อยู่ตอนนี้', () => {
     const map = mapZones('A', MON, 10 * 60, 'sun')
     expect(map.map((z) => z.key)).toEqual(['A', 'B', 'C', 'D', 'E'])
-    expect(map.filter((z) => z.here).map((z) => z.name)).toEqual(['สวนกลาง'])
+    expect(map.filter((z) => z.here).map((z) => z.name)).toEqual(['ฟาร์ม'])
     expect(map.reduce((n, z) => n + z.buildings.length, 0)).toBe(22)
     const town = map.find((z) => z.key === 'D')!
     const grocery = town.buildings.find((b) => b.id === 'grocery')!

@@ -107,7 +107,7 @@ const ranch = sceneZone('C', {
     { key: 'arena', from: [11.53, 6.37], to: [16.47, 6.37] },
   ],
   exits: [{ to: ZONES.A.id, edge: 'south', span: [-31.5, -28.5] }],
-  markers: [{ key: 'to-farm', label: 'ไปสวนกลาง', at: [-30, 20.5], range: 5 }],
+  markers: [{ key: 'to-farm', label: 'กลับฟาร์ม', at: [-30, 20.5], range: 5 }],
 })
 
 /** B เนินไผ่: ป่าไผ่ บ้านช่างไม้ บ่อน้ำอุ่น น้ำตก สระบัว ปากเหมือง ยอดเนิน */

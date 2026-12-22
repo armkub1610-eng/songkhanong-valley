@@ -69,7 +69,7 @@ export function readRanch(raw: unknown): Ranch {
       {
         id: a.id,
         kind,
-        name: typeof a.name === 'string' && a.name ? a.name : SPECIES[kind].name,
+        name: typeof a.name === 'string' && a.name ? (kind === 'horse' && a.name === HORSE_NAME_LEGACY ? HORSE_NAME : a.name) : SPECIES[kind].name,
         age: n(a.age, 0),
         heart: clampHeart(n(a.heart, 0)),
         fed: a.fed === true,
@@ -195,8 +195,11 @@ export function buyAnimal(r: Ranch, kind: AnimalKind, money: number, name?: stri
   next.animals[next.animals.length - 1].fed = true
   return { ok: true, ranch: next, money: money - price }
 }
-/** บัวผันฝากลูกม้า "ลมใต้" */
-export const adoptHorse = (r: Ranch): Ranch => (r.animals.some((a) => a.kind === 'horse') ? r : newborn(r, 'horse', ANIMAL_HEART.bought, 0, 'ลมใต้'))
+/** ชื่อลูกม้าที่เดซี่ฝากเลี้ยง (PROPOSAL_V4) · เซฟก่อนหน้าใช้ชื่อเดิม เปลี่ยนให้ตอนโหลด */
+export const HORSE_NAME = 'วินดี้'
+export const HORSE_NAME_LEGACY = 'ลมใต้'
+/** เดซี่ฝากลูกม้า "วินดี้" */
+export const adoptHorse = (r: Ranch): Ranch => (r.animals.some((a) => a.kind === 'horse') ? r : newborn(r, 'horse', ANIMAL_HEART.bought, 0, HORSE_NAME))
 
 export function resalePrice(a: Animal): number {
   const base = SPECIES[a.kind].price

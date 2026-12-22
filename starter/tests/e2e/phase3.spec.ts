@@ -39,22 +39,22 @@ test('ซื้อเมล็ดที่ร้านของชำ → ปล
   await enterShop(page, 'grocery')
   await page.getByTestId('btn-use').tap()
   await expect(page.getByTestId('panel-title')).toHaveText('ร้านของชำ · พี่จันทร์')
-  await expect(page.getByTestId('shop-money')).toContainText('เงินของคุณ 500 ฿')
-  await expect(page.getByTestId('offer-seed:radish')).toContainText('ซองเมล็ดหัวไชเท้า (9 เมล็ด)')
-  await expect(page.getByTestId('offer-seed:radish')).toContainText('100 ฿ · มีอยู่ 9')
-  await expect(page.getByTestId('buy-bag:medium')).toHaveText('เงินไม่พอ (2500 ฿)') // เงินไม่พอ ปุ่มจางพร้อมข้อความ
+  await expect(page.getByTestId('shop-money')).toContainText('เงินของคุณ 500 เหรียญ')
+  await expect(page.getByTestId('offer-seed:radish')).toContainText('ซองเมล็ดหัวแรดิช (9 เมล็ด)')
+  await expect(page.getByTestId('offer-seed:radish')).toContainText('100 เหรียญ · มีอยู่ 9')
+  await expect(page.getByTestId('buy-bag:medium')).toHaveText('เงินไม่พอ (2500 เหรียญ)') // เงินไม่พอ ปุ่มจางพร้อมข้อความ
   await expect(page.getByTestId('buy-bag:medium')).toHaveAttribute('data-afford', '0')
   await shot(page, info, 3, '01-grocery')
   await page.getByTestId('qty-plus-seed:radish').tap()
   await expect(page.getByTestId('qty-seed:radish')).toHaveText('2')
-  await expect(page.getByTestId('buy-seed:radish')).toHaveText('ซื้อ 200 ฿')
+  await expect(page.getByTestId('buy-seed:radish')).toHaveText('ซื้อ 200 เหรียญ')
   const paused = (await snap(page)).clock.minute
   await page.getByTestId('buy-seed:radish').tap()
   let s = await snap(page)
   expect(s.money).toBe(300)
   expect(s.handItem).toEqual({ id: 'seed:radish', count: 27 }) // 9 เดิม + 2 ซอง
   expect(s.clock.minute).toBe(paused) // เวลาหยุดระหว่างอยู่ในร้าน
-  await expect(page.getByTestId('shop-money')).toContainText('300 ฿')
+  await expect(page.getByTestId('shop-money')).toContainText('300 เหรียญ')
   await page.getByTestId('buy-bag:medium').tap()
   await expect(page.getByTestId('toast')).toHaveText('เงินไม่พอ')
   expect((await snap(page)).money).toBe(300)
@@ -93,13 +93,13 @@ test('ซื้อเมล็ดที่ร้านของชำ → ปล
   // ---- ใส่กล่อง ----
   await goTo(page, ...BOX)
   await page.getByTestId('btn-use').tap()
-  await expect(page.getByTestId('toast')).toHaveText('ใส่หัวไชเท้า ×1 ลงกล่องส่งของ')
+  await expect(page.getByTestId('toast')).toHaveText('ใส่หัวแรดิช ×1 ลงกล่องส่งของ')
   s = await snap(page)
   expect(s.handItem).toBeNull()
   expect(s.shipping.box).toEqual([{ id: 'radish', count: 1 }])
   await page.getByTestId('btn-use').tap() // มือเปล่า = เปิดดูกล่อง
-  await expect(page.getByTestId('box-list')).toContainText('หัวไชเท้า ×1 · 55 ฿')
-  await expect(page.getByTestId('box-total')).toHaveText('รวม 55 ฿')
+  await expect(page.getByTestId('box-list')).toContainText('หัวแรดิช ×1 · 55 เหรียญ')
+  await expect(page.getByTestId('box-total')).toHaveText('รวม 55 เหรียญ')
   await expect(page.getByTestId('box-log')).toHaveText('ยังไม่เคยส่งของ')
   await shot(page, info, 3, '03-shipping-box')
   await page.getByTestId('panel-close').tap()
@@ -112,11 +112,11 @@ test('ซื้อเมล็ดที่ร้านของชำ → ปล
   expect(s.money).toBe(before + 55)
   expect(s.shipping.box).toEqual([])
   expect(s.shipping.shipped).toEqual({ radish: 1 })
-  await expect(page.getByTestId('toast')).toHaveText('ชิดมาเก็บของแล้ว ได้ 55 ฿')
-  await expect(page.getByTestId('money')).toHaveText(`${before + 55} ฿`)
+  await expect(page.getByTestId('toast')).toHaveText('ชิดมาเก็บของแล้ว ได้ 55 เหรียญ')
+  await expect(page.getByTestId('money')).toHaveText(`${before + 55} เหรียญ`)
   await shot(page, info, 3, '04-paid-at-17')
   await page.getByTestId('btn-use').tap()
-  await expect(page.getByTestId('box-log')).toHaveText('หัวไชเท้า 1') // สมุดของที่เคยส่ง
+  await expect(page.getByTestId('box-log')).toHaveText('หัวแรดิช 1') // สมุดของที่เคยส่ง
   expect(errors, errors.join('\n')).toEqual([])
 })
 
@@ -134,8 +134,8 @@ test('ร้านของชำ: ปิดนอกเวลาและวั
   await openGame(page, '?season=autumn&day=2&time=12:00') // ฤดูใบไม้ร่วง: เมล็ดอีกชุด
   await enterShop(page, 'grocery')
   await page.getByTestId('btn-use').tap()
-  await expect(page.getByTestId('offer-seed:eggplant')).toContainText('140 ฿')
-  await expect(page.getByTestId('offer-seed:carrot')).toContainText('280 ฿')
+  await expect(page.getByTestId('offer-seed:eggplant')).toContainText('140 เหรียญ')
+  await expect(page.getByTestId('offer-seed:carrot')).toContainText('280 เหรียญ')
   await expect(page.getByTestId('offer-seed:radish')).toHaveCount(0)
 })
 
@@ -156,7 +156,7 @@ test('กระเป๋าเต็ม: ของขึ้นมือ แล�
   await page.getByTestId('btn-stow').tap()
   await expect(page.getByTestId('toast')).toHaveText('กระเป๋าเต็ม ของยังอยู่ในมือ')
 
-  // ซื้อกระเป๋ากลาง 2,500 ฿
+  // ซื้อกระเป๋ากลาง 2,500 เหรียญ
   await enterShop(page, 'grocery')
   await page.getByTestId('btn-use').tap()
   await page.getByTestId('buy-bag:medium').tap()
@@ -164,7 +164,7 @@ test('กระเป๋าเต็ม: ของขึ้นมือ แล�
   expect(s.money).toBe(500)
   expect(s.inventory.size).toBe('medium')
   expect([s.inventory.tools.length, s.inventory.items.length]).toEqual([4, 4])
-  await expect(page.getByTestId('offer-bag:large')).toContainText('6000 ฿') // ใบใหญ่ขายหลังซื้อใบกลาง
+  await expect(page.getByTestId('offer-bag:large')).toContainText('6000 เหรียญ') // ใบใหญ่ขายหลังซื้อใบกลาง
   await page.getByTestId('panel-close').tap()
   await backToFarm(page)
   await page.getByTestId('btn-bag').tap()
@@ -174,7 +174,7 @@ test('กระเป๋าเต็ม: ของขึ้นมือ แล�
   await expect(page.getByTestId('bag-lock-item-3')).toHaveCount(0)
   // แตะช่องของ → รายละเอียดบอกราคาขาย + ปุ่มถือ/วางลงพื้น
   await page.getByTestId('bag-item-0').tap()
-  await expect(page.getByTestId('bag-detail')).toHaveText('พริก ×2 · ขายได้ชิ้นละ 50 ฿')
+  await expect(page.getByTestId('bag-detail')).toHaveText('พริก ×2 · ขายได้ชิ้นละ 50 เหรียญ')
   await shot(page, info, 3, '05-bag-medium')
   await page.getByTestId('bag-act-hold').tap()
   s = await snap(page)
@@ -194,7 +194,7 @@ test('ตะกร้า: ซื้อ ถือ เก็บผลลงตะ�
   await page.getByTestId('btn-stow').tap() // เก็บเมล็ดเข้ากระเป๋า
   await enterShop(page, 'grocery')
   await page.getByTestId('btn-use').tap()
-  await expect(page.getByTestId('offer-basket')).toContainText('4000 ฿')
+  await expect(page.getByTestId('offer-basket')).toContainText('4000 เหรียญ')
   await page.getByTestId('buy-basket').tap()
   let s = await snap(page)
   expect(s.money).toBe(500)
@@ -230,7 +230,7 @@ test('ตะกร้า: ซื้อ ถือ เก็บผลลงตะ�
   s = await snap(page)
   expect(s.money).toBe(500 + 2 * 85 + 50)
   expect(s.lastReport?.shipped).toBe(220)
-  await expect(page.getByTestId('toast')).toContainText('ได้ 220 ฿')
+  await expect(page.getByTestId('toast')).toContainText('ได้ 220 เหรียญ')
 })
 
 test('เซฟ/โหลดเก็บกระเป๋า ของในมือ และกล่องส่งของครบ', async ({ page }) => {
@@ -249,6 +249,6 @@ test('เซฟ/โหลดเก็บกระเป๋า ของในม
   const s = await snap(page)
   expect(s.inventory).toEqual(saved.inventory)
   expect(s.handItem).toEqual({ id: 'seed:radish', count: 9 })
-  await expect(page.getByTestId('slot-3')).toHaveAttribute('data-item', 'เมล็ดหัวไชเท้า')
+  await expect(page.getByTestId('slot-3')).toHaveAttribute('data-item', 'เมล็ดหัวแรดิช')
   await waitSim(page, 0.2)
 })

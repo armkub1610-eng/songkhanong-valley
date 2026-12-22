@@ -1,5 +1,6 @@
 // เสียงของเกม: โหลดตัวเล่นเสียงหลังแตะจอครั้งแรก (ข้อกำหนดเบราว์เซอร์มือถือ) แล้วเลือกเพลง/เสียงฝนตามสถานการณ์
 import type { GameAudio, MusicId, SfxId } from '../audio'
+import type { AmbienceKind } from '../audio/ambience'
 import { CUES, SOUND, type CueId } from '../data/sound'
 import { voiceOf } from '../data/voices'
 import type { Season } from '../data/calendar'
@@ -24,6 +25,16 @@ export function musicFor(s: Scene): MusicId | null {
   return s.season
 }
 
+/** เสียงธรรมชาติช่วงเงียบระหว่างเพลง: ในบ้านไม่ได้ยิน · ฝนมีแต่ลม (เสียงฝนเล่นแยก) · กลางคืนจิ้งหรีด · กลางวันนก */
+export function ambienceFor(s: Scene): AmbienceKind {
+  if (s.indoor) return 'none'
+  if (s.weather === 'rain' || s.weather === 'storm' || s.weather === 'blizzard') return 'rain'
+  return s.hour >= SOUND.nightFrom || s.hour < SOUND.nightTo ? 'night' : 'day'
+}
+
+/** ติ๊ดตัวอักษรได้ไหม ณ เวลา now (ห่างจากครั้งก่อนอย่างน้อย blipGap) */
+export const blipDue = (last: number, now: number): boolean => now - last >= SOUND.blipGap
+
 /** เปิดเพลงไหม: สวิตช์ปิดเพลงแยกจากเสียงประกอบ และระดับ 0 ก็คือปิด */
 export const musicWanted = (s: Pick<Settings, 'music' | 'musicOn'>): boolean => s.musicOn !== false && s.music > 0
 
@@ -33,6 +44,7 @@ export function createSound(settings: () => Settings) {
   let loading = false
   let rainAt = 0
   let duck = 1
+  let lastBlip = -1
   const applyVolume = () => {
     const s = settings()
     audio?.setVolume({ sfx: s.sfx, music: s.music * 0.8 * duck })
@@ -71,7 +83,8 @@ export function createSound(settings: () => Settings) {
         duck = want
         applyVolume()
       }
-      audio.music(musicWanted(settings()) ? musicFor(scene) : null, SOUND.fade)
+      audio.ambience(ambienceFor(scene))
+      audio.music(musicWanted(settings()) ? musicFor(scene) : null)
       const now = audio.context.currentTime
       if (wet && now >= rainAt) {
         rainAt = now + SOUND.rainEvery
@@ -84,6 +97,8 @@ export function createSound(settings: () => Settings) {
       if (!audio || audio.context.state !== 'running' || !s.voice || s.sfx <= 0) return
       const v = voiceOf(id)
       const ctx = audio.context
+      if (!blipDue(lastBlip, ctx.currentTime)) return
+      lastBlip = ctx.currentTime
       const osc = ctx.createOscillator()
       const gain = ctx.createGain()
       const t = ctx.currentTime

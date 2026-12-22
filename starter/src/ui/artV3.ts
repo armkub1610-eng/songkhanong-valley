@@ -4,7 +4,7 @@ const icons = import.meta.glob<string>('./pixel/v3/icons/*.png', { eager: true, 
 
 const icon = (id: string) => icons[`./pixel/v3/icons/${id}.png`] ?? ''
 const TOOL: Record<string, string> = { shears: 'clipper', pail: 'milker' }
-const WEATHER: Record<string, string> = { sun: 'sun', rain: 'rain', storm: 'storm', fog: 'cloud', blizzard: 'snow' }
+const WEATHER: Record<string, string> = { sun: 'sun', moon: 'moon', rain: 'rain', storm: 'storm', fog: 'cloud', blizzard: 'snow' }
 
 /** ภาพของชิ้นตามหมวดใน registry */
 export function artV3(category: string, id: string): string {

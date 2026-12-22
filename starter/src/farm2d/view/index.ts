@@ -4,6 +4,7 @@
 import { Application, Container, Graphics, Sprite, TextureSource, TilingSprite, type Texture } from 'pixi.js'
 import type * as THREE from 'three'
 import { COLOR, DAYLIGHT, LIT, LOOK2D, NIGHT_WASH, WEATHER_LOOK } from '../../data/look2d'
+import { FARM_AIM } from '../../data/controls'
 import { FIELD } from '../../data/farm'
 import type { Doorway } from '../../render/doorway'
 import { cellOf } from '../../sim/field'
@@ -33,7 +34,7 @@ export interface FarmFrame {
   player: Actor & { /** ของที่ชูอยู่เหนือหัว */ held: { key: string; url: () => string; grow: number } | null }
   others: Actor[]
   items: { key: string; url: () => string; x: number; z: number }[]
-  target: { x: number; z: number; kind: string; size: number; lift: number } | null
+  target: { x: number; z: number; kind: string; /** กรอบเป็นช่อง [กว้าง, สูง] */ box: [number, number]; lift: number } | null
   bubble: { name: string; x: number; z: number; t: number } | null
   talking: boolean
 }
@@ -91,9 +92,9 @@ export const facingRow = (heading: number): number => ((Math.round((-heading / T
 
 /** บ้านแต่ละระดับ: ระยะเลื่อนให้บันไดตรงประตูเดียวกัน · ช่องประตู [ซ้าย ขวา บน ล่าง] · กระจกอื่นที่ไฟติด (px เทียบจุดยึด) */
 const HOUSES: { dx: number; door: [number, number, number, number]; panes: [number, number, number, number][] }[] = [
-  { dx: 0, door: [-61, 46, -126, -51], panes: [[-116, -96, -118, -84], [78, 98, -118, -84]] },
-  { dx: 26, door: [-85, 19, -97, -42], panes: [[-76, 33, -157, -124], [78, 142, -92, -51]] },
-  { dx: -6, door: [-55, 67, -106, -47], panes: [[-55, 67, -163, -120]] },
+  { dx: -16, door: [-8, 25, -109, -42], panes: [[-95, -74, -109, -79], [88, 109, -109, -79], [-3, 21, -185, -163]] },
+  { dx: 34, door: [-56, -27, -102, -39], panes: [[-133, -115, -102, -72], [10, 29, -102, -72], [84, 124, -95, -68], [-48, -30, -169, -146]] },
+  { dx: 9, door: [-31, -2, -88, -31], panes: [[-161, -141, -87, -62], [-98, -75, -87, -62], [57, 81, -87, -62], [132, 189, -77, -50], [-123, -106, -158, -136], [-27, -10, -163, -140], [69, 85, -156, -133]] },
 ]
 
 const seeded = (seed: number) => () => {
@@ -432,8 +433,8 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
   bubble.anchor.set(0.5, 1)
   over.addChild(bubble)
   const itemSprites = new Map<string, { s: Sprite; shadow: Sprite }>()
-  const target = new Sprite(frame('target').texture)
-  target.anchor.set(0.5)
+  const target = new Graphics()
+  let targetKey = ''
   marks.addChild(target)
   const arrow = place('arrow', 0, 0)
   over.addChild(arrow)
@@ -761,13 +762,13 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
       const spot = scene.doors.find((d) => d.building === name)
       if (name !== 'home' && !spot) return { set() {}, rattle() {}, dispose() {} }
       const draw = (open: number, shake = 0) => {
-        // บานคู่กลางเลื่อนออกสองข้าง เห็นห้องอุ่น ๆ ด้านใน
+        // ช่องประตูเปิดจากกลางออกสองข้าง เห็นห้องอุ่น ๆ ด้านใน
         const h = HOUSES[level - 1]
         const [x0, x1, y0, y1] = spot
           ? [spot.at[0] * PX + spot.hole[0], spot.at[0] * PX + spot.hole[1], spot.at[1] * PX + spot.hole[2], spot.at[1] * PX + spot.hole[3]].map(Math.round)
           : [hx + h.dx + h.door[0], hx + h.dx + h.door[1], hy + h.door[2], hy + h.door[3]]
         const mid = Math.round((x0 + x1) / 2)
-        const w = Math.round(((x1 - x0) / (spot ? 2 : 4)) * open)
+        const w = Math.round(((x1 - x0) / 2) * open)
         doorHole.zIndex = (spot ? spot.at[1] - 0.25 : -1) * PX + 1
         doorHole.clear()
         if (w > 0) {
@@ -920,9 +921,20 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
       target.visible = !!tg && tg.kind === 'plot'
       arrow.visible = !!tg && tg.kind !== 'plot'
       if (tg) {
-        target.scale.set(Math.max(1, tg.size))
+        // กรอบสี่เหลี่ยมเต็มช่อง: เส้นสว่างมีขอบเข้มสองด้าน เห็นชัดทั้งบนดินและหญ้า
+        const key = tg.box.join('x')
+        if (key !== targetKey) {
+          targetKey = key
+          const { color, edge, alpha, width: w } = FARM_AIM.outline
+          const [bw, bh] = [tg.box[0] * PX, tg.box[1] * PX]
+          target.clear()
+          for (const [inset, tone] of [[0, edge], [1, color], [1 + w, edge]] as const) {
+            const t = tone === color ? w : 1
+            const [x, y, iw, ih] = [-bw / 2 + inset, -bh / 2 + inset, bw - inset * 2, bh - inset * 2]
+            target.rect(x, y, iw, t).rect(x, y + ih - t, iw, t).rect(x, y + t, t, ih - t * 2).rect(x + iw - t, y + t, t, ih - t * 2).fill({ color: tone, alpha })
+          }
+        }
         target.position.set(Math.round(tg.x * PX), Math.round(tg.z * PX))
-        target.alpha = 0.75 + 0.25 * Math.sin(f.time * 5)
         arrow.position.set(Math.round(tg.x * PX) - 4, Math.round(tg.z * PX) - tg.lift + Math.round(Math.sin(f.time * 5) * 1.6))
       }
       const bb = f.bubble

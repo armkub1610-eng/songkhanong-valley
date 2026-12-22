@@ -5,7 +5,7 @@ import { bush, flatOne, glow, house, Land, makeScene, rock, sceneColliders, thin
 
 const BOUNDS = box(-36, -22, 38, 25)
 const props: Prop[] = [
-  house('b-barn2', -9, -9, 14.4, 5), house('b-silo', 1.6, -9.2, 4.4, 2.4), house('b-stable', 11.4, -9, 12.8, 4.6), house('b-arena', 26.6, -1, 16, 8),
+  house('b-barn2', -9, -9, 14.4, 5), house('b-silo', 1.6, -9.4, 5.4, 2.4), house('b-stable', 11.4, -9, 12.8, 4.6), house('b-arena', 26.6, -1, 16, 8),
   house('b-ranch', -25, 0, 13, 4.8), house('b-poultry', 24.6, 12, 12.4, 4.4),
   { sprite: 'koon', at: [-14, 1], foot: [1.05, 0.6], fade: true, sway: 1, shadow: 'tree' },
   ...([[-17.6, -8.6], [-32, -7], [18.6, 5.2], [33.8, 8], [-32.6, 9], [16, 11.4]] as At[]).map(([x, z], i) => tree(i % 3 ? 'mango' : 'coconut', x, z)),
@@ -67,7 +67,7 @@ export const ranchZone: ZoneData = {
     { key: 'arena', label: 'ลานประกวดสัตว์', at: [26.6, -0.4], range: 3 },
     { key: 'pasture', label: 'ทุ่งวัว', at: [0.7, 4.4], range: 3 },
     { key: 'to-town', label: 'ไปเมืองฮันนี่ฮิลล์', at: [-33.6, 2.4], range: 4 },
-    { key: 'to-farm', label: 'ไปสวนกลาง', at: [-33.6, 14.6], range: 4 },
+    { key: 'to-farm', label: 'กลับฟาร์ม', at: [-33.6, 14.6], range: 4 },
     { key: 'to-beach', label: 'ไปหาดเลน', at: [35.8, 1.9], range: 4 },
   ],
   exits: [

@@ -20,6 +20,7 @@ export const SCENE_PLACE: Record<string, ScenePlace> = {
   เล้าไบรอัน: { building: 'coop' },
   ลานกลางเมือง: { zone: TOWN, at: [0, 2], range: 6 },
   ใต้ต้นคูน: { zone: TOWN, at: [23, 9.4], range: 4 },
+  ใต้ต้นแอปเปิลทอง: { zone: TOWN, at: [23, 9.4], range: 4 },
   ท่าเรือเมือง: { zone: TOWN, at: [24.3, 17], range: 4.5 },
   ทุ่งลมใต้: { zone: 'z07-ranch', at: [0, 5], range: 14 },
   บ่อน้ำอุ่น: { zone: HILL, at: [3.5, 0.5], range: 4 },
