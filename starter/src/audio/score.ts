@@ -3,9 +3,10 @@
 // ไฟล์นี้เป็นข้อมูลล้วน: แปลงเป็นรายการโน้ต (`songNotes`) แล้วให้ synth.ts เรนเดอร์เป็นเสียง
 // เจ้าของเกมฟังตัวอย่าง spring night shop แล้วผ่าน (22 ธ.ค. 2026) จึงแต่งครบ 7 เพลง
 
-export type Inst = 'guitar' | 'piano' | 'musicbox' | 'flute' | 'bass'
-/** แบบเล่นคลอ: arp = กีตาร์ไล่โน้ตเขบ็ต, arpSoft = ไล่ตัวดำ, broken = เปียโนมือซ้ายช้า ๆ, strum = กีตาร์ดีดคอร์ดจังหวะ 2 กับ 4 */
-export type Comp = 'arp' | 'arpSoft' | 'broken' | 'strum'
+export type Inst = 'guitar' | 'piano' | 'musicbox' | 'flute' | 'bass' | 'marimba' | 'accordion'
+/** แบบเล่นคลอ: arp = กีตาร์ไล่โน้ตเขบ็ต, arpSoft = ไล่ตัวดำ, broken = เปียโนมือซ้ายช้า ๆ, strum = กีตาร์ดีดคอร์ดจังหวะ 2 กับ 4,
+ *  offbeat = กีตาร์ดีดคอร์ดสั้น ๆ บนจังหวะยก (ชุดเพลงสดใส) */
+export type Comp = 'arp' | 'arpSoft' | 'broken' | 'strum' | 'offbeat'
 
 export interface Section {
   name: 'A' | 'B' | "A'" | 'C'
@@ -15,8 +16,10 @@ export interface Section {
   melody: string[]
   lead: Inst
   comp: Comp
-  /** มีเบสดีดจังหวะ 1 (และ 3 ถ้า twice) */
-  bass: 'none' | 'once' | 'twice'
+  /** มีเบสดีดจังหวะ 1 (และ 3 ถ้า twice) · bounce = เบสเด้ง ราก–ทบ–ห้า–ทบ ทุกจังหวะ */
+  bass: 'none' | 'once' | 'twice' | 'bounce'
+  /** แอคคอร์เดียนเบา ๆ ค้างคอร์ดรองพื้น */
+  pad?: boolean
   /** ความดังของท่อน 0–1 */
   vel: number
 }
@@ -316,11 +319,28 @@ export function songNotes(song: Song): Note[] {
         const fifth = intervals[2]
         const tones = [root + fifth, root + 12 + third, root + 12, root + 12 + fifth]
         const cv = sec.vel * 0.55
-        if (sec.bass !== 'none') {
+        if (sec.bass === 'bounce') {
+          if (lastBar) add(from, span, root, 'bass', sec.vel * 0.7, -0.05)
+          else
+            for (let k = 0; k < span; k++) {
+              const up = k % 2 === 1
+              const midi = up ? root + 12 : k === 2 ? root + fifth - (root > 45 ? 12 : 0) : root
+              add(from + k, up ? 0.3 : 0.6, midi, 'bass', sec.vel * (up ? 0.45 : 0.68), -0.05, 0.004)
+            }
+        } else if (sec.bass !== 'none') {
           add(from, lastBar ? span : Math.min(2, span), root, 'bass', sec.vel * 0.7, -0.05)
           if (sec.bass === 'twice' && span >= 4) add(from + 2, 2, root + (rnd() < 0.5 ? fifth - 12 : 0), 'bass', sec.vel * 0.55, -0.05)
         }
-        if (sec.comp === 'arp' || sec.comp === 'arpSoft') {
+        if (sec.pad) {
+          for (const m of [root + 12, root + 12 + third, root + 12 + fifth]) add(from, lastBar ? span : span + 0.1, m, 'accordion', cv * 0.32, 0.22)
+        }
+        if (sec.comp === 'offbeat') {
+          // ดีดสั้น ๆ บนจังหวะยก ไล่สายห่างกันนิดเดียว (สวิงตามเพลง)
+          for (let b = 0.5; b < span; b += 1) {
+            if (lastBar && b > 2) break
+            tones.slice(1).forEach((m, s) => add(from + b + s * 0.012, 0.3, m, 'guitar', cv * (b % 2 < 1 ? 0.62 : 0.52), -0.28 + s * 0.08, 0.003))
+          }
+        } else if (sec.comp === 'arp' || sec.comp === 'arpSoft') {
           const step = sec.comp === 'arp' ? 0.5 : 1
           const order = sec.comp === 'arp' ? [0, 1, 2, 1, 3, 1, 2, 1] : [0, 1, 2, 3]
           for (let k = 0; k * step < span; k++) {

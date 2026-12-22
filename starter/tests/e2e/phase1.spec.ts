@@ -175,10 +175,10 @@ test('ไถ หว่าน รด เก็บ ด้วยปุ่ม: เ�
   expect(s.handItem).toBeNull()
   expect(s.inventory.items[0]).toEqual({ id: 'seed:radish', count: 8 })
 
-  // เก็บผลที่แปลง 2 (มะเขือสุก) ด้วยเคียว → ชูเหนือหัว
+  // เก็บผลที่แปลง 2 (มะเขือสุก) ด้วยมือ ไม่ต้องหยิบเคียว → ชูเหนือหัว
   await page.evaluate(() => window.__valley!.teleport(-3.55, 6.6))
   await expect.poll(async () => (await snap(page)).target?.id).toBe('p2')
-  await pickTool(page, 'sickle')
+  await expect(page.getByTestId('btn-use')).toHaveAttribute('data-icon', 'hand')
   await pressUse(page)
   const got = await snap(page)
   expect(got.carried).toBe('eggplant')

@@ -150,8 +150,7 @@ test('เปลี่ยนฤดู: พืชนอกฤดูเหี่ย
 test('พืชเก็บซ้ำ: เก็บแล้วต้นยังอยู่ ออกผลรอบใหม่ตามวัน — หญ้าเลี้ยงสัตว์ตัดได้หญ้าแห้งเข้าไซโล', async ({ page }, info) => {
   await openGame(page, '?season=autumn&day=2&time=9:00')
   await page.getByTestId('btn-stow').tap()
-  await goTo(page, -3.55, 6.6, 'p2') // มะเขือม่วงสุก (เก็บซ้ำทุก 4 วัน)
-  await pickTool(page, 'sickle')
+  await goTo(page, -3.55, 6.6, 'p2') // มะเขือม่วงสุก (เก็บซ้ำทุก 4 วัน) เก็บด้วยมือ
   await pressUse(page)
   let s = await snap(page)
   expect(s.handItem).toEqual({ id: 'eggplant', count: 1 })

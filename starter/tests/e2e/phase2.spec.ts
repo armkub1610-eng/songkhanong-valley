@@ -167,10 +167,10 @@ test('เล่นข้ามหนึ่งฤดูด้วย ?fast=1 ไ�
     if (day % 6 === 1) {
       // บางวันเล่นจริงด้วยปุ่ม: เก็บผลถ้าสุก หรือรดน้ำ
       const p2 = s.plots.find((p) => p.id === 'p2')!
-      // เครื่องมือที่แปลงต้องการ ('sow' = กดใช้ขณะถือเมล็ดในมือ)
-      const need = !p2.tilled ? 'hoe' : !p2.crop ? 'sow' : !p2.wet ? 'can' : p2.stage >= 3 ? 'sickle' : null
+      // เครื่องมือที่แปลงต้องการ ('sow' = กดใช้ขณะถือเมล็ดในมือ · 'hand' = ผลสุก เก็บด้วยมือ)
+      const need = !p2.tilled ? 'hoe' : !p2.crop ? 'sow' : !p2.wet ? 'can' : p2.stage >= 3 ? 'hand' : null
       if (need && (need !== 'sow' || s.handItem?.id.startsWith('seed:'))) {
-        if (need !== 'sow') await pickTool(page, need)
+        if (need !== 'sow' && need !== 'hand') await pickTool(page, need)
         await pressUse(page)
       }
     }
