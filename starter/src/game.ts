@@ -15,6 +15,7 @@ import { FIXED_DT, PLAYER } from './data/player'
 import { CONTENT } from './data/content'
 import { FESTIVALS } from './data/festivals'
 import { GIFT_REACTION, GIFT_REPEAT, GIFT_WRAP, PLAYER_NAME_DEFAULT, type Bubble, type Face } from './data/gifts'
+import { sceneOf } from './farm2d/scenes'
 import { SHIPPING, SHOPS, SHOP_DISPLAY, SHOP_STOCK, MEAL_ICON } from './data/shops'
 import { BUILDING, VILLAGER, ZONES } from './data/town'
 import { VISUAL, type Quality } from './data/visual'
@@ -109,10 +110,11 @@ import { isSeed, pickSlot, slotStack, thirdChoice, toolSlots } from './sim/toolb
 import { el, type IconName } from './ui/icons'
 import { createLabels, type WorldLabel } from './ui/labels'
 import { renderMap } from './ui/map'
+import { createMinimap, type MapExit } from './ui/minimap'
 import { createDialogue, createPanel, createStickRing } from './ui/overlays'
 import { loadSettings, saveSettings } from './ui/settings'
 import { INTERIOR_PREFIX, mineZoneId } from './world/town'
-import { EDGE_ARROW, routeTo, arrivalPoint, exitAt, zoneKeyOf } from './world/travel'
+import { EDGE_ARROW, routeTo, arrivalPoint, exitAt, exitLine, zoneKeyOf } from './world/travel'
 import { routePoints } from './world/routes'
 import { onFlatPath } from './world/pens'
 import type { ZoneData, ZoneExit, ZoneMarker } from './world/types'
@@ -2839,6 +2841,7 @@ export async function createGame(opts: GameOptions = {}) {
     (inv().handItem?.id === id ? inv().handItem!.count : 0) + inv().items.reduce((n, st) => n + (st?.id === id ? st.count : 0), 0)
   const applySettings = () => {
     hud.applySettings(settings)
+    minimap.setEnabled(settings.minimap)
     actions.setMirrored(settings.leftHanded)
     sound.applyVolume()
     saveSettings(settings)
@@ -2995,7 +2998,7 @@ export async function createGame(opts: GameOptions = {}) {
   const openSettings = () => {
     panel.open('ตั้งค่า', (body) => {
       body.append(backButton(() => (title ? panel.close() : openMenu()), title ? '‹ กลับ' : undefined))
-      const check = (label: string, testid: string, key: 'leftHanded' | 'vibrate' | 'voice' | 'hardAnimals' | 'reduceMotion' | 'musicOn') => {
+      const check = (label: string, testid: string, key: 'leftHanded' | 'vibrate' | 'voice' | 'hardAnimals' | 'reduceMotion' | 'musicOn' | 'minimap') => {
         const input = el('input', { type: 'checkbox', checked: settings[key], testid })
         input.addEventListener('change', () => {
           settings = { ...settings, [key]: input.checked }
@@ -3027,6 +3030,7 @@ export async function createGame(opts: GameOptions = {}) {
         range('เสียงประกอบ', 'set-sfx', 'sfx', 0, 100),
         check('เสียงพูดตอนตัวหนังสือไหล', 'set-voice', 'voice'),
         el('label', {}, ['ความเร็วตัวหนังสือ', speed]),
+        check('แผนที่ย่อมุมขวาบน', 'set-minimap', 'minimap'),
         check('สลับมือ (ปุ่มอยู่ซ้าย จอยอยู่ขวา)', 'set-hand', 'leftHanded'),
         range('ขนาดปุ่ม', 'set-scale', 'buttonScale', B.scaleMin * 100, B.scaleMax * 100),
         range('ความชัดของปุ่ม', 'set-opacity', 'buttonOpacity', 40, 100),
@@ -3376,6 +3380,20 @@ export async function createGame(opts: GameOptions = {}) {
     opts.debug ?? false,
   )
   hud.setWhistle(whistleShown(!!zone.indoor))
+  const minimap = createMinimap(hudRoot, queued(() => !modal() && openMap()))
+  let mapKey = ''
+  /** วาดใหม่เมื่อเปลี่ยนโซนหรือข้ามวัน (ฤดูเปลี่ยนสี) */
+  const syncMinimap = () => {
+    const now = `${zone.id}:${state.clock.dayIndex}`
+    if (mapKey === now) return
+    mapKey = now
+    const s = zone.flat && !zone.indoor ? (sceneOf(zone.id) ?? null) : null
+    const exits = zone.exits.map((e): MapExit => {
+      const line = exitLine(zone, e), mid = (e.span[0] + e.span[1]) / 2
+      return { edge: e.edge, at: e.edge === 'north' || e.edge === 'south' ? [mid, line] : [line, mid] }
+    })
+    minimap.setZone(s, exits, ['spring', 'summer', 'autumn', 'winter'].indexOf(dateOf(state.clock.dayIndex).season), zoneTitle())
+  }
 
   const actions = createActions(canvas, {
     use: guard(use),
@@ -3643,6 +3661,8 @@ export async function createGame(opts: GameOptions = {}) {
       arrow.position.y += Math.sin(time * 5) * 0.004
       arrow.rotation.y = time * 2
 
+      syncMinimap()
+      minimap.update(drawn.x, drawn.z, player.rotation.y, npcs.map((n) => n.obj.position))
       follow.talking = dialogue.isOpen()
       if (zone.flat) flatFrame(dt, time)
       else follow.update(dt, drawn, physics)
