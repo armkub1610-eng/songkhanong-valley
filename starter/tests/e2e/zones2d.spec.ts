@@ -16,44 +16,70 @@ async function cross(page: Page, x: number, z: number, [dx, dz]: Dir, want: stri
   // ฉาก 2D ของโซนใหม่ขึ้นครบ
   await expect.poll(() => page.evaluate(() => { const s = window.__valley!.flat()?.stats(); return !!s && s.chunks === s.chunksAll }), { timeout: 15_000 }).toBe(true)
 }
-// ฟาร์มเป็นศูนย์กลาง: บน=เมือง ซ้าย=เนิน ขวา=ทุ่งสัตว์ ล่าง=หาด และเมืองต่อกับทุ่งสัตว์ — ผ่านทุกทางออกอย่างน้อยหนึ่งครั้ง
+// แผนที่ 8 โซน (docs/map-v5.json): เดินครบทั้ง 9 ทางเชื่อม ไปและกลับ = 18 ครั้ง
 const ROUTE: [number, number, Dir, string][] = [
-  [-18.7, -8, N, 'z02-riverside'],
-  [38, -5.5, E, 'z07-ranch'],
-  [-32, 14.6, W, 'z01-farm'],
-  [-38, 1, W, 'z05-nipa-forest'],
-  [27, 3.5, E, 'z01-farm'],
-  [1, 32, S, 'z08-mudflat'],
-  [1.5, -18, N, 'z01-farm'],
-  [6, 5, E, 'z07-ranch'],
-  [-32, 2.4, W, 'z02-riverside'],
-  [38, 9.5, E, 'z07-ranch'],
-  [-32, 2.4, W, 'z02-riverside'],
-  [-1, 24, S, 'z01-farm'],
+  [6, 4.6, E, 'z05-nipa-forest'],
+  [30, 4, E, 'z06-mountain'],
+  [-28, 15, W, 'z05-nipa-forest'],
+  [-4.6, 20, S, 'z04-forest'],
+  [-30, 2, W, 'z07-ranch'],
+  [-32, 2.4, W, 'z03-plaza'],
+  [0, 20, S, 'z08-mudflat'],
+  [1.5, -18, N, 'z03-plaza'],
+  [0, -18, N, 'z02-riverside'],
+  [42, -5.5, E, 'z01-farm'],
+  [-39, 0.6, W, 'z02-riverside'],
+  [0, 24, S, 'z03-plaza'],
+  [30, 3.4, E, 'z07-ranch'],
+  [44, 2, E, 'z04-forest'],
+  [0, -20, N, 'z05-nipa-forest'],
+  [-30, 4, W, 'z01-farm'],
+  [1, 32.5, S, 'z07-ranch'],
+  [1.6, -18, N, 'z01-farm'],
 ]
 
-for (const [name, from, legs] of [['ครึ่งแรก', 'z01-farm', ROUTE.slice(0, 7)], ['ครึ่งหลัง', 'z01-farm', ROUTE.slice(7)]] as const) test(`เดินวนครบทุกโซน 2D ด้วยจอย (${name})`, async ({ page }) => {
+for (const [name, from, legs] of [['ครึ่งแรก', 'z01-farm', ROUTE.slice(0, 9)], ['ครึ่งหลัง', 'z02-riverside', ROUTE.slice(9)]] as const) test(`เดินวนครบทุกโซน 2D ด้วยจอย (${name})`, async ({ page }) => {
   test.setTimeout(120_000)
   const errors = await openGame(page, '?day=2&time=10:00&weather=sun', '')
-  expect((await snap(page)).zone).toBe(from)
+  if (from !== 'z01-farm') await page.evaluate((z) => window.__valley!.gotoZone(z), from)
+  await expect.poll(async () => (await snap(page)).zone).toBe(from)
   for (const [x, z, d, want] of legs) await cross(page, x, z, d, want)
   expect(errors, errors.join('\n')).toEqual([])
 })
 
-test('เข้าอาคารของทุกโซนได้จากหน้าประตู', async ({ page }) => {
-  test.setTimeout(120_000)
-  const errors = await openGame(page, '?day=2&time=12:00&weather=sun&zone=z05-nipa-forest', '')
-  for (const [zone, ids] of [['z05-nipa-forest', ['carpenter', 'lotus']], ['z07-ranch', ['ranch', 'coop']], ['z08-mudflat', ['boat']]] as const)
+const DOORS: [query: string, zone: string, ids: string[]][] = [
+  ['?day=5&time=11:00', 'z02-riverside', ['library', 'grocery', 'clinic', 'lab', 'radio', 'smith', 'temple', 'florist', 'kitchen', 'hall', 'niam']],
+  ['?day=5&time=11:00', 'z03-plaza', ['chief', 'market']],
+  ['?day=5&time=11:00', 'z01-farm', ['gatehut']],
+  ['?day=5&time=11:00', 'z05-nipa-forest', ['mine']],
+  ['?day=5&time=11:00', 'z07-ranch', ['ranch', 'coop']],
+  ['?day=5&time=11:00', 'z04-forest', ['carpenter']],
+  ['?day=5&time=11:00', 'z06-mountain', ['lotus']],
+  ['?season=summer&day=4&time=12:00', 'z08-mudflat', ['boat', 'beach', 'pier']], // ร้านริมหาดเปิดเฉพาะฤดูร้อน
+]
+for (const [part, groups] of [['ในเมือง', DOORS.slice(0, 1)], ['นอกเมือง', DOORS.slice(1)]] as const) test(`เข้าอาคารครบ 22 หลังทางประตู แล้วเดินออกมาหน้าประตูเดิม (${part})`, async ({ page }) => {
+  test.setTimeout(240_000)
+  const seen: string[] = []
+  for (const [query, zone, ids] of groups) {
+    const errors = await openGame(page, `${query}&weather=sun&zone=${zone}`, '')
     for (const id of ids) {
-      if ((await snap(page)).zone !== zone) await page.evaluate((z) => window.__valley!.gotoZone(z), zone)
-      await expect.poll(async () => (await snap(page)).zone).toBe(zone)
       const door = (await snap(page)).spots.find((m) => m.key === `door:${id}`)!
       await page.evaluate(([x, z]) => window.__valley!.teleport(x, z), [door.x, door.z + 0.5])
       await expect.poll(async () => (await snap(page)).target?.id, id).toBe(`door:${id}`)
       await page.getByTestId('btn-use').tap()
       await expect.poll(async () => (await snap(page)).building, id).toBe(id)
+      const exit = (await snap(page)).spots.find((m) => m.key === 'exit')!
+      await page.evaluate(([x, z]) => window.__valley!.teleport(x, z), [exit.x, exit.z])
+      await expect.poll(async () => (await snap(page)).target?.id, id).toBe('exit')
+      await page.getByTestId('btn-use').tap()
+      await expect.poll(async () => (await snap(page)).zone, id).toBe(zone)
+      const p = (await snap(page)).player
+      expect(Math.hypot(p.x - door.x, p.z - door.z), id).toBeLessThan(2.5)
+      seen.push(id)
     }
-  expect(errors, errors.join('\n')).toEqual([])
+    expect(errors, errors.join('\n')).toEqual([])
+  }
+  expect(seen).toHaveLength(11)
 })
 
 test('พื้นจริงขึ้นตั้งแต่เฟรมแรก ทั้งตอนเปิดเกมและตอนเปลี่ยนโซน โดยยังไม่แตะอะไร', async ({ page }) => {
@@ -67,7 +93,7 @@ test('พื้นจริงขึ้นตั้งแต่เฟรมแ�
 })
 
 test('เข้าร้านของชำทางประตูในเมือง 2D แล้วออกมาหน้าร้านเดิม', async ({ page }) => {
-  const errors = await openGame(page, '?day=2&time=10:00&weather=sun&zone=z02-riverside', '')
+  const errors = await openGame(page, '?day=3&time=10:00&weather=sun&zone=z02-riverside', '')
   const door = (await snap(page)).spots.find((m) => m.key === 'door:grocery')!
   await page.evaluate(([x, z]) => window.__valley!.teleport(x, z), [door.x, door.z + 0.6])
   await expect.poll(async () => (await snap(page)).target?.id).toBe('door:grocery')

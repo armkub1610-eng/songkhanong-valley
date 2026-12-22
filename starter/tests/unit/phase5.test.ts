@@ -4,16 +4,16 @@ import { ARCHIVED_NAMES, BUILDING, BUILDINGS, VILLAGER, VILLAGERS, ZONES } from 
 import { ARCHIVED_VILLAGERS } from '../../src/data/villagers-archive'
 import { VILLAGERS as ORIGINAL } from '../../src/data/villagers'
 import { dayIndexOf } from '../../src/sim/clock'
-import { firstLine, lineCount, pickLine } from '../../src/sim/dialogue'
+import { firstLine, pickLine } from '../../src/sim/dialogue'
 import { buildingOpen, buildingSign, canEnter, villagersInside, villagersOutside, whereIs } from '../../src/sim/schedule'
 
 const MON = dayIndexOf(1, 0, 8) // จันทร์ ใบไม้ผลิ 8 (ไม่ใช่เทศกาล)
 
 describe('เมืองทรงคนอง (CAST_AND_TOWN 2–3)', () => {
-  it('5 โซน อาคาร 22 แห่ง ชาวบ้าน 35 คน + คลัง 17 คน ไม่มีใครหาย', () => {
-    expect(Object.keys(ZONES)).toEqual(['A', 'B', 'C', 'D', 'E'])
+  it('8 โซน อาคาร 22 แห่ง ชาวบ้าน 35 คน + คลัง 17 คน ไม่มีใครหาย', () => {
+    expect(Object.keys(ZONES)).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'])
     expect(BUILDINGS).toHaveLength(22)
-    expect(BUILDINGS.filter((b) => b.zone === 'D')).toHaveLength(14)
+    expect(BUILDINGS.filter((b) => b.zone === 'D')).toHaveLength(11)
     expect(VILLAGERS).toHaveLength(35)
     expect(new Set(VILLAGERS.map((v) => v.id)).size).toBe(35)
     expect(ARCHIVED_VILLAGERS).toHaveLength(17)
@@ -29,9 +29,9 @@ describe('เมืองทรงคนอง (CAST_AND_TOWN 2–3)', () => {
       expect(BUILDING[v.home].residents, v.name).toContain(v.id)
     }
     for (const b of BUILDINGS) for (const id of b.residents) expect(VILLAGER[id]?.home, `${b.name}/${id}`).toBe(b.id)
-    expect(BUILDING.grocery).toMatchObject({ open: 9, close: 17, closedDays: [2, 6], zone: 'D' })
+    expect(BUILDING.grocery).toMatchObject({ open: 8, close: 18, closedDays: [1, 6], zone: 'D' })
     expect(BUILDING.kitchen).toMatchObject({ open: 8, close: 21, closedDays: [] })
-    expect(BUILDING.carpenter).toMatchObject({ open: 11, close: 17, closedDays: [5, 6], zone: 'B' })
+    expect(BUILDING.carpenter).toMatchObject({ open: 11, close: 17, closedDays: [5, 6], zone: 'G' })
     expect(BUILDING.beach.onlySeason).toBe('summer')
   })
 })
@@ -41,16 +41,16 @@ describe('ตารางประจำวันและการเข้า�
     const chan = VILLAGER.chan
     expect(whereIs(chan, MON, 7 * 60, 'sun')).toMatchObject({ activity: 'home', inside: 'grocery' })
     expect(whereIs(chan, MON, 10 * 60, 'sun')).toMatchObject({ activity: 'work', inside: 'grocery', zone: 'D' })
-    expect(whereIs(chan, MON, 18 * 60, 'sun')).toMatchObject({ activity: 'leisure', inside: null, place: 'ลานกลางเมือง' })
+    expect(whereIs(chan, MON, 18 * 60, 'sun')).toMatchObject({ activity: 'leisure', inside: null, place: 'ลานเทศกาล', zone: 'F' })
     expect(whereIs(chan, MON, 21 * 60, 'sun')).toMatchObject({ activity: 'home', inside: 'grocery' })
     expect(whereIs(chan, MON, 25 * 60, 'sun').activity).toBe('home') // หลังเที่ยงคืน
   })
   it('วันหยุดร้านออกไปที่ประจำ วันฝนอยู่ในอาคาร พายุอยู่บ้านทั้งวัน', () => {
     const chan = VILLAGER.chan
-    expect(whereIs(chan, MON + 2, 11 * 60, 'sun')).toMatchObject({ activity: 'leisure', inside: null }) // พุธ ร้านหยุด
-    expect(whereIs(chan, MON + 2, 11 * 60, 'rain')).toMatchObject({ activity: 'home', inside: 'grocery' })
+    expect(whereIs(chan, MON + 1, 11 * 60, 'sun')).toMatchObject({ activity: 'leisure', inside: null }) // อังคาร ร้านหยุด
+    expect(whereIs(chan, MON + 1, 11 * 60, 'rain')).toMatchObject({ activity: 'home', inside: 'grocery' })
     expect(whereIs(chan, MON, 11 * 60, 'storm').activity).toBe('home')
-    expect(whereIs(VILLAGER.ing, MON, 17 * 60, 'sun')).toMatchObject({ zone: 'B', place: 'บ่อน้ำอุ่น' }) // เลิกงานไปคนละโซนได้
+    expect(whereIs(VILLAGER.ing, MON, 18 * 60, 'sun')).toMatchObject({ zone: 'B', place: 'บ่อน้ำอุ่น' }) // เลิกงานไปคนละโซนได้
   })
   it('ครามมาเฉพาะฤดูร้อน', () => {
     expect(whereIs(VILLAGER.khram, MON, 12 * 60, 'sun').activity).toBe('away')
@@ -64,7 +64,7 @@ describe('ตารางประจำวันและการเข้า�
       for (let h = 6; h < 24; h++) {
         const minute = h * 60
         let total = 0
-        for (const zone of ['A', 'B', 'C', 'D', 'E'] as const) total += villagersOutside(zone, MON + d, minute, 'sun').length
+        for (const zone of ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'] as const) total += villagersOutside(zone, MON + d, minute, 'sun').length
         for (const b of BUILDINGS) total += villagersInside(b.id, MON + d, minute, 'sun').length
         expect(total + VILLAGERS.filter((v) => whereIs(v, MON + d, minute, 'sun').activity === 'away').length).toBe(35)
       }
@@ -73,10 +73,10 @@ describe('ตารางประจำวันและการเข้า�
   })
   it('กติกาเข้าอาคาร: ร้านตามเวลาเปิด ป้ายบอกเวลา บ้านคน 08–20 ถ้าเจ้าของอยู่', () => {
     expect(canEnter(BUILDING.grocery, MON, 10 * 60, 'sun')).toEqual({ ok: true })
-    expect(canEnter(BUILDING.grocery, MON, 8 * 60, 'sun')).toEqual({ ok: false, reason: 'ร้านของชำ เปิด 09:00–17:00 · หยุด พ, อา' })
+    expect(canEnter(BUILDING.grocery, MON, 7 * 60, 'sun')).toEqual({ ok: false, reason: 'ร้านของชำ เปิด 08:00–18:00 · หยุด อ, อา' })
     expect(canEnter(BUILDING.grocery, dayIndexOf(1, 0, 9), 10 * 60, 'sun').ok).toBe(false) // วันเทศกาลร้านปิด
-    expect(canEnter(BUILDING.grocery, dayIndexOf(1, 0, 9), 10 * 60, 'sun')).toEqual({ ok: false, reason: 'ร้านของชำ วันนี้ปิด เพราะมีเทศกาล · เปิดวันพฤหัสฯ 09:00' }) // พรุ่งนี้พุธก็หยุด
-    expect(canEnter(BUILDING.grocery, MON + 2, 10 * 60, 'sun')).toEqual({ ok: false, reason: 'ร้านของชำ วันนี้ปิด เป็นวันหยุดร้าน · เปิดพรุ่งนี้ 09:00' })
+    expect(canEnter(BUILDING.grocery, dayIndexOf(1, 0, 9), 10 * 60, 'sun')).toEqual({ ok: false, reason: 'ร้านของชำ วันนี้ปิด เพราะมีเทศกาล · เปิดพรุ่งนี้ 08:00' })
+    expect(canEnter(BUILDING.grocery, MON + 8, 10 * 60, 'sun')).toEqual({ ok: false, reason: 'ร้านของชำ วันนี้ปิด เป็นวันหยุดร้าน · เปิดพรุ่งนี้ 08:00' })
     expect(buildingSign(BUILDING.beach)).toBe('ร้านริมหาด เปิด 11:00–19:00 · เฉพาะฤดูร้อน')
     expect(buildingSign(BUILDING.lotus)).toBe('ศาลาริมบึง · เปิดตลอด')
     expect(canEnter(BUILDING.chief, MON, 7 * 60, 'sun')).toEqual({ ok: false, reason: 'บ้านแฮโรลด์ · มาเยี่ยมได้ 08:00–20:00' })
@@ -98,7 +98,6 @@ describe('ระบบสนทนา (CAST_AND_TOWN 5)', () => {
         for (const l of pool) expect(l.trim().length, v.name).toBeGreaterThan(5)
       }
       expect(e.general.length).toBeGreaterThanOrEqual(2) // พอให้ไม่ซ้ำสองวันติดกัน
-      expect(lineCount(v.id)).toBeGreaterThanOrEqual(5)
     }
     expect(Object.keys(EXTRA_LINES).sort()).toEqual(VILLAGERS.map((v) => v.id).sort())
     expect(firstLine(VILLAGER.kheng)).toBe('กุญแจดอกนี้เคยหนักกว่าทั้งพวงเสียอีก') // บทเดิมของเกมต้นฉบับ
@@ -122,7 +121,7 @@ describe('ระบบสนทนา (CAST_AND_TOWN 5)', () => {
   })
 })
 
-// ---------- โลก 5 โซน: ทางเชื่อม อาคาร ร้าน แผนที่ ----------
+// ---------- โลก 8 โซน: ทางเชื่อม อาคาร ร้าน แผนที่ ----------
 import { TRAVEL } from '../../src/data/controls'
 import { PLAYER } from '../../src/data/player'
 import { SHOP_STOCK, SHOPS } from '../../src/data/shops'
@@ -131,24 +130,24 @@ import { createVitals } from '../../src/sim/energy'
 import { buy, eat, isOpen, shopOffers } from '../../src/sim/shop'
 import { mapZones } from '../../src/sim/townMap'
 import { zoneBounds } from '../../src/world/geometry'
-import { interiorZone, placedBuildings, TOWN_ZONES } from '../../src/world/town'
+import { interiorZone, TOWN_ZONES } from '../../src/world/town'
 import { arrivalPoint, exitAt, standPoints, zoneKeyOf } from '../../src/world/travel'
 import { getZone } from '../../src/world/zones'
 
-const WORLD = (['A', 'B', 'C', 'D', 'E'] as const).map((k) => getZone(ZONES[k].id))
+const WORLD = (['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'] as const).map((k) => getZone(ZONES[k].id))
 const inside = (z: ReturnType<typeof getZone>, x: number, y: number, pad = 0) => {
   const b = zoneBounds(z)
   return x >= b.x0 + pad && x <= b.x1 - pad && y >= b.z0 + pad && y <= b.z1 - pad
 }
 
-describe('โลก 5 โซนและทางเชื่อม (HARVEST_PLAN 8.1, CAST_AND_TOWN 2)', () => {
-  it('ทั้ง 5 โซนโหลดได้ และอาคารครบ 22 แห่ง ไม่ซ้ำ', () => {
-    expect(WORLD.map((z) => z.id)).toEqual(['z01-farm', 'z05-nipa-forest', 'z07-ranch', 'z02-riverside', 'z08-mudflat'])
-    const placed = [...placedBuildings(TOWN_ZONES), ...(WORLD[0].markers ?? []).filter((m) => m.building).map((m) => m.building!)]
-    expect(placed.sort()).toEqual(BUILDINGS.map((b) => b.id).sort())
-    // อาคารอยู่ในโซนที่ตารางกำหนด
-    for (const z of TOWN_ZONES) for (const o of z.objects) if (o.building) expect(ZONES[BUILDING[o.building].zone].id, o.building).toBe(z.id)
-    expect(WORLD.map((z) => zoneKeyOf(z.id))).toEqual(['A', 'B', 'C', 'D', 'E'])
+describe('โลก 8 โซนและทางเชื่อม (HARVEST_PLAN 8.1, CAST_AND_TOWN 2)', () => {
+  it('ทั้ง 8 โซนโหลดได้ และอาคารครบ 22 แห่ง ไม่ซ้ำ', () => {
+    expect(WORLD.map((z) => z.id)).toEqual(['z01-farm', 'z05-nipa-forest', 'z07-ranch', 'z02-riverside', 'z08-mudflat', 'z03-plaza', 'z04-forest', 'z06-mountain'])
+    // ประตูในฉากจริง: ครบทุกอาคาร และอยู่ในโซนที่ตารางกำหนด
+    const doors = WORLD.flatMap((z) => (z.markers ?? []).filter((m) => m.building).map((m) => [m.building!, z.id] as const))
+    expect(doors.map(([b]) => b).sort()).toEqual(BUILDINGS.map((b) => b.id).sort())
+    for (const [b, zone] of doors) expect(ZONES[BUILDING[b].zone].id, b).toBe(zone)
+    expect(WORLD.map((z) => zoneKeyOf(z.id))).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'])
   })
   it('ทางออกทุกทางมีทางกลับ และจุดโผล่อยู่ในโซน ไม่ติดช่องทางออก', () => {
     for (const z of WORLD)
@@ -169,21 +168,21 @@ describe('โลก 5 โซนและทางเชื่อม (HARVEST_PLA
     // แนวและช่วงของช่องทางออกมาจากข้อมูลโซน (ผัง 2D ใช้แนวกลางสะพาน)
     const by = (edge: string) => farm.exits.find((e) => e.edge === edge)!
     const mid = (e: { span: [number, number] }) => (e.span[0] + e.span[1]) / 2
-    const [n, w, e] = [by('north'), by('west'), by('east')]
-    expect([n.to, w.to, e.to]).toEqual(['z02-riverside', 'z05-nipa-forest', 'z07-ranch'])
-    expect(exitAt(farm, mid(n), n.line! - 0.1, 0, -3)?.to).toBe('z02-riverside') // เหนือ → เมือง
-    expect(exitAt(farm, w.line! - 0.1, mid(w), -3, 0)?.to).toBe('z05-nipa-forest') // ตะวันตก (ซ้าย) → เนินเมเปิล
-    expect(exitAt(farm, e.line! + 0.1, mid(e), 3, 0)?.to).toBe('z07-ranch')
-    expect(exitAt(farm, mid(n), n.line! - 0.1, 0, 3)).toBeNull() // เดินกลับเข้าสวน
-    expect(exitAt(farm, mid(n), n.line! + 2, 0, -3)).toBeNull() // ยังไม่ถึงขอบ
+    const [s, w, e] = [by('south'), by('west'), by('east')]
+    expect([s.to, w.to, e.to]).toEqual(['z07-ranch', 'z02-riverside', 'z05-nipa-forest'])
+    expect(exitAt(farm, mid(s), s.line! + 0.1, 0, 3)?.to).toBe('z07-ranch') // ใต้ → ทุ่งโคลเวอร์
+    expect(exitAt(farm, w.line! - 0.1, mid(w), -3, 0)?.to).toBe('z02-riverside') // ตะวันตก → ตัวเมือง
+    expect(exitAt(farm, e.line! + 0.1, mid(e), 3, 0)?.to).toBe('z05-nipa-forest') // ตะวันออก → ธารน้ำพุร้อน
+    expect(exitAt(farm, mid(s), s.line! + 0.1, 0, -3)).toBeNull() // เดินกลับเข้าสวน
+    expect(exitAt(farm, mid(s), s.line! - 2, 0, 3)).toBeNull() // ยังไม่ถึงขอบ
     expect(exitAt(farm, 6.6, 11.3, 3, 0)).toBeNull() // หน้าประตูน้ำไม่ใช่ทางออก
   })
   it('เดินจากบ้านถึงร้านของชำ ≤ 40 วินาที (เดินธรรมดา)', () => {
     const farm = WORLD[0]
     const town = getZone('z02-riverside')
     const home = farm.markers!.find((m) => m.key === 'home')!.at
-    const fb = zoneBounds(farm)
-    const out: [number, number] = [-4, fb.z0]
+    const w = farm.exits.find((e) => e.to === town.id)!
+    const out: [number, number] = [w.line!, (w.span[0] + w.span[1]) / 2]
     const a = arrivalPoint(town, farm.id)
     const door = town.objects.find((o) => o.building === 'grocery')?.door ?? town.markers!.find((m) => m.building === 'grocery')!.at
     const dist = Math.hypot(out[0] - home[0], out[1] - home[1]) + Math.hypot(door[0] - a.x, door[1] - a.z)
@@ -237,7 +236,7 @@ describe('ร้านทั้งหมด (HARVEST_PLAN 8.3)', () => {
   const inv = createInventory()
   it('ร้านใช้เวลาเปิดปิดจากตารางอาคารที่เดียว', () => {
     expect(Object.keys(SHOPS).sort()).toEqual(BUILDINGS.filter((b) => b.kind === 'shop').map((b) => b.id).sort())
-    expect(SHOPS.grocery).toMatchObject({ owner: 'พี่ลอร่า', open: 9, close: 17, closedDays: [2, 6] })
+    expect(SHOPS.grocery).toMatchObject({ owner: 'พี่ลอร่า', open: 8, close: 18, closedDays: [1, 6] })
     expect(SHOPS.kitchen.owner).toBe('มาร์ธา')
     for (const id of Object.keys(SHOP_STOCK)) expect(SHOPS[id], id).toBeDefined()
     expect(isOpen(SHOPS.beach, MON, 12 * 60)).toBe(false) // ร้านริมหาดเปิดเฉพาะฤดูร้อน
@@ -268,14 +267,14 @@ describe('ร้านทั้งหมด (HARVEST_PLAN 8.3)', () => {
 })
 
 describe('แผนที่', () => {
-  it('แสดง 5 โซน อาคารครบ สถานะเปิดปิดตามเวลา และคนที่อยู่ตอนนี้', () => {
+  it('แสดง 8 โซน อาคารครบ สถานะเปิดปิดตามเวลา และคนที่อยู่ตอนนี้', () => {
     const map = mapZones('A', MON, 10 * 60, 'sun')
-    expect(map.map((z) => z.key)).toEqual(['A', 'B', 'C', 'D', 'E'])
+    expect(map.map((z) => z.key)).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'])
     expect(map.filter((z) => z.here).map((z) => z.name)).toEqual(['ฟาร์ม'])
     expect(map.reduce((n, z) => n + z.buildings.length, 0)).toBe(22)
     const town = map.find((z) => z.key === 'D')!
     const grocery = town.buildings.find((b) => b.id === 'grocery')!
-    expect(grocery).toMatchObject({ open: true, sign: 'ร้านของชำ เปิด 09:00–17:00 · หยุด พ, อา', people: ['พี่ลอร่า', 'เบน'] })
+    expect(grocery).toMatchObject({ open: true, sign: 'ร้านของชำ เปิด 08:00–18:00 · หยุด อ, อา', people: ['พี่ลอร่า', 'เบน'] })
     expect(town.buildings.find((b) => b.id === 'library')!.open).toBe(false) // จันทร์ ห้องสมุดหยุด
     expect(map.find((z) => z.key === 'A')!.outside).toContain('ลุงวอลเตอร์')
     const night = mapZones('D', MON, 22 * 60, 'sun')

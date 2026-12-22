@@ -21,8 +21,9 @@ export function createNaming(root: HTMLElement, onDone: (p: Profile) => void, on
     draw()
   }
   const foot = (next: HTMLElement) => {
-    const back = page > 0 ? () => go(page - 1) : onCancel
-    card.append(el('div', { className: 'naming-foot' }, [...(back ? [button('name-back', 'ย้อนกลับ', back)] : [el('span')]), next]))
+    const review = page === 4
+    const back = review ? () => go(0) : page > 0 ? () => go(page - 1) : onCancel
+    card.append(el('div', { className: 'naming-foot' }, [...(back ? [button('name-back', review ? 'แก้อีกครั้ง' : 'ย้อนกลับ', back)] : [el('span')]), next]))
   }
   const namePage = (key: 'player' | 'farm' | 'dog', title: string, prefix = '') => {
     const input = el('input', { type: 'text', value: draft[key], testid: `name-${key}`, autocomplete: 'off' })
@@ -90,7 +91,7 @@ export function createNaming(root: HTMLElement, onDone: (p: Profile) => void, on
       row('ฟาร์ม', `สวน${draft.farm}`),
       row('หมา', draft.dog),
     )
-    foot(button('name-done', 'เริ่มชีวิตใหม่', () => onDone({ player: draft.player, farm: draft.farm, dog: draft.dog, birthday: { season: draft.season, day: draft.day } }), true))
+    foot(button('name-done', 'เริ่มเลย', () => onDone({ player: draft.player, farm: draft.farm, dog: draft.dog, birthday: { season: draft.season, day: draft.day } }), true))
   }
   draw()
   return { close: () => box.remove() }

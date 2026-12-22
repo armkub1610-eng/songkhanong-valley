@@ -16,26 +16,26 @@ export interface FestivalRule {
 const DAY: [number, number] = [10, 17]
 const EVENING: [number, number] = [18, 23]
 export const FESTIVAL_RULE: Record<string, FestivalRule> = {
-  newyear: { zone: 'D', hours: [7, 14], play: 'circle' },
-  tea: { zone: 'B', hours: [13, 17], play: 'tea' },
-  flowers: { zone: 'D', hours: DAY, play: 'date' },
-  sweets: { zone: 'D', hours: [6, 20], play: 'sweets' },
+  newyear: { zone: 'F', hours: [7, 14], play: 'circle' },
+  tea: { zone: 'H', hours: [13, 17], play: 'tea' },
+  flowers: { zone: 'F', hours: DAY, play: 'date' },
+  sweets: { zone: 'F', hours: [6, 20], play: 'sweets' },
   rowing: { zone: 'E', hours: DAY, play: 'race', fromYear: 2 },
-  feast: { zone: 'D', hours: DAY, play: 'dish' },
+  feast: { zone: 'F', hours: DAY, play: 'dish' },
   opening: { zone: 'E', hours: DAY, play: 'swim', fromYear: 2 },
   hen: { zone: 'C', hours: DAY, play: 'animal', animal: 'hen' },
   mud: { zone: 'E', hours: DAY, play: 'mud', fromYear: 2 },
   cow: { zone: 'C', hours: DAY, play: 'animal', animal: 'cow' },
   fireworks: { zone: 'E', hours: EVENING, play: 'date' },
   bells: { zone: 'D', hours: EVENING, play: 'flute' },
-  harvest: { zone: 'D', hours: DAY, play: 'stew' },
-  moon: { zone: 'B', hours: EVENING, play: 'date' },
+  harvest: { zone: 'F', hours: DAY, play: 'stew' },
+  moon: { zone: 'H', hours: EVENING, play: 'date' },
   regatta: { zone: 'E', hours: DAY, play: 'race', fromYear: 2 },
   sheep: { zone: 'C', hours: DAY, play: 'animal', animal: 'sheep' },
-  dog: { zone: 'D', hours: DAY, play: 'fetch' },
+  dog: { zone: 'F', hours: DAY, play: 'fetch' },
   thanks: { zone: 'A', hours: [6, 20], play: 'thanks' },
-  stars: { zone: 'D', hours: EVENING, play: 'date' },
-  farewell: { zone: 'B', hours: [16, 24], play: 'summary' },
+  stars: { zone: 'F', hours: EVENING, play: 'date' },
+  farewell: { zone: 'H', hours: [16, 24], play: 'summary' },
 }
 
 /** ทักคนในงานครั้งแรกของงานนั้น: ชาวบ้าน / คู่จีบ (คนละสเกล) */

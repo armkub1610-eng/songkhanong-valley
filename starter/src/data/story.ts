@@ -38,8 +38,8 @@ export const STORY = raw as unknown as StoryText
 /** ประตูน้ำแต่ละบาน: เริ่มทำได้ตั้งแต่ [ปี, ฤดู 0–3, วัน] · จุดในเมืองรุ่นใหม่ · คนเปิดเรื่อง */
 export const GATE_PLAN: { from: [year: number, season: number, day: number]; zone: string; who: string; wood?: number }[] = [
   { from: [1, 0, 5], zone: 'z01-farm', who: 'kheng', wood: 20 },
-  { from: [1, 1, 3], zone: 'z02-riverside', who: 'lamiet' },
-  { from: [1, 2, 6], zone: 'z05-nipa-forest', who: 'tong' },
+  { from: [1, 1, 3], zone: 'z03-plaza', who: 'lamiet' },
+  { from: [1, 2, 6], zone: 'z04-forest', who: 'tong' },
   { from: [2, 0, 12], zone: 'z02-riverside', who: 'waew' },
   { from: [3, 0, 12], zone: 'z08-mudflat', who: 'kheng' },
 ]

@@ -9,7 +9,7 @@ import { plotNeed, sowPlot, useToolOnPlot } from '../../src/sim/farm'
 import { nextMorning } from '../../src/sim/overnight'
 import { createPlot, visualStage, type PlotState } from '../../src/sim/plot'
 import { loadAnySave, migrateV2, toSave } from '../../src/sim/save'
-import { groceryOffers } from '../../src/sim/shop'
+import { shopOffers } from '../../src/sim/shop'
 import { createInventory } from '../../src/sim/inventory'
 import { createNewGame } from '../../src/sim/state'
 import { weatherOn } from '../../src/sim/weather'
@@ -182,7 +182,7 @@ describe('พายุและการปลดล็อกเมล็ด', (
     expect(grocerySeeds('spring', almost).some((c) => c.id === 'strawberry')).toBe(false)
     const done = { ...almost, cabbage: UNLOCK_SHIPPED }
     expect(grocerySeeds('spring', done).map((c) => c.id)).toEqual(['radish', 'morningglory', 'cucumber', 'strawberry'])
-    expect(groceryOffers('spring', createInventory(), done).some((o) => o.id === 'seed:strawberry')).toBe(true)
+    expect(shopOffers('grocery', 'spring', createInventory(), done).some((o) => o.id === 'seed:strawberry')).toBe(true)
     expect(grocerySeeds('summer', { chili: 60, tomato: 60, corn: 60, watermelon: 60 }).map((c) => c.id)).toContain('pumpkin')
     expect(grocerySeeds('winter', done)).toEqual([])
   })

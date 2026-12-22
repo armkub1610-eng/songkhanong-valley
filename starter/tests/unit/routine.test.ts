@@ -31,7 +31,7 @@ describe('กิจวัตรชาวบ้าน (CAST_AND_TOWN 3.1)', () =>
   it('ป้าเพ็ญ: เช้าแวะแผงตลาด เข้าครัว บ่ายสามนั่งพักหน้าร้าน ค่ำกลับบ้าน', () => {
     const pen = VILLAGER.pen
     const st = (m: number) => routineAt(pen, TUE, m, 'sun')
-    expect(st(at(7))).toMatchObject({ kind: 'stay', seg: { spot: 'door:market', inside: null } })
+    expect(st(at(6, 45))).toMatchObject({ kind: 'stay', seg: { spot: 'door:market', inside: null } })
     expect(st(at(10))).toMatchObject({ kind: 'stay', seg: { inside: 'kitchen' } })
     expect(st(at(15, 15))).toMatchObject({ kind: 'stay', seg: { spot: 'door:kitchen', pose: 'sit' } })
     expect(st(at(17))).toMatchObject({ kind: 'stay', seg: { inside: 'kitchen' } })

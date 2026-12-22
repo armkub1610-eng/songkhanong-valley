@@ -6,6 +6,7 @@ export const AMBIENCE = {
   wind: 0.022,
   bird: 0.018,
   cricket: 0.006,
+  waterfall: 0.09,
   /** นกร้องห่างกัน (วินาที) */
   birdEvery: [4, 11] as const,
   /** จิ้งหรีดร้องเป็นชุด */
@@ -88,5 +89,32 @@ export function createAmbience(ctx: AudioContext, out: AudioNode): Ambience {
         for (let i = 0; i < 3; i++) chirp(t + 0.05 + i * 0.06, 3900, 3950, 0.04, AMBIENCE.cricket)
       }
     },
+  }
+}
+
+/** น้ำตก: เสียงซ่าช่วงกลาง ดังตามระยะ ใช้ช่องเสียงประกอบ (สร้างเมื่อเข้าใกล้ครั้งแรก) */
+export function createWaterfall(ctx: AudioContext, out: AudioNode): (level: number) => void {
+  let gain: GainNode | null = null
+  let now = 0
+  return (level) => {
+    if (Math.abs(level - now) < 0.01 && (level > 0 || now === 0)) return
+    now = level
+    if (!gain) {
+      const noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate)
+      const data = noise.getChannelData(0)
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+      const src = ctx.createBufferSource()
+      src.buffer = noise
+      src.loop = true
+      const band = ctx.createBiquadFilter()
+      band.type = 'bandpass'
+      band.frequency.value = 900
+      band.Q.value = 0.5
+      gain = ctx.createGain()
+      gain.gain.value = 0
+      src.connect(band).connect(gain).connect(out)
+      src.start()
+    }
+    gain.gain.setTargetAtTime(level * AMBIENCE.waterfall, ctx.currentTime, 0.25)
   }
 }

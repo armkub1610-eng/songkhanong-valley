@@ -1,6 +1,6 @@
 // ฉาก 2D หนึ่งโซน = ข้อมูลล้วน: พื้น น้ำ ทาง ป่า และของวาง ใช้ร่วมกันทั้งตัววาด (view/) worker วาดพื้น และตัวชน (ZoneData)
 // หน่วยเป็นเมตร (1 ม. = 32 px) · จุดตัดสินชนิดพื้นอยู่กึ่งกลางเมตร รอยต่อภาพกับตัวชนจึงตรงกัน
-import type { ZoneRect } from '../world/types'
+import type { ZoneMarker, ZoneRect } from '../world/types'
 import { box, footOf, toRect, type Box, type Prop } from './layout'
 
 export const enum Land { grass, sand, mud, soil, path, paving, water }
@@ -163,7 +163,7 @@ export type At = [number, number]
 // ---------- ของวางที่ใช้ซ้ำทุกโซน ----------
 /** อาคารหันหน้าเข้าจอ: จุดยึดกลางล่าง · w = กว้าง (ม.) · deep = ตัวชนลึกไปด้านหลัง */
 export const house = (sprite: string, x: number, z: number, w: number, deep = 5, o: Partial<Prop> = {}): Prop => ({ sprite, at: [x, z], solid: box(x - w / 2 + 0.2, z - deep, x + w / 2 - 0.2, z - 0.25), sort: z - 0.25, fade: true, shadow: 'none', ...o })
-export const bush = (sprite: string, x: number, z: number): Prop => ({ sprite, at: [x, z], foot: [0.55, 0.3], sway: 0.6, shadow: 'round' })
+export const bush = (sprite: string, x: number, z: number): Prop => ({ sprite, at: [x, z], ...(sprite === 'wild' ? {} : { foot: [0.55, 0.3] }), sway: 0.6, shadow: 'round' })
 export const tree = (sprite: string, x: number, z: number): Prop => ({ sprite, at: [x, z], foot: [0.4, 0.3], fade: true, sway: 1, shadow: 'tree' })
 export const rock = (sprite: string, x: number, z: number): Prop => ({ sprite, at: [x, z], foot: [0.6, 0.4], shadow: 'round' })
 export const thing = (sprite: string, x: number, z: number, w: number, d = 0.4): Prop => ({ sprite, at: [x, z], foot: [w / 2, d], shadow: 'round' })
@@ -173,5 +173,26 @@ export const rail = (x0: number, x1: number, z: number): Prop[] => {
   const w = (x1 - x0) / n
   return Array.from({ length: n }, (_, i) => ({ sprite: `fence@${i % 5 === 1 ? 2 : i % 5 === 3 ? 3 : 0}`, at: [x0 + w * (i + 0.5), z], foot: [w / 2, 0.2], shadow: 'none' }))
 }
+/** แสงโคมหิน */
+export const lanternGlow = (props: Prop[]): Lamp[] => props.filter((p) => p.sprite === 'stone-lantern').map((p): Lamp => [p.at[0], p.at[1], 32, 84, 0xffc46a, 0.85])
+/** แนวพุ่มตัดแต่งหรือราวหิน: ท่อนละ 2 ม. ต่อกันพอดีช่วง กันเดินทะลุทั้งแนว */
+export const run = (sprite: string, x0: number, x1: number, z: number): Prop[] => {
+  const n = Math.max(1, Math.round((x1 - x0) / 2)), w = (x1 - x0) / n
+  return Array.from({ length: n }, (_, i): Prop => ({ sprite, at: [x0 + w * (i + 0.5), z], foot: [w / 2, 0.35], shadow: 'none' }))
+}
+/** ซุ้มไม้เลื้อยคร่อมทาง ช่องลอด 3.6 ม. โคนเสาชนได้ที่ถังดอกไม้สองข้าง */
+export const archway = (x: number, z: number): Prop[] => [{ sprite: 'arch', at: [x, z], fade: true, shadow: 'none' }, thing('barrel-flower', x - 2.3, z + 0.1, 1), thing('barrel-flower', x + 2.3, z + 0.1, 1)]
+/** หน้าผากันขึ้นลง: หินก่อช่วงละไม่เกิน 4 ม. สูง 2 ม. ฐานอยู่ที่ z */
+export const cliff = (x0: number, x1: number, z: number): Prop[] => {
+  const n = Math.ceil((x1 - x0) / 4), w = (x1 - x0) / n
+  return Array.from({ length: n }, (_, i): Prop => ({ sprite: 'cliff', at: [x0 + w * (i + 0.5), z], solid: box(x0 + w * i, z - 2.1, x0 + w * (i + 1), z), shadow: 'none' }))
+}
+/** สะพานไม้ขวางลำน้ำ: พื้นเดินกว้าง 2.1 ม. กึ่งกลางอยู่เหนือจุดยึดภาพ below ม. */
+export const BRIDGE_DECK = { half: 1.05, below: 2.05 } as const
+/** อาคารในเมือง: ภาพ ป้าย จุดยึด กว้าง ลึก · ช่องประตู px [ซ้าย ขวา บน ล่าง] (null = หน้าร้านเปิดโล่ง) · ป้ายประตูเลื่อนจากกลาง (ม.) */
+export type Lot = [building: string, sprite: string, label: string, x: number, z: number, w: number, deep: number, hole: [number, number, number, number] | null, dx?: number]
+export const lotHouses = (lots: Lot[]): Prop[] => lots.map(([, sprite, , x, z, w, deep]) => house(sprite, x, z, w, deep))
+export const lotDoors = (lots: Lot[]): DoorSpot[] => lots.flatMap(([building, , , x, z, , , hole]) => (hole ? [{ building, at: [x, z], hole }] : []))
+export const lotMarkers = (lots: Lot[]): ZoneMarker[] => lots.map(([building, , label, x, z, , , , dx = 0]) => ({ key: `door:${building}`, label, at: [x + dx, z + 0.35], action: 'enter', building, range: 4 }))
 export const flatOne = (sprite: string, x: number, z: number): Prop => ({ sprite, at: [x, z], flat: true, shadow: 'none' })
 export const lily = (x: number, z: number, small = false): Prop => ({ sprite: small ? 'lotus-c' : 'lotus', at: [x, z], flat: true, bob: 0.6, shadow: 'none' })

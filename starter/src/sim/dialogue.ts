@@ -2,7 +2,7 @@
 // ลำดับ (เอาข้อแรกที่เข้าเงื่อนไข): ฉากเนื้อเรื่อง/หัวใจ → วันเกิด → เทศกาล → สมรส/คบกัน → อากาศ → สถานที่ → ฤดู × ความสนิท → ทั่วไป
 // (ข้อที่ยังไม่มีระบบ/ข้อมูลรองรับจะถูกข้ามไปโดยอัตโนมัติจนกว่าจะเพิ่มในเฟส 9–12)
 import { EXTRA_LINES } from '../data/dialogue/lines'
-import { VILLAGER, VILLAGERS, type VillagerDef } from '../data/town'
+import { VILLAGER, type VillagerDef } from '../data/town'
 import { villagerByName } from '../data/villagers'
 import type { Weather } from '../data/weather'
 import { createRng, hashSeed } from './rng'
@@ -50,12 +50,6 @@ export function pickLine(villagerId: string, ctx: TalkContext): string {
   return firstLine(v)
 }
 
-/** จำนวนบรรทัดที่มีต่อคน (ใช้รายงานความครบของบท) */
-export function lineCount(villagerId: string): number {
-  const v = VILLAGER[villagerId]
-  const e = EXTRA_LINES[villagerId]
-  return (v && firstLine(v) ? 1 : 0) + (e ? e.general.length + e.rain.length + e.work.length : 0)
-}
 
 /** เลือกหนึ่งบรรทัดจากชุดบทที่เตรียมไว้ (เช่น บทจีบตามฤดู×หัวใจจาก docs/content): คงที่ทั้งวัน ไม่ซ้ำกับเมื่อวาน — ไม่มีให้เลือกคืน null */
 export function pickFrom<T extends { text: string }>(lines: T[], villagerId: string, dayIndex: number, seed: number, lastLine?: string): T | null {
@@ -63,5 +57,3 @@ export function pickFrom<T extends { text: string }>(lines: T[], villagerId: str
   if (!choices.length) return null
   return choices[createRng(hashSeed('content', seed, villagerId, dayIndex)).int(choices.length)]
 }
-
-export const allVillagerIds = (): string[] => VILLAGERS.map((v) => v.id)

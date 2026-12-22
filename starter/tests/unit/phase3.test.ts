@@ -7,7 +7,7 @@ import {
   nextBag, pickUp, selectTool, stowHand, takeHand, upgradeBag,
 } from '../../src/sim/inventory'
 import { boxValue, canShip, createShipping, pickupIfDue, putInBox } from '../../src/sim/shipping'
-import { buy, groceryOffers, isOpen, shopSign } from '../../src/sim/shop'
+import { buy, isOpen, shopOffers, shopSign } from '../../src/sim/shop'
 
 describe('กระเป๋า (5.1)', () => {
   it('เริ่มเกม: กระเป๋าเล็ก 2+2 ช่อง เครื่องมือ 3 ชิ้น และเมล็ดซองแรกในมือ', () => {
@@ -139,32 +139,32 @@ describe('กล่องส่งของ (5.5)', () => {
 
 describe('ร้านของชำ (8.3 / CAST_AND_TOWN)', () => {
   const shop = SHOPS.grocery
-  it('เปิด 09–17 หยุดพุธและอาทิตย์ วันเทศกาลปิด', () => {
+  it('เปิด 08–18 หยุดอังคารและอาทิตย์ วันเทศกาลปิด', () => {
     const mon = dayIndexOf(1, 0, 1 + 7) // จันทร์สัปดาห์ที่สอง (ใบไม้ผลิ 8)
-    expect(isOpen(shop, mon, 9 * 60)).toBe(true)
-    expect(isOpen(shop, mon, 8 * 60 + 59)).toBe(false)
-    expect(isOpen(shop, mon, 17 * 60)).toBe(false)
-    expect(isOpen(shop, mon + 2, 12 * 60)).toBe(false) // พุธ
+    expect(isOpen(shop, mon, 8 * 60)).toBe(true)
+    expect(isOpen(shop, mon, 7 * 60 + 59)).toBe(false)
+    expect(isOpen(shop, mon, 18 * 60)).toBe(false)
+    expect(isOpen(shop, mon + 1, 12 * 60)).toBe(false) // อังคาร
     expect(isOpen(shop, mon + 6, 12 * 60)).toBe(false) // อาทิตย์
     expect(isOpen(shop, dayIndexOf(1, 0, 9), 12 * 60)).toBe(false) // เทศกาลดอกไม้
     expect(isOpen(shop, 0, 12 * 60)).toBe(true) // วันแรกของเกม: ซื้อเมล็ดได้เลย
     expect(isOpen(shop, dayIndexOf(2, 0, 1), 12 * 60)).toBe(false) // ปีใหม่ปีถัดไปปิด
-    expect(shopSign(shop)).toBe('ร้านของชำ เปิด 09:00–17:00 · หยุด พ, อา')
+    expect(shopSign(shop)).toBe('ร้านของชำ เปิด 08:00–18:00 · หยุด อ, อา')
   })
   it('สต็อกเมล็ดตามฤดู + กระเป๋าใบถัดไป + ตะกร้า', () => {
     const inv = createInventory()
     const PANTRY_IDS = ['flour', 'oil', 'paste', 'giftwrap'] // เครื่องปรุงของครัว (เฟส 7)
-    const spring = groceryOffers('spring', inv)
+    const spring = shopOffers('grocery', 'spring', inv)
     expect(spring.map((o) => o.id)).toEqual(['seed:radish', 'seed:morningglory', 'seed:cucumber', 'bag:medium', 'basket', ...PANTRY_IDS])
     expect(spring[0]).toMatchObject({ price: 100, give: { item: 'seed:radish', count: 9 } })
-    expect(groceryOffers('autumn', inv).slice(0, 3).map((o) => o.price)).toEqual([140, 150, 280])
-    expect(groceryOffers('winter', inv).map((o) => o.id)).toEqual(['bag:medium', 'basket', ...PANTRY_IDS]) // หน้าหนาวไม่มีเมล็ดกลางแจ้ง
+    expect(shopOffers('grocery', 'autumn', inv).slice(0, 3).map((o) => o.price)).toEqual([140, 150, 280])
+    expect(shopOffers('grocery', 'winter', inv).map((o) => o.id)).toEqual(['bag:medium', 'basket', ...PANTRY_IDS]) // หน้าหนาวไม่มีเมล็ดกลางแจ้ง
     const withAll = { ...upgradeBag(upgradeBag(inv, 'medium'), 'large'), items: [{ id: BASKET.id, count: 1 }, ...Array(7).fill(null)] }
-    expect(groceryOffers('spring', withAll).map((o) => o.id)).toEqual(['seed:radish', 'seed:morningglory', 'seed:cucumber', ...PANTRY_IDS])
+    expect(shopOffers('grocery', 'spring', withAll).map((o) => o.id)).toEqual(['seed:radish', 'seed:morningglory', 'seed:cucumber', ...PANTRY_IDS])
   })
   it('ซื้อ: หักเงิน ได้ของ เงินไม่พอ/กระเป๋าเต็มซื้อไม่ได้', () => {
     const inv: Inventory = { ...createInventory(), handItem: null }
-    const [radish, , cucumber, bag] = groceryOffers('spring', inv)
+    const [radish, , cucumber, bag] = shopOffers('grocery', 'spring', inv)
     let r = buy(radish, 2, inv, 500)
     expect(r).toMatchObject({ ok: true, money: 300 })
     expect(countOf(r.inv, 'seed:radish')).toBe(2 * SEEDS_PER_POUCH)

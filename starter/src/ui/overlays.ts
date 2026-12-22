@@ -10,6 +10,9 @@ export interface DialogueLook {
   /** true = ภาพเต็มตัวจากโมเดล ต้องขยายให้เห็นแค่หัวไหล่ */
   fullBody?: boolean
   heart?: string
+  /** ชื่อและบทบาทของคนพูดบรรทัดนี้ (ฉากที่คุยกันหลายคน) */
+  name?: string
+  role?: string
   /** id คนพูด (เสียงติ๊ดตอนตัวอักษรไหล) */
   voice?: string
 }
@@ -48,6 +51,10 @@ export function createDialogue(root: HTMLElement, onClose: () => void, opts?: Di
   let voice = ''
   const setLook = (look: DialogueLook = {}) => {
     box.dataset.face = look.face ?? 'normal'
+    if (look.name !== undefined) {
+      name.textContent = look.name
+      role.textContent = look.role ?? ''
+    }
     if (look.portrait) {
       if (face.getAttribute('src') !== look.portrait) face.src = look.portrait
       frame.dataset.full = look.fullBody ? '1' : '0'
@@ -84,9 +91,9 @@ export function createDialogue(root: HTMLElement, onClose: () => void, opts?: Di
     open(n, r, l, look, perLine) {
       looks = perLine ?? []
       baseLook = look
-      setLook(looks[0] ?? look)
       name.textContent = n
       role.textContent = r
+      setLook(looks[0] ?? look)
       lines = l
       index = 0
       startLine()

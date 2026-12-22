@@ -3,8 +3,9 @@ import { WALK, WALK_LANES, type SpotRef } from '../data/routines'
 import { VILLAGER, ZONES, type ZoneKey } from '../data/town'
 import type { Weather } from '../data/weather'
 import { routineAt, type RoutineState, type Segment } from '../sim/routine'
-import { arrivalPoint, exitLine, standPoints, zoneKeyOf } from './travel'
+import { arrivalPoint, exitLine, routeTo, standPoints, zoneKeyOf } from './travel'
 import type { ZoneData } from './types'
+import { getZone } from './zones'
 
 type P = [number, number]
 
@@ -32,9 +33,18 @@ function spotPoint(zone: ZoneData, spot: SpotRef, id: string, partners: string[]
   return standPoints(zone, [who]).get(who) ?? null
 }
 
-/** จุดออกจากโซนไปทางโซนปลายทาง (ไม่มีทางตรง = ทางออกแรก) */
-function exitPoint(zone: ZoneData, to: ZoneKey): P {
-  const e = zone.exits.find((x) => x.to === ZONES[to].id) ?? zone.exits[0]
+const hops = new Map<string, string>()
+/** โซนถัดไปบนทางจากโซนหนึ่งไปอีกโซน (ทางที่ผ่านโซนน้อยที่สุด) */
+function nextHop(from: string, to: string): string {
+  const key = `${from}>${to}`
+  if (!hops.has(key)) hops.set(key, routeTo(from, to, getZone)?.[0]?.to ?? to)
+  return hops.get(key)!
+}
+
+/** จุดออกจากโซนไปทางโซนปลายทาง (ไม่ติดกัน = ทางออกของโซนถัดไปบนทาง) */
+export function exitPoint(zone: ZoneData, to: ZoneKey): P {
+  const next = zone.exits.some((x) => x.to === ZONES[to].id) ? ZONES[to].id : nextHop(zone.id, ZONES[to].id)
+  const e = zone.exits.find((x) => x.to === next) ?? zone.exits[0]
   if (!e) return zone.spawn.at
   const at = exitLine(zone, e)
   const mid = (e.span[0] + e.span[1]) / 2
@@ -85,7 +95,7 @@ export function routePoint(zone: ZoneData, id: string, st: RoutineState): P | nu
     const a = endPoint(zone, from, id) ?? zone.spawn.at
     return alongPath(lanePath(key, a, exitPoint(zone, to.zone)), st.t * 2)
   }
-  const arrive = arrivalPoint(zone, ZONES[from.zone].id)
+  const arrive = arrivalPoint(zone, nextHop(zone.id, ZONES[from.zone].id))
   const b = endPoint(zone, to, id) ?? zone.spawn.at
   return alongPath(lanePath(key, [arrive.x, arrive.z], b), st.t * 2 - 1)
 }

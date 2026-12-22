@@ -174,7 +174,8 @@ test('กระเป๋าและเมนูตั้งค่า: ถือ
 test('เดินด้วยนิ้วซ้ายพร้อมกดใช้ด้วยนิ้วขวา 60 วินาที ไม่มีการกดพลาด', async ({ page }, info) => {
   test.setTimeout(240_000)
   await open(page, '?time=20:30&weather=sun') // หลังสองทุ่มชาวบ้านกลับบ้านหมด กดใช้แล้วไม่เปิดบทพูด
-  const home = YARD // กดใช้แล้วไม่มีอะไรตรงหน้า (ถือบัวรดน้ำ: กดเปล่าไม่เหวี่ยง เดินต่อได้)
+  const home = { x: 20, z: 3 } // ทุ่งโล่งฝั่งตะวันออก ห่างประตูและของที่กดได้ทุกอย่างเกิน 6 ม. (ลานหน้าบ้านเดินไปถึงประตูแล้วเข้าออกบ้านเอง)
+  // กดใช้แล้วไม่มีอะไรตรงหน้า (ถือบัวรดน้ำ: กดเปล่าไม่เหวี่ยง เดินต่อได้)
   await page.evaluate(([x, z]) => window.__valley!.teleport(x, z), [home.x, home.z])
   const vp = page.viewportSize()!
   const f = await fingers(page)
@@ -211,6 +212,7 @@ test('เดินด้วยนิ้วซ้ายพร้อมกดใ�
   expect(end.counts.zoom).toBe(start.counts.zoom) // ไม่มีการซูมโดยไม่ตั้งใจ
   expect(end.counts.tapScene).toBe(start.counts.tapScene) // ไม่มีการแตะฉากหลุด
   expect(moved).toBeGreaterThan(40) // เดินต่อเนื่องตลอด ไม่สะดุดเพราะกดปุ่ม
+  expect(end.building).toBeNull()
   expect(end.dialogue).toBe(false)
   expect(end.panel).toBe(false)
   expect(Math.hypot(end.player.x - home.x, end.player.z - home.z)).toBeLessThan(4) // ยังอยู่ในลาน

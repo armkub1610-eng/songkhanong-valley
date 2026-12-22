@@ -7,7 +7,7 @@
 //   audio.setVolume({ sfx: 0.8, music: 0.5 })
 // ตรวจ: ?review=audio (เรนเดอร์ทุกเสียงแบบออฟไลน์ วาดรูปคลื่น และกดฟังได้)
 
-import { createAmbience, type AmbienceKind } from './ambience'
+import { createAmbience, createWaterfall, type AmbienceKind } from './ambience'
 import { inGap, newPlan, stepPlan } from './plan'
 
 export const SFX = ['hoe', 'can', 'sickle', 'axe', 'hammer', 'step', 'hen', 'chick', 'cow', 'sheep', 'horse', 'dog', 'water', 'rain', 'bell', 'click', 'confirm', 'cancel', 'rod', 'brush', 'pail', 'shears', 'whistle'] as const
@@ -235,6 +235,8 @@ export interface GameAudio {
   music(id: MusicId | null): void
   /** เสียงธรรมชาติที่จะได้ยินช่วงเงียบระหว่างเพลง */
   ambience(kind: AmbienceKind): void
+  /** ความดังเสียงน้ำตกใกล้ตัว 0–1 */
+  waterfall(level: number): void
   playing(): MusicId | null
   setVolume(v: { sfx?: number; music?: number; master?: number }): void
   /** เรียกเมื่อผู้เล่นแตะจอครั้งแรก หรือกลับมาที่แท็บ */
@@ -252,6 +254,7 @@ export function createAudio(context: AudioContext = new AudioContext()): GameAud
   master.connect(limiter).connect(context.destination)
   musicBus.gain.value = 0.5
   const nature = createAmbience(context, musicBus)
+  const falls = createWaterfall(context, sfxBus)
 
   const cache = new Map<MusicId, AudioBuffer>()
   const pending = new Set<MusicId>()
@@ -347,6 +350,7 @@ export function createAudio(context: AudioContext = new AudioContext()): GameAud
       nature.set(inGap(plan) ? natureKind : 'none')
       nature.tick()
     },
+    waterfall: falls,
     ambience(kind) {
       natureKind = kind
     },

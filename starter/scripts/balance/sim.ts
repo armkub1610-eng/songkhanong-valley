@@ -67,6 +67,8 @@ export interface Result {
   /** รายได้ตามแหล่ง */
   by: Record<'crop' | 'animal' | 'fish' | 'forage' | 'ore', number>
   end: GameState
+  /** รายวัน (วัดอย่างเดียว): เงินก่อนนอน พลังที่เหลือ/เต็ม ความล้า เวลาที่เหลือ รายได้ที่ลงกล่อง ช่องที่ปลูก */
+  daily: { money: number; energy: number; max: number; fatigue: number; time: number; earned: number; planted: number; worked: boolean; meals: number }[]
 }
 
 const SEED_SHOPS = Object.keys(SHOP_STOCK).filter((id) => SHOP_STOCK[id].some((s) => s.kind === 'seeds') && id !== 'florist')
@@ -91,7 +93,7 @@ export function simulate(player: Player, seed: number, years = 3): Result {
     .map((x) => x.id)
   const seeds: Record<string, number> = { radish: SEEDS_PER_POUCH }
   const ore: Record<string, number> = {}
-  const out: Result = { player, seed, income: [], cash: [], day: {}, by: { crop: 0, animal: 0, fish: 0, forage: 0, ore: 0 }, end: g }
+  const out: Result = { player, seed, income: [], cash: [], day: {}, by: { crop: 0, animal: 0, fish: 0, forage: 0, ore: 0 }, end: g, daily: [] }
   let season = 0
   let deepest = 1
   const total = years * CALENDAR.daysPerSeason * CALENDAR.seasonsPerYear
@@ -265,7 +267,8 @@ export function simulate(player: Player, seed: number, years = 3): Result {
       // 7) ของป่า ตกปลา ด้วยเวลาที่เหลือ
       if (player.forage && time > 60 && day % 2 === 0) {
         time -= 45
-        for (const f of forageOn('z05-nipa-forest', day, seed, weather)) if (time > 0) ship(f.item, 1, 'forage'), (time -= player.perAction)
+        // ของป่ากระจายอยู่ 3 โซนที่เดินต่อกัน: น้ำพุร้อน ป่าเมเปิล ยอดเนิน
+        for (const f of ['z05-nipa-forest', 'z04-forest', 'z06-mountain'].flatMap((z) => forageOn(z, day, seed, weather))) if (time > 0) ship(f.item, 1, 'forage'), (time -= player.perAction)
       }
       for (let m = Math.min(time, player.fishing); m >= 14; m -= 14) {
         if (!act('rod')) break
@@ -325,6 +328,10 @@ export function simulate(player: Player, seed: number, years = 3): Result {
       }
     }
 
+    out.daily.push({
+      money: g.money, energy: g.vitals.energy, max: g.vitals.energyMax, fatigue: g.vitals.fatigue, time, planted: g.plots.filter((p) => p.crop).length, worked: time < player.work, meals: (isFestival(day) ? 0 : player.meals) - meals,
+      earned: Object.entries(box).reduce((n, [id, k]) => n + k * (ITEMS[id].sell ?? 0), 0),
+    })
     g = { ...g, shipping: putInBox(g.shipping, Object.entries(box).map(([id, count]) => ({ id, count }))), clock: { dayIndex: day, minute: 16 * 60 } }
     const m = nextMorning(g, sleep(g.vitals, 22 * 60, CALENDAR.wakeMinute))
     season += m.report.shipped

@@ -79,9 +79,6 @@ export function shopOffers(shopId: string, season: Season, inv: Inventory, shipp
   return offers
 }
 
-/** สินค้าร้านของชำ */
-export const groceryOffers = (season: Season, inv: Inventory, shipped: Record<string, number> = {}): Offer[] => shopOffers('grocery', season, inv, shipped)
-
 /** กินของที่ร้าน: ฟื้นพลัง (ไม่เกินพลังสูงสุด) และลดความล้า */
 export function eat(v: Vitals, energy: number, fatigue: number): Vitals {
   return { ...v, energy: Math.min(v.energyMax, v.energy + energy), fatigue: Math.max(0, v.fatigue - fatigue) }

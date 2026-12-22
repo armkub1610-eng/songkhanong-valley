@@ -120,7 +120,7 @@ const festivalDay = async (page: Page, day: number, hour: number, zone: string) 
 test('เทศกาล: เข้าร่วม ชวนคู่ไปงาน แข่งพายได้คะแนน อันดับ และรางวัล ทายเรือ ปาโคลน', async ({ page }, info) => {
   const errors = await openGame(page, '?time=9:00&weather=sun&money=1000', '')
   // วันปีใหม่ (วันแรกของเกม): ร่วมวงที่ลานเมือง
-  await festivalDay(page, 0, 9, 'z02-riverside')
+  await festivalDay(page, 0, 9, 'z03-plaza')
   await expect(page.getByTestId('festival-info')).toContainText('มาร่วมงานแล้ว')
   await tap(page, 'play-young')
   await expect(page.getByTestId('festival-score')).toContainText('ทักทาย')
@@ -146,7 +146,7 @@ test('เทศกาล: เข้าร่วม ชวนคู่ไปง�
   await tap(page, 'btn-use')
   await tap(page, 'invite-yes')
   const warmth = (await snap(page)).friendship.rin
-  await festivalDay(page, 8, 11, 'z02-riverside')
+  await festivalDay(page, 8, 11, 'z03-plaza')
   await expect(page.getByTestId('festival-partner')).toContainText(VILLAGER.rin.name)
   expect((await snap(page)).friendship.rin).toBe(warmth + 30)
   await tap(page, 'panel-close')
@@ -249,13 +249,13 @@ test('องุ่นและไวน์: ซื้อเมล็ด สร�
   // เลือกวันที่หนึ่งออกมาข้างนอกจริง (วันพายุเขาอยู่ในบ้าน)
   const at = await page.evaluate(() => ({ seed: window.__valley!.gameState().weatherSeed, day: window.__valley!.gameState().clock.dayIndex }))
   let day = at.day
-  while (!presentOutside('D', day, 18 * 60 + 20, weatherOn(at.seed, day)).some((v) => v.id === 'nueng')) day++
+  while (!presentOutside('F', day, 19 * 60, weatherOn(at.seed, day)).some((v) => v.id === 'nueng')) day++
   await page.evaluate((day) => {
     const g = window.__valley!
     g.setInventory({ ...g.snapshot().inventory, handItem: { id: 'wine-aged', count: 1 } })
     g.setDay(day)
-    g.setHour(18.2)
-    g.gotoZone('z02-riverside')
+    g.setHour(19)
+    g.gotoZone('z03-plaza')
   }, day)
   await expect.poll(async () => (await snap(page)).npcs.some((n) => n.id === 'nueng')).toBe(true)
   const kid = (await snap(page)).npcs.find((n) => n.id === 'nueng')!
@@ -467,15 +467,15 @@ test('ลูก: ตั้งชื่อและเล่นด้วยวั
   await tap(page, 'btn-use')
   await tap(page, 'child-open')
   await expect(page.getByTestId('child-stage')).toContainText('คลานได้แล้ว')
-  await page.getByTestId('child-name').fill('ข้าวหอม')
+  await page.getByTestId('child-name').fill('แดนนี่')
   await page.getByTestId('child-name').press('Enter')
-  await expect(page.getByTestId('panel')).toContainText('ข้าวหอม')
+  await expect(page.getByTestId('panel')).toContainText('แดนนี่')
   await tap(page, 'child-play')
   await expect(page.getByTestId('child-play')).toHaveText('วันนี้เล่นแล้ว')
   await fits(page)
   await shot(page, info.project.name, '13-child')
   const kid = (await page.evaluate(() => window.__valley!.gameState())).life.family.child!
-  expect([kid.name, kid.played]).toEqual(['ข้าวหอม', 80])
+  expect([kid.name, kid.played]).toEqual(['แดนนี่', 80])
   expect(kid.heart).toBeGreaterThan(0)
   await tap(page, 'child-play')
   await expect(page.getByTestId('toast')).toContainText('วันละครั้ง')
@@ -504,7 +504,7 @@ test('เครื่องประดับ: สั่งทำที่โร
 
 test('ส่งท้ายปี: สรุปปีที่งาน', async ({ page }, info) => {
   const errors = await openGame(page, '?time=10:00&weather=sun&money=4321', '')
-  await festivalDay(page, 119, 18, 'z05-nipa-forest')
+  await festivalDay(page, 119, 18, 'z06-mountain')
   await expect(page.getByTestId('year-title')).toHaveText('สรุปปีที่ 1')
   await expect(page.getByTestId('year-money')).toContainText('4,321')
   await expect(page.getByTestId('year-festivals')).toContainText('1 งาน')

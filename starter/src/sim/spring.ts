@@ -7,7 +7,7 @@ import type { Weather } from '../data/weather'
 import { dateOf, type Clock } from './clock'
 import type { Vitals } from './energy'
 import { consumeHand, pickUp, type Inventory } from './inventory'
-import { whereIs } from './schedule'
+import { routineAt } from './routine'
 
 export interface Spring {
   /** ไข่ในบ่อ: เวลาที่สุก (นาทีนับจากวันแรกของเกม) */
@@ -45,7 +45,6 @@ export function dropEgg(s: Spring, inv: Inventory, clock: Clock): { spring: Spri
   if (inv.handItem?.id !== 'egg' || s.eggs.length >= SPRING.eggMax) return null
   return { spring: { eggs: [...s.eggs, now(clock) + SPRING.eggMinutes] }, inv: consumeHand(inv) }
 }
-export const eggsReady = (s: Spring, clock: Clock): number => s.eggs.filter((t) => t <= now(clock)).length
 /** นาทีที่ต้องรอจนฟองแรกสุก (null = ไม่มีไข่ในบ่อ) */
 export const eggWait = (s: Spring, clock: Clock): number | null => (s.eggs.length ? Math.max(0, Math.ceil(Math.min(...s.eggs) - now(clock))) : null)
 /** ตักไข่ที่สุกแล้วขึ้น: ที่ถือไม่ไหวคงอยู่ในบ่อ */
@@ -63,8 +62,8 @@ export function whoSoaks(dayIndex: number, minute: number, weather: Weather): st
   return Object.keys(SOAKERS).filter((id) => {
     const [from, to] = SOAKERS[id]
     if (hour < from || hour >= to) return false
-    const w = whereIs(VILLAGER[id], dayIndex, minute, weather)
-    return w.activity === 'leisure' && w.zone === 'B'
+    const at = routineAt(VILLAGER[id], dayIndex, minute, weather)
+    return at.kind === 'stay' && at.seg.activity === 'leisure' && at.seg.zone === 'B'
   })
 }
 

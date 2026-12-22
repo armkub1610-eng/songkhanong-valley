@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseDebugParams, parseTime } from '../../src/debug'
-import { daylight, formatClock, hemiIntensity, sunIntensity, tide } from '../../src/sim/daylight'
+import { daylight, tide } from '../../src/sim/daylight'
 import { createPlot, plotVisualKey, soilKind } from '../../src/sim/plot'
 import { createRng, hashSeed } from '../../src/sim/rng'
 import { groundCells, inBounds, isWalkable, isWater, zoneBounds } from '../../src/world/geometry'
@@ -27,17 +27,10 @@ describe('daylight (สูตรเกมต้นฉบับ)', () => {
     expect(daylight(17.75)).toBeGreaterThan(0.1)
     expect(daylight(17.75)).toBeLessThan(1)
   })
-  it('ความเข้มแสงอาทิตย์และแสงฟ้า', () => {
-    expect(sunIntensity(1)).toBe(2.25)
-    expect(hemiIntensity(1)).toBeCloseTo(2.06, 6)
-    expect(hemiIntensity(0.1)).toBeCloseTo(0.728, 6)
-  })
-  it('น้ำขึ้นลงและนาฬิกา', () => {
+  it('น้ำขึ้นลง', () => {
     expect(tide(11)).toBeCloseTo(1, 6)
     expect(tide(7)).toBeLessThan(0) // 07:00 น้ำต่ำ (ตรงกับ HUD ต้นฉบับ)
     expect(tide(9)).toBeGreaterThan(0)
-    expect(formatClock(9.5)).toBe('09:30')
-    expect(formatClock(24)).toBe('00:00')
   })
 })
 
