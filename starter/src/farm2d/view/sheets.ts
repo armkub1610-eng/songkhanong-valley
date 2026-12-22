@@ -246,8 +246,7 @@ function drawSmall(): void {
   add('target', draw(34, 34, (r) => {
     for (const [x, y, dx, dy] of [[0, 0, 1, 1], [33, 0, -1, 1], [0, 33, 1, -1], [33, 33, -1, -1]]) {
       for (let i = 0; i < 9; i++) { r(x + dx * i, y, 1, 1, INK); r(x, y + dy * i, 1, 1, INK); r(x + dx * i, y + dy, 1, 1, '#fff6dc'); r(x + dx, y + dy * i, 1, 1, '#fff6dc') }
-      for (let i = 9; i < 17; i += 2) { r(x + dx * i, y, 1, 1, '#ffd35a'); r(x, y + dy * i, 1, 1, '#ffd35a') } // เส้นประเชื่อมมุมให้เห็นทั้งช่อง
-      for (let i = 2; i < 11; i++) for (const k of [2, 3]) { r(x + dx * i, y + dy * k, 1, 1, '#ffd35a'); r(x + dx * k, y + dy * i, 1, 1, '#ffd35a') }
+      for (let i = 2; i < 8; i++) { r(x + dx * i, y + dy * 2, 1, 1, '#ffd35a'); r(x + dx * 2, y + dy * i, 1, 1, '#ffd35a') }
     }
   }), 17, 17)
   // กล่องทึบ 1 px และเงารี

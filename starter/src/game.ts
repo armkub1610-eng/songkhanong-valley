@@ -6,7 +6,7 @@ import { CALENDAR, SEASONS } from './data/calendar'
 import { RANCH_ENERGY, RANCH_GEAR, SPECIES, SUPPLIES, type House } from './data/animals'
 import { BUILDS, BUILD_DAYS, BURNT, COOKWARE, DELIVERY_DAYS, GREENHOUSE_PLOTS, RECIPE, RECIPES } from './data/home'
 import { CHARGE_SECONDS, FISH, FISH_SIZE, FISH_SPOTS, MACHINE_COST, MACHINES, MINE, MINE_NAME, ORES, PATTERN, UPGRADE_DAYS, WATER_NAME, type LevelTool, type Machine, type MineId } from './data/gather'
-import { CONTROLS, SWITCH_SHOW, FIELD_MOVE, TOOL_USE, TRAVEL } from './data/controls'
+import { CONTROLS, FARM_AIM, SWITCH_SHOW, TOOL_USE, TRAVEL } from './data/controls'
 import { ENERGY, MONEY } from './data/energy'
 import { CROP } from './data/crops'
 import { TOOLS, type ToolId } from './data/hud'
@@ -53,6 +53,7 @@ import { tide } from './sim/daylight'
 import { addEffort, addFatigue, collapse, condition, createVitals, fatigueLevel, sleep, spendForTool, type Wake } from './sim/energy'
 import { FACE_BY_HEART, festivalLine, fill, giftLine, romanceLines } from './sim/content'
 import { pickFrom, pickLine } from './sim/dialogue'
+import { approach, centerPull, createPress, dirHeading, sameCell, snapDir, stepAim, type Aim } from './sim/aim'
 import { cellAt, cellCenter, cellId, cellOf, cellsAround, createField, fieldFromSave, moatRects, packField } from './sim/field'
 import { friendPrices, giftLevel, giveGift, heartColor, isBirthday, talkBonus } from './sim/friendship'
 import { PAIR_KEY } from './data/story'
@@ -62,7 +63,6 @@ import { CATEGORY_NAME, currentGate, epilogue, gateOpensOn, inspectGate, repairG
 import { GATE_PLAN, EVALUATION } from './data/story'
 import { seedLuck } from './sim/lotus'
 import { needHint, pickable, plotNeed, sowPlot, useToolOnPlot } from './sim/farm'
-import { createAim, fieldSpeed, nextAim } from './sim/aim'
 import {
   addTool,
   basketCount,
@@ -177,7 +177,7 @@ const TOOL_CLIP: Record<ToolId | 'sow', string> = { hoe: 'hoe', sow: 'sow', can:
 /** แปลงเดี่ยวนอกไร่ตาราง (ฉากทดลอง): หว่านรอบช่องเป้าที่ห่างไม่เกินนี้ */
 const SOW_REACH = 1.6
 /** ไร่ตาราง: ช่องเป้าคือช่องที่อยู่หน้าตัวละครระยะนี้ */
-const FIELD_REACH = 0.85
+const FIELD_REACH = FARM_AIM.reach
 
 export async function createGame(opts: GameOptions = {}) {
   const canvas = document.querySelector<HTMLCanvasElement>('#scene')!
@@ -392,14 +392,13 @@ export async function createGame(opts: GameOptions = {}) {
   const curr = prev.clone()
   const drawn = prev.clone()
   const vel = new THREE.Vector2()
-  /** ระยะที่เดินต่อเนื่องในไร่ตั้งแต่หยุดครั้งล่าสุด */
-  let fieldWalked = 0
   let heading = ((zone.spawn.facing ?? 0) * Math.PI) / 180
   let speed = 0
 
   const toolObjs = new Map<string, THREE.Object3D>()
   const hand = { scale: 0, lastUse: -1e9 }
   /** ท่าใช้เครื่องมือที่กำลังเล่น: rem นับถอยหลังจาก TOOL_USE.duration, apply ถูกเรียกครั้งเดียวที่ applyAt */
+  const press = createPress<Target>()
   let useAnim: { tool: ToolId | 'sow'; rem: number; start: number; apply: (() => void) | null; clip?: string } | null = null
   let auto: { x: number; z: number; stop: number; then: () => void; t: number } | null = null
   let simTime = 0
@@ -670,7 +669,6 @@ export async function createGame(opts: GameOptions = {}) {
   }
 
   // ---------- เป้าตรงหน้า ----------
-  let aim = createAim()
   const findTarget = (): Target | null => {
     let best: Target | null = null
     let bestD = Infinity
@@ -694,10 +692,17 @@ export async function createGame(opts: GameOptions = {}) {
     for (const pv of plotViews.values()) consider({ kind: 'plot', id: pv.id, x: pv.position.x, z: pv.position.z }, RANGE.plot)
     if (best || !field) return best
     // ไร่ตาราง: ช่องหน้าตัวละคร (ยืนชิดขอบไร่หันออกนอกไร่ = ช่องที่ยืนอยู่)
-    aim = nextAim(aim, curr.x, curr.z, heading)
-    const c = aim.cell
-    return c ? cellTarget(c.col, c.row) : null
+    aim = stepAim(aim, curr.x, curr.z, heading)
+    return aim.cell ? cellTarget(aim.cell.col, aim.cell.row) : null
   }
+  /** ช่องที่เล็งอยู่ (จำข้ามเฟรม เป้าจะได้ไม่เด้ง) */
+  let aim: Aim | null = null
+  const farmHand = () => {
+    const h = inv().handItem
+    return FARM_AIM.tools.includes(inv().handTool ?? '') || (!!h && ITEMS[h.id]?.kind === 'seed')
+  }
+  /** กำลังทำไร่: ยืนบนช่องในไร่พร้อมเครื่องมือไร่หรือเมล็ด → เดินช้าลง หยุดทันที */
+  const farming = () => !!field && farmHand() && !!cellAt(curr.x, curr.z)
   const cellTarget = (col: number, row: number): Target => {
     const [x, z] = cellCenter(col, row)
     return { kind: 'plot', id: cellId(col, row), x, z }
@@ -714,7 +719,7 @@ export async function createGame(opts: GameOptions = {}) {
     return need === 'sow' ? 'seed' : (need ?? (inv().handTool as ToolId | null) ?? 'hand')
   }
   const refreshTarget = () => {
-    const t = modal() || seq.busy() ? null : (charge?.target ?? findTarget())
+    const t = modal() || seq.busy() ? null : (charge?.target ?? press.target(findTarget))
     state.target = t
     ring.visible = arrow.visible = !!t
     if (t) {
@@ -746,15 +751,16 @@ export async function createGame(opts: GameOptions = {}) {
   const curtain = createCurtain()
   /** ทิศที่ตัวละครเดินเองระหว่างเปลี่ยนฉาก */
   let walkDir: [number, number] | null = null
-  const startUse = (tool: ToolId | 'sow', apply: () => void) => {
+  const startUse = (tool: ToolId | 'sow', apply: () => void, target: Target | null = null) => {
+    press.lock(target)
     useAnim = {
       tool,
       rem: TOOL_USE.duration,
       start: simTime,
       apply: () => {
         sound.sfx(tool === 'sow' ? 'brush' : tool)
-        const x = curr.x + Math.sin(heading) * FIELD_REACH
-        const z = curr.z + Math.cos(heading) * FIELD_REACH
+        const x = target?.x ?? curr.x + Math.sin(heading) * FIELD_REACH
+        const z = target?.z ?? curr.z + Math.cos(heading) * FIELD_REACH
         if (tool === 'can') fx('splash', x, 0.3, z)
         else if (tool === 'hoe' || tool === 'hammer' || tool === 'axe') fx('dust', x, 0.2, z)
         apply()
@@ -773,6 +779,18 @@ export async function createGame(opts: GameOptions = {}) {
   }
   const faceTo = (x: number, z: number) => {
     heading = Math.atan2(x - curr.x, z - curr.z)
+  }
+  /** หันหาช่องในไร่: ช่องที่เล็งอยู่ = หันตรงทิศที่เล็ง (ไม่หันเฉียงจนเป้าถัดไปเปลี่ยน) */
+  const faceCell = (t: Target) => {
+    const c = cellOf(t.id)
+    if (!c || !aim) return faceTo(t.x, t.z)
+    if (sameCell(aim.cell, c)) heading = dirHeading(aim.dir)
+    else {
+      faceTo(t.x, t.z)
+      const dir = snapDir(null, heading)
+      heading = dirHeading(dir)
+      aim = { dir, cell: c }
+    }
   }
   // ---------- คุย / ให้ของขวัญ / สีหน้า / ฟองอารมณ์ (CAST_AND_TOWN 5, 5.1) ----------
   const playerName = () => state.profile?.player ?? PLAYER_NAME_DEFAULT
@@ -1091,7 +1109,7 @@ export async function createGame(opts: GameOptions = {}) {
       const season = dateOf(state.clock.dayIndex).season
       const first = sowPlot(p, crop, season)
       if (!first.ok) return hud.toast(first.message)
-      faceTo(t.x, t.z)
+      faceCell(t)
       const spend = spendForTool(state.vitals, 'sow', cost)
       state.vitals = spend.vitals
       if (spend.strained && !spend.collapsed) hud.toast('หมดแรงแล้ว ฝืนทำจะล้าสะสม')
@@ -1114,7 +1132,7 @@ export async function createGame(opts: GameOptions = {}) {
         }
         hud.toast(sown > 1 ? `ปลูก${CROP[crop].name} ${sown} ช่อง` : first.message)
         refreshTarget()
-      })
+      }, t)
       return
     }
     // ปุ่มแสดงเครื่องมือที่ช่องนี้ต้องใช้อยู่แล้ว: มีติดกระเป๋าก็หยิบมาใช้ให้เลย ของในมือไม่เปลี่ยน
@@ -1132,7 +1150,7 @@ export async function createGame(opts: GameOptions = {}) {
     // เก็บผล: ต้องมีที่รับ (มือ/กระเป๋า/ตะกร้า) ก่อนลงเคียว (หญ้าเข้าไซโล ต้นเหี่ยวตัดทิ้งได้เลย)
     const yields = need === 'sickle' && p.crop && !p.withered && CROP[p.crop]?.kind !== 'fodder'
     if (yields && pickUp(inv(), p.crop!).left > 0) return hud.toast('มือและกระเป๋าเต็ม เก็บของหรือใส่กล่องส่งของก่อน')
-    faceTo(t.x, t.z)
+    faceCell(t)
     const tool = need
     // หักพลังตามเครื่องมือ (ฝน/หมอกเปลืองขึ้น); พลังหมดแล้วฝืน = ความล้าสะสม ถึง 100 หมดสติ
     let spend = byHand ? { vitals: state.vitals, strained: false, collapsed: false } : spendForTool(state.vitals, tool, cost)
@@ -1159,7 +1177,7 @@ export async function createGame(opts: GameOptions = {}) {
       if (tool === 'can') refreshToolbar()
       hud.toast(done > 1 ? `${TOOL_DONE[tool]} ${done} ช่อง${tool === 'can' ? ` · น้ำเหลือ ${state.gather.water}` : ''}` : message)
       refreshTarget()
-    })
+    }, t)
   }
   /** ผลของเครื่องมือกับช่องเดียว: ดิน ของที่ได้ หญ้าแห้ง — คืนข้อความ */
   const useOn = (id: string, tool: ToolId, level: number, setPlot: (id: string, next: PlotState) => void): string => {
@@ -1697,20 +1715,44 @@ export async function createGame(opts: GameOptions = {}) {
       openBox()
     }
   }
-  /** เวลาที่กดใช้ค้างไว้ระหว่างท่าเดิม (ดู FIELD_MOVE.bufferTime) */
-  let pressed = -Infinity
+  let useHeld = false
+  /** การกดล่วงหน้าทำซ้ำด้วยเครื่องมือเดิมเท่านั้น (พรวนรัว ๆ ต้องไม่หว่านเมล็ดในมือเอง) */
+  let pressedTool = ''
+  /** ช่องนี้ลงมือด้วยของในมือได้ทันที และเป็นงานเดียวกับที่เพิ่งทำ */
+  const readyFor = (t: Target | null): boolean => {
+    if (t?.kind !== 'plot') return false
+    const need = plotNeed(state.plots.get(t.id)!)
+    if (need !== pressedTool) return false
+    const h = inv().handItem
+    return need === 'sow' ? !!h && ITEMS[h.id]?.kind === 'seed' : !!need && (need === inv().handTool || (need !== 'hoe' && inv().tools.includes(need)))
+  }
+  /** กดล่วงหน้าไว้: ลงมือที่ช่องแรกที่ทำได้ (ช่องเดิมถ้ายังไม่เสร็จ หรือช่องถัดไปที่เดินไปถึง) */
+  const flushUse = () => {
+    if (useAnim) return
+    if (modal() || seq.busy()) return press.drop()
+    if (!press.take(simTime, () => readyFor(findTarget()))) return
+    const held = useHeld
+    use()
+    counts.use--
+    if (!held) useEnd()
+  }
   const use = () => {
     counts.use++
     if (dialogue.isOpen()) {
       dialogue.advance()
       return
     }
+    useHeld = true
     if (panel.isOpen() || charge) return
+    // กดระหว่างเหวี่ยง: จำไว้หนึ่งครั้ง ทำต่อเมื่อจบท่า
     if (useAnim) {
-      pressed = simTime // กดเร็วกว่าท่า: ทำต่อให้หลังท่าจบ ถ้าเป็นช่องใหม่หรือช่องเดิมยังต้องใช้เครื่องมือเดิม
+      if (field && farmHand()) {
+        press.buffer(simTime + useAnim.rem + FARM_AIM.bufferWait)
+        pressedTool = useAnim.tool
+      }
       return
     }
-    pressed = -Infinity
+    press.drop()
     auto = null
     const t = findTarget()
     if (tryRefill(t)) return
@@ -1727,6 +1769,7 @@ export async function createGame(opts: GameOptions = {}) {
   }
   /** ปล่อยปุ่มใช้: ลงมือตามระดับที่ชาร์จได้ */
   const useEnd = () => {
+    useHeld = false
     if (!charge) return
     const c = charge
     charge = null
@@ -1736,6 +1779,12 @@ export async function createGame(opts: GameOptions = {}) {
   const CLIP_2D: Record<string, string> = { sow: 'harvest', hold: 'harvest', rod: 'fish', canEmpty: 'can', refill: 'can' }
   /** ระยะที่เดินสะสม: จังหวะก้าวตามระยะจริง เท้าไม่ไถล */
   let stride = 0
+  /** กรอบช่องเป้า [กว้าง, สูง] เป็นช่อง: ชาร์จอยู่ = ครอบทุกช่องที่จะโดน */
+  const targetBox = (): [number, number] => {
+    if (!charge) return [1, 1]
+    const [across, forward] = patternOf(charge.tool, charge.level)
+    return cardinal(heading)[0] ? [forward, across] : [across, forward]
+  }
   const flatFrame = (dt: number, time: number) => {
     const run = speed > (PLAYER.walkSpeed + PLAYER.runSpeed) / 2
     const walk = speed > 0.25 && !useAnim
@@ -1778,7 +1827,7 @@ export async function createGame(opts: GameOptions = {}) {
       player: { key: 'player', asset: bag === 'small' ? 'player' : `player-${bag}`, x: drawn.x, z: drawn.z, heading, clip, t, held },
       others,
       items: state.ground.map((g) => ({ key: `item:${g.stack.id}|${g.id}`, url: () => String(thumbs.get(...assetOf(g.stack.id))), x: g.x, z: g.z })),
-      target: tg && ring.visible ? { x: ring.position.x, z: ring.position.z, kind: tg.kind, size: charge ? Math.max(...patternOf(charge.tool, charge.level)) : 1, lift: tg.kind === 'npc' ? 74 : tg.kind === 'animal' ? 46 : tg.kind === 'spot' ? 40 : 28 } : null,
+      target: tg && ring.visible ? { x: ring.position.x, z: ring.position.z, kind: tg.kind, box: targetBox(), lift: tg.kind === 'npc' ? 74 : tg.kind === 'animal' ? 46 : tg.kind === 'spot' ? 40 : 28 } : null,
       bubble: emote ? { name: emote.bubble, x: emote.obj.position.x, z: emote.obj.position.z, t: emote.t } : null,
       talking: dialogue.isOpen(),
     })
@@ -2239,6 +2288,7 @@ export async function createGame(opts: GameOptions = {}) {
     follow.yaw = at?.view ?? heading + Math.PI // กล้องอยู่หลังตัวละคร
     applyLook()
     useAnim = null
+    press.release()
     auto = null
     bumped = true // จอยที่ยังค้างอยู่ไม่พาเดินกลับเข้าประตูเดิม
     applyNames()
@@ -2806,6 +2856,7 @@ export async function createGame(opts: GameOptions = {}) {
       else teleport(g.player.x, g.player.z)
     }
     useAnim = null
+    press.release()
     auto = null
     hand.scale = 0
     setInventory(structuredClone(g.inventory))
@@ -3145,14 +3196,12 @@ export async function createGame(opts: GameOptions = {}) {
       strength = blocked ? 0 : Math.min(1, Math.hypot(mx, my))
       let tx = 0
       let tz = 0
-      const farming = !!field && (!!inv().handTool || ITEMS[inv().handItem?.id ?? '']?.kind === 'seed') && !!cellAt(curr.x, curr.z)
-      if (!farming || strength < CONTROLS.walkFrom) fieldWalked = 0
+      const slow = farming()
       if (strength >= CONTROLS.walkFrom) {
         auto = null
         const fx = -Math.sin(follow.yaw)
         const fz = -Math.cos(follow.yaw)
-        let top = speedForStrength(state.running ? 1 : strength)
-        if (farming && !state.running) top = fieldSpeed(top, fieldWalked)
+        const top = Math.min(speedForStrength(state.running ? 1 : strength), slow ? FARM_AIM.maxSpeed : Infinity)
         mx /= strength
         my /= strength
         tx = (fx * my - fz * mx) * top
@@ -3169,22 +3218,25 @@ export async function createGame(opts: GameOptions = {}) {
           then()
         } else if (auto.t > CONTROLS.autoWalkTimeout) auto = null
         else {
-          tx = (dx / dist) * PLAYER.walkSpeed
-          tz = (dz / dist) * PLAYER.walkSpeed
+          const pace = slow ? FARM_AIM.maxSpeed : PLAYER.walkSpeed
+          tx = (dx / dist) * pace
+          tz = (dz / dist) * pace
         }
       }
       if (walkDir) {
         tx = walkDir[0] * PLAYER.walkSpeed
         tz = walkDir[1] * PLAYER.walkSpeed
       }
-      if (!zone.indoor && (zone.flat ? onFlatPath(zone, curr.x, curr.z) : view.onPath(curr.x, curr.z))) {
+      if (!slow && !zone.indoor && (zone.flat ? onFlatPath(zone, curr.x, curr.z) : view.onPath(curr.x, curr.z))) {
         tx *= PLAYER.pathBoost
         tz *= PLAYER.pathBoost
       }
-      const k = 1 - Math.exp(-dt / (farming && !tx && !tz ? FIELD_MOVE.stopTime : PLAYER.accelTime))
-      vel.x += (tx - vel.x) * k
-      vel.y += (tz - vel.y) * k
+      const time = slow && !tx && !tz ? FARM_AIM.stopTime : PLAYER.accelTime
+      vel.set(approach(vel.x, tx, dt, time), approach(vel.y, tz, dt, time))
       if (vel.lengthSq() < 1e-5) vel.set(0, 0)
+      const locked = useAnim && aim && press.target(() => null)
+      // เฉพาะแถวที่ยืนอยู่หรือเหลื่อมไม่ถึงช่อง (แตะช่องไกล ๆ จากจอไม่ลากตัวไป)
+      if (locked && cellOf(locked.id) && Math.abs(aim!.dir % 2 ? locked.z - curr.z : locked.x - curr.x) < 1) vel.set(...centerPull(aim!.dir, locked, curr.x, curr.z, dt))
       prev.copy(curr)
       const p = physics.movePlayer(vel.x, vel.y)
       curr.set(p.x, p.y, p.z)
@@ -3193,7 +3245,6 @@ export async function createGame(opts: GameOptions = {}) {
         if (exit) travel(exit)
       }
       speed = prev.distanceTo(curr) / dt
-      if (farming) fieldWalked += speed * dt
       bumpDoor(dt, tx, tz)
       walked += speed * dt
       if (walked > SOUND.stride) {
@@ -3202,7 +3253,7 @@ export async function createGame(opts: GameOptions = {}) {
       }
       // ฉาก 2D หันตามทิศที่โยกทันที แม้กำลังไถลไปตามรั้วหรือชนของอยู่
       const steer = zone.flat && Math.hypot(tx, tz) > 0.05
-      if (steer || speed > 0.25) {
+      if (steer || (speed > 0.25 && !useAnim)) {
         const want = steer ? Math.atan2(tx, tz) : Math.atan2(curr.x - prev.x, curr.z - prev.z)
         let diff = want - heading
         diff = Math.atan2(Math.sin(diff), Math.cos(diff))
@@ -3217,14 +3268,12 @@ export async function createGame(opts: GameOptions = {}) {
           apply()
         }
         if (useAnim.rem <= 0) {
-          const last = useAnim.tool
           hand.lastUse = simTime
           useAnim = null
-          const t = simTime - pressed <= FIELD_MOVE.bufferTime && !modal() ? findTarget() : null
-          pressed = -Infinity
-          if (t?.kind === 'plot' && plotNeed(state.plots.get(t.id)!) === last) use()
+          press.release()
         }
       }
+      flushUse()
       simTime += dt
     },
     frame(alpha, dt, time) {

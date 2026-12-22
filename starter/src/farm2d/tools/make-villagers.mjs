@@ -50,6 +50,13 @@ const BRIM = {
   portrait: [BUST, shift(BUST, 320, 0), shift(BUST, 638, 1), shift(BUST, 953, 1), [1326, 462, 1335, 455, 1344, 441, 1355, 424, 1376, 407, 1412, 384, 1448, 366, 1484, 350, 1519, 340, 1555, 339, 1584, 349, 1605, 359, 1615, 370]],
 }
 /** neck = [sprite, portrait] เส้นคอ (สัดส่วนความสูงของตัว) ผมหาเหนือเส้นนี้ เสื้อผ้าหาใต้เส้น */
+/** ลิลลี่: กากบาทแดงบนหมวกและกระเป๋า → หัวใจชมพู [x0, y0, x1, y1, เลื่อนหัวใจ x, y] ของกากบาทแต่ละอัน */
+const CROSS = {
+  ing: {
+    sprite: [[135, 213, 171, 244], [609, 212, 638, 243, -7, 3], [1477, 212, 1505, 243, 7, 3], [88, 533, 111, 557, 4, 1], [557, 538, 579, 562], [1529, 538, 1552, 561]],
+    portrait: [[176, 292, 215, 327], [503, 292, 542, 327], [833, 292, 872, 327], [1162, 292, 1202, 327], [1493, 292, 1533, 327]],
+  },
+}
 const CAST = {
   ploy: { name: 'เอมมี่', hair: 'copper', eye: 'green', neck: [0.4, 0.72], wear: [['cream', 'sage'], ['wine', null, 'tartan']] },
   ing: { name: 'ลิลี่', hair: 'platinum', eye: 'blue', neck: [0.385, 0.68], wear: [['blue', 'rose', 'gingham'], ['sun', 'rose', 'gingham']] },
@@ -67,7 +74,7 @@ const jobs = ids.map((id) => ({ id, ...CAST[id], iris: IRIS[id], fix: FIX[id] ??
 const hats = { sprite: src('bua', 'sprite'), portrait: src('bua', 'portrait') }
 const browser = await chromium.launch({ channel: 'msedge' })
 const page = await browser.newPage({ viewport: { width: 1700, height: 900 } })
-const out = await page.evaluate(async ({ jobs, hats, BRIM, HAIR, CLOTH, EYE }) => {
+const out = await page.evaluate(async ({ jobs, hats, BRIM, HAIR, CLOTH, EYE, CROSS }) => {
   const read = async (u) => { const i = new Image(); i.src = u; await i.decode(); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0); return { c, g, W: c.width, H: c.height, im: g.getImageData(0, 0, c.width, c.height) } }
   const luma = (r, g, b) => 0.3 * r + 0.59 * g + 0.11 * b
   const ramp = (stops, l) => { let k = 1; while (k < stops.length - 1 && stops[k][0] < l) k++; const [a, b] = [stops[k - 1], stops[k]]; const t = Math.max(0, Math.min(1, (l - a[0]) / (b[0] - a[0]))); return [1, 2, 3].map((i) => a[i] + (b[i] - a[i]) * t) }
@@ -256,10 +263,46 @@ const out = await page.evaluate(async ({ jobs, hats, BRIM, HAIR, CLOTH, EYE }) =
     if (id === 'maprang') return cls === 'white' ? v > (k ? 0.6 : 0.31) && (k || v < 0.505) : cls === 'orange' ? v > (k ? 0.64 : 0.33) && u > (k ? 0.4 : 0.3) && u < (k ? 0.8 : 0.72) && (k || v < 0.5) : !k && v > 0.53 && v < 0.9
     return true
   }
+  /** ลบกากบาทด้วยสีผ้ารอบ ๆ แล้ววางหัวใจพิกเซลกลางที่เดิม */
+  const hearts = async (url, list) => {
+    if (!list) return url
+    const i = new Image(); i.src = url; await i.decode()
+    const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight
+    const g = c.getContext('2d'); g.drawImage(i, 0, 0)
+    const im = g.getImageData(0, 0, c.width, c.height); const p = im.data; const W = c.width
+    const red = (x, y) => { const k = (y * W + x) * 4; return p[k] > 125 && p[k + 1] / p[k] < 0.62 && p[k + 2] / p[k] < 0.62 }
+    for (const [x0, y0, x1, y1, sx = 0, sy = 0] of list) {
+      const m = 2
+      const hit = []
+      for (let y = y0 - m; y <= y1 + m; y++) for (let x = x0 - m; x <= x1 + m; x++) if (red(x, y)) hit.push([x, y])
+      // ขอบชมพูจาง ๆ ที่เหลือรอบกากบาท (ห่างไม่เกิน 2 px และไม่ใช่เส้นขอบเข้ม)
+      const near = new Set(hit.flatMap(([x, y]) => { const o = []; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) o.push((y + dy) * W + x + dx); return o }))
+      for (const k of near) if (!red(k % W, Math.floor(k / W)) && p[k * 4] > 170 && p[k * 4 + 1] / p[k * 4] < 0.88) hit.push([k % W, Math.floor(k / W)])
+      const bad = new Set(hit.map(([x, y]) => y * W + x))
+      const fill = hit.map(([x, y]) => {
+        // ผ้าสว่างที่ใกล้ที่สุดในแถวเดียวกันก่อน แล้วค่อยแถวข้าง ๆ
+        for (let r = 1; r < 40; r++) for (const [dx, dy] of [[-r, 0], [r, 0], [0, -r], [0, r]]) {
+          const k = (y + dy) * W + x + dx
+          if (!bad.has(k) && p[k * 4 + 3] > 200 && luma(p[k * 4], p[k * 4 + 1], p[k * 4 + 2]) > 185 && p[k * 4] - p[k * 4 + 2] < 60) return [p[k * 4], p[k * 4 + 1], p[k * 4 + 2]]
+        }
+        return [250, 236, 226]
+      })
+      hit.forEach(([x, y], n) => { const k = (y * W + x) * 4; [p[k], p[k + 1], p[k + 2]] = fill[n] })
+      const art = ['.oo.oo.', 'oLpopPo', 'oLpppPo', 'oppppPo', '.oppPo.', '..oPo..', '...o...']
+      const tone = { o: [196, 74, 112], L: [255, 206, 218], p: [246, 138, 166], P: [230, 108, 144] }
+      const [w, h] = [x1 - x0 + 1, y1 - y0 + 1]
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const t = tone[art[Math.floor((y * 7) / h)][Math.floor((x * 7) / w)]]
+        if (t) { const k = ((y0 + y + sy) * W + x0 + x + sx) * 4; [p[k], p[k + 1], p[k + 2], p[k + 3]] = [...t, 255] }
+      }
+    }
+    g.putImageData(im, 0, 0)
+    return c.toDataURL('image/png')
+  }
   const done = []
-  for (const j of jobs) done.push({ id: j.id, name: j.name, before: [j.sprite, j.portrait], after: [await paint(j, 'sprite'), await paint(j, 'portrait')] })
+  for (const j of jobs) done.push({ id: j.id, name: j.name, before: [j.sprite, j.portrait], after: [await hearts(await paint(j, 'sprite'), CROSS[j.id]?.sprite), await hearts(await paint(j, 'portrait'), CROSS[j.id]?.portrait)] })
   return { done, log }
-}, { jobs, hats, BRIM, HAIR, CLOTH, EYE })
+}, { jobs, hats, BRIM, HAIR, CLOTH, EYE, CROSS })
 console.log(out.log.join(' | '))
 const dir = new URL('../art-made/villagers/', import.meta.url)
 mkdirSync(dir, { recursive: true })

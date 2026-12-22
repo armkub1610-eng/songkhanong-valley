@@ -89,7 +89,9 @@
 }
 .paper, .hud-status, .hud-panel, .hud-dialogue, .hud-dialogue[data-portrait='1'], .hud-debug, .title-buttons button, .hud-btn { background: var(--paper); color: var(--paper-ink); }
 .world-label, .hud-toast { --p: 2px; }
-.world-label { background: var(--paper); color: var(--paper-ink); padding: 0 8px; }
+.hud-toast { padding-top: 11px; padding-bottom: 5px; }
+/* วรรณยุกต์เหนือสระอี/อือ สูงจากเส้นฐาน 24px: เผื่อหัวให้อยู่ในกล่อง ไม่จมในขอบ */
+.world-label { background: var(--paper); color: var(--paper-ink); padding: 8px 8px 3px; line-height: 22px; }
 .world-label.emote { box-shadow: none; }
 .hud-btn.pressed, [data-testid='btn-use'] { background: var(--color-accent); color: #fff; }
 /* จอย: วงพิกเซลวาดใน overlays.ts (วงน้ำตาลโปร่ง ขอบครีม) เห็นได้ทั้งบนหญ้า ดิน และน้ำ */
@@ -162,7 +164,7 @@ body:has(.hud-dialogue:not([hidden])) #labels .world-label:not(.emote) { visibil
 .hud-dialogue[data-portrait='1'] { padding-left: 206px; }
 .hud-dialogue::after { content: ''; position: absolute; left: -20px; bottom: -20px; width: 100px; height: 72px; background: url('./pixel/v3/frames/flower.png') 0 0 / 100% 100%; image-rendering: pixelated; pointer-events: none; }
 .hud-dialogue[data-portrait='1']::after { display: none; }
-.hud-dialogue-name { margin: -6px 0 2px; padding: 2px 16px; background: none; box-shadow: none; border-image: url('./pixel/v3/frames/tab.png') 8 fill / 8px stretch; }
+.hud-dialogue-name { margin: -10px 0 2px; padding: 8px 16px 2px; background: none; box-shadow: none; border-image: url('./pixel/v3/frames/tab.png') 8 fill / 8px stretch; }
 .hud-status { overflow: visible; }
 .hud-dialogue[data-portrait='1'] { padding-left: 226px; }
 .hud-panel-head { background: #fdf0d2 !important; }

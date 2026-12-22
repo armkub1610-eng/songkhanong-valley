@@ -1,37 +1,87 @@
-// เล็งช่องไร่ให้นิ่ง (ผู้เล่นรายงาน 22 ธ.ค. 2026: ขุดจอบกะจังหวะยาก)
-// ตัวละครยังเดินอิสระ 360 องศา แต่ช่องเป้าใช้ 4 ทิศ และไม่กระโดดไปช่องข้าง ๆ ตอนอยู่คาบเส้น
-import { FIELD_MOVE } from '../data/controls'
-import { cellAt, cellCenter } from './field'
-import { cardinal } from './tools'
+// เล็งช่องในไร่ตาราง: เดินได้ทุกองศา แต่ช่องเป้าเลือกจาก 4 ทิศและไม่เด้งไปมา — ฟังก์ชันล้วน
+import { FARM_AIM } from '../data/controls'
+import { FIELD } from '../data/farm'
+import { cellAt } from './field'
 
-export interface Aim {
-  dir: [dx: number, dz: number]
-  cell: { col: number; row: number } | null
+export type Cell = { col: number; row: number }
+/** dir: 0 = +Z (ลงล่างจอ), 1 = +X (ขวา), 2 = −Z, 3 = −X */
+export interface Aim { dir: number; cell: Cell | null }
+
+const QUARTER = Math.PI / 2
+const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
+export const dirHeading = (dir: number): number => wrap(dir * QUARTER)
+export const dirVector = (dir: number): [dx: number, dz: number] => [[0, 1], [1, 0], [0, -1], [-1, 0]][dir] as [number, number]
+export const sameCell = (a: Cell | null, b: Cell | null): boolean => !!a && !!b && a.col === b.col && a.row === b.row
+
+/** ปัดทิศที่หันเป็น 4 ทิศ: อยู่ทิศเดิมจนกว่าจะเลยแนวทแยงไปเกิน turnSlack */
+export function snapDir(prev: number | null, heading: number): number {
+  if (prev !== null && Math.abs(wrap(heading - dirHeading(prev))) <= Math.PI / 4 + (FARM_AIM.turnSlack * Math.PI) / 180) return prev
+  return ((Math.round(heading / QUARTER) % 4) + 4) % 4
 }
-export const createAim = (): Aim => ({ dir: [0, 1], cell: null })
 
-/** ทิศเล็ง: คงทิศเดิมจนกว่าจะหันเลยเส้นแบ่งไปชัดเจน */
-function aimDir(prev: [number, number], heading: number): [number, number] {
-  const along = Math.sin(heading) * prev[0] + Math.cos(heading) * prev[1]
-  return along >= Math.cos(FIELD_MOVE.turnKeep) ? prev : cardinal(heading)
+/** จุดอยู่นอกช่องนี้ลึกเท่าไร (หน่วยโลก) — 0 = อยู่ในช่อง */
+const outside = (c: Cell, x: number, z: number): number => {
+  const dx = Math.abs(x - (FIELD.origin.x + (c.col + 0.5) * FIELD.cell)) - FIELD.cell / 2
+  const dz = Math.abs(z - (FIELD.origin.z + (c.row + 0.5) * FIELD.cell)) - FIELD.cell / 2
+  return Math.max(0, dx, dz)
 }
 
-/** ช่องเป้าถัดไปจากช่องเดิม ตำแหน่ง และทิศที่หัน */
-export function nextAim(prev: Aim, x: number, z: number, heading: number): Aim {
-  const dir = aimDir(prev.dir, heading)
-  const px = x + dir[0] * FIELD_MOVE.reach
-  const pz = z + dir[1] * FIELD_MOVE.reach
-  if (prev.cell && dir[0] === prev.dir[0] && dir[1] === prev.dir[1]) {
-    const [cx, cz] = cellCenter(prev.cell.col, prev.cell.row)
-    const keep = 0.5 + FIELD_MOVE.cellKeep
-    if (Math.abs(px - cx) <= keep && Math.abs(pz - cz) <= keep) return { dir, cell: prev.cell }
+/** เป้าของเฟรมนี้จากเป้าเดิม: เปลี่ยนช่องเมื่อจุดเล็งเข้าไปในช่องอื่นลึกเกิน cellSlack เท่านั้น */
+export function stepAim(prev: Aim | null, x: number, z: number, heading: number): Aim {
+  const dir = snapDir(prev?.dir ?? null, heading)
+  const [dx, dz] = dirVector(dir)
+  const ax = x + dx * FARM_AIM.reach
+  const az = z + dz * FARM_AIM.reach
+  const keep = prev?.cell ?? null
+  if (keep && outside(keep, ax, az) <= FARM_AIM.cellSlack) return { dir, cell: keep }
+  const ahead = cellAt(ax, az)
+  if (ahead) return { dir, cell: ahead }
+  // หันออกนอกไร่: ใช้ช่องที่ยืนอยู่
+  if (keep && outside(keep, x, z) <= FARM_AIM.cellSlack) return { dir, cell: keep }
+  return { dir, cell: cellAt(x, z) }
+}
+
+/** ความเร็วขยับกลับกลางแถวของช่องที่ล็อก: ขวางกับทิศที่เล็งเท่านั้น ไม่เดินหน้าถอยหลัง */
+export function centerPull(dir: number, target: { x: number; z: number }, x: number, z: number, dt: number): [vx: number, vz: number] {
+  const pull = (d: number) => Math.max(-FARM_AIM.centerSpeed, Math.min(FARM_AIM.centerSpeed, d / dt))
+  return dir % 2 ? [0, pull(target.z - z)] : [pull(target.x - x), 0]
+}
+
+/** ความเร็วแกนหนึ่งหลังผ่านไป dt: ไล่เข้าหาเป้าแบบเอ็กซ์โพเนนเชียล */
+export const approach = (v: number, want: number, dt: number, time: number): number => v + (want - v) * (1 - Math.exp(-dt / time))
+
+/** การกดปุ่มใช้หนึ่งครั้ง: ล็อกเป้าไว้จนจบท่า และจำการกดล่วงหน้าได้หนึ่งครั้ง */
+export interface Press<T> {
+  /** เริ่มเหวี่ยง: ล็อกเป้านี้ */
+  lock(target: T | null): void
+  /** จบท่า: ปล่อยเป้า */
+  release(): void
+  /** เป้าที่ใช้จริงตอนนี้: ที่ล็อกไว้ก่อน ไม่มีค่อยเล็งใหม่ */
+  target(live: () => T | null): T | null
+  /** กดระหว่างเหวี่ยง: จำไว้ถึงเวลา until (กดซ้ำไม่สะสม) */
+  buffer(until: number): void
+  /** ถึงเวลาลงมือจากการกดล่วงหน้าหรือยัง — คืน true ครั้งเดียว แล้วลืม */
+  take(now: number, ready: () => boolean): boolean
+  /** ทิ้งการกดล่วงหน้า */
+  drop(): void
+}
+export function createPress<T>(): Press<T> {
+  let held: T | null = null
+  let until = 0
+  return {
+    lock: (t) => void (held = t),
+    release: () => void (held = null),
+    target: (live) => held ?? live(),
+    buffer: (t) => void (until = t),
+    take(now, ready) {
+      if (!until) return false
+      if (now > until) until = 0
+      else if (ready()) {
+        until = 0
+        return true
+      }
+      return false
+    },
+    drop: () => void (until = 0),
   }
-  return { dir, cell: cellAt(px, pz) ?? cellAt(x, z) }
-}
-
-/** เพดานความเร็วในไร่ตอนถือเครื่องมือ: ก้าวแรก ๆ ช้าให้เล็งง่าย เดินยาวต่อเนื่องแล้วค่อยเร็วตามเดิม */
-export function fieldSpeed(top: number, travelled: number): number {
-  const t = Math.min(1, Math.max(0, (travelled - FIELD_MOVE.slowFor) / FIELD_MOVE.easeOver))
-  const cap = FIELD_MOVE.speed + (Math.max(top, FIELD_MOVE.speed) - FIELD_MOVE.speed) * t
-  return Math.min(top, cap)
 }
