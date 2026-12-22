@@ -87,6 +87,8 @@ export const CROP_IDS = ['radish', 'morningglory', 'cucumber', 'cabbage', 'straw
 for (const id of CROP_IDS) SHEETS_V3[`plant-${id}`] = { file: `props/crops-${id}.png`, grid: [6, 1], cells: [0, 1, 2, 3, 4], scale: 1 / 6, clean: true }
 /** องุ่นบนค้างไม้ (make-wine.mjs วาดที่ 1 พิกเซลเกม = 6 px): ต้นกล้า โต ออกดอก สุก เหี่ยว */
 /** เป็ด (make-ducks.mjs): 0–3 ว่าย 4–5 มุดหากิน */
+// ของตกแต่งงานเทศกาล (make-festival.mjs) ช่องละฤดู
+for (const n of ['flags', 'post', 'stage']) SHEETS_V3[`fest-${n}`] = { file: `props/fest-${n}.png`, grid: [4, 1], cells: S4, scale: 1 / 6, clean: true }
 SHEETS_V3.duck = { file: 'props/ducks.png', grid: [6, 1], cells: [0, 1, 2, 3, 4, 5], scale: 1 / 6, clean: true }
 SHEETS_V3['plant-grape'] = { file: 'props/crops-grape.png', grid: [6, 1], cells: [0, 1, 2, 3, 4], scale: 1 / 6 }
 /** ของแต่งพื้น 14 ชิ้น: กอหญ้า ดอกขาว ดอกชมพู แผ่นหิน ใบเหลือง ใบส้ม รอยเท้า รอยไก่ รอยหมา เมล็ด ก้อนดิน ฟาง กองฟาง ปุ๋ย */
