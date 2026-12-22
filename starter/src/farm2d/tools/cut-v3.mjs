@@ -104,7 +104,7 @@ SHEETS_V3.small = { file: 'tiles/decor-ground.png', grid: [7, 2], cells: [4, 5, 
 export const ZONE_OF = {
   town: ['b-radio', 'b-clinic', 'b-hall', 'b-lab', 'b-temple', 'b-library', 'b-kitchen', 'b-florist', 'b-grocery', 'b-smith', 'b-niam', 'busstop', 'bike-a', 'bike-b', 'stall-pair', 'stall-table', 'stall-flower', 'gold'],
   plaza: ['b-chief', 'b-market', 'fountain', 'stage-small', 'stall-fruit', 'stall-sweet', 'medallion', 'balustrade'],
-  forest: ['b-carpenter', 'maple', 'leafpile', 'mushrooms'],
+  forest: ['b-carpenter', 'leafpile', 'mushrooms'],
   mountain: ['b-lotus', 'b-pavilion', 'b-icecave', 'telescope', 'moonstone', 'cairn', 'cliff'],
   hill: ['b-mine', 'b-hotspring', 'waterfall', 'footbath'],
   ranch: ['b-ranch', 'b-barn2', 'b-stable', 'b-poultry', 'b-silo', 'b-arena', 'clover', 'trough'],

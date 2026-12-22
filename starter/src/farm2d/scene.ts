@@ -173,6 +173,8 @@ export const rail = (x0: number, x1: number, z: number): Prop[] => {
   const w = (x1 - x0) / n
   return Array.from({ length: n }, (_, i) => ({ sprite: `fence@${i % 5 === 1 ? 2 : i % 5 === 3 ? 3 : 0}`, at: [x0 + w * (i + 0.5), z], foot: [w / 2, 0.2], shadow: 'none' }))
 }
+/** แสงโคมหิน */
+export const lanternGlow = (props: Prop[]): Lamp[] => props.filter((p) => p.sprite === 'stone-lantern').map((p): Lamp => [p.at[0], p.at[1], 32, 84, 0xffc46a, 0.85])
 /** แนวพุ่มตัดแต่งหรือราวหิน: ท่อนละ 2 ม. ต่อกันพอดีช่วง กันเดินทะลุทั้งแนว */
 export const run = (sprite: string, x0: number, x1: number, z: number): Prop[] => {
   const n = Math.max(1, Math.round((x1 - x0) / 2)), w = (x1 - x0) / n
