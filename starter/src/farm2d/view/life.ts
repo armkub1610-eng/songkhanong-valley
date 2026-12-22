@@ -4,6 +4,8 @@ import type { Scene } from '../scene'
 import { frame } from './sheets'
 
 const PX = 32
+/** เป็ด: ความเร็ว (ม./วิ) รัศมีที่ว่ายห่างบ้าน และความลึกจากฝั่งที่ยอมเข้าใกล้ */
+const DUCK = { speed: 0.42, roam: 1.7, shore: -0.75 }
 export const rand = (a: number, b: number) => a + Math.random() * (b - a)
 
 interface Bit { s: Sprite; x: number; y: number; vx: number; vy: number; g: number; age: number; life: number; floor: number; fade: boolean }
@@ -172,6 +174,19 @@ export function createLife(o: { under: Container; over: Container; glowing: Cont
     const [x, z] = wet() ?? [0, -999]
     return { s, x, z, a: rand(-3, 3), turn: rand(1, 6), speed: rand(0.35, 0.8) }
   })
+  // เป็ด: ว่ายวนใกล้บ้านตัวเอง หยุดลอยตัว และมุดหัวหากินเป็นพัก รอยคลื่นสองเส้นแผ่ตามหลัง
+  const ducks = (scene.ducks ?? []).map(([hx, hz]) => {
+    const wake = [0, 1].map(() => {
+      const w = new Sprite(frame('dot').texture)
+      w.anchor.set(0.5)
+      w.tint = 0xd6fbff
+      o.under.addChild(w)
+      return w
+    })
+    const s = new Sprite(frame('duck@0').texture)
+    o.under.addChild(s)
+    return { s, wake, x: hx, z: hz, hx, hz, gx: hx, gz: hz, act: 'float' as 'float' | 'swim' | 'dabble', left: rand(0.5, 3), t: rand(0, 5), face: Math.random() < 0.5 ? -1 : 1 }
+  })
   const glows = Array.from({ length: 26 }, () => {
     const s = new Sprite(frame('glow').texture)
     s.anchor.set(0.5)
@@ -190,7 +205,8 @@ export function createLife(o: { under: Container; over: Container; glowing: Cont
   let smoke = 0
   return {
     destroy() {
-      for (const a of [flies, birds, fish, glows, sparks]) for (const x of a) x.s.destroy()
+      for (const a of [flies, birds, fish, ducks, glows, sparks]) for (const x of a) x.s.destroy()
+      for (const d of ducks) for (const w of d.wake) w.destroy()
     },
     update(dt, time, v, player, dark, rainy) {
       for (const f of flies) {
@@ -242,6 +258,39 @@ export function createLife(o: { under: Container; over: Container; glowing: Cont
         f.s.visible = inView(v, f.x * PX, f.z * PX)
         f.s.rotation = f.a + Math.sin(time * 7 + f.turn) * 0.12
         f.s.position.set(Math.round(f.x * PX), Math.round(f.z * PX))
+      }
+      for (const d of ducks) {
+        d.t += dt
+        d.left -= dt
+        if (d.act === 'swim') {
+          const [dx, dz] = [d.gx - d.x, d.gz - d.z]
+          const far = Math.hypot(dx, dz)
+          const [nx, nz] = far > 0.05 ? [d.x + (dx / far) * DUCK.speed * dt, d.z + (dz / far) * DUCK.speed * dt] : [d.x, d.z]
+          if (far <= 0.05 || landDepth(nx, nz) > DUCK.shore) {
+            d.act = Math.random() < 0.45 ? 'dabble' : 'float'
+            d.left = d.act === 'dabble' ? rand(1.6, 3) : rand(1, 3.5)
+          } else { d.x = nx; d.z = nz }
+        } else if (d.left < 0) {
+          const [gx, gz] = [d.hx + rand(-DUCK.roam, DUCK.roam), d.hz + rand(-DUCK.roam, DUCK.roam)]
+          d.left = 0.3
+          if (landDepth(gx, gz) < DUCK.shore) { d.act = 'swim'; d.gx = gx; d.gz = gz; if (Math.abs(gx - d.x) > 0.1) d.face = gx < d.x ? -1 : 1 }
+        }
+        const [x, y] = [Math.round(d.x * PX), Math.round(d.z * PX)]
+        const seen = inView(v, x, y, 40)
+        d.s.visible = seen
+        const swim = d.act === 'swim'
+        const f = frame(`duck@${d.act === 'dabble' ? 4 + (Math.floor(d.t * 3) % 2) : swim ? Math.floor(d.t * 6) % 4 : 0}`)
+        d.s.texture = f.texture
+        d.s.pivot.set(f.ax, f.ay)
+        d.s.scale.x = d.face
+        d.s.position.set(x, y + (Math.sin(d.t * (swim ? 4.7 : 1.9)) > 0.2 ? 1 : 0))
+        d.wake.forEach((w, i) => {
+          const k = (d.t * (swim ? 1.1 : 0.45) + i * 0.5) % 1
+          w.visible = seen
+          w.alpha = k < 0.55 ? 0.8 : k < 0.8 ? 0.5 : 0.25
+          w.scale.set(Math.round((swim ? 9 : 24) + k * 14), 1)
+          w.position.set(x - (swim ? d.face * Math.round(13 + k * 12) : 0), y + (swim ? (i ? 3 : -1) : 1 + Math.round(k * 3)))
+        })
       }
       for (const s of sparks) {
         s.age += dt

@@ -66,6 +66,8 @@ export interface Scene {
   /** ต้นคูนที่กลีบร่วง และปล่องควัน */
   petals?: [number, number]
   smoke?: [number, number][]
+  /** บ้านของเป็ดแต่ละตัว: ว่ายวนอยู่ใกล้จุดนี้ */
+  ducks?: At[]
   seed: number
 }
 
@@ -88,6 +90,7 @@ export interface SceneSpec {
   doors?: DoorSpot[]
   petals?: [number, number]
   smoke?: [number, number][]
+  ducks?: At[]
   seed?: number
 }
 const WALKS = [Land.path, Land.paving]
