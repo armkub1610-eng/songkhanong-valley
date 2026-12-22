@@ -10,7 +10,7 @@ const STREAM_X = 40
 const props: Prop[] = [
   house('b-barn2', -9, -9, 14.4, 5), house('b-silo', -21.4, -9.4, 7.4, 2.4), house('b-stable', 11.4, -9, 12.8, 4.6), house('b-arena', 26.6, -1, 16, 8),
   house('b-ranch', 24.6, 12, 13, 4.8), house('b-poultry', -25, 0, 12.4, 4.4),
-  { sprite: 'koon', at: [-14, 1], foot: [1.05, 0.6], fade: true, sway: 1, shadow: 'tree' },
+  { sprite: 'koon', at: [-12.4, 1], foot: [1.05, 0.6], fade: true, sway: 1, shadow: 'tree' },
   ...([[-17.6, -8.6], [-32, -7], [18.6, 5.2], [33.8, 8], [-32.6, 9], [16, 11.4]] as At[]).map(([x, z], i) => tree(i % 3 ? 'apple' : 'birch', x, z)),
   ...([[36.4, -9], [44.6, -8], [45, 9], [36.8, 16.6], [44.8, 16.4]] as At[]).map(([x, z], i) => tree(i % 2 ? 'birch' : 'pine', x, z)),
   ...([[38, -11], [42.2, -5], [37.9, -1.6], [42.2, 6.8], [37.8, 9.6], [42, 14]] as At[]).map(([x, z]) => flower('cattail', x, z)), lily(40, 11, true), lily(40.2, -7, true),

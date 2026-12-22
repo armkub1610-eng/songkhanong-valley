@@ -2,7 +2,7 @@
 // แถวเหนือ 6 หลังหันลงถนนเหนือ แถวใต้ 5 หลังหันลงถนนใต้ · เข้าจากฟาร์มทางขวาบน ลงใต้ไปลานเทศกาล
 import type { ZoneData } from '../../world/types'
 import { box, flower, type Prop } from '../layout'
-import { bush, flatOne, glow, Land, lotDoors, lotHouses, lotMarkers, makeScene, rock, sceneColliders, thing, tree, zoneFrame, type At, type Lamp, type Lot } from '../scene'
+import { archway, bush, flatOne, glow, Land, lotDoors, lotHouses, lotMarkers, makeScene, rock, run, sceneColliders, thing, tree, zoneFrame, type At, type Lamp, type Lot } from '../scene'
 
 const BOUNDS = box(-46, -23, 46, 28)
 /** ถนนวน (ต้องตรงกับ townLoop ใน docs/map-v5.json) */
@@ -23,21 +23,25 @@ const SOUTH: Lot[] = [
   ['niam', 'b-niam', 'บ้านยายโรส', 37, 13.2, 12.5, 4, [-3, 34, -122, -46], 0.5],
 ]
 const LOTS = [...NORTH, ...SOUTH]
-const APPLE: At = [-1.4, 3.4]
+const APPLE: At = [0, 3.4]
 const stall = (sprite: string, x: number, z: number, w: number): Prop => ({ sprite, at: [x, z], solid: box(x - w / 2, z - 1.1, x + w / 2, z - 0.1), sort: z - 0.1, fade: true, shadow: 'round' })
 const list = (rows: [string, number, number, number][]): Prop[] => rows.map(([s, x, z, w]) => thing(s, x, z, w))
 const props: Prop[] = [
   ...lotHouses(LOTS),
   // สนามหญ้ากลางวง: ต้นแอปเปิลทอง ม้านั่งใต้ร่ม
-  { sprite: 'koon', at: APPLE, foot: [1.05, 0.6], fade: true, sway: 1, shadow: 'tree' },
+  { sprite: 'gold', at: APPLE, foot: [1.05, 0.6], fade: true, sway: 1, shadow: 'tree' },
   ...([[-4.4, 4.6], [3.8, 4.6], [-14.6, 1.6], [14.8, 1.6], [-23.4, 3], [22, 3], [-30.6, 19.2], [-9, 19.2], [9, 19.2], [30.6, 19.2]] as At[]).map(([x, z]) => thing('bench-v3', x, z, 1.6, 0.4)),
   ...([[-19, -0.4], [-11, -0.6], [12, -0.4], [19.4, -0.6]] as At[]).map(([x, z]) => tree('blossom', x, z)),
   ...([[-24.4, 7.4], [24.6, 1], [-32.6, 1], [-42, 2.4], [33.2, 0.8], [42, 2.2]] as At[]).map(([x, z], i) => tree(i % 2 ? 'birch' : 'apple', x, z)),
   ...([[-37.6, 4], [37.6, 4]] as At[]).map(([x, z]) => tree('blossom', x, z)),
   stall('stall-table', -20.4, 4.8, 2.6), stall('stall-pair', 13.2, 4.6, 4), stall('stall-flower', -9.8, 4.8, 3),
-  ...list([['picnic', -15.6, 4.6, 2.8], ['picnic', 19.4, 2, 2.8], ['barrel-sun', -4.6, -1.8, 1], ['barrel-flower', 4, -1.8, 1], ['flower-cart', -24, -1.4, 2.2], ['crate-apple', 23.6, -1.6, 1.6]]),
+  ...list([['picnic', -15.6, 4.6, 2.8], ['picnic', 19.4, 2, 2.8], ['barrel-sun', -2.6, -2, 1], ['barrel-flower', 2.6, -2, 1], ['flower-cart', -24, -1.4, 2.2], ['crate-apple', 23.6, -1.6, 1.6]]),
+  // พุ่มตัดแต่งล้อมสนาม เว้นช่องเดินเข้ากว้างสามช่วง และกระบะดอกไม้ริมถนน
+  ...([[-23.6, -15.6, -2.2], [-9.6, -3.6, -2.2], [3.6, 9.6, -2.2], [16.6, 23.6, -2.2], [-37, -32, -2.2], [32, 37, -2.2]] as [number, number, number][]).flatMap(([a, b, z]) => run('hedge', a, b, z)),
+  ...([[-24.4, 13.2], [-7.6, 12.6], [7, 12.6], [26.4, 13.2], [-29, 19], [15.6, 19], [27, 19]] as At[]).map(([x, z]) => thing('planter', x, z, 1.9, 0.5)),
+  ...archway(0, 22.6), thing('signpost', 3.2, 19.4, 0.6, 0.3), thing('signpost', 38, -2.6, 0.6, 0.3),
   // โคมสองข้างถนนวน
-  ...([[-25.8, -2.9], [-13.4, -2.9], [-1, -2.9], [14.8, -2.9], [25.8, -2.9], [-40.6, -2.9], [40.6, -2.9], [-30.2, 5], [30.2, 5], [-25.8, 10.6], [26.6, 5.6], [-42, 18.7], [-22, 18.7], [-4.4, 18.7], [4.4, 18.7], [22, 18.7], [42, 18.7]] as At[]).map(([x, z]) => thing('lamp-post', x, z, 0.4, 0.25)),
+  ...([[-25.8, -2.9], [-13.4, -2.9], [-1, -2.9], [14.8, -2.9], [25.8, -2.9], [-40.6, -2.9], [40.6, -2.9], [-30.2, 5], [30.2, 5], [-25.8, 10.6], [26.6, 5.6], [-42, 18.7], [-22, 18.7], [-4.4, 18.7], [5, 18.7], [22, 18.7], [42, 18.7]] as At[]).map(([x, z]) => thing('lamp-post', x, z, 0.4, 0.25)),
   // กระถางและพุ่มข้างอาคาร
   ...([[-26.4, -8], [-13.8, -8], [1.2, -8], [14.7, -8], [28.9, -8], [-21.8, 13], [-9.4, 13], [27, 9.4], [29.6, 12.8], [-29.8, 12.6]] as At[]).map(([x, z], i) => thing(i % 2 ? 'pot-pink' : 'pot-pink2', x, z, 0.7, 0.4)),
   ...([[-42, -8.2], [42.4, -8.4], [-44, 12.6], [44, 12.8], [-33, 4.4], [33.4, 4.6], [-5.2, 0.6], [4.7, 0.9], [-22, 8.6]] as At[]).map(([x, z], i) => bush(i % 3 ? 'bush-flower' : 'bush-yellow', x, z)),
@@ -48,8 +52,8 @@ const props: Prop[] = [
   { sprite: 'busstop', at: [-13.6, 20.4], solid: box(-15.7, 19.2, -11.5, 20.2), sort: 20.2, fade: true, shadow: 'none' },
   thing('bike-a', -17.6, 20.2, 1.6, 0.3), thing('bike-b', -19.6, 20.4, 1.6, 0.3),
   ...([[-34, 21.4], [-24, 21.6], [-6, 21.6], [7, 21.6], [17, 21.4], [27, 21.6], [35, 21.4]] as At[]).map(([x, z], i) => tree(['apple', 'blossom', 'birch'][i % 3], x, z)),
-  ...([[-40, 21], [-29, 21.2], [-3.6, 20.6], [3.6, 20.6], [12.4, 21.4], [21.6, 21], [31, 21.2], [40, 21]] as At[]).map(([x, z], i) => bush(i % 3 ? 'bush-flower' : 'bush-gold', x, z)),
-  ...list([['barrel-sun', -6.2, 19, 1], ['barrel-flower', 6.2, 19, 1], ['crate-apple', 19, 19.4, 1.6], ['flower-cart', -25.6, 19.4, 2.2]]),
+  ...([[-40, 21], [-29, 21.2], [-4.6, 20.6], [4.8, 20.8], [12.4, 21.4], [21.6, 21], [31, 21.2], [40, 21]] as At[]).map(([x, z], i) => bush(i % 3 ? 'bush-flower' : 'bush-gold', x, z)),
+  ...list([['barrel-sun', -6.2, 19, 1], ['barrel-flower', 6.8, 19, 1], ['crate-apple', 19, 19.4, 1.6], ['flower-cart', -25.6, 19.4, 2.2]]),
   rock('rock-a', -43, 20.6), rock('rock-b', 43.4, 20.6),
 ]
 export const townScene = makeScene({
@@ -64,8 +68,6 @@ export const townScene = makeScene({
         { line: [[-42, LOOP.north], [52, LOOP.north]], half: 2 }, { line: [[-43, LOOP.south], [43, LOOP.south]], half: 2 },
         { line: [[LOOP.west, LOOP.north], [LOOP.west, LOOP.south]], half: 1.5 }, { line: [[LOOP.east, LOOP.north], [LOOP.east, LOOP.south]], half: 1.5 },
         { line: [[0, LOOP.south], [0, 34]], half: 1.5 },
-        // ซอยผ่านสนามระหว่างร้าน
-        { line: [[-7.6, LOOP.north], [-7.6, LOOP.south]], half: 1.1 }, { line: [[7, LOOP.north], [7, LOOP.south]], half: 1.1 },
         ...LOTS.map(([, , , x, z, w]) => ({ box: box(x - w / 2 + 0.6, z - 1, x + w / 2 - 0.6, z + 2) })),
       ],
     },

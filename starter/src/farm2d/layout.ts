@@ -62,7 +62,7 @@ const HOUSE: [number, number] = [-1, -0.7]
 const BARN: [number, number] = [-25.4, -0.9]
 const COOP: [number, number] = [-15.4, -1]
 const HUT: [number, number] = [5.4, 11]
-export const KOON: [number, number] = [-10, -2.3]
+export const KOON: [number, number] = [-8.9, -2.3]
 
 /** คอกสัตว์ของผู้เล่นข้างโรงวัว: รั้วไม้ เปิดช่องทางใต้ */
 export const PEN_BOX = box(-38.8, -4.6, -30.6, -0.4)
@@ -198,7 +198,7 @@ export function pathDistance(x: number, z: number): number {
 
 /** ฐานของภาพที่ชนได้ [ซ้าย, ขวา, ลึก] (ม. จากจุดยึด) วัดจากภาพจริงด้วย tools/audit.mjs — ใช้แทน foot ของทุกโซน */
 export const FOOT: Record<string, [number, number, number]> = {
-  koon: [-0.6, 2.4, 0.6], blossom: [-0.8, 0.8, 0.35], willow: [-0.4, 0.4, 0.3], apple: [-0.4, 0.4, 0.3], pine: [-0.36, 0.36, 0.28], birch: [-0.3, 0.3, 0.26],
+  koon: [-1.3, 1.3, 0.6], gold: [-1.3, 1.3, 0.6], maple: [-0.4, 0.4, 0.3], blossom: [-0.8, 0.8, 0.35], willow: [-0.4, 0.4, 0.3], apple: [-0.4, 0.4, 0.3], pine: [-0.36, 0.36, 0.28], birch: [-0.3, 0.3, 0.26],
   'rock-a': [-0.36, 0.36, 0.3], 'rock-b': [-0.45, 0.45, 0.4],
   'bush-flower': [-0.75, 0.75, 0.3], 'bush-green': [-0.75, 0.75, 0.3], 'bush-yellow': [-0.45, 0.45, 0.28], 'bush-gold': [-0.36, 0.36, 0.24],
   'lamp-wood': [-0.6, -0.14, 0.3], umbrella: [-1.05, 1.05, 0.45], scarecrow: [-0.22, 0.22, 0.25], mailbox: [-0.34, 0.34, 0.25], 'log-pile': [-0.62, 0.82, 0.4], 'hive-box': [-0.55, 0.36, 0.4], 'coconut-basket': [-0.42, 0.42, 0.35],
