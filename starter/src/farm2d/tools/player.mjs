@@ -11,9 +11,8 @@ const images = {}
 for (const [k, p] of Object.entries(files)) {
   images[k] = dataUrl(need(p))
 }
-// เครื่องมือในมือ = ภาพเดียวกับแถบเครื่องมือที่เจ้าของเกมอนุมัติ (ชิ้นที่แถบไม่มีใช้ภาพในกระเป๋า)
-for (const [k, p] of Object.entries({ hoe: 'v4/hoe', axe: 'v4/axe', hammer: 'v3/tools/hammer', sickle: 'v3/tools/sickle' }))
-  images[`icon:${k}`] = dataUrl(readFileSync(new URL(`../../ui/pixel/${p}.png`, import.meta.url)))
+// เครื่องมือในมือ = ภาพเดียวกับแถบเครื่องมือ กระเป๋า และปุ่มใช้ (สร้างด้วย toolbar.mjs)
+for (const k of ['hoe', 'axe', 'hammer', 'sickle']) images[`icon:${k}`] = dataUrl(readFileSync(new URL(`../../ui/pixel/v4/${k}.png`, import.meta.url)))
 const preview = process.argv[2]
 const browser = await chromium.launch({ channel: 'msedge' })
 const page = await browser.newPage({ viewport: { width: 1800, height: 1000 } })
@@ -39,39 +38,7 @@ const sheets = await page.evaluate(async (images) => {
     img.src = url
     await img.decode()
     if (k.startsWith('icon:')) {
-      const c = canvas(img.naturalWidth, img.naturalHeight)
-      const ig = c.getContext('2d')
-      ig.drawImage(img, 0, 0)
-      const d = ig.getImageData(0, 0, c.width, c.height)
-      // ลอกขอบครีมรอบไอคอนในกระเป๋า (มีไว้ให้เด่นบนเมนู ไม่ใช่ของตัวเครื่องมือ)
-      const [W, H, p] = [c.width, c.height, d.data]
-      const empty = (x, y) => x < 0 || y < 0 || x >= W || y >= H || p[(y * W + x) * 4 + 3] < 128
-      const halo = []
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        const i = (y * W + x) * 4
-        if (p[i + 3] < 128 || p[i] < 150 || p[i + 2] < 85 || p[i] - p[i + 2] < 38) continue
-        let edge = false
-        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (empty(x + dx, y + dy)) edge = true
-        if (edge) halo.push(i)
-      }
-      for (const i of halo) p[i + 3] = 0
-      // เส้นประรอบนอกหลุดออกจากตัวแล้ว: เก็บเฉพาะก้อนใหญ่สุด
-      const group = new Int32Array(W * H).fill(-1)
-      const sizes = []
-      for (let s = 0; s < W * H; s++) {
-        if (group[s] >= 0 || p[s * 4 + 3] < 128) continue
-        const comp = [s]
-        group[s] = sizes.length
-        for (let n = 0; n < comp.length; n++) {
-          const [x, y] = [comp[n] % W, (comp[n] / W) | 0]
-          for (const [u, v] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]) if (!empty(u, v) && group[v * W + u] < 0) { group[v * W + u] = sizes.length; comp.push(v * W + u) }
-        }
-        sizes.push(comp.length)
-      }
-      const main = sizes.indexOf(Math.max(...sizes))
-      for (let s = 0; s < W * H; s++) if (group[s] !== main) p[s * 4 + 3] = 0
-      ig.putImageData(d, 0, 0)
-      icon[k.slice(5)] = c
+      icon[k.slice(5)] = img
       continue
     }
     const c = canvas(img.naturalWidth, img.naturalHeight)
@@ -200,8 +167,8 @@ const sheets = await page.evaluate(async (images) => {
   const ICON = {
     hoe: { grip: [6, 36], head: [26, 12], s: 1.02, on: [893, 262], turn: 118 },
     axe: { grip: [7, 36], head: [26, 14], s: 1.02, on: [240, 552], turn: 108 },
-    hammer: { grip: [6, 43], head: [28, 15], s: 0.8, on: [540, 556], turn: 110 },
-    sickle: { grip: [6, 43], head: [22, 28], s: 0.78, on: [838, 556], turn: 112 },
+    hammer: { grip: [8, 36], head: [24.5, 15], s: 1.06, on: [540, 556], turn: 110 },
+    sickle: { grip: [8, 36], head: [20, 25], s: 1.04, on: [838, 556], turn: 112 },
   }
   const PACK = {
     medium: { ...piece('B', [[720, 424], [730, 405], [745, 396], [864, 396], [874, 420], [878, 462], [890, 470], [891, 538], [870, 549], [830, 562], [775, 560], [735, 547], [712, 532], [714, 506], [707, 500], [707, 468], [719, 462]]), at: [800, 478] },

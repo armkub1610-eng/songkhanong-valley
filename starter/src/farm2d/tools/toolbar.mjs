@@ -1,14 +1,18 @@
 // แถบเครื่องมือที่เจ้าของเกมอนุมัติ (00-ui-toolbar-ref-owner-approved.png) → src/ui/pixel/v4/*.png
+//   hoe can axe sickle hammer = รูปเดียวของเครื่องมือทุกที่ในเกม (sickle hammer มาจากชุดกระเป๋า ลอกขอบครีมออก)
+//   <เครื่องมือ>-2…5 = รูปเดิม + เพชรมุมล่างขวาบอกระดับ: ทองแดง เงิน ทอง ดาวลำธาร
 //   bar = แถบเปล่า 5 ช่อง · on = กรอบเรืองของช่องที่เลือก · hoe can axe seeds = รูปในช่อง
 // ใช้: node src/farm2d/tools/toolbar.mjs [preview.png]
 // ภาพต้นแบบขยายไว้ 2 เท่า: ย่อครึ่งหนึ่งได้เม็ดพิกเซลจริง = 1 px ของ CSS ในเกม
 import { chromium } from '@playwright/test'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dataUrl, need } from './art-source.mjs'
 
 const browser = await chromium.launch({ channel: 'msedge' })
 const page = await browser.newPage()
-const out = await page.evaluate(async (url) => {
+page.on('console', (m) => console.log(m.text()))
+const own = (n) => dataUrl(readFileSync(new URL(`../../ui/pixel/v3/tools/${n}.png`, import.meta.url)))
+const out = await page.evaluate(async ({ url, extra }) => {
   const img = new Image()
   img.src = url
   await img.decode()
@@ -95,8 +99,95 @@ const out = await page.evaluate(async (url) => {
   g.drawImage(c, 338, 18, 106, 92, 440, 18, 106, 92)
   const RECTS = [[18, 7, 556, 121], [12, 17, 562, 111], [8, 19, 564, 106], [4, 19, 568, 38], [4, 89, 568, 106]]
   const bar = half(0, 4, 572, 120, (x, y) => RECTS.some(([a, b, cc, d]) => x > a && x < cc && y > b && y < d))
-  return { bar, on, hoe: icons[0].url, can: icons[1].url, axe: icons[2].url, seeds: icons[3].url }
-}, dataUrl(need('00-ui-toolbar-ref-owner-approved.png')))
+  const tools = { hoe: icons[0].url, can: icons[1].url, axe: icons[2].url }
+  const load = async (u) => { const i = new Image(); i.src = u; await i.decode(); return i }
+  for (const [name, u] of Object.entries(extra)) {
+    const img = await load(u)
+    {
+      const c = make(img.naturalWidth, img.naturalHeight)
+      const ig = c.getContext('2d')
+      ig.drawImage(img, 0, 0)
+      const d = ig.getImageData(0, 0, c.width, c.height)
+      // ลอกขอบครีมรอบไอคอนในกระเป๋า (มีไว้ให้เด่นบนเมนู ไม่ใช่ของตัวเครื่องมือ)
+      const [W, H, p] = [c.width, c.height, d.data]
+      const empty = (x, y) => x < 0 || y < 0 || x >= W || y >= H || p[(y * W + x) * 4 + 3] < 128
+      const halo = []
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const i = (y * W + x) * 4
+        if (p[i + 3] < 128 || p[i] < 150 || p[i + 2] < 85 || p[i] - p[i + 2] < 38) continue
+        let edge = false
+        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (empty(x + dx, y + dy)) edge = true
+        if (edge) halo.push(i)
+      }
+      for (const i of halo) p[i + 3] = 0
+      // เส้นประรอบนอกหลุดออกจากตัวแล้ว: เก็บเฉพาะก้อนใหญ่สุด
+      const group = new Int32Array(W * H).fill(-1)
+      const sizes = []
+      for (let s = 0; s < W * H; s++) {
+        if (group[s] >= 0 || p[s * 4 + 3] < 128) continue
+        const comp = [s]
+        group[s] = sizes.length
+        for (let n = 0; n < comp.length; n++) {
+          const [x, y] = [comp[n] % W, (comp[n] / W) | 0]
+          for (const [u, v] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]) if (!empty(u, v) && group[v * W + u] < 0) { group[v * W + u] = sizes.length; comp.push(v * W + u) }
+        }
+        sizes.push(comp.length)
+      }
+      const main = sizes.indexOf(Math.max(...sizes))
+      for (let s = 0; s < W * H; s++) if (group[s] !== main) p[s * 4 + 3] = 0
+      ig.putImageData(d, 0, 0)
+      const o = make(44, 44)
+      // ติ่งเส้นประที่ยังเกาะอยู่: พิกเซลที่มีเพื่อนบ้านไม่เกินหนึ่ง
+      for (let n = 0; n < 4; n++) {
+        const thin = []
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!empty(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => !empty(x + dx, y + dy)).length < 2) thin.push((y * W + x) * 4)
+        for (const i of thin) p[i + 3] = 0
+      }
+      ig.putImageData(d, 0, 0)
+      let [x0, y0, x1, y1] = [99, 99, 0, 0]
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!empty(x, y)) [x0, y0, x1, y1] = [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x + 1), Math.max(y1, y + 1)]
+      // ย่อให้สูงเท่าจอบกับขวานในแถบ แล้วเดินเส้นขอบใหม่ 1 px
+      const k = 36 / (y1 - y0)
+      const [w, h] = [Math.round((x1 - x0) * k), 36]
+      const at = [(44 - w) >> 1, 4]
+      console.log(name, `พิกเซลใหม่ = (เดิม - ${x0},${y0}) × ${k.toFixed(3)} + ${at}`)
+      const og = o.getContext('2d')
+      og.imageSmoothingQuality = 'high'
+      og.drawImage(c, x0, y0, x1 - x0, y1 - y0, ...at, w, h)
+      const od = og.getImageData(0, 0, 44, 44)
+      const q = od.data
+      const solid = Uint8Array.from({ length: 44 * 44 }, (_, i) => (q[i * 4 + 3] > 127 ? 1 : 0))
+      for (let i = 0; i < 44 * 44; i++) {
+        const x = i % 44
+        const rim = !solid[i] && ((x && solid[i - 1]) || (x < 43 && solid[i + 1]) || solid[i - 44] || solid[i + 44])
+        if (solid[i]) q[i * 4 + 3] = 255
+        else if (rim) q.set([42, 23, 16, 255], i * 4)
+        else q[i * 4 + 3] = 0
+      }
+      og.putImageData(od, 0, 0)
+      tools[name] = o.toDataURL('image/png')
+    }
+  }
+  // เพชรบอกระดับ 9×9 พร้อมเส้นขอบเข้ม
+  const levels = {}
+  const GEM = { 2: ['#d9793f', '#f7b886'], 3: ['#c9d6e2', '#ffffff'], 4: ['#f2b51d', '#ffe98a'], 5: ['#4fc3ea', '#d8f6ff'] }
+  for (const [name, u] of Object.entries(tools)) {
+    const img = await load(u)
+    for (const [lv, [base, shine]] of Object.entries(GEM)) {
+      const o = make(44, 44)
+      const og = o.getContext('2d')
+      og.drawImage(img, 0, 0)
+      for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) {
+        const d = Math.abs(x) + Math.abs(y)
+        if (d > 6) continue
+        og.fillStyle = d > 4 ? '#3a1f14' : x + y < -1 ? shine : base
+        og.fillRect(36 + x, 36 + y, 1, 1)
+      }
+      levels[`${name}-${lv}`] = o.toDataURL('image/png')
+    }
+  }
+  return { bar, on, seeds: icons[3].url, ...tools, ...levels }
+}, { url: dataUrl(need('00-ui-toolbar-ref-owner-approved.png')), extra: { sickle: own('sickle'), hammer: own('hammer') } })
 const dir = new URL('../../ui/pixel/v4/', import.meta.url)
 mkdirSync(dir, { recursive: true })
 for (const [n, u] of Object.entries(out)) writeFileSync(new URL(`${n}.png`, dir), Buffer.from(u.split(',')[1], 'base64'))
