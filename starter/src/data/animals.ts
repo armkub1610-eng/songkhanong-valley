@@ -26,7 +26,7 @@ export const SPECIES: Record<AnimalKind, SpeciesDef> = {
   hen: { name: 'ไก่', house: 'coop', price: 1200, growDays: [7], asset: { baby: 'chick', adult: 'hen' }, product: 'egg', every: 1, feed: 'chickenfeed', vet: 'phanadet' },
   cow: { name: 'วัว', house: 'barn', price: 5500, growDays: [14, 14], asset: { baby: 'calf', adult: 'cow' }, product: 'milk', every: 1, feed: 'hay', vet: 'bua' },
   sheep: { name: 'แกะ', house: 'barn', price: 3800, growDays: [14, 14], asset: { baby: 'lamb', adult: 'sheep' }, product: 'wool', every: 7, feed: 'hay', vet: 'bua' },
-  /** ลมใต้: บัวผันฝากเลี้ยง โตใน 1 ปี (120 วัน) */
+  /** วินดี้: เดซี่ฝากเลี้ยง โตใน 1 ปี (120 วัน) */
   horse: { name: 'ม้า', house: 'stable', growDays: [120], asset: { baby: 'foal', adult: 'horse' }, feed: 'hay', vet: 'bua' },
 }
 

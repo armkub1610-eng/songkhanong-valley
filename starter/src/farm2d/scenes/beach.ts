@@ -45,7 +45,7 @@ export const beachScene = makeScene({
 const { water, blocks } = sceneColliders(beachScene, DECKS)
 export const beachZone: ZoneData = {
   id: 'z08-mudflat',
-  name: 'หาดเลนปากคลอง',
+  name: 'หาดเลนปากลำธาร',
   ...zoneFrame(BOUNDS),
   spawn: { at: [1.5, -10], facing: 0 },
   water,

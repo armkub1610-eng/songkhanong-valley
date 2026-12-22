@@ -71,7 +71,7 @@ export const EVENTS: EventDef[] = [
   ev('book-delivery', 'เอมมี่ฝากส่งหนังสือ', 'ask', 'ploy', { fromDay: 7, cost: { energy: 10 }, yes: { points: 4 } }),
   ev('medicine-run', 'ลิลี่ฝากส่งยา', 'ask', 'ing', { fromDay: 9, cost: { energy: 10 }, yes: { points: 4 } }),
   ev('fish-share', 'เฟลิกซ์แบ่งปลา', 'now', 'saeng', { yes: { item: { id: 'fish:tilapia-m', count: 1 } } }),
-  ev('bamboo-share', 'ไอวี่แบ่งหน่อไม้', 'now', 'ladda', { seasons: ['spring'], yes: { item: { id: 'shoot', count: 2 } } }),
+  ev('bamboo-share', 'ไอวี่แบ่งแอสพารากัสป่า', 'now', 'ladda', { seasons: ['spring'], yes: { item: { id: 'shoot', count: 2 } } }),
   ev('mushroom-share', 'ไอวี่แบ่งเห็ด', 'now', 'ladda', { seasons: ['autumn'], yes: { item: { id: 'mushroom', count: 2 } } }),
   ev('seed-swap', 'ยายโรสแลกเมล็ด', 'ask', 'niam', { seasons: ['spring', 'summer'], cost: { item: 'crop' }, yes: { item: { id: 'seed:jasmine', count: 9 }, points: 2 } }),
   ev('egg-loan', 'ไบรอันขอยืมไข่', 'ask', 'phanadet', { cost: { item: 'egg' }, yes: { points: 6, money: 60 } }),
@@ -81,7 +81,7 @@ export const EVENTS: EventDef[] = [
   ev('donation', 'เรี่ยไรซ่อมสะพาน', 'ask', 'arunee', { fromDay: 25, cost: { money: 300 }, yes: { points: 8 } }),
   ev('dog-find', 'หมาคาบของกลับมา', 'now', undefined, { needs: 'dog', yes: { item: { id: 'seashell', count: 1 } } }),
   ev('taste-test', 'ไมลส์ขอให้ชิมเมนูใหม่', 'ask', 'natee', { fromDay: 6, yes: { energy: 20, points: 2 } }),
-  ev('cold-night', 'ตาผันขอผ้าห่มคอกม้า', 'ask', 'taphan', { seasons: ['winter'], cost: { item: 'wool' }, yes: { points: 9 } }),
+  ev('cold-night', 'ตาเฟร็ดขอผ้าห่มคอกม้า', 'ask', 'taphan', { seasons: ['winter'], cost: { item: 'wool' }, yes: { points: 9 } }),
   ev('honey-wild', 'ผึ้งมาทำรังใต้ชายคา', 'now', undefined, { seasons: ['spring', 'autumn'], yes: { item: { id: 'honey', count: 1 } } }),
   ev('ore-tip', 'ร็อคฝากแร่ให้ดู', 'now', 'hin', { fromDay: 20, yes: { item: { id: 'silver', count: 1 } } }),
 ]

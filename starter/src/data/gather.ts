@@ -4,7 +4,7 @@ import type { Weather } from './weather'
 
 // ---------- เครื่องมือ ----------
 export type LevelTool = 'hoe' | 'can' | 'sickle' | 'axe' | 'hammer' | 'rod'
-export const LEVEL_NAME = ['', 'เก่า', 'ทองแดง', 'เงิน', 'ทอง', 'ดาวคลอง'] as const
+export const LEVEL_NAME = ['', 'เก่า', 'ทองแดง', 'เงิน', 'ทอง', 'ดาวลำธาร'] as const
 export const MAX_LEVEL: Record<LevelTool, number> = { hoe: 5, can: 5, sickle: 5, axe: 5, hammer: 5, rod: 3 }
 /** แร่และค่าจ้างของการขึ้นไประดับ 2, 3, 4, 5 */
 export const UPGRADE = [
@@ -34,9 +34,9 @@ export const ORES = [
   { id: 'copper', name: 'แร่ทองแดง', sell: 15, color: '#d9793f' },
   { id: 'silver', name: 'แร่เงิน', sell: 20, color: '#e9eef2' },
   { id: 'gold', name: 'แร่ทอง', sell: 30, color: '#f6c431' },
-  { id: 'canalstar', name: 'แร่ดาวคลอง', sell: 45, color: '#7fd8f0' },
+  { id: 'canalstar', name: 'แร่ดาวลำธาร', sell: 45, color: '#7fd8f0' },
   { id: 'flake', name: 'แร่เกล็ดน้ำ', sell: 60, color: '#8fd0d8' },
-  { id: 'shimmer', name: 'แร่ประกายคลอง', sell: 60, color: '#c9a8f0' },
+  { id: 'shimmer', name: 'แร่ประกายลำธาร', sell: 60, color: '#c9a8f0' },
 ] as const
 export type MineId = 'yard' | 'tide'
 export const MINE_NAME: Record<MineId, string> = { yard: 'เหมืองท้ายอู่', tide: 'เหมืองน้ำลด' }
@@ -65,7 +65,7 @@ export const MACHINE_COST = { money: 18000, ore: 'flake', count: 1 } as const
 
 // ---------- ปลา (ราคาตั้งเอง) ----------
 export type Water = 'canal' | 'pond' | 'mouth' | 'forest'
-export const WATER_NAME: Record<Water, string> = { canal: 'คลอง', pond: 'บ่อปลา', mouth: 'ปากคลอง', forest: 'สระบัวเนินไผ่' }
+export const WATER_NAME: Record<Water, string> = { canal: 'ลำธาร', pond: 'บ่อปลา', mouth: 'ปากลำธาร', forest: 'สระบัวเนินไผ่' }
 export interface FishDef {
   id: string
   name: string
@@ -77,27 +77,27 @@ export interface FishDef {
   legend?: boolean
 }
 export const FISH: FishDef[] = [
-  { id: 'tilapia', name: 'ปลานิล', at: ['canal', 'pond'], sell: 40 },
+  { id: 'tilapia', name: 'ปลาเทราต์', at: ['canal', 'pond'], sell: 40 },
   { id: 'carp', name: 'ปลาไน', at: ['pond', 'forest'], sell: 45 },
-  { id: 'catla', name: 'ปลากระโห้', at: ['canal'], sell: 95, seasons: ['summer', 'autumn'] },
-  { id: 'climbingperch', name: 'ปลาหมอ', at: ['canal', 'pond'], sell: 55, weather: ['rain', 'fog'] },
+  { id: 'catla', name: 'ปลาสเตอร์เจียน', at: ['canal'], sell: 95, seasons: ['summer', 'autumn'] },
+  { id: 'climbingperch', name: 'ปลาซันฟิช', at: ['canal', 'pond'], sell: 55, weather: ['rain', 'fog'] },
   { id: 'mullet', name: 'ปลากระบอก', at: ['mouth', 'canal'], sell: 55 },
-  { id: 'needlefish', name: 'ปลาเข็ม', at: ['canal'], sell: 35 },
-  { id: 'goby', name: 'ปลาบู่', at: ['canal', 'mouth'], sell: 80, time: 'night' },
+  { id: 'needlefish', name: 'ปลาไพค์', at: ['canal'], sell: 35 },
+  { id: 'goby', name: 'ปลาคาร์ปเงิน', at: ['canal', 'mouth'], sell: 80, time: 'night' },
   { id: 'eel', name: 'ปลาไหล', at: ['pond', 'forest'], sell: 110, time: 'night' },
-  { id: 'pangasius', name: 'ปลาสวาย', at: ['canal'], sell: 80, seasons: ['spring', 'summer', 'winter'] },
-  { id: 'trevally', name: 'ปลากะมง', at: ['mouth'], sell: 120, seasons: ['summer'] },
-  { id: 'pomfret', name: 'ปลาจาระเม็ด', at: ['mouth'], sell: 140, seasons: ['autumn', 'winter'] },
-  { id: 'snapper', name: 'ปลากะพงแดง', at: ['mouth'], sell: 160, seasons: ['spring', 'autumn'] },
-  { id: 'mackerel', name: 'ปลาทู', at: ['mouth'], sell: 60 },
-  { id: 'archer', name: 'ปลาเสือพ่นน้ำ', at: ['mouth', 'canal'], sell: 65, time: 'day' },
-  { id: 'featherback', name: 'ปลากราย', at: ['canal', 'forest'], sell: 130, seasons: ['spring', 'autumn'] },
-  { id: 'loach', name: 'ปลาหมู', at: ['forest'], sell: 45 },
+  { id: 'pangasius', name: 'ปลาดุกแม่น้ำ', at: ['canal'], sell: 80, seasons: ['spring', 'summer', 'winter'] },
+  { id: 'trevally', name: 'ปลาบาส', at: ['mouth'], sell: 120, seasons: ['summer'] },
+  { id: 'pomfret', name: 'ปลาเฮอริง', at: ['mouth'], sell: 140, seasons: ['autumn', 'winter'] },
+  { id: 'snapper', name: 'ปลาสแนปเปอร์แดง', at: ['mouth'], sell: 160, seasons: ['spring', 'autumn'] },
+  { id: 'mackerel', name: 'ปลาซาร์ดีน', at: ['mouth'], sell: 60 },
+  { id: 'archer', name: 'ปลาเพิร์ช', at: ['mouth', 'canal'], sell: 65, time: 'day' },
+  { id: 'featherback', name: 'ปลาวอลอาย', at: ['canal', 'forest'], sell: 130, seasons: ['spring', 'autumn'] },
+  { id: 'loach', name: 'ปลาโลช', at: ['forest'], sell: 45 },
   { id: 'ray', name: 'ปลากระเบน', at: ['mouth'], sell: 180, time: 'night' },
-  { id: 'betta', name: 'ปลากัด', at: ['pond', 'forest'], sell: 75, seasons: ['spring', 'summer'] },
+  { id: 'betta', name: 'ปลาสติกเกิลแบ็ก', at: ['pond', 'forest'], sell: 75, seasons: ['spring', 'summer'] },
   { id: 'moonfin', name: 'ครีบจันทร์', at: ['mouth'], sell: 1200, seasons: ['autumn'], time: 'night', legend: true },
   { id: 'sunscale', name: 'เกล็ดตะวัน', at: ['canal'], sell: 1200, seasons: ['summer'], time: 'day', weather: ['sun'], legend: true },
-  { id: 'reedking', name: 'ราชากอจาก', at: ['pond'], sell: 1000, seasons: ['spring'], weather: ['rain'], legend: true },
+  { id: 'reedking', name: 'ราชาดงกก', at: ['pond'], sell: 1000, seasons: ['spring'], weather: ['rain'], legend: true },
   { id: 'fogcarp', name: 'ไนหมอก', at: ['forest'], sell: 1100, seasons: ['winter'], weather: ['fog'], legend: true },
   { id: 'pearlray', name: 'กระเบนมุก', at: ['mouth'], sell: 1500, seasons: ['winter'], time: 'night', legend: true },
   { id: 'thunderbarb', name: 'ตะเพียนสายฟ้า', at: ['canal'], sell: 1300, seasons: ['summer', 'autumn'], weather: ['rain'], legend: true },

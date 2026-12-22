@@ -33,7 +33,7 @@ test('รดน้ำได้ตั้งแต่วันแรก พืช�
   await page.evaluate(() => window.__valley!.setHour(9))
   await goTo(page, 4.62, -3.6, 'sluice')
   await page.getByTestId('btn-use').tap()
-  await expect(page.getByTestId('toast')).toHaveText('ประตูน้ำ · ซ่อมแล้ว 0/5 บาน')
+  await expect(page.getByTestId('toast')).toHaveText('ประตูระบายน้ำโรงสี · ซ่อมแล้ว 0/5 บาน')
   expect(errors, errors.join('\n')).toEqual([])
 })
 
@@ -101,7 +101,7 @@ test('ช่องรก: หยิบขวาน/ค้อนจากหี�
   if (!(await snap(page)).handItem?.id.startsWith('seed:')) await page.getByTestId('slot-3').tap()
   await goTo(page, -6.65, 4.5, 'p14') // ช่องกลาง: รอบตัวมี p13 และ p15
   await pressUse(page)
-  await expect(page.getByTestId('toast')).toHaveText('ปลูกหัวไชเท้า 3 ช่อง')
+  await expect(page.getByTestId('toast')).toHaveText('ปลูกหัวแรดิช 3 ช่อง')
   s = await snap(page)
   expect(['p13', 'p14', 'p15'].every((id) => s.plots.find((p) => p.id === id)!.crop === 'radish')).toBe(true)
   expect(s.plots.find((p) => p.id === 'p16')!.crop).toBeNull() // อยู่นอกระยะ 3×3
@@ -128,7 +128,7 @@ test('เปลี่ยนฤดู: พืชนอกฤดูเหี่ย
   await expect(page.getByTestId('btn-use')).toHaveAttribute('data-icon', 'sickle')
   await pickTool(page, 'sickle')
   await pressUse(page)
-  await expect(page.getByTestId('toast')).toHaveText('ตัดหัวไชเท้าที่เหี่ยวทิ้งแล้ว')
+  await expect(page.getByTestId('toast')).toHaveText('ตัดหัวแรดิชที่เหี่ยวทิ้งแล้ว')
   s = await snap(page)
   expect(s.plots.find((p) => p.id === 'p1')).toMatchObject({ crop: null, tilled: false })
   expect(s.handItem?.id).toBe('seed:radish') // ตัดทิ้งไม่ได้ผลผลิต
@@ -136,7 +136,7 @@ test('เปลี่ยนฤดู: พืชนอกฤดูเหี่ย
   await pickTool(page, 'hoe')
   await pressUse(page)
   await page.getByTestId('btn-use').tap()
-  await expect(page.getByTestId('toast')).toHaveText('หัวไชเท้าไม่ใช่พืชของฤดูนี้')
+  await expect(page.getByTestId('toast')).toHaveText('หัวแรดิชไม่ใช่พืชของฤดูนี้')
 
   await openGame(page, '?season=winter&day=3&time=9:00')
   await goTo(page, -2, 6.6, 'p1')

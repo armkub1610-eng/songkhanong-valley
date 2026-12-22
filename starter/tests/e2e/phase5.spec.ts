@@ -58,8 +58,8 @@ test('เดินข้ามโซนด้วยจอยครบ 5 โซ�
   await shot(page, info, 5, '01-town-arrive')
   // เมือง → หาดเลน (ทางตะวันออกด้านบน)
   await walkOut(page, 28.6, -9.5, E, 'z08-mudflat')
-  s = await note('หาดเลนปากคลอง')
-  expect(s.zoneName).toBe('หาดเลนปากคลอง')
+  s = await note('หาดเลนปากลำธาร')
+  expect(s.zoneName).toBe('หาดเลนปากลำธาร')
   await shot(page, info, 5, '02-mudflat')
   // หาดเลน → ทุ่งลมใต้
   await walkOut(page, -18.6, 0, W, 'z07-ranch')
@@ -285,7 +285,7 @@ test('ร้านอื่นในเมือง: กินข้าวที
   await page.getByTestId('btn-stow').tap() // เก็บเมล็ดเข้ากระเป๋า ให้มือว่างรับไม้
   await goTo(page, 0, -0.4, 'counter')
   await page.getByTestId('btn-use').tap()
-  await expect(page.getByTestId('offer-wood')).toContainText('50 ฿')
+  await expect(page.getByTestId('offer-wood')).toContainText('50 เหรียญ')
   await page.getByTestId('qty-plus-wood').tap()
   await page.getByTestId('buy-wood').tap()
   s = await snap(page)

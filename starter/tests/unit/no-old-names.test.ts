@@ -13,6 +13,10 @@ import { VILLAGERS } from '../../src/data/villagers'
 import { V4_NAME } from '../../src/data/names'
 import { SHIPPING } from '../../src/data/shops'
 import { SPIRITS } from '../../src/data/lotus'
+import { CROPS } from '../../src/data/crops'
+import { RECIPES } from '../../src/data/home'
+import { FISH } from '../../src/data/gather'
+import { FESTIVALS } from '../../src/data/festivals'
 
 const root = path.resolve(__dirname, '../..')
 const read = (p: string) => readFileSync(path.join(root, p), 'utf8')
@@ -84,6 +88,33 @@ describe('ไม่มีชื่อคนและชื่อเมือง�
     expect(Object.keys(SOURCES).some((f) => f.includes('festivals.json'))).toBe(true)
     const planted = 'ไปหาช่างโต้งที่อู่ช่างบูรณ์ แล้วกลับบ้านไหม'
     expect(DISTINCT.filter((n) => planted.includes(n))).toEqual(['โต้ง', 'ช่างบูรณ์'])
+  })
+
+  it('PROPOSAL_V4 (เจ้าของรับ 22 ธ.ค. 2026): ของไทยเดิมไม่เหลือในข้อความที่ผู้เล่นเห็น', () => {
+    // คำเดิมที่ไม่ใช่คำสามัญ (คำสามัญอย่าง เกสร สีคราม เสียงระฆัง ชมจันทร์ ใช้ต่อได้)
+    const OLD = [
+      'ริมคลอง', 'ใต้ใบบัว', 'ขนมแทนใจ', 'ชิงธง', 'ประชันสำรับ', 'เปิดคลอง', 'ปาโคลน', 'คืนเสียงระฆัง', 'หม้อรวม', 'คืนชมจันทร์', 'โคมดาว', 'กระทง',
+      'ไข่เจียว', 'ปลานึ่งตะไคร้', 'แกงจืด', 'แกงฟักทอง', 'ผักบุ้ง', 'อัญชัน', 'ส้มจี๊ด', 'ข้าวผัด', 'ข้าวต้ม', 'น้ำพริก', 'มันเผา', 'เกี๊ยว', 'ซาลาเปา', 'ขนมจาก', 'ข้าวเหนียว', 'ใบตอง',
+      'หัวไชเท้า', 'ตะไคร้', 'มันเทศ', 'มะลิ', 'เข็มแดง',
+      'ปลานิล', 'ปลากระโห้', 'ปลาหมอ', 'ปลาเข็ม', 'ปลาบู่', 'ปลาสวาย', 'ปลากะมง', 'ปลาจาระเม็ด', 'ปลากะพง', 'ปลาทู', 'ปลาเสือ', 'ปลากราย', 'ปลาหมู', 'ปลากัด', 'กอจาก',
+      'ใบจาก', 'ลูกจาก', 'บัวหลวง', 'ปลาตีน', 'หน่อไม้', 'คูน', 'คลอง', 'ผู้ใหญ่บ้าน', 'ควาย', 'ตาผัน', 'เฮีย', 'สำเภา', '฿', 'สิบบาท', 'ร้อยบาท', 'พันบาท', // บาท เฉย ๆ ซ้อนอยู่ใน "เบาทุก"
+    ]
+    const LEGACY = ["HORSE_NAME_LEGACY = 'ลมใต้'", 'ทุ่งลมใต้', 'ประตูน้ำโรงสี']
+    const found: string[] = []
+    for (const [file, raw] of Object.entries(SOURCES)) {
+      const text = LEGACY.reduce((t, w) => t.split(w).join(''), raw)
+      for (const w of [...OLD, 'ลมใต้', 'ประตูน้ำ']) {
+        const at = text.indexOf(w)
+        if (at >= 0) found.push(`${file}: ${w} …${text.slice(Math.max(0, at - 15), at + w.length + 15)}…`)
+      }
+    }
+    expect(found).toEqual([])
+    // ช่องชื่อ: ภูต 7 ตน พืช อาหาร ปลา เทศกาล
+    const spirits = ['หยดฝน', 'ใบอ่อน', 'สายบัว', 'ฝักบัว', 'เกสร', 'หมอกเช้า', 'รากแก้ว']
+    expect(SPIRITS.map((s) => s.name).filter((n) => spirits.includes(n))).toEqual([])
+    const names = [...CROPS, ...RECIPES, ...FISH, ...FESTIVALS].map((x) => x.name)
+    expect(names.filter((n) => OLD.some((w) => n.includes(w)))).toEqual([])
+    expect(TOWN_VILLAGERS.filter((v) => ['taphan', 'sampao', 'khram'].includes(v.id)).map((v) => v.name)).toEqual(['ตาเฟร็ด', 'กัปตันแซม', 'บลู'])
   })
 
   it('ชื่อเมืองและชื่อเกมใหม่อยู่ในหน้าเว็บ', () => {

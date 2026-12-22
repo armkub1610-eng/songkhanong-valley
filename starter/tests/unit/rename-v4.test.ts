@@ -24,8 +24,9 @@ describe('ชื่อคนรุ่น Honey Hill', () => {
     expect(friendship[villagerByName('เอมมี่')!.id]).toBe(120)
   })
 
-  it('ชื่อที่ไม่อยู่ในตาราง NAMES_V4 คงเดิม', () => {
-    for (const keep of ['ตาผัน', 'เฮียสำเภา', 'คราม']) expect(v4Name(keep)).toBe(keep)
+  it('คนที่เจ้าของตั้งชื่อเพิ่ม (PROPOSAL_V4) และชื่อที่ไม่อยู่ในตารางคงเดิม', () => {
+    expect(['ตาผัน', 'เฮียสำเภา', 'คราม'].map(v4Name)).toEqual(['ตาเฟร็ด', 'กัปตันแซม', 'บลู'])
+    expect(v4Name('ใครก็ไม่รู้')).toBe('ใครก็ไม่รู้')
     expect(Object.values(V4_NAME)).not.toContain('')
     expect(TOWN_NAME).toBe('ฮันนี่ฮิลล์')
   })

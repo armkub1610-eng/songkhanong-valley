@@ -14,7 +14,7 @@ describe('สถานะอาคารบนแผนที่', () => {
   })
   it('กระท่อมประตูน้ำเปิดตลอดและเข้าได้ตอนดึก; บ้านคนอื่นบอกเวลาเยี่ยมจริง', () => {
     const at = (h: number) => mapZones(null, 0, h * 60, 'sun').flatMap((z) => z.buildings)
-    expect(at(23).find((b) => b.id === 'gatehut')).toMatchObject({ open: true, sign: 'กระท่อมประตูน้ำ · เปิดตลอด' })
+    expect(at(23).find((b) => b.id === 'gatehut')).toMatchObject({ open: true, sign: 'กระท่อมประตูระบายน้ำ · เปิดตลอด' })
     expect(canEnter(BUILDING.gatehut, 0, 5 * 60, 'sun')).toEqual({ ok: true })
     const chief = at(23).find((b) => b.id === 'chief')!
     expect(chief.open).toBe(false)

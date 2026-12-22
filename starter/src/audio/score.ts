@@ -190,7 +190,7 @@ const autumn: Song = {
 
 const winter: Song = {
   id: 'winter',
-  name: 'ม่านคลอง',
+  name: 'ม่านลำธาร',
   bpm: 66,
   swing: 0,
   sections: [

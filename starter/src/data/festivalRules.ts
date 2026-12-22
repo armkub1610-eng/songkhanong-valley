@@ -82,9 +82,9 @@ export const PRIZE: Record<string, Prize[]> = {
 export const RACE_COINS = { price: 10, maxBuy: 100, maxBet: 100 } as const
 export const BOATS = [
   { id: 'kingfisher', name: 'กระเต็น', chance: 0.4, pays: 2 },
-  { id: 'nipa', name: 'ใบจาก', chance: 0.3, pays: 3 },
-  { id: 'lotus', name: 'บัวหลวง', chance: 0.2, pays: 4 },
-  { id: 'mudskipper', name: 'ปลาตีน', chance: 0.1, pays: 8 },
+  { id: 'nipa', name: 'ใบเมเปิล', chance: 0.3, pays: 3 },
+  { id: 'lotus', name: 'บัวสาย', chance: 0.2, pays: 4 },
+  { id: 'mudskipper', name: 'กบบึง', chance: 0.1, pays: 8 },
 ] as const
 
 /** ประกวดสัตว์: คะแนน = หัวใจ×7 + เกรด + ดวง; คู่แข่งเก่งขึ้นตามปีจนถึงเพดาน */

@@ -38,8 +38,8 @@ const c = (
 ): CropDef => ({ id, name, seasons, seedPrice, growDays, regrowDays, sell, source, kind: 'crop', color, ...extra })
 
 export const CROPS: CropDef[] = [
-  c('radish', 'หัวไชเท้า', ['spring'], 100, 4, undefined, 55, 'grocery', '#f3efe6'),
-  c('morningglory', 'ผักบุ้ง', ['spring'], 160, 6, 2, 35, 'grocery', '#4fae5a'),
+  c('radish', 'หัวแรดิช', ['spring'], 100, 4, undefined, 55, 'grocery', '#f3efe6'),
+  c('morningglory', 'ผักกาดหอม', ['spring'], 160, 6, 2, 35, 'grocery', '#4fae5a'),
   c('cucumber', 'แตงกวา', ['spring'], 220, 9, 4, 65, 'grocery', '#7cc36a'),
   c('cabbage', 'กะหล่ำปลี', ['spring'], 480, 14, undefined, 260, 'boat', '#a8d08d'),
   c('strawberry', 'สตรอว์เบอร์รี', ['spring'], 320, 8, 3, 90, 'unlock', '#e23b4a'),
@@ -49,19 +49,19 @@ export const CROPS: CropDef[] = [
   c('watermelon', 'แตงโม', ['summer'], 900, 18, 6, 480, 'boat', '#3f9b4b'),
   c('pumpkin', 'ฟักทอง', ['summer'], 480, 14, undefined, 270, 'unlock', '#e58a2b'),
   c('eggplant', 'มะเขือม่วง', ['autumn'], 140, 9, 4, 85, 'grocery', '#7a3fb0'),
-  c('lemongrass', 'ตะไคร้', ['autumn'], 150, 5, 3, 40, 'grocery', '#7fb24a'),
+  c('lemongrass', 'โรสแมรี่', ['autumn'], 150, 5, 3, 40, 'grocery', '#7fb24a'),
   c('carrot', 'แครอท', ['autumn'], 280, 7, undefined, 125, 'grocery', '#f2994a'),
-  c('yam', 'มันเทศ', ['autumn'], 300, 6, 3, 115, 'boat', '#b5651d'),
+  c('yam', 'มันฝรั่ง', ['autumn'], 300, 6, 3, 115, 'boat', '#b5651d'),
   c('spinach', 'ผักโขม', ['autumn'], 200, 5, undefined, 85, 'unlock', '#2e8b57'),
   c('fodder', 'หญ้าเลี้ยงสัตว์', ['spring', 'summer', 'autumn'], 450, 10, 7, undefined, 'ranch', '#86c64a', { kind: 'fodder' }),
-  c('kumquat', 'ส้มจี๊ด', ['spring', 'summer', 'autumn', 'winter'], 1000, 9, 2, 70, 'boat', '#f5a623', { greenhouseOnly: true }),
+  c('kumquat', 'เลมอน', ['spring', 'summer', 'autumn', 'winter'], 1000, 9, 2, 70, 'boat', '#f5a623', { greenhouseOnly: true }),
   // ดอกไม้: ไม่รับซื้อ ใช้เป็นของขวัญ/เงื่อนไขเมล็ดคูนทอง ซื้อเมล็ดที่เรือนดอกไม้
   c('marigold', 'ดาวเรือง', ['spring'], 120, 5, undefined, undefined, 'florist', '#f5b301', { kind: 'flower' }),
   c('zinnia', 'บานชื่น', ['spring'], 120, 6, undefined, undefined, 'florist', '#e85d9a', { kind: 'flower' }),
-  c('jasmine', 'มะลิ', ['spring', 'summer'], 200, 8, 3, undefined, 'florist', '#ffffff', { kind: 'flower' }),
+  c('jasmine', 'ลาเวนเดอร์', ['spring', 'summer'], 200, 8, 3, undefined, 'florist', '#ffffff', { kind: 'flower' }),
   c('sunflower', 'ทานตะวัน', ['summer'], 150, 8, undefined, undefined, 'florist', '#f7c531', { kind: 'flower' }),
-  c('butterflypea', 'อัญชัน', ['autumn'], 140, 6, 2, undefined, 'florist', '#4a58c9', { kind: 'flower' }),
-  c('ixora', 'เข็มแดง', ['autumn'], 140, 7, undefined, undefined, 'florist', '#d6312b', { kind: 'flower' }),
+  c('butterflypea', 'คาโมมายล์', ['autumn'], 140, 6, 2, undefined, 'florist', '#4a58c9', { kind: 'flower' }),
+  c('ixora', 'กุหลาบ', ['autumn'], 140, 7, undefined, undefined, 'florist', '#d6312b', { kind: 'flower' }),
 ]
 
 export const CROP: Record<string, CropDef> = Object.fromEntries(CROPS.map((d) => [d.id, d]))

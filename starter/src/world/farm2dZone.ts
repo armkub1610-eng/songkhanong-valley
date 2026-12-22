@@ -23,7 +23,7 @@ export const farm2dZone: ZoneData = {
     { key: 'sell', label: 'กล่องส่งของ', at: [-6, 0.5], action: 'ship' },
     { key: 'door:gatehut', label: 'กระท่อมลุงวอลเตอร์', at: [3.2, 11.3], action: 'enter', building: 'gatehut' },
     { key: 'home', label: 'บ้าน · นอน', at: [-1.3, -0.6], action: 'sleep' },
-    { key: 'sluice', label: 'ประตูน้ำ', at: [6.6, 11.3], action: 'gate' },
+    { key: 'sluice', label: 'ประตูระบายน้ำโรงสี', at: [6.6, 11.3], action: 'gate' },
     { key: 'chest', label: 'หีบเครื่องมือ', at: [5, 0.4], action: 'chest' },
     { key: 'tap', label: 'ก๊อกน้ำ', at: [3.4, -0.1], action: 'tap' },
     { key: 'pond', label: 'บ่อปลา', at: [3.4, 19.1], action: 'fish' },
