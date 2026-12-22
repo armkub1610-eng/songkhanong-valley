@@ -84,6 +84,8 @@ export const SHEETS_V3 = {
 /** พืช 23 ชนิด แผ่นละ 6 ช่อง: งอก ต้นอ่อน โต สุก ตอ (และผล ใช้เป็นไอคอน) — ย่อเท่ากันทั้งแผ่น ให้ต้นสุกกว้างไม่เกิน 43 px */
 export const CROP_IDS = ['radish', 'morningglory', 'cucumber', 'cabbage', 'strawberry', 'chili', 'tomato', 'corn', 'watermelon', 'pumpkin', 'eggplant', 'lemongrass', 'carrot', 'yam', 'spinach', 'fodder', 'kumquat', 'marigold', 'zinnia', 'jasmine', 'sunflower', 'butterflypea', 'ixora']
 for (const id of CROP_IDS) SHEETS_V3[`plant-${id}`] = { file: `props/crops-${id}.png`, grid: [6, 1], cells: [0, 1, 2, 3, 4], scale: 1 / 5.4, fit: [3, 43] }
+/** องุ่นบนค้างไม้ (make-wine.mjs วาดที่ 1 พิกเซลเกม = 6 px): ต้นกล้า โต ออกดอก สุก เหี่ยว */
+SHEETS_V3['plant-grape'] = { file: 'props/crops-grape.png', grid: [6, 1], cells: [0, 1, 2, 3, 4], scale: 1 / 6 }
 /** ของแต่งพื้น 14 ชิ้น: กอหญ้า ดอกขาว ดอกชมพู แผ่นหิน ใบเหลือง ใบส้ม รอยเท้า รอยไก่ รอยหมา เมล็ด ก้อนดิน ฟาง กองฟาง ปุ๋ย */
 SHEETS_V3.decor = { file: 'tiles/decor-ground.png', grid: [7, 2], cells: [...Array(14).keys()], scale: 1 / 6.4 }
 SHEETS_V3.small = { file: 'tiles/decor-ground.png', grid: [7, 2], cells: [4, 5, 6, 7, 8], scale: 1 / 13 }
@@ -97,7 +99,7 @@ export const ZONE_OF = {
   beach: ['b-beach', 'b-boat', 'egret', 'crab', 'shell-a', 'shell-b', 'shell-c', 'shell-d', 'starfish', 'coconut-basket', 'surfboard'],
 }
 /** ชิ้นใหม่ที่ไม่มีของเดิมให้แทน (ไฟล์ใน art-made/props) → ความสูงในเกม (px) */
-export const EXTRA = { 'hive-straw': 42, 'hive-box': 52, barrel: 30, 'barrel-flower': 54, lupine: 36, daisy: 24, cattail: 46, snapdragon: 28, hydrangea: 38,
+export const EXTRA = { 'wine-cellar': 162, 'wine-barrel-empty': 44, 'wine-barrel-aging': 52, 'wine-barrel-ready': 51, 'hive-straw': 42, 'hive-box': 52, barrel: 30, 'barrel-flower': 54, lupine: 36, daisy: 24, cattail: 46, snapdragon: 28, hydrangea: 38,
   sacks: 48, 'grain-sacks': 44, 'barrel-sun': 54, 'crate-apple': 42, picnic: 52, 'flower-cart': 74, surfboard: 62, scarecrow: 60, hives: 52, 'chop-block': 38, 'log-pile': 48, 'hay-stack': 50, 'milk-can': 32, 'lamp-wood': 92, wheel: 42 }
 export const RETIRED = ['mangrove', 'coconut-crate', 'r-altar', 'r-garlands', 'r-lotus-stand', 'fallen-a', 'fallen-b', 'house', 'watergate', 'palm-a', 'tree-yellow', 'tree-small', 'bridge-h', 'bridge-h.front', 'bush-pink', 'bush-pink2', 'lotus-a', 'lotus-b', 'crop-cabbage', 'crop-eggplant', 'crop-corn', 'crop-tomato', ...Object.keys(SHEETS_V3)]
 export const SLOT_HEIGHT = {

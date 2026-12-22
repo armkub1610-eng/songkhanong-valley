@@ -63,13 +63,15 @@ const P = {
   waterfall: { bed: [[15, 90, 48, 195]], cap: 4 },
   ...Object.fromEntries(['bridge@0', 'bridge-v', 'fence@0', 'fence@1', 'fence@2', 'fence@3', 'fence-post', 'fence-white@0', 'gate@0', 'hay@0', 'hay@1', 'logs@0', 'logs@1', 'barrel', 'sacks', 'grain-sacks', 'crate-apple', 'picnic', 'surfboard', 'scarecrow', 'hives', 'chop-block', 'log-pile', 'hay-stack', 'milk-can', 'lamp-wood', 'wheel', 'hive-straw', 'hive-box', 'mailbox@0', 'lamp-post', 'bench', 'bench-v3', 'bike-a', 'bike-b', 'boat@0', 'rock-a', 'rock-b', 'pot-pink', 'pot-pink2', 'pot-fern', 'cattail', 'bush-green@3', 'decor@0', 'tuft-a', 'tuft-b', 'tuft-c', 'tuft-d', 'tuft-e', 'tuft-f'].map((n) => [n, { cap: /^(tuft|decor)/.test(n) ? 1 : /^(rock|bike|cattail|surf|scare|wheel|milk|lamp-w|picnic)/.test(n) ? 2 : 3, ...(n === 'bush-green@3' ? { mound: 0.66, cap: 1 } : /^pot-pink/.test(n) ? { bed: [[0, 0, 30, 14]] } : {}), ...(n === 'crate-apple' ? { keep: [[0, 0, 60, 14]] } : {}) }])),
   'flower-cart': { bed: [[0, 0, 80, 26]], cap: 2 },
+  // วาดฉบับหน้าหนาวแยกไว้แล้ว (make-wine.mjs) ไม่ต้องทาทับ
+  'wine-cellar': { art: 'wine-cellar-winter' },
 }
 
 const atlases = ['atlas', 'atlas-town', 'atlas-hill', 'atlas-beach', 'atlas-ranch'].map((a) => ({ frames: JSON.parse(readFileSync(new URL(`${a}.json`, dir), 'utf8')).frames, url: 'data:image/webp;base64,' + readFileSync(new URL(`${a}.webp`, dir)).toString('base64') }))
 const jobs = Object.entries(P).filter(([n]) => !only || only.includes(n)).map(([name, o]) => {
   const k = atlases.findIndex((a) => a.frames[name])
   if (k < 0) throw new Error(`ไม่มีชิ้น ${name} ใน atlas`)
-  return { name, k, f: atlases[k].frames[name], o }
+  return { name, k, f: atlases[k].frames[name], o, art: o.art && 'data:image/png;base64,' + readFileSync(new URL(`../art-made/props/${o.art}.png`, import.meta.url)).toString('base64') }
 })
 
 const browser = await chromium.launch({ channel: 'msedge' })
@@ -390,7 +392,20 @@ const made = await page.evaluate(async ({ jobs, urls, review }) => {
     g.putImageData(im, 0, 0)
     return c
   }
-  const done = jobs.map((j) => ({ ...j, c: paint(j) }))
+  /** ภาพหน้าหนาวที่วาดแยก (1 พิกเซลเกม = 6 px): ตัดขอบโปร่ง ฐานและกึ่งกลางตรงกับชิ้นปกติ */
+  const ready = async (j) => {
+    const i = new Image(); i.src = j.art; await i.decode()
+    const t = canvas(i.width / 6, i.height / 6), g = t.getContext('2d', { willReadFrequently: true })
+    g.imageSmoothingEnabled = false
+    g.drawImage(i, 0, 0, t.width, t.height)
+    const d = g.getImageData(0, 0, t.width, t.height).data
+    let [x0, x1, y0, y1] = [t.width, 0, t.height, 0]
+    for (let n = 0; n < t.width * t.height; n++) if (d[n * 4 + 3]) { const [x, y] = [n % t.width, Math.floor(n / t.width)]; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y) }
+    const [w, h] = [x1 - x0 + 1, y1 - y0 + 1], c = canvas(w, h)
+    c.getContext('2d').drawImage(t, -x0, -y0)
+    return { ...j, c, f: { ...j.f, w, h, ax: j.f.ax + Math.round((w - j.f.w) / 2), ay: j.f.ay + h - j.f.h } }
+  }
+  const done = await Promise.all(jobs.map((j) => (j.art ? ready(j) : { ...j, c: paint(j) })))
   // จัดลง atlas แบบชั้นวาง
   const AW = 2048
   let x = 1, y = 1, rowH = 0
