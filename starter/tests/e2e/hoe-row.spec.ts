@@ -95,3 +95,27 @@ test('กดแล้วโยกหนีระหว่างเหวี่�
   expect((await snap(page)).player.z - at.z).toBeGreaterThan(0.4) // นิ้วค้างอยู่ เดินต่อทันที
   await f.up(1)
 })
+
+test('เดินข้ามไร่โดยไม่ใช้เครื่องมือ: 3 ช่องแรกช้า แล้วกลับเป็นความเร็วปกติ หยุดแล้วเริ่มช้าใหม่', async ({ page }) => {
+  await field(page)
+  const f = await fingers(page)
+  const o = await stickAt(page)
+  const start = (await snap(page)).player.x
+  await f.down(1, o.x, o.y)
+  await f.move(1, o.x + RADIUS, o.y)
+  let early = 0
+  await expect.poll(async () => {
+    const p = (await snap(page)).player
+    if (p.x - start < FARM_AIM.slowCells - 0.1) early = Math.max(early, p.speed)
+    return p.x - start
+  }, { intervals: [20], timeout: 15_000 }).toBeGreaterThan(FARM_AIM.slowCells + FARM_AIM.easeCells + 0.8)
+  expect(early).toBeLessThanOrEqual(FARM_AIM.maxSpeed + 0.1)
+  expect((await snap(page)).player.speed).toBeGreaterThan(3.4)
+  await f.up(1)
+  await waitSim(page, 0.25)
+  await f.down(1, o.x, o.y)
+  await f.move(1, o.x - RADIUS, o.y)
+  await waitSim(page, 0.4)
+  expect((await snap(page)).player.speed).toBeLessThanOrEqual(FARM_AIM.maxSpeed + 0.1)
+  await f.up(1)
+})

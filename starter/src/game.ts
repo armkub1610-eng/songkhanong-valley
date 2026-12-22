@@ -53,7 +53,7 @@ import { tide } from './sim/daylight'
 import { addEffort, addFatigue, collapse, condition, createVitals, fatigueLevel, sleep, spendForTool, type Wake } from './sim/energy'
 import { FACE_BY_HEART, festivalLine, fill, giftLine, romanceLines } from './sim/content'
 import { pickFrom, pickLine } from './sim/dialogue'
-import { approach, centerPull, createPress, dirHeading, sameCell, snapDir, stepAim, type Aim } from './sim/aim'
+import { approach, centerPull, createPress, fieldPace, dirHeading, sameCell, snapDir, stepAim, type Aim } from './sim/aim'
 import { cellAt, cellCenter, cellId, cellOf, cellsAround, createField, fieldFromSave, moatRects, packField } from './sim/field'
 import { friendPrices, giftLevel, giveGift, heartColor, isBirthday, talkBonus } from './sim/friendship'
 import { PAIR_KEY } from './data/story'
@@ -399,6 +399,8 @@ export async function createGame(opts: GameOptions = {}) {
   const hand = { scale: 0, lastUse: -1e9 }
   /** ท่าใช้เครื่องมือที่กำลังเล่น: rem นับถอยหลังจาก TOOL_USE.duration, apply ถูกเรียกครั้งเดียวที่ applyAt */
   const press = createPress<Target>()
+  /** ระยะที่เดินต่อเนื่องในไร่ตั้งแต่ออกตัวหรือใช้เครื่องมือล่าสุด (ช่อง) */
+  let fieldWalk = 0
   let useAnim: { tool: ToolId | 'sow'; rem: number; start: number; apply: (() => void) | null; clip?: string; /** ปล่อยจากท่าชาร์จ: เริ่มที่จังหวะเงื้อเลย */ wound?: boolean } | null = null
   let auto: { x: number; z: number; stop: number; then: () => void; t: number } | null = null
   let simTime = 0
@@ -473,7 +475,7 @@ export async function createGame(opts: GameOptions = {}) {
   // ---- สลับแล้วต้องรู้ทันทีว่าถืออะไร (HARVEST_PLAN 3.0): ชูชิ้นใหม่เหนือหัว + ป้ายชื่อ และภาพจริงบนปุ่ม ----
   const ownThumbs = createThumbs()
   // ภาพไอคอนของชิ้น: ใช้ของ registry (ฝั่งกราฟิก) ก่อน; ชิ้นที่ยังเป็นกล่องชั่วคราวใช้ภาพเรนเดอร์ของเราแทน
-  const thumbs = { get: (category: string, id: string, options?: { level: number }) => (options && options.level > 1 ? ownThumbs.get(category, id, options) : '') || artV3(category, id) || assets.icon(category, id) || (category === 'seeds' && assets.icon('harvest', id)) || ownThumbs.get(category, id) }
+  const thumbs = { get: (category: string, id: string, options?: { level: number }) => (options && category === 'tools' ? barArt(id, options.level) : '') || artV3(category, id) || assets.icon(category, id) || (category === 'seeds' && assets.icon('harvest', id)) || ownThumbs.get(category, id) }
   /** หมวดและ id ใน registry ของของชิ้นหนึ่ง */
   const assetOf = (itemId: string): [string, string] =>
     ITEMS[itemId]?.kind === 'crop' ? ['harvest', itemId] : ITEMS[itemId]?.kind === 'food' ? ['food', itemId.slice(5)] : ITEMS[itemId]?.kind === 'pantry' || ITEMS[itemId]?.kind === 'material' ? ['supplies', itemId] : ITEMS[itemId]?.kind === 'forage' ? ['forage', itemId] : ITEMS[itemId]?.kind === 'ore' ? ['ore', itemId] : ITEMS[itemId]?.kind === 'fish' ? ['fish', itemId.slice(5).replace(/-[ml]$/, '')] : ITEMS[itemId]?.kind === 'product' ? ['products', baseItem(itemId)] : itemId === BASKET.id ? ['gear', itemId] : ITEMS[itemId]?.kind === 'seed' ? ['seeds', itemId.replace('seed:', '')] : ['props', itemId]
@@ -487,13 +489,12 @@ export async function createGame(opts: GameOptions = {}) {
     const active = activeHand !== 'tool' && slotStack(inv(), activeHand).held ? activeHand : 'tool'
     const tools = toolSlots(inv(), third).map((id): SlotView => {
       const t = TOOLS.find((x) => x.id === id)!
-      const level = levelOf(state.gather, id)
       const owned = hasTool(inv(), id)
       const held = inv().handTool === id
       return {
         kind: id,
         label: `${t.label}${owned ? '' : ' (ไม่ได้พก)'}${owned && id === 'can' ? ` น้ำ ${state.gather.water}/${canCapacity(state.gather)}` : ''}`,
-        art: (level === 1 && barArt(id)) || toolThumb(id),
+        art: toolThumb(id),
         missing: !owned,
         held,
         selected: held && active === 'tool',
@@ -3210,7 +3211,8 @@ export async function createGame(opts: GameOptions = {}) {
         auto = null
         const fx = -Math.sin(follow.yaw)
         const fz = -Math.cos(follow.yaw)
-        const top = Math.min(speedForStrength(state.running ? 1 : strength), slow ? FARM_AIM.maxSpeed : Infinity)
+        const wish = speedForStrength(state.running ? 1 : strength)
+        const top = slow ? fieldPace(fieldWalk, wish, FARM_AIM) : wish
         mx /= strength
         my /= strength
         tx = (fx * my - fz * mx) * top
@@ -3227,7 +3229,7 @@ export async function createGame(opts: GameOptions = {}) {
           then()
         } else if (auto.t > CONTROLS.autoWalkTimeout) auto = null
         else {
-          const pace = slow ? FARM_AIM.maxSpeed : PLAYER.walkSpeed
+          const pace = slow ? fieldPace(fieldWalk, PLAYER.walkSpeed, FARM_AIM) : PLAYER.walkSpeed
           tx = (dx / dist) * pace
           tz = (dz / dist) * pace
         }
@@ -3254,6 +3256,8 @@ export async function createGame(opts: GameOptions = {}) {
         if (exit) travel(exit)
       }
       speed = prev.distanceTo(curr) / dt
+      // หยุด ใช้เครื่องมือ หรือออกจากไร่ = นับช่องใหม่
+      fieldWalk = slow && !useAnim && !charge && (tx || tz) ? fieldWalk + speed * dt : 0
       bumpDoor(dt, tx, tz)
       walked += speed * dt
       if (walked > SOUND.stride) {
