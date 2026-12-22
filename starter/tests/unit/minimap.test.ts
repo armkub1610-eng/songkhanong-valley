@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { allScenes } from '../../src/farm2d/scenes'
-import { mapColor, toMap, MINIMAP } from '../../src/ui/minimap'
+import { hasMapArt, mapColor, toMap, MINIMAP } from '../../src/ui/minimap'
 
 describe('แผนที่ย่อ', () => {
   it('ตำแหน่งในโลกตรงกับบนแผนที่ และไม่หลุดกรอบ', () => {
@@ -16,5 +16,8 @@ describe('แผนที่ย่อ', () => {
       for (let x = s.bounds.x0 + 0.5; x < s.bounds.x1; x++) for (let z = s.bounds.z0 + 0.5; z < s.bounds.z1; z++) seen.add(mapColor(s, x, z, 0))
       expect(seen.size, s.id).toBeGreaterThanOrEqual(3)
     }
+  })
+  it('มีภาพฉากจริงครบทุกโซน ทุกฤดู', () => {
+    for (const s of allScenes()) for (const season of [0, 1, 2, 3]) expect(hasMapArt(s.id, season), `${s.id} ${season}`).toBe(true)
   })
 })
