@@ -95,5 +95,5 @@ describe('เพลงชุดใหม่ 7 เพลง', () => {
     expect(Math.abs(a.left[a.left.length - 1])).toBeLessThan(1e-3) // จางจนเงียบตอนจบ
     const b = renderSong(SONGS.night, sr)
     expect(b.left.slice(40000, 40100)).toEqual(a.left.slice(40000, 40100))
-  }, 60_000) // เครื่อง CI ช้ากว่าเครื่องเราหลายเท่า
+  }, 60_000) // เรนเดอร์ 7 เพลงจริง: รันพร้อมเทสต์อื่นช้ากว่า 5 วิค่าตั้งต้นได้
 })

@@ -1,0 +1,338 @@
+{
+  "id": "ploy-it",
+  "events": [
+    {
+      "level": "purple",
+      "place": "ห้องสมุด",
+      "time": "บ่าย",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "บันไดไม้ข้างชั้นหนังสือส่งเสียงเอี๊ยดทุกก้าว",
+          "face": "normal"
+        },
+        {
+          "speaker": "it",
+          "text": "ลุงแบรมให้ผมมาดูบันไดครับ",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "ขอบคุณค่ะ มันบ่นดังกว่าคนอ่านหนังสืออีก",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "ทอมมี่คุกเข่าลง ไขน็อตออกทีละตัว",
+          "face": "normal"
+        },
+        {
+          "speaker": "it",
+          "text": "อ้าว น็อตที่เอามาเล็กไปเบอร์หนึ่ง",
+          "face": "surprised"
+        },
+        {
+          "speaker": "it",
+          "text": "ขอโทษครับ ผมคงต้องกลับไปเอาใหม่",
+          "face": "sad"
+        },
+        {
+          "speaker": "ploy",
+          "text": "เดี๋ยวก่อนค่ะ รอสักครู่นะคะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "เอมมี่หยิบหนังสือปกเขียวจากชั้นล่างสุด",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "คู่มือช่างไม้ มีตารางขนาดน็อตอยู่หน้าท้าย ๆ",
+          "face": "smile"
+        },
+        {
+          "speaker": "it",
+          "text": "ห้องสมุดมีหนังสือแบบนี้ด้วยเหรอครับ",
+          "face": "surprised"
+        },
+        {
+          "speaker": "ploy",
+          "text": "มีทุกเรื่องค่ะ แค่ต้องรู้ว่าวางไว้ชั้นไหน",
+          "face": "smile"
+        },
+        {
+          "speaker": "it",
+          "text": "งั้นผมขอยืมได้ไหมครับ จะอ่านให้จบเลย",
+          "face": "shy"
+        },
+        {
+          "speaker": "ploy",
+          "text": "ได้ค่ะ คืนภายในสองสัปดาห์นะคะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "it",
+          "text": "ครับ แล้วผมจะกลับมาพร้อมน็อตที่ถูกเบอร์",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "เสียงเอี๊ยดหายไป เหลือแต่เสียงพลิกหน้ากระดาษ",
+          "face": "normal"
+        }
+      ]
+    },
+    {
+      "level": "blue",
+      "place": "ใต้ต้นแอปเปิลทอง",
+      "time": "เย็น",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "ใบไม้สีทองร่วงลงบนม้านั่งหน้าห้องสมุด",
+          "face": "normal"
+        },
+        {
+          "speaker": "it",
+          "text": "คุณเอมมี่ครับ ผมเอาหนังสือมาคืน",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "ตรงเวลาพอดีเลยค่ะ หายากนะคะคนแบบนี้",
+          "face": "smile"
+        },
+        {
+          "speaker": "it",
+          "text": "แล้วก็... มีของอีกชิ้นครับ",
+          "face": "shy"
+        },
+        {
+          "speaker": "narration",
+          "text": "ทอมมี่ยื่นที่คั่นหนังสือทองเหลืองบาง ๆ ให้",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "ลายใบไม้นี่ คุณตอกเองเหรอคะ",
+          "face": "surprised"
+        },
+        {
+          "speaker": "it",
+          "text": "ครับ ตอกพลาดไปสามแผ่นกว่าจะได้แผ่นนี้",
+          "face": "shy"
+        },
+        {
+          "speaker": "it",
+          "text": "ขอบมันยังไม่เรียบเท่าไหร่ ระวังนิ้วนะครับ",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "ไม่เป็นไรค่ะ หนังสือดี ๆ ก็มีหน้าที่ยับบ้าง",
+          "face": "smile"
+        },
+        {
+          "speaker": "ploy",
+          "text": "ฉันจะใช้กับเล่มที่ชอบที่สุดนะคะ",
+          "face": "shy"
+        },
+        {
+          "speaker": "it",
+          "text": "เล่มไหนครับ",
+          "face": "surprised"
+        },
+        {
+          "speaker": "ploy",
+          "text": "ยังไม่บอกค่ะ ให้คุณเดาเอง",
+          "face": "smile"
+        },
+        {
+          "speaker": "it",
+          "text": "งั้นผมต้องอ่านให้ครบทุกชั้นแล้วล่ะ",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "ทั้งสองหัวเราะพร้อมกัน ลมพัดใบไม้ร่วงอีกระลอก",
+          "face": "normal"
+        }
+      ]
+    },
+    {
+      "level": "yellow",
+      "place": "ห้องสมุด",
+      "time": "วันฝน",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "ฝนตกหนักจนน้ำหยดลงจากเพดานห้องสมุด",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "ตายแล้ว ตรงนั้นเป็นชั้นหนังสือเก่าค่ะ",
+          "face": "surprised"
+        },
+        {
+          "speaker": "narration",
+          "text": "ประตูเปิดออก ทอมมี่วิ่งเข้ามาทั้งตัวเปียก",
+          "face": "normal"
+        },
+        {
+          "speaker": "it",
+          "text": "ผมเห็นรางน้ำหลังคาหลุด เลยรีบมาครับ",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "ช่วยยกกล่องนี้ไปไว้โต๊ะกลางก่อนนะคะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "it",
+          "text": "ได้ครับ คุณดูเล่มบางที่เปียกก่อนเลย",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "ทั้งคู่ย้ายหนังสือกันทีละกอง โดยไม่ต้องพูดมาก",
+          "face": "normal"
+        },
+        {
+          "speaker": "it",
+          "text": "ผมจะขึ้นไปยึดรางให้ อีกเดี๋ยวก็หยุดหยด",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "ฝนแรงขนาดนี้ อย่าเพิ่งขึ้นเลยค่ะ ลื่น",
+          "face": "sad"
+        },
+        {
+          "speaker": "it",
+          "text": "ผมผูกเชือกไว้แล้วครับ ไม่ตกแน่นอน",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "เสียงค้อนเคาะเบา ๆ อยู่บนหลังคาครู่หนึ่ง",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "แล้วน้ำก็เลิกหยดลงถังที่วางรองไว้",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "หยุดแล้วค่ะ คุณทอมมี่ หยุดแล้ว",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "ทอมมี่กลับลงมา เอมมี่ยื่นผ้าขนหนูผืนใหญ่ให้",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "รู้ไหมคะ คุณเหมือนบทที่ฉันชอบที่สุดในเรื่อง",
+          "face": "shy"
+        },
+        {
+          "speaker": "it",
+          "text": "บทไหนครับ",
+          "face": "surprised"
+        },
+        {
+          "speaker": "ploy",
+          "text": "บทที่มีคนมาทันเวลาพอดีค่ะ",
+          "face": "shy"
+        }
+      ]
+    },
+    {
+      "level": "orange",
+      "place": "ยอดเนิน",
+      "time": "เย็น",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "แสงเย็นทาบทั้งเมืองเป็นสีส้มอ่อน",
+          "face": "normal"
+        },
+        {
+          "speaker": "it",
+          "text": "ขอบคุณที่ขึ้นมาด้วยนะครับ เหนื่อยไหม",
+          "face": "normal"
+        },
+        {
+          "speaker": "ploy",
+          "text": "นิดหน่อยค่ะ แต่วิวคุ้มกว่าหนังสือภาพทุกเล่ม",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "ทอมมี่เปิดผ้าที่คลุมของชิ้นหนึ่งออก",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "เป็นที่วางหนังสือเหล็กดัด ลายใบไม้แบบเดียวกับที่คั่น",
+          "face": "normal"
+        },
+        {
+          "speaker": "it",
+          "text": "ผมทำเองทั้งหมดครับ ลุงแบรมช่วยแค่ดูไฟ",
+          "face": "shy"
+        },
+        {
+          "speaker": "ploy",
+          "text": "สวยมากค่ะ ฉันจะวางไว้ตรงไหนดี",
+          "face": "surprised"
+        },
+        {
+          "speaker": "it",
+          "text": "ผมอยากให้มันอยู่ในบ้านที่เรามีด้วยกันครับ",
+          "face": "shy"
+        },
+        {
+          "speaker": "narration",
+          "text": "เอมมี่เงียบไปครู่หนึ่ง มือยังจับขอบเหล็กไว้",
+          "face": "normal"
+        },
+        {
+          "speaker": "it",
+          "text": "ถ้าเร็วไป ผมรอได้นะครับ รอเท่าไหร่ก็ได้",
+          "face": "sad"
+        },
+        {
+          "speaker": "ploy",
+          "text": "ไม่เร็วหรอกค่ะ ฉันแค่กำลังคิดชื่อบทใหม่",
+          "face": "smile"
+        },
+        {
+          "speaker": "ploy",
+          "text": "เรื่องของเราควรเริ่มบทต่อไปแล้วนะคะ",
+          "face": "shy"
+        },
+        {
+          "speaker": "it",
+          "text": "แปลว่า... ตกลงใช่ไหมครับ",
+          "face": "smile"
+        },
+        {
+          "speaker": "ploy",
+          "text": "ตกลงค่ะ คนที่คืนหนังสือตรงเวลา ฉันไว้ใจได้",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "ไฟในเมืองเริ่มติดทีละดวงอยู่ข้างล่าง",
+          "face": "normal"
+        }
+      ]
+    }
+  ]
+}

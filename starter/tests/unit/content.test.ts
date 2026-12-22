@@ -21,8 +21,9 @@ describe('ตัวโหลดบทจาก docs/content', () => {
     expect(CONTENT.problems.filter((p) => p.level === 'error')).toEqual([])
   })
   it('สิ่งที่ยังขาด/ไม่ตรงรูปแบบ ตรงกับที่จดใน docs/PROGRESS.md (เปลี่ยนเมื่อไรเทสต์นี้บอก)', () => {
-    // ยังไม่มา: ฉากคู่แข่ง จดหมาย วิทยุ เหตุการณ์สุ่ม คำอธิบายของ
-    expect(CONTENT.missing).toEqual([...expectedFiles().filter((f) => f.startsWith('rivals/')), 'events.json', 'items.json', 'gifts.json'])
+    // ครบทุกไฟล์ตาม README แล้ว (22 ธ.ค. 2026: วิทยุ จดหมาย เหตุการณ์ คำอธิบายของ บทของขวัญ ฉากคู่แข่ง 6 คู่)
+    expect(CONTENT.missing).toEqual([])
+    expect(Object.keys(CONTENT.rivals).sort()).toEqual(expectedFiles().filter((f) => f.startsWith('rivals/')).map((f) => f.slice(7, -5)).sort())
     // ไม่ตรง CAST_AND_TOWN 5.1: บทจีบ 6 ไฟล์ยังไม่มีช่อง face ต่อบรรทัด (ระบบเดาจากระดับหัวใจ)
     const warns = CONTENT.problems.filter((p) => p.level === 'warn')
     expect(warns.map((p) => p.file).sort()).toEqual(CANDIDATES.map((id) => `romance/${id}.json`).sort())

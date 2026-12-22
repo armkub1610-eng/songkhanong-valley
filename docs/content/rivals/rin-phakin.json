@@ -1,0 +1,353 @@
+{
+  "id": "rin-phakin",
+  "events": [
+    {
+      "level": "purple",
+      "place": "สถานีวิทยุ",
+      "time": "บ่าย",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "ห้องเสียงของสถานีวิทยุอบอวลด้วยกลิ่นไม้เก่า",
+          "face": "normal"
+        },
+        {
+          "speaker": "phakin",
+          "text": "ขอบคุณที่มาครับหมอแคลร์ ช่วงสุขภาพสั้น ๆ",
+          "face": "smile"
+        },
+        {
+          "speaker": "rin",
+          "text": "สามนาที ฉันขอแค่นั้น",
+          "face": "normal"
+        },
+        {
+          "speaker": "phakin",
+          "text": "ครับ ไฟแดงขึ้นเมื่อไหร่ก็เริ่มพูดเลย",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "ไฟแดงขึ้น หมอแคลร์มองไมค์นิ่งไปห้าวินาที",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "นอนให้พอ ดื่มน้ำ ล้างมือ จบ",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "ลีโอรีบปิดไมค์ ไหล่สั่นเพราะกลั้นหัวเราะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "phakin",
+          "text": "สิบวินาทีครับ เหลืออีกสองนาทีห้าสิบ",
+          "face": "smile"
+        },
+        {
+          "speaker": "rin",
+          "text": "ฉันพูดครบทุกอย่างที่สำคัญแล้ว",
+          "face": "surprised"
+        },
+        {
+          "speaker": "phakin",
+          "text": "งั้นลองเล่าว่าทำไมต้องนอนให้พอดีไหมครับ",
+          "face": "normal"
+        },
+        {
+          "speaker": "phakin",
+          "text": "เหมือนคุยกับคนไข้คนเดียว ไม่ต้องคิดว่าทั้งเมือง",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "เขาเลื่อนแก้วน้ำมาวางข้างไมค์ให้",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "คนไข้คนเดียว... ได้ ลองอีกรอบ",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "รอบนี้เสียงของเธอช้าลง และฟังสบายขึ้นมาก",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "คุณปรับเสียงเก่งกว่าที่ฉันคิด",
+          "face": "smile"
+        },
+        {
+          "speaker": "phakin",
+          "text": "ผมปรับแค่ไมค์ครับ ที่เหลือคุณทำเอง",
+          "face": "shy"
+        }
+      ]
+    },
+    {
+      "level": "blue",
+      "place": "คลินิก",
+      "time": "ค่ำ",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "คลินิกปิดแล้ว เหลือไฟดวงเดียวที่โต๊ะหมอ",
+          "face": "normal"
+        },
+        {
+          "speaker": "phakin",
+          "text": "ได้ข่าวว่าวิทยุในห้องพักคนไข้เสียครับ",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "มีแต่เสียงซ่า คนไข้บอกว่านอนไม่หลับ",
+          "face": "normal"
+        },
+        {
+          "speaker": "phakin",
+          "text": "อาการนี้ผมรักษาเป็นครับ",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "ลีโอแกะฝาหลัง ส่องไฟฉายเข้าไปในเครื่อง",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "ต้องผ่าตัดใหญ่ไหม",
+          "face": "normal"
+        },
+        {
+          "speaker": "phakin",
+          "text": "แค่สายหลุดเส้นเดียวครับ คนไข้ปลอดภัย",
+          "face": "smile"
+        },
+        {
+          "speaker": "rin",
+          "text": "วินิจฉัยเร็ว ฉันชอบ",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "เสียงซ่าหายไป เหลือเพลงบรรเลงเบา ๆ",
+          "face": "normal"
+        },
+        {
+          "speaker": "phakin",
+          "text": "หมอทำงานถึงค่ำแบบนี้ทุกวันเหรอครับ",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "เกือบทุกวัน เงียบดี ได้คิดอะไรเป็นระเบียบ",
+          "face": "normal"
+        },
+        {
+          "speaker": "phakin",
+          "text": "ห้องเสียงตอนดึกก็เงียบแบบนี้ครับ",
+          "face": "normal"
+        },
+        {
+          "speaker": "phakin",
+          "text": "ผมชอบความเงียบที่มีคนอยู่ด้วย",
+          "face": "shy"
+        },
+        {
+          "speaker": "narration",
+          "text": "หมอแคลร์วางปากกาลง แล้วนั่งฟังเพลงจนจบ",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "พรุ่งนี้ถ้าเครื่องเสียอีก ฉันจะเรียกคุณ",
+          "face": "normal"
+        },
+        {
+          "speaker": "phakin",
+          "text": "ถ้าไม่เสีย เรียกได้ไหมครับ",
+          "face": "smile"
+        },
+        {
+          "speaker": "rin",
+          "text": "อันนั้น... จะพิจารณา",
+          "face": "shy"
+        }
+      ]
+    },
+    {
+      "level": "yellow",
+      "place": "ป่าไผ่",
+      "time": "เช้า",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "หมอกยังลอยต่ำระหว่างต้นไม้ในป่าเช้า",
+          "face": "normal"
+        },
+        {
+          "speaker": "phakin",
+          "text": "ชู่ว์ ครับ เครื่องอัดเสียงกำลังเดิน",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "ลีโอยื่นหูฟังข้างหนึ่งให้หมอแคลร์",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "นกเขาเล็ก สองตัว อยู่ทางซ้าย",
+          "face": "surprised"
+        },
+        {
+          "speaker": "phakin",
+          "text": "หมอรู้จักเสียงนกด้วยเหรอครับ",
+          "face": "surprised"
+        },
+        {
+          "speaker": "rin",
+          "text": "พ่อฉันพาเดินป่าทุกเช้าวันอาทิตย์ตอนเด็ก",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "หลังพ่อไม่อยู่ ฉันก็ไม่ได้ฟังอีกเลย",
+          "face": "sad"
+        },
+        {
+          "speaker": "narration",
+          "text": "ลีโอเงียบ ปล่อยให้เสียงนกพูดแทนครู่หนึ่ง",
+          "face": "normal"
+        },
+        {
+          "speaker": "phakin",
+          "text": "ผมอัดเก็บไว้ให้ได้นะครับ ฟังเมื่อไหร่ก็ได้",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "แถบเสียงแบบนี้ อยู่ได้นานแค่ไหน",
+          "face": "normal"
+        },
+        {
+          "speaker": "phakin",
+          "text": "นานกว่าที่เราสองคนจะลืมครับ",
+          "face": "smile"
+        },
+        {
+          "speaker": "rin",
+          "text": "ตัวที่ร้องสามจังหวะนั่น ชื่อนกกางเขน",
+          "face": "smile"
+        },
+        {
+          "speaker": "phakin",
+          "text": "งั้นผมจะเขียนชื่อหมอเป็นคนบรรยายด้วย",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "แดดส่องลงมาเป็นเส้น หมอกค่อย ๆ จางไป",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "ขอบคุณ เช้านี้ดีกว่าที่ฉันคาดไว้มาก",
+          "face": "shy"
+        }
+      ]
+    },
+    {
+      "level": "orange",
+      "place": "ชั้นบนสถานีวิทยุ",
+      "time": "ดึก",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "ห้องชั้นบนมีแค่ไฟโต๊ะกับม้วนเทปเรียงเป็นแถว",
+          "face": "normal"
+        },
+        {
+          "speaker": "phakin",
+          "text": "ผมอยากให้หมอฟังเทปม้วนนี้ก่อนใครครับ",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "เสียงตลาดเช้า ระฆังศาลา เสียงน้ำในลำธาร ดังขึ้นทีละเสียง",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "เสียงเมืองนี้ทั้งเมือง",
+          "face": "normal"
+        },
+        {
+          "speaker": "phakin",
+          "text": "ครับ ฟังต่ออีกนิด",
+          "face": "shy"
+        },
+        {
+          "speaker": "narration",
+          "text": "แล้วเสียงหัวเราะสั้น ๆ ก็ดังขึ้นท้ายม้วน",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "นั่นเสียงฉัน",
+          "face": "surprised"
+        },
+        {
+          "speaker": "phakin",
+          "text": "ตอนหมอพูดออกอากาศครั้งแรกครับ หลังปิดไมค์",
+          "face": "shy"
+        },
+        {
+          "speaker": "phakin",
+          "text": "เป็นเสียงที่ผมชอบที่สุดในเมืองนี้",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "หมอแคลร์นิ่งไปนาน นานกว่าทุกครั้ง",
+          "face": "normal"
+        },
+        {
+          "speaker": "rin",
+          "text": "ฉันไม่ค่อยพูดเรื่องแบบนี้เป็น",
+          "face": "normal"
+        },
+        {
+          "speaker": "phakin",
+          "text": "ไม่ต้องพูดยาวครับ สามนาทีก็พอ",
+          "face": "smile"
+        },
+        {
+          "speaker": "rin",
+          "text": "ไม่ต้องถึงสามนาที",
+          "face": "smile"
+        },
+        {
+          "speaker": "rin",
+          "text": "ฉันอยากได้ยินเสียงคุณทุกเช้า จบ",
+          "face": "shy"
+        },
+        {
+          "speaker": "phakin",
+          "text": "เป็นช่วงรายการที่ดีที่สุดที่ผมเคยได้ฟังเลยครับ",
+          "face": "smile"
+        },
+        {
+          "speaker": "rin",
+          "text": "เปิดเทปอีกรอบ คราวนี้ฟังด้วยกันตั้งแต่ต้น",
+          "face": "shy"
+        }
+      ]
+    }
+  ]
+}

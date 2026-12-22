@@ -1,0 +1,333 @@
+{
+  "id": "maprang-saeng",
+  "events": [
+    {
+      "level": "purple",
+      "place": "ท่าเรือเมือง",
+      "time": "เช้ามืด",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "ฟ้ายังไม่สาง โคลอี้คุกเข่าอยู่ปลายท่าเรือ",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "ขวดที่สาม อุณหภูมิน้ำสิบเก้าองศา",
+          "face": "normal"
+        },
+        {
+          "speaker": "saeng",
+          "text": "คุณครับ ปลาตกใจเสียงขวดกระทบหมดแล้ว",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "จริงเหรอคะ ปลาได้ยินเสียงแก้วด้วย",
+          "face": "surprised"
+        },
+        {
+          "speaker": "saeng",
+          "text": "ได้ยินทุกอย่างครับ ยกเว้นตอนผมบ่น",
+          "face": "smile"
+        },
+        {
+          "speaker": "maprang",
+          "text": "น่าสนใจ ขอจดก่อนนะคะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "saeng",
+          "text": "จดเรื่องที่ผมพูดเล่นเหรอครับ",
+          "face": "surprised"
+        },
+        {
+          "speaker": "maprang",
+          "text": "ทุกข้อมูลมีค่าค่ะ จนกว่าจะพิสูจน์ว่าผิด",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "เฟลิกซ์หัวเราะเบา ๆ แล้วขยับให้มีที่นั่ง",
+          "face": "normal"
+        },
+        {
+          "speaker": "saeng",
+          "text": "นั่งตรงนี้ครับ ลมไม่แรง ขวดไม่ล้ม",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "คุณมาที่นี่กี่โมงทุกวันคะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "saeng",
+          "text": "ตีห้าครับ มาสามสิบปีแล้ว รวมตอนเด็ก",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "สามสิบปี ข้อมูลเยอะกว่าเครื่องวัดฉันอีก",
+          "face": "surprised"
+        },
+        {
+          "speaker": "saeng",
+          "text": "ถ้าอยากรู้อะไรเรื่องน้ำ ถามผมได้ครับ",
+          "face": "smile"
+        },
+        {
+          "speaker": "maprang",
+          "text": "งั้นพรุ่งนี้ตีห้า ฉันจะมาพร้อมคำถามสิบข้อ",
+          "face": "smile"
+        }
+      ]
+    },
+    {
+      "level": "blue",
+      "place": "เรือนทดลองดิน",
+      "time": "บ่าย",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "เฟลิกซ์วางถังโคลนลงบนโต๊ะทดลองอย่างระวัง",
+          "face": "normal"
+        },
+        {
+          "speaker": "saeng",
+          "text": "โคลนก้นลำธารตรงที่ปลาชอบไข่ครับ",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "คุณเอามาให้ฉันเหรอคะ ถังเต็มเลย",
+          "face": "surprised"
+        },
+        {
+          "speaker": "saeng",
+          "text": "คุณบอกว่าอยากรู้ว่าทำไมปลาชอบตรงนั้น",
+          "face": "shy"
+        },
+        {
+          "speaker": "narration",
+          "text": "โคลอี้หยดน้ำยาลงหลอดทดลอง สีค่อย ๆ เปลี่ยน",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "เขียวอ่อน! ดินตรงนั้นสมดุลมากค่ะ",
+          "face": "smile"
+        },
+        {
+          "speaker": "saeng",
+          "text": "แปลว่าดีใช่ไหมครับ",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "ดีมาก ถ้าเป็นคะแนนก็เก้าในสิบค่ะ",
+          "face": "smile"
+        },
+        {
+          "speaker": "saeng",
+          "text": "ปลาคงดีใจที่ได้คะแนนสูง",
+          "face": "smile"
+        },
+        {
+          "speaker": "maprang",
+          "text": "แบบนี้เราเอาไปปรับดินริมลำธารได้ทั้งเส้น",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "เธอเขียนฉลากขวดตัวอย่าง แล้วหยุดมือ",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "ขอใส่ชื่อคุณเป็นผู้เก็บตัวอย่างนะคะ",
+          "face": "shy"
+        },
+        {
+          "speaker": "saeng",
+          "text": "ชื่อผมไปอยู่ในงานวิจัยเลยเหรอครับ",
+          "face": "surprised"
+        },
+        {
+          "speaker": "maprang",
+          "text": "แน่นอนค่ะ คนเก็บสำคัญเท่าคนวัด",
+          "face": "smile"
+        },
+        {
+          "speaker": "saeng",
+          "text": "ไม่เคยมีใครบอกผมแบบนี้เลยครับ",
+          "face": "shy"
+        }
+      ]
+    },
+    {
+      "level": "yellow",
+      "place": "หาดเลน",
+      "time": "เย็น",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "น้ำลดจนเห็นพื้นทรายเปียกเป็นมันวาว",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "น้ำลดไปสี่สิบเซนติเมตรในหนึ่งชั่วโมงค่ะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "saeng",
+          "text": "อีกสักพักน้ำจะกลับมา เร็วกว่าที่คิดครับ",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "เฟลิกซ์ยื่นเชือกเส้นเล็กให้โคลอี้",
+          "face": "normal"
+        },
+        {
+          "speaker": "saeng",
+          "text": "ลองผูกเงื่อนนี้ดูครับ ใช้ผูกเรือ",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "อ้อมซ้าย ลอดใต้ ดึง... แบบนี้ไหมคะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "เงื่อนหลุดออกทันทีที่เธอดึงปลายเชือก",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "การทดลองครั้งที่หนึ่ง ล้มเหลวค่ะ",
+          "face": "sad"
+        },
+        {
+          "speaker": "saeng",
+          "text": "ครั้งแรกของผมก็หลุดครับ ตอนนั้นอายุเจ็ดขวบ",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "เขาจับมือเธอ พาผูกช้า ๆ ทีละรอบ",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "แน่นแล้ว! ครั้งที่สอง สำเร็จค่ะ",
+          "face": "surprised"
+        },
+        {
+          "speaker": "maprang",
+          "text": "มือคุณอุ่นกว่าน้ำตรงนี้สามองศาเลยนะคะ",
+          "face": "shy"
+        },
+        {
+          "speaker": "saeng",
+          "text": "อันนี้วัดด้วยเครื่องไหนครับ",
+          "face": "shy"
+        },
+        {
+          "speaker": "maprang",
+          "text": "ไม่มีเครื่องค่ะ ประมาณเอาเอง",
+          "face": "shy"
+        },
+        {
+          "speaker": "narration",
+          "text": "น้ำเริ่มไหลกลับเข้ามาเลียปลายเท้าทั้งสองคน",
+          "face": "normal"
+        }
+      ]
+    },
+    {
+      "level": "orange",
+      "place": "ท่าเรือเมือง",
+      "time": "ค่ำ",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "ดาวขึ้นเต็มฟ้า แสงสะท้อนบนผิวลำธาร",
+          "face": "normal"
+        },
+        {
+          "speaker": "saeng",
+          "text": "โคลอี้ครับ ผมมีตัวอย่างชิ้นหนึ่งให้",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "ขวดแก้วใบเล็ก ข้างในมีทรายกับเปลือกหอยขาว",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "ทรายจากหาดที่เราผูกเงื่อนวันนั้นใช่ไหมคะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "saeng",
+          "text": "ครับ ผมยังไม่ได้เขียนฉลาก",
+          "face": "shy"
+        },
+        {
+          "speaker": "saeng",
+          "text": "อยากให้คุณเขียนเองครับ ว่าวันนั้นคือวันอะไร",
+          "face": "shy"
+        },
+        {
+          "speaker": "narration",
+          "text": "โคลอี้หยิบปากกาจากกระเป๋าเสื้อกาวน์",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "ฉันเก็บตัวอย่างมาสองร้อยกว่าขวดแล้วค่ะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "maprang",
+          "text": "แต่ไม่เคยมีขวดไหนที่อยากเก็บไว้ทั้งชีวิต",
+          "face": "shy"
+        },
+        {
+          "speaker": "narration",
+          "text": "เธอเขียนบนฉลากช้า ๆ ด้วยลายมือตัวกลม",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "ฉลากเขียนว่า \"วันที่เราเริ่มนับด้วยกัน\"",
+          "face": "normal"
+        },
+        {
+          "speaker": "saeng",
+          "text": "นับอะไรครับ",
+          "face": "surprised"
+        },
+        {
+          "speaker": "maprang",
+          "text": "ทุกอย่างค่ะ เช้าทุกเช้าที่ท่าเรือนี้ด้วย",
+          "face": "smile"
+        },
+        {
+          "speaker": "saeng",
+          "text": "งั้นผมจะไม่มาสายสักวันเลยครับ",
+          "face": "smile"
+        },
+        {
+          "speaker": "maprang",
+          "text": "ดีค่ะ ข้อมูลต้องต่อเนื่อง",
+          "face": "smile"
+        }
+      ]
+    }
+  ]
+}

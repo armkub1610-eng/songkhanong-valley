@@ -1,0 +1,343 @@
+{
+  "id": "june-natee",
+  "events": [
+    {
+      "level": "purple",
+      "place": "ท่าเรือเมือง",
+      "time": "เช้า",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "โรซี่ตั้งไมค์พกพาไว้ปลายท่าเรือ",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "อรุณสวัสดิ์ฮันนี่ฮิลล์ วันนี้ออกอากาศนอกสถานีจ้า",
+          "face": "smile"
+        },
+        {
+          "speaker": "june",
+          "text": "อ้ะ มีเรือมาพอดี คุณคนพาย มาคุยหน่อย",
+          "face": "surprised"
+        },
+        {
+          "speaker": "narration",
+          "text": "ไมลส์ชะลอเรือ หน้าเริ่มแดงตั้งแต่ยังไม่พูด",
+          "face": "normal"
+        },
+        {
+          "speaker": "natee",
+          "text": "ผม... ไม่เคยออกวิทยุครับ",
+          "face": "shy"
+        },
+        {
+          "speaker": "june",
+          "text": "ไม่เป็นไร ทั้งเมืองฟังอยู่แค่นั้นเอง",
+          "face": "smile"
+        },
+        {
+          "speaker": "natee",
+          "text": "แค่นั้นเองเหรอครับ",
+          "face": "surprised"
+        },
+        {
+          "speaker": "june",
+          "text": "เช้านี้พายมาจากไหน บอกคนฟังหน่อย",
+          "face": "normal"
+        },
+        {
+          "speaker": "natee",
+          "text": "จากต้นลำธารครับ ไปดูว่าน้ำขึ้นแค่ไหน",
+          "face": "normal"
+        },
+        {
+          "speaker": "natee",
+          "text": "ใครจะพายเล่นวันนี้ น้ำนิ่ง ปลอดภัยครับ",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "โอ้โห รายงานแม่นกว่าพยากรณ์อากาศอีก",
+          "face": "smile"
+        },
+        {
+          "speaker": "player",
+          "text": "ฟังจากริมฝั่งยังได้ยินชัดเลย",
+          "face": "smile"
+        },
+        {
+          "speaker": "june",
+          "text": "คนพายเรือคนนี้ ต่อไปจะมาเป็นแขกประจำนะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "natee",
+          "text": "ผมยังไม่ได้ตกลงเลยนะครับ",
+          "face": "surprised"
+        },
+        {
+          "speaker": "june",
+          "text": "ไมค์ได้ยินแล้ว ถอนคำไม่ได้แล้วจ้า",
+          "face": "smile"
+        }
+      ]
+    },
+    {
+      "level": "blue",
+      "place": "หาดเลน",
+      "time": "บ่าย",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "เรือลำเล็กโคลงเบา ๆ อยู่ริมหาด",
+          "face": "normal"
+        },
+        {
+          "speaker": "natee",
+          "text": "จับไม้พายสองมือ ห่างกันเท่าไหล่ครับ",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "แบบนี้ใช่ไหม ฉันว่าฉันเกิดมาเพื่อพายเรือ",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "จ้วงแรกของโรซี่ตีน้ำกระเด็นใส่ไมลส์เต็มหน้า",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "ตายแล้ว ขอโทษ ๆ ไม่ได้ตั้งใจจริง ๆ",
+          "face": "surprised"
+        },
+        {
+          "speaker": "natee",
+          "text": "ไม่เป็นไรครับ อากาศร้อนพอดี",
+          "face": "smile"
+        },
+        {
+          "speaker": "natee",
+          "text": "จุ่มให้ลึกกว่านี้ แล้วดึงช้า ๆ ไม่ต้องรีบ",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "ช้า ๆ เหรอ ฉันไม่เคยทำอะไรช้าเลยนะ",
+          "face": "normal"
+        },
+        {
+          "speaker": "natee",
+          "text": "งั้นวันนี้ลองดูครับ น้ำไม่รีบใคร",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "เรือค่อย ๆ เคลื่อนออกไปตรง ๆ เป็นครั้งแรก",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "ไปแล้ว ไปตรงแล้วด้วย",
+          "face": "surprised"
+        },
+        {
+          "speaker": "june",
+          "text": "เสียงน้ำตอนพายช้า ๆ เพราะดีนะ",
+          "face": "smile"
+        },
+        {
+          "speaker": "natee",
+          "text": "ผมว่ามันเหมือนเสียงคุณตอนไม่รีบพูดครับ",
+          "face": "shy"
+        },
+        {
+          "speaker": "june",
+          "text": "นี่แซวกลับเป็นด้วยเหรอ คนพายเรือ",
+          "face": "shy"
+        },
+        {
+          "speaker": "natee",
+          "text": "เพิ่งหัดครับ ครูดี",
+          "face": "smile"
+        }
+      ]
+    },
+    {
+      "level": "yellow",
+      "place": "ลานกลางเมือง",
+      "time": "ค่ำ",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "โรซี่นั่งห่อตัวอยู่บนม้านั่ง ผ้าพันคอพันถึงคาง",
+          "face": "normal"
+        },
+        {
+          "speaker": "natee",
+          "text": "ได้ยินว่าเสียงหายครับ วันนี้วิทยุเงียบทั้งวัน",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "โรซี่ชูสมุดเล่มเล็ก เขียนตัวโต ๆ ให้ดู",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "ในสมุดเขียนว่า \"พูดเยอะไป ร่างกายประท้วง\"",
+          "face": "normal"
+        },
+        {
+          "speaker": "natee",
+          "text": "ผมเอาน้ำขิงผสมน้ำผึ้งมาให้ครับ",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "เธอจิบช้า ๆ แล้วเขียนต่อทีละคำ",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "\"เงียบแบบนี้ ไม่รู้จะเป็นใคร\"",
+          "face": "normal"
+        },
+        {
+          "speaker": "natee",
+          "text": "ก็เป็นโรซี่เหมือนเดิมครับ",
+          "face": "normal"
+        },
+        {
+          "speaker": "natee",
+          "text": "คนที่ทำให้คนทั้งเมืองตื่นมาแล้วยิ้ม",
+          "face": "normal"
+        },
+        {
+          "speaker": "natee",
+          "text": "วันนี้ผมคิดถึงเสียงคุณตอนเช้ามากเลย",
+          "face": "shy"
+        },
+        {
+          "speaker": "narration",
+          "text": "โรซี่เขียนอะไรบางอย่าง แล้วรีบขีดฆ่า",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "จากนั้นเขียนใหม่ ตัวเล็กลงกว่าเดิม",
+          "face": "normal"
+        },
+        {
+          "speaker": "narration",
+          "text": "\"ฉันก็คิดถึงตอนคุณพายผ่านหน้าสถานี\"",
+          "face": "normal"
+        },
+        {
+          "speaker": "natee",
+          "text": "คุณมองด้วยเหรอครับ",
+          "face": "surprised"
+        },
+        {
+          "speaker": "june",
+          "text": "ทุกเช้า... อย่าบอกใครนะ",
+          "face": "shy"
+        },
+        {
+          "speaker": "natee",
+          "text": "เสียงกลับมาแล้วนี่ครับ",
+          "face": "smile"
+        },
+        {
+          "speaker": "june",
+          "text": "แค่ประโยคเดียว เก็บไว้ให้คุณคนเดียว",
+          "face": "smile"
+        }
+      ]
+    },
+    {
+      "level": "orange",
+      "place": "ท่าเรือเมือง",
+      "time": "ค่ำ",
+      "script": [
+        {
+          "speaker": "narration",
+          "text": "เรือลำเล็กติดโคมกระดาษไว้หัวท้าย",
+          "face": "normal"
+        },
+        {
+          "speaker": "natee",
+          "text": "ขึ้นมาเลยครับ คืนนี้ผมพายเอง",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "ไม่ให้ฉันตีน้ำใส่หน้าอีกรอบเหรอ",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "เรือลอยออกจากท่า เงาโคมไหวอยู่บนผิวน้ำ",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "มีสถานีในเมืองใหญ่ชวนฉันไปอีกแล้ว",
+          "face": "normal"
+        },
+        {
+          "speaker": "natee",
+          "text": "แล้วคุณจะไปไหมครับ",
+          "face": "sad"
+        },
+        {
+          "speaker": "june",
+          "text": "ฉันตอบไปแล้ว ตอบเร็วที่สุดในชีวิตเลย",
+          "face": "normal"
+        },
+        {
+          "speaker": "june",
+          "text": "ว่าขออยู่ที่นี่ เมืองนี้ยังมีเรื่องให้เล่าอีกเยอะ",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "ไมลส์หยุดพาย ปล่อยให้เรือลอยไปเอง",
+          "face": "normal"
+        },
+        {
+          "speaker": "natee",
+          "text": "ผมพูดไม่เก่งเท่าคุณ ขอพูดตรง ๆ นะครับ",
+          "face": "shy"
+        },
+        {
+          "speaker": "natee",
+          "text": "ผมอยากพายเรือลำเดียวกับคุณไปนาน ๆ",
+          "face": "shy"
+        },
+        {
+          "speaker": "june",
+          "text": "นาน ๆ นี่นานแค่ไหน",
+          "face": "surprised"
+        },
+        {
+          "speaker": "natee",
+          "text": "นานจนคุณพายตรงได้ทุกจ้วงครับ",
+          "face": "smile"
+        },
+        {
+          "speaker": "june",
+          "text": "งั้นอีกนานมากแน่ ฉันตกลง",
+          "face": "smile"
+        },
+        {
+          "speaker": "narration",
+          "text": "เสียงหัวเราะของโรซี่ดังไปทั่วลำธาร โดยไม่ต้องใช้ไมค์",
+          "face": "normal"
+        }
+      ]
+    }
+  ]
+}

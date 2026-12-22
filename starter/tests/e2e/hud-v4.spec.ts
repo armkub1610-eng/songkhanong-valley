@@ -8,7 +8,7 @@ const open = (page: Page) => openGame(page, '?zone=z01-farm&time=10:00&weather=s
 type Box = { x: number; y: number; width: number; height: number }
 const box = async (page: Page, id: string) => (await page.getByTestId(id).boundingBox())!
 const gap = (a: Box, b: Box) => Math.max(a.x - (b.x + b.width), b.x - (a.x + a.width), a.y - (b.y + b.height), b.y - (a.y + a.height))
-const PARTS = ['clockface', 'status', 'btn-bag', 'btn-map', 'btn-menu', 'toolbar', 'btn-use', 'btn-stow', 'stick']
+const PARTS = ['clockface', 'status', 'btn-bag', 'btn-map', 'btn-menu', 'toolbar', 'btn-use', 'btn-stow', 'btn-whistle', 'stick']
 const slot = (page: Page, i: number) => page.getByTestId(`slot-${i}`)
 
 async function checkLayout(page: Page) {
