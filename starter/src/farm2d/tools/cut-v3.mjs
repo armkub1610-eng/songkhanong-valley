@@ -56,7 +56,10 @@ export const SLOTS_V3 = {
 const S4 = [0, 1, 2, 3]
 export const SHEETS_V3 = {
   // ต้นคูนยักษ์แยกไฟล์ต่อฤดู (ในภาพมีผู้เล่นยืนเทียบขนาดทางซ้าย ตัดออกด้วย cropX) — สูงราว 4 เท่าผู้เล่น
-  koon: { files: ['spring', 'summer', 'autumn', 'winter'].map((s) => `props/trees-kun-${s}.png`), cropX: 118, width: 470, split: 0.66 },
+  koon: { files: ['spring', 'summer', 'autumn', 'winter'].map((s) => `props/trees-kun-${s}.png`), cropX: 160, width: 356, split: 0.66 },
+  // ต้นเดียวกันติดแอปเปิลทอง ใช้กลางเมืองที่เดียว (make-v5.mjs)
+  gold: { files: ['spring', 'summer', 'autumn', 'winter'].map((s) => `props/trees-gold-${s}.png`), cropX: 160, width: 356, split: 0.66 },
+  maple: { file: 'props/trees-maple.png', grid: [4, 1], cells: S4, scale: 1 / 6, split: 0.66, clean: true },
   // ต้นไม้วาดเอง 4 ชนิด (make-trees.mjs): พื้นโปร่งอยู่แล้ว ห้ามลบสีขาวในภาพ (เปลือกเบิร์ช หิมะ ดอกแอปเปิล)
   apple: { file: 'props/trees-apple.png', grid: [4, 1], cells: S4, scale: 1 / 6, split: 0.66, clean: true },
   pine: { file: 'props/trees-pine.png', grid: [4, 1], cells: S4, scale: 1 / 6, split: 0.66, clean: true },
@@ -89,6 +92,7 @@ for (const id of CROP_IDS) SHEETS_V3[`plant-${id}`] = { file: `props/crops-${id}
 /** เป็ด (make-ducks.mjs): 0–3 ว่าย 4–5 มุดหากิน */
 // ของตกแต่งงานเทศกาล (make-festival.mjs) ช่องละฤดู
 for (const n of ['flags', 'post', 'stage']) SHEETS_V3[`fest-${n}`] = { file: `props/fest-${n}.png`, grid: [4, 1], cells: S4, scale: 1 / 6, clean: true }
+for (const n of ['hedge', 'planter', 'arch', 'leafpile', 'clover']) SHEETS_V3[n] = { file: `props/${n}.png`, grid: [4, 1], cells: S4, scale: 1 / 6, clean: true }
 SHEETS_V3.cliff = { file: 'props/cliff.png', grid: [4, 1], cells: S4, scale: 1 / 6, clean: true } // หน้าผา v5 ช่องละฤดู
 SHEETS_V3.duck = { file: 'props/ducks.png', grid: [6, 1], cells: [0, 1, 2, 3, 4, 5], scale: 1 / 6, clean: true }
 SHEETS_V3['plant-grape'] = { file: 'props/crops-grape.png', grid: [6, 1], cells: [0, 1, 2, 3, 4], scale: 1 / 6 }
@@ -98,14 +102,14 @@ SHEETS_V3.small = { file: 'tiles/decor-ground.png', grid: [7, 2], cells: [4, 5, 
 /** ชิ้นที่ตัดจากฉากหรือจาก 2d/ ที่เลิกใช้แล้วเพราะมีภาพเดี่ยว v3 แทน */
 /** ภาพที่ใช้เฉพาะโซน: อยู่ใน atlas ของโซนนั้น โหลดเมื่อเข้าโซน (ที่เหลืออยู่ใน atlas รวม) */
 export const ZONE_OF = {
-  town: ['b-radio', 'b-clinic', 'b-hall', 'b-lab', 'b-temple', 'b-library', 'b-kitchen', 'b-florist', 'b-grocery', 'b-smith', 'b-niam', 'busstop', 'bike-a', 'bike-b', 'stall-pair', 'stall-table', 'stall-flower'],
-  plaza: ['b-chief', 'b-market', 'fountain', 'stage-small', 'stall-fruit', 'stall-sweet'],
-  forest: ['b-carpenter'],
-  mountain: ['b-lotus', 'b-pavilion', 'b-icecave', 'cliff'],
-  hill: ['b-mine', 'b-hotspring', 'waterfall'],
-  ranch: ['b-ranch', 'b-barn2', 'b-stable', 'b-poultry', 'b-silo', 'b-arena'],
+  town: ['b-radio', 'b-clinic', 'b-hall', 'b-lab', 'b-temple', 'b-library', 'b-kitchen', 'b-florist', 'b-grocery', 'b-smith', 'b-niam', 'busstop', 'bike-a', 'bike-b', 'stall-pair', 'stall-table', 'stall-flower', 'gold'],
+  plaza: ['b-chief', 'b-market', 'fountain', 'stage-small', 'stall-fruit', 'stall-sweet', 'medallion', 'balustrade'],
+  forest: ['b-carpenter', 'maple', 'leafpile', 'mushrooms'],
+  mountain: ['b-lotus', 'b-pavilion', 'b-icecave', 'telescope', 'moonstone', 'cairn', 'cliff'],
+  hill: ['b-mine', 'b-hotspring', 'waterfall', 'footbath'],
+  ranch: ['b-ranch', 'b-barn2', 'b-stable', 'b-poultry', 'b-silo', 'b-arena', 'clover', 'trough'],
   room: ['r-bed', 'r-nightstand', 'r-shelf', 'r-fridge', 'r-stovetop', 'r-table', 'r-tv', 'r-lantern', 'r-calendar', 'r-window', 'r-kitchenwall', 'r-flowerpot', 'r-mat', 'r-slippers', 'r-stove', 'r-diner', 'r-crates-a', 'r-crates-b', 'r-jars', 'r-flowers', 'r-garlands', 'r-lotus-stand', 'r-forge', 'r-anvil', 'r-toolwall', 'r-coal', 'r-grind', 'r-workbench', 'r-planks', 'r-lumber', 'r-saws', 'r-sacks', 'r-feed', 'r-cans', 'r-medshelf', 'r-bar', 'r-counter', 'r-cafe', 'r-altar', 'r-books', 'r-studio', 'r-ward', 'r-cross', 'r-nests', 'r-eggs'],
-  beach: ['b-beach', 'b-boat', 'b-pier', 'duck', 'crab', 'shell-a', 'shell-b', 'shell-c', 'shell-d', 'starfish', 'coconut-basket', 'surfboard'],
+  beach: ['b-beach', 'b-boat', 'b-pier', 'duck', 'crab', 'shell-a', 'shell-b', 'shell-c', 'shell-d', 'starfish', 'coconut-basket', 'surfboard', 'towel', 'sandcastle', 'net-rack'],
 }
 /** ชิ้นใหม่ที่ไม่มีของเดิมให้แทน (ไฟล์ใน art-made/props) → ความสูงในเกม (px) */
 export const EXTRA = { 'wine-cellar': 162, 'wine-barrel-empty': 44, 'wine-barrel-aging': 52, 'wine-barrel-ready': 51, 'hive-straw': 42, 'hive-box': 52, barrel: 30, 'barrel-flower': 54, lupine: 36, daisy: 24, cattail: 46, snapdragon: 28, hydrangea: 38,
@@ -113,7 +117,8 @@ export const EXTRA = { 'wine-cellar': 162, 'wine-barrel-empty': 44, 'wine-barrel
 /** ชิ้นวาดเองขนาดจริง (1 พิกเซลเกม = 6 px พื้นโปร่ง จาก make-*.mjs): ย่อตรงๆ ไม่ลบสีขาวในภาพ */
 export const MADE = ['r-altar', 'r-garlands', 'r-lotus-stand', 'coconut-crate', 'busstop', 'bike-a', 'bike-b', 'waterfall',
   'r-table', 'r-diner', 'r-shelf', 'r-nightstand', 'r-counter', 'r-bar', 'r-cafe', 'r-forge', 'r-anvil', 'r-coal', 'r-grind', 'r-toolwall', 'r-saws', 'r-workbench', 'r-planks', 'r-lumber', 'r-jars', 'r-medshelf', 'r-books', 'r-kitchenwall', 'r-calendar', 'r-studio', 'r-ward', 'r-flowers', 'r-sacks', 'r-feed', 'r-cans', 'r-nests', 'r-eggs', 'r-flowerpot',
-  'stall-flower', 'pot-pink', 'pot-pink2', 'pot-fern', 'rock-a', 'rock-b', 'bush-yellow', 'bush-gold', 'step-a', 'step-b', 'step-c', 'step-d', 'step-e', 'step-f', 'fence-post', 'bridge-v', 'stairs', 'notice-board', 'stage-small']
+  'stall-flower', 'pot-pink', 'pot-pink2', 'pot-fern', 'rock-a', 'rock-b', 'bush-yellow', 'bush-gold', 'step-a', 'step-b', 'step-c', 'step-d', 'step-e', 'step-f', 'fence-post', 'bridge-v', 'stairs', 'notice-board', 'stage-small',
+  'signpost', 'medallion', 'balustrade', 'stone-lantern', 'footbath', 'mushrooms', 'telescope', 'cairn', 'moonstone', 'trough', 'towel', 'sandcastle', 'net-rack']
 export const RETIRED = ['egret', 'mangrove', 'fallen-a', 'fallen-b', 'house', 'watergate', 'palm-a', 'tree-yellow', 'tree-small', 'bridge-h', 'bridge-h.front', 'bush-pink', 'bush-pink2', 'lotus-a', 'lotus-b', 'crop-cabbage', 'crop-eggplant', 'crop-corn', 'crop-tomato', ...Object.keys(SHEETS_V3)]
 export const SLOT_HEIGHT = {
   house: 250, barn: 230, coop: 160, gatehut: 150, koon: 236,

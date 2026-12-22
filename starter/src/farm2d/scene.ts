@@ -173,6 +173,13 @@ export const rail = (x0: number, x1: number, z: number): Prop[] => {
   const w = (x1 - x0) / n
   return Array.from({ length: n }, (_, i) => ({ sprite: `fence@${i % 5 === 1 ? 2 : i % 5 === 3 ? 3 : 0}`, at: [x0 + w * (i + 0.5), z], foot: [w / 2, 0.2], shadow: 'none' }))
 }
+/** แนวพุ่มตัดแต่งหรือราวหิน: ท่อนละ 2 ม. ต่อกันพอดีช่วง กันเดินทะลุทั้งแนว */
+export const run = (sprite: string, x0: number, x1: number, z: number): Prop[] => {
+  const n = Math.max(1, Math.round((x1 - x0) / 2)), w = (x1 - x0) / n
+  return Array.from({ length: n }, (_, i): Prop => ({ sprite, at: [x0 + w * (i + 0.5), z], foot: [w / 2, 0.35], shadow: 'none' }))
+}
+/** ซุ้มไม้เลื้อยคร่อมทาง ช่องลอด 3.6 ม. โคนเสาชนได้ที่ถังดอกไม้สองข้าง */
+export const archway = (x: number, z: number): Prop[] => [{ sprite: 'arch', at: [x, z], fade: true, shadow: 'none' }, thing('barrel-flower', x - 2.3, z + 0.1, 1), thing('barrel-flower', x + 2.3, z + 0.1, 1)]
 /** หน้าผากันขึ้นลง: หินก่อช่วงละไม่เกิน 4 ม. สูง 2 ม. ฐานอยู่ที่ z */
 export const cliff = (x0: number, x1: number, z: number): Prop[] => {
   const n = Math.ceil((x1 - x0) / 4), w = (x1 - x0) / n
