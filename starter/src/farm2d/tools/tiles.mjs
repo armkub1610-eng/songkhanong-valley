@@ -1,9 +1,9 @@
-// แผ่นพื้นจาก 2d-v3/tiles → assets/tiles.png + tiles.json (อ่านโดย view/terrain.ts)
+// แผ่นพื้นจาก tiles/ ในโฟลเดอร์ภาพ → assets/tiles.png + tiles.json (อ่านโดย view/terrain.ts)
 // ใช้: node src/farm2d/tools/tiles.mjs
 // แถวบน: เนื้อพื้น 64×64 (เม็ดพิกเซลจริงของต้นฉบับ) อย่างละ 4 แบบ · แถวล่าง: รูปรอยต่อ 32×32 จากแผ่น edge-* (ขาว = พื้นชนิดที่สอง)
 import { chromium } from '@playwright/test'
 import { writeFileSync } from 'node:fs'
-import { art, dataUrl } from './art-source.mjs'
+import { dataUrl, need } from './art-source.mjs'
 
 /** [ไฟล์, แถวในไฟล์] ตามลำดับช่อง (แต่ละรายการได้ 4 ช่อง) — ลำดับต้องตรงกับ GROUND ใน terrain.ts */
 const GROUND = [['seasons-grass', 0], ['seasons-grass', 1], ['seasons-grass', 2], ['seasons-grass', 3], ['ground-dirt-path', 0], ['ground-farm-soil', 0], ['ground-farm-soil', 1], ['ground-farm-soil', 2], ['water-canal', 0], ['ground-sand', 0], ['ground-town-paving', 0]]
@@ -11,7 +11,7 @@ const GROUND = [['seasons-grass', 0], ['seasons-grass', 1], ['seasons-grass', 2]
 const EDGES = [['edge-grass-dirt', 'ground-grass', 'ground-dirt-path'], ['edge-grass-soil', 'ground-grass', 'ground-farm-soil'], ['edge-grass-water', 'ground-grass', 'water-canal'], ['edge-dirt-water', 'ground-dirt-path', 'water-canal'], ['edge-grass-sand', 'ground-grass', 'ground-sand'], ['edge-paving-grass', 'ground-grass', 'ground-town-paving'], ['edge-sand-water', 'ground-sand', 'water-canal']]
 /** มุมที่เป็นพื้นชนิดที่สองของรูปรอยต่อแต่ละช่อง (บิต: 1 ซ้ายบน 2 ขวาบน 4 ขวาล่าง 8 ซ้ายล่าง) — ลำดับเดียวกับ SHAPE ใน terrain.ts */
 const SLOTS = [12, 9, 3, 6, 13, 11, 7, 14, 2, 4, 8, 1]
-const images = Object.fromEntries([...new Set([...GROUND.map((g) => g[0]), ...EDGES.flat()])].map((n) => [n, dataUrl(art(`2d-v3/tiles/${n}.png`))]))
+const images = Object.fromEntries([...new Set([...GROUND.map((g) => g[0]), ...EDGES.flat()])].map((n) => [n, dataUrl(need(`tiles/${n}.png`))]))
 const browser = await chromium.launch({ channel: 'msedge' })
 const page = await browser.newPage()
 const out = await page.evaluate(async ({ images, GROUND, EDGES, SLOTS }) => {

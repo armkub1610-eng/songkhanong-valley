@@ -4,7 +4,7 @@
 // ภาพต้นแบบขยายไว้ 2 เท่า: ย่อครึ่งหนึ่งได้เม็ดพิกเซลจริง = 1 px ของ CSS ในเกม
 import { chromium } from '@playwright/test'
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { art, dataUrl } from './art-source.mjs'
+import { dataUrl, need } from './art-source.mjs'
 
 const browser = await chromium.launch({ channel: 'msedge' })
 const page = await browser.newPage()
@@ -96,7 +96,7 @@ const out = await page.evaluate(async (url) => {
   const RECTS = [[18, 7, 556, 121], [12, 17, 562, 111], [8, 19, 564, 106], [4, 19, 568, 38], [4, 89, 568, 106]]
   const bar = half(0, 4, 572, 120, (x, y) => RECTS.some(([a, b, cc, d]) => x > a && x < cc && y > b && y < d))
   return { bar, on, hoe: icons[0].url, can: icons[1].url, axe: icons[2].url, seeds: icons[3].url }
-}, dataUrl(art('2d-v4/00-ui-toolbar-ref-owner-approved.png')))
+}, dataUrl(need('00-ui-toolbar-ref-owner-approved.png')))
 const dir = new URL('../../ui/pixel/v4/', import.meta.url)
 mkdirSync(dir, { recursive: true })
 for (const [n, u] of Object.entries(out)) writeFileSync(new URL(`${n}.png`, dir), Buffer.from(u.split(',')[1], 'base64'))

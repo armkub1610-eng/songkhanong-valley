@@ -1,12 +1,12 @@
 // ชิ้นงานที่ตัดจากฉาก v3 ที่เจ้าของเกมอนุมัติ (2d-v3/scenes) — มาก่อนชิ้นชื่อเดียวกันใน cut-manifest.mjs (2d/ = ของชั่วคราว)
-// และช่องสำหรับไฟล์ที่ GPT จะวาดเพิ่ม: วางภาพเดี่ยวชื่อเดียวกับช่องไว้ใต้ 2d-v3/ แล้วรัน cut.mjs ใหม่ ภาพนั้นแทนที่ทันที
+// และช่องสำหรับไฟล์ที่ GPT จะวาดเพิ่ม: วางภาพเดี่ยวชื่อเดียวกับช่องไว้ใต้โฟลเดอร์ภาพ (2d-v4/ ก่อน แล้ว 2d-v3/ ตาม art-folders.json) แล้วรัน cut.mjs ใหม่ ภาพนั้นแทนที่ทันที
 const M = 'M'
 const S = 0.267 // ผู้เล่นในฉากสูง 240 px = 64 px ในเกม
 const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
 
 /** โฟลเดอร์ที่ค้นหาภาพเดี่ยว <ช่อง>.png (พื้นขาวหรือโปร่งก็ได้ ขนาดเท่าไรก็ได้ ระบบย่อให้สูงเท่า SLOT_HEIGHT หรือเท่าชิ้นเดิม) */
-export const SWAP_DIRS = ['buildings', 'props', 'nature', 'plants', 'crops', 'tiles', 'farm', 'objects'].map((d) => `2d-v3/${d}/`)
-/** ช่องที่ใช้ภาพเดี่ยวชื่ออื่น: ช่อง → ไฟล์ใต้ 2d-v3/ และความกว้างในเกม (px; 32 = 1 ม.) */
+export const SWAP_DIRS = ['buildings', 'props', 'nature', 'plants', 'crops', 'tiles', 'farm', 'objects']
+/** ช่องที่ใช้ภาพเดี่ยวชื่ออื่น: ช่อง → ไฟล์ใต้โฟลเดอร์ภาพ และความกว้างในเกม (px; 32 = 1 ม.) */
 export const SLOTS_V3 = {
   'house-1': { file: 'buildings/building-playerhouse-1.png', width: 340 },
   'house-2': { file: 'buildings/building-playerhouse-2.png', width: 340 },
@@ -96,6 +96,7 @@ export const ZONE_OF = {
 export const RETIRED = ['house', 'watergate', 'palm-a', 'tree-yellow', 'tree-small', 'bridge-h', 'bridge-h.front', 'bush-pink', 'bush-pink2', 'lotus-a', 'lotus-b', 'crop-cabbage', 'crop-eggplant', 'crop-corn', 'crop-tomato', ...Object.keys(SHEETS_V3)]
 export const SLOT_HEIGHT = { house: 250, barn: 230, coop: 160, gatehut: 150, koon: 236 }
 
+/** ภาพที่ตัดตามพิกัด: เจาะจง 2d-v3 เสมอ เพราะพิกัดใช้กับภาพใหม่ไม่ได้ — จะเปลี่ยนชิ้นไหนให้วางภาพเดี่ยว <ชื่อชิ้น>.png (ดูรายชื่อ: npm run art:status) */
 export const SOURCES_V3 = { M: '2d-v3/scenes/zone-a-farm-morning.png', D3: '2d-v3/scenes/zone-d-town.png', B3: '2d-v3/scenes/zone-b-bamboo-hill.png', E3: '2d-v3/scenes/zone-e-beach.png', H: '2d-v3/scenes/house-interior.png',
   // ของในร้าน: ตัดจากภาพอาคารความละเอียดเต็ม
   'kitchen': '2d-v3/buildings/building-kitchen.png', 'grocery': '2d-v3/buildings/building-grocery.png', 'florist': '2d-v3/buildings/building-florist.png', 'smithy': '2d-v3/buildings/building-smithy.png', 'carpenter': '2d-v3/buildings/building-carpenter.png', 'ranch': '2d-v3/buildings/building-ranch.png', 'beach-shop': '2d-v3/buildings/building-beach-shop.png', 'temple-hall': '2d-v3/buildings/building-temple-hall.png', 'library': '2d-v3/buildings/building-library.png', 'radio': '2d-v3/buildings/building-radio.png', 'clinic': '2d-v3/buildings/building-clinic.png', 'poultry': '2d-v3/buildings/building-poultry.png', market: '2d-v3/buildings/building-market.png' }

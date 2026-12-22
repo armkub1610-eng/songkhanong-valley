@@ -1,17 +1,15 @@
-// ประกอบแผ่นภาพผู้เล่นจากภาพที่เจ้าของเกมอนุมัติ (2d-v3/player/*.png) → src/farm2d/assets/actors/player{,-medium,-large}.webp + json
+// ประกอบแผ่นภาพผู้เล่นจากภาพที่เจ้าของเกมอนุมัติ (player/*.png ในโฟลเดอร์ภาพ) → src/farm2d/assets/actors/player{,-medium,-large}.webp + json
 // ใช้: node src/farm2d/tools/player.mjs [preview.png]
 // ภาพต้นฉบับมีทิศละ 1 ท่ายืน และท่าทำงานอย่างละ 1 ภาพ (หันขวา): เฟรมเดิน/วิ่ง/เงื้อเกิดจากตัดแขนขาออกเป็นชิ้นแล้วหมุนที่ความละเอียดต้นฉบับ
 // จากนั้นย่อเป็นพิกเซลจริงและเติมเส้นขอบ — ถ้ามีแผ่นเฟรมจริงมาภายหลัง แทนที่ actors/player.webp + json ได้โดยไม่ต้องแก้เกม
 import { chromium } from '@playwright/test'
 import { writeFileSync } from 'node:fs'
-import { art, dataUrl } from './art-source.mjs'
+import { dataUrl, need } from './art-source.mjs'
 
-const files = { T: '2d-v3/player/player-turnaround.png', A: '2d-v3/player/player-actions.png', B: '2d-v3/player/player-backpack-sizes.png' }
+const files = { T: 'player/player-turnaround.png', A: 'player/player-actions.png', B: 'player/player-backpack-sizes.png' }
 const images = {}
 for (const [k, p] of Object.entries(files)) {
-  const b = art(p)
-  if (!b) throw new Error(`ไม่พบ ${p}: git fetch origin ก่อน`)
-  images[k] = dataUrl(b)
+  images[k] = dataUrl(need(p))
 }
 const preview = process.argv[2]
 const browser = await chromium.launch({ channel: 'msedge' })
