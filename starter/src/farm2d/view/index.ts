@@ -24,7 +24,7 @@ const TAU = Math.PI * 2
 /** แช่บ่อ: ส่วนของความสูงตัวที่อยู่ใต้น้ำ */
 const SOAK_HIDE = 0.42
 
-export interface Actor { key: string; asset: string; x: number; z: number; heading: number; clip: string; t: number }
+export interface Actor { key: string; asset: string; x: number; z: number; heading: number; clip: string; t: number; /** ตัวสั่นตอนชาร์จ (ระดับ 2 ขึ้นไป) */ shake?: number }
 export interface FarmFrame {
   time: number
   dt: number
@@ -423,7 +423,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     if (!b.s.visible) return
     b.s.texture = clipTexture(sh, a.clip, a.t, facingRow(a.heading))
     b.s.anchor.set(0.5, 1 - sh.feet)
-    b.s.position.set(x, y)
+    b.s.position.set(x + (a.shake ? Math.round(Math.sin(performance.now() / (70 - a.shake * 8)) * (a.shake > 3 ? 1.4 : 0.7)) : 0), y)
     b.s.zIndex = y
     b.shadow.texture = frame(sh.height > 34 ? 'shadow-m' : 'shadow-s').texture
     b.shadow.scale.set(a.asset === 'cow' || a.asset === 'horse' ? 1.9 : 1, 1)
@@ -792,7 +792,13 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
       plots.set(p.id, { p, col: c.col, row: c.row })
       plotsDirty = true
     },
-    burst: (kind, x, z) => active && burst(particles, kind, x, z),
+    burst: (kind, x, z) => {
+      if (!active) return
+      // ช่องที่ตัวละครบังอยู่ (หันหลังให้กล้อง): เศษกระเด็นออกสองข้างตัว
+      const behind = player.y - z * PX
+      if (behind > 8 && behind < 48 && Math.abs(player.x - x * PX) < 14) for (const side of [-0.55, 0.55]) burst(particles, kind, x + side, z)
+      else burst(particles, kind, x, z)
+    },
     door(name) {
       const spot = scene.doors.find((d) => d.building === name)
       if (name !== 'home' && !spot) return { set() {}, rattle() {}, dispose() {} }
@@ -984,9 +990,11 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
         bubble.position.set(Math.round(bb.x * PX) + 12, Math.round(bb.z * PX) - 62 - Math.round(Math.abs(Math.sin(f.time * 4)) * 2))
       }
       // หยดน้ำจากบัวระหว่างรด
-      if (f.player.clip === 'can' && f.player.t > 0.2 && f.player.t < 0.5) {
+      if (f.player.clip === 'can' && f.player.t > 0.28 && f.player.t < 0.5) {
         const [sx, sz] = [Math.sin(f.player.heading), Math.cos(f.player.heading)]
-        for (let i = 0; i < 2; i++) particles.add(frame('dot').texture, (f.player.x + sx * 0.62) * PX + rand(-3, 3), (f.player.z + sz * 0.45) * PX - 18, { vx: sx * 34 + rand(-9, 9), vy: sz * 20, g: 210, life: 0.42, floor: (f.player.z + sz * 0.85) * PX + 8, tint: i ? 0x9be8f6 : 0x54bfe0, h: 3 })
+        // หันหลัง/หันหน้า: ฝักบัวอยู่ข้างขวาของตัว น้ำโค้งเข้าหาช่องเป้า
+        const spout = sz < -0.7 ? 30 : sz > 0.7 ? 15 : 0
+        for (let i = 0; i < 2; i++) particles.add(frame('dot').texture, (f.player.x + sx * 0.8) * PX + rand(-3, 3) + spout, (f.player.z + sz * 0.45) * PX - 18, { vx: sx * 30 + rand(-9, 9) - spout * 1.4, vy: sz * 20, g: 210, life: 0.42, floor: (f.player.z + sz * 0.85) * PX + 8, tint: i ? 0x9be8f6 : 0x54bfe0, h: 3 })
       }
 
       life?.update(f.dt, f.time, view, f.player, day.dark, rainy)

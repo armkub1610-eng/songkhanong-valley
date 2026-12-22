@@ -54,13 +54,23 @@ export function createParticles(layer: Container): Particles {
   }
 }
 
-export type Burst = 'splash' | 'dust' | 'sparkle' | 'hearts' | 'smoke'
+/** เศษจากเครื่องมือที่มีเฉพาะฉาก 2D */
+export type HitBurst = 'leaf' | 'chip' | 'stone' | 'water'
+export type Burst = HitBurst | 'splash' | 'dust' | 'sparkle' | 'hearts' | 'smoke'
 export function burst(p: Particles, kind: Burst, x: number, z: number): void {
   const [px, py] = [x * PX, z * PX]
   const dot = frame('dot').texture
   if (kind === 'splash')
     for (let i = 0; i < 26; i++) p.add(dot, px + rand(-11, 11), py - rand(6, 20), { vx: rand(-34, 34), vy: rand(-70, 6), g: 300, life: rand(0.3, 0.6), floor: py + rand(0, 12), tint: [0xbff4ff, 0x6fd6ee, 0x32a8b4][i % 3], w: i % 3 ? 1 : 2, h: 2 })
-  else if (kind === 'dust') {
+  else if (kind === 'water')
+    for (let i = 0; i < 18; i++) p.add(dot, px + rand(-10, 10), py - rand(0, 5), { vx: rand(-30, 30), vy: rand(-62, -22), g: 320, life: rand(0.25, 0.45), floor: py + rand(2, 10), tint: [0xe6fbff, 0x8fe0f2, 0x3aa9c8][i % 3], w: 2, h: 2 })
+  else if (kind === 'leaf')
+    for (let i = 0; i < 16; i++) p.add(dot, px + rand(-10, 10), py - rand(2, 12), { vx: rand(-52, 52), vy: rand(-92, -34), g: 190, life: rand(0.45, 0.75), floor: py + rand(4, 12), tint: [0x8fca3c, 0x5a9a2c, 0xd8e07a][i % 3], w: 3, h: i % 2 ? 1 : 2 })
+  else if (kind === 'chip' || kind === 'stone') {
+    const tints = kind === 'chip' ? [0xf0c07a, 0xc07a3c, 0x7a4424] : [0xd9d6d2, 0x9c98a0, 0x625e6c]
+    for (let i = 0; i < 16; i++) p.add(dot, px + rand(-6, 6), py - rand(6, 14), { vx: rand(-62, 62), vy: rand(-110, -36), g: 360, life: rand(0.4, 0.65), floor: py + rand(3, 11), tint: tints[i % 3], w: i % 3 ? 2 : 3, h: 2 })
+    for (let i = 0; i < 4; i++) p.add(frame('puff').texture, px + rand(-8, 8), py - rand(2, 8), { vx: rand(-14, 14), vy: rand(-14, -4), life: rand(0.3, 0.5), tint: 0xefe4d2, alpha: 0.7, w: 0.6, h: 0.6 })
+  } else if (kind === 'dust') {
     for (let i = 0; i < 16; i++) p.add(dot, px + rand(-9, 9), py + rand(-3, 4), { vx: rand(-46, 46), vy: rand(-90, -30), g: 330, life: rand(0.35, 0.6), floor: py + rand(2, 9), tint: [0x633d2b, 0x99653a, 0xc98f57][i % 3], w: 2, h: 2 })
     for (let i = 0; i < 5; i++) p.add(frame('puff').texture, px + rand(-10, 10), py + rand(-3, 4), { vx: rand(-16, 16), vy: rand(-14, -4), life: rand(0.35, 0.55), tint: 0xe3c49a, alpha: 0.7, w: 0.7, h: 0.6 })
   } else if (kind === 'sparkle')

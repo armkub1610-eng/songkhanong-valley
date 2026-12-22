@@ -6,7 +6,7 @@ import { CALENDAR, SEASONS } from './data/calendar'
 import { RANCH_ENERGY, RANCH_GEAR, SPECIES, SUPPLIES, type House } from './data/animals'
 import { BUILDS, BUILD_DAYS, BURNT, COOKWARE, DELIVERY_DAYS, GREENHOUSE_PLOTS, RECIPE, RECIPES } from './data/home'
 import { CHARGE_SECONDS, FISH, FISH_SIZE, FISH_SPOTS, MACHINE_COST, MACHINES, MINE, MINE_NAME, ORES, PATTERN, UPGRADE_DAYS, WATER_NAME, type LevelTool, type Machine, type MineId } from './data/gather'
-import { CONTROLS, FARM_AIM, SWITCH_SHOW, TOOL_USE, TRAVEL } from './data/controls'
+import { CONTROLS, FARM_AIM, SWITCH_SHOW, TOOL_HIT, TOOL_USE, TRAVEL } from './data/controls'
 import { ENERGY, MONEY } from './data/energy'
 import { CROP } from './data/crops'
 import { TOOLS, type ToolId } from './data/hud'
@@ -29,7 +29,7 @@ import { createHerd } from './render/herd'
 import { createFieldRender, type FieldRender } from './render/fieldView'
 import { createFarm2d, type Actor, type Farm2d } from './farm2d/view'
 import { ZOOM_NAME, clampLevel, createWheelStep } from './farm2d/view/zoom'
-import type { Burst } from './farm2d/view/life'
+import type { Burst, HitBurst } from './farm2d/view/life'
 import { LOOK2D } from './data/look2d'
 import { createPlotView, type PlotView } from './render/plotView'
 import { createSky } from './render/sky'
@@ -53,7 +53,7 @@ import { tide } from './sim/daylight'
 import { addEffort, addFatigue, collapse, condition, createVitals, fatigueLevel, sleep, spendForTool, type Wake } from './sim/energy'
 import { FACE_BY_HEART, festivalLine, fill, giftLine, romanceLines } from './sim/content'
 import { pickFrom, pickLine } from './sim/dialogue'
-import { approach, centerPull, createPress, dirHeading, sameCell, snapDir, stepAim, type Aim } from './sim/aim'
+import { approach, centerPull, createPress, fieldPace, dirHeading, sameCell, snapDir, stepAim, type Aim } from './sim/aim'
 import { cellAt, cellCenter, cellId, cellOf, ringAround, createField, fieldFromSave, moatRects, packField } from './sim/field'
 import { friendPrices, giftLevel, giveGift, heartColor, isBirthday, talkBonus } from './sim/friendship'
 import { PAIR_KEY } from './data/story'
@@ -400,7 +400,9 @@ export async function createGame(opts: GameOptions = {}) {
   const hand = { scale: 0, lastUse: -1e9 }
   /** ท่าใช้เครื่องมือที่กำลังเล่น: rem นับถอยหลังจาก TOOL_USE.duration, apply ถูกเรียกครั้งเดียวที่ applyAt */
   const press = createPress<Target>()
-  let useAnim: { tool: ToolId | 'sow'; rem: number; start: number; apply: (() => void) | null; clip?: string } | null = null
+  /** ระยะที่เดินต่อเนื่องในไร่ตั้งแต่ออกตัวหรือใช้เครื่องมือล่าสุด (ช่อง) */
+  let fieldWalk = 0
+  let useAnim: { tool: ToolId | 'sow'; rem: number; start: number; apply: (() => void) | null; clip?: string; /** ปล่อยจากท่าชาร์จ: เริ่มที่จังหวะเงื้อเลย */ wound?: boolean } | null = null
   let auto: { x: number; z: number; stop: number; then: () => void; t: number } | null = null
   let simTime = 0
 
@@ -462,14 +464,19 @@ export async function createGame(opts: GameOptions = {}) {
   const act = (clip: string, seconds: number) => {
     gesture = { clip, start: simTime, until: simTime + seconds }
   }
-  const fx = (kind: Burst, x: number, y: number, z: number) => (zone.flat ? flat!.burst(kind, x, z) : air.burst(kind, x, y, z))
+  const fx = (kind: Exclude<Burst, HitBurst>, x: number, y: number, z: number) => (zone.flat ? flat!.burst(kind, x, z) : air.burst(kind, x, y, z))
+  /** เศษกระเด็นตอนเครื่องมือลงช่อง (ฉาก 3D เดิมมีแค่น้ำกับฝุ่น) */
+  const hit = (kind: Burst, x: number, z: number) => {
+    if (zone.flat) flat!.burst(kind, x, z)
+    else if (kind !== 'leaf') air.burst(kind === 'water' ? 'splash' : 'dust', x, 0.25, z)
+  }
   /** แถบเครื่องมือ: ชิ้นที่เลือกไว้ช่องที่ 3 และมือที่เลือกล่าสุด (กรอบเรือง) */
   let third = 'axe'
   let activeHand: 'tool' | 'seed' | 'item' = 'tool'
   // ---- สลับแล้วต้องรู้ทันทีว่าถืออะไร (HARVEST_PLAN 3.0): ชูชิ้นใหม่เหนือหัว + ป้ายชื่อ และภาพจริงบนปุ่ม ----
   const ownThumbs = createThumbs()
   // ภาพไอคอนของชิ้น: ใช้ของ registry (ฝั่งกราฟิก) ก่อน; ชิ้นที่ยังเป็นกล่องชั่วคราวใช้ภาพเรนเดอร์ของเราแทน
-  const thumbs = { get: (category: string, id: string, options?: { level: number }) => (options && options.level > 1 ? ownThumbs.get(category, id, options) : '') || artV3(category, id) || assets.icon(category, id) || (category === 'seeds' && assets.icon('harvest', id)) || ownThumbs.get(category, id) }
+  const thumbs = { get: (category: string, id: string, options?: { level: number }) => (options && category === 'tools' ? barArt(id, options.level) : '') || artV3(category, id) || assets.icon(category, id) || (category === 'seeds' && assets.icon('harvest', id)) || ownThumbs.get(category, id) }
   /** หมวดและ id ใน registry ของของชิ้นหนึ่ง */
   const assetOf = (itemId: string): [string, string] =>
     ITEMS[itemId]?.kind === 'crop' || ITEMS[itemId]?.kind === 'flower' ? ['harvest', itemId] : ITEMS[itemId]?.kind === 'food' ? ['food', itemId.slice(5)] : ITEMS[itemId]?.kind === 'pantry' || ITEMS[itemId]?.kind === 'material' ? ['supplies', itemId] : ITEMS[itemId]?.kind === 'forage' ? ['forage', itemId] : ITEMS[itemId]?.kind === 'ore' ? ['ore', itemId] : ITEMS[itemId]?.kind === 'fish' ? ['fish', itemId.slice(5).replace(/-[ml]$/, '')] : ITEMS[itemId]?.kind === 'product' ? ['products', baseItem(itemId)] : itemId === BASKET.id ? ['gear', itemId] : ITEMS[itemId]?.kind === 'seed' ? ['seeds', itemId.replace('seed:', '')] : ['props', itemId]
@@ -483,13 +490,12 @@ export async function createGame(opts: GameOptions = {}) {
     const active = activeHand !== 'tool' && slotStack(inv(), activeHand).held ? activeHand : 'tool'
     const tools = toolSlots(inv(), third).map((id): SlotView => {
       const t = TOOLS.find((x) => x.id === id)!
-      const level = levelOf(state.gather, id)
       const owned = hasTool(inv(), id)
       const held = inv().handTool === id
       return {
         kind: id,
         label: `${t.label}${owned ? '' : ' (ไม่ได้พก)'}${owned && id === 'can' ? ` น้ำ ${state.gather.water}/${canCapacity(state.gather)}` : ''}`,
-        art: (level === 1 && barArt(id)) || toolThumb(id),
+        art: toolThumb(id),
         missing: !owned,
         held,
         selected: held && active === 'tool',
@@ -784,8 +790,7 @@ export async function createGame(opts: GameOptions = {}) {
         sound.sfx(tool === 'sow' ? 'brush' : tool)
         const x = target?.x ?? curr.x + Math.sin(heading) * FIELD_REACH
         const z = target?.z ?? curr.z + Math.cos(heading) * FIELD_REACH
-        if (tool === 'can') fx('splash', x, 0.3, z)
-        else if (tool === 'hoe' || tool === 'hammer' || tool === 'axe') fx('dust', x, 0.2, z)
+        if (tool in TOOL_HIT) hit(TOOL_HIT[tool as keyof typeof TOOL_HIT], x, z)
         apply()
       },
     }
@@ -1205,6 +1210,7 @@ export async function createGame(opts: GameOptions = {}) {
       hud.toast(done > 1 ? `${TOOL_DONE[tool]} ${done} ช่อง${tool === 'can' ? ` · น้ำเหลือ ${state.gather.water}` : ''}` : message)
       refreshTarget()
     }, t)
+    if (charged > 1 && useAnim) useAnim.wound = true
   }
   /** ผลของเครื่องมือกับช่องเดียว: ดิน ของที่ได้ หญ้าแห้ง — คืนข้อความ */
   const useOn = (id: string, tool: ToolId, level: number, setPlot: (id: string, next: PlotState) => void): string => {
@@ -1876,7 +1882,11 @@ export async function createGame(opts: GameOptions = {}) {
     if (useAnim) {
       const c = useAnim.clip ?? TOOL_CLIP[useAnim.tool]
       clip = CLIP_2D[c] ?? c
-      t = simTime - useAnim.start
+      t = Math.max(simTime - useAnim.start, useAnim.wound ? TOOL_USE.windUp : 0)
+    } else if (charge) {
+      // เฟรมละระดับ: ท่าและสีหน้าเปลี่ยนตามแรงที่ชาร์จ
+      clip = `charge-${charge.tool}`
+      t = charge.level - 1
     } else if (gesture && !walk) {
       clip = gesture.clip
       t = simTime - gesture.start
@@ -1901,7 +1911,7 @@ export async function createGame(opts: GameOptions = {}) {
       season: SEASONS.indexOf(dateOf(state.clock.dayIndex).season),
       weather: weatherToday(),
       house: houseLevel(state.home),
-      player: { key: 'player', asset: bag === 'small' ? 'player' : `player-${bag}`, x: drawn.x + (dip.x - drawn.x) * dip.k, z: drawn.z + (dip.z - drawn.z) * dip.k, heading, clip, t, held: soaking ? null : held },
+      player: { key: 'player', asset: bag === 'small' ? 'player' : `player-${bag}`, x: drawn.x + (dip.x - drawn.x) * dip.k, z: drawn.z + (dip.z - drawn.z) * dip.k, heading, clip, t, held: soaking ? null : held, shake: charge && charge.level > 1 ? charge.level : 0 },
       soak: soaking ? { x: dip.x, z: dip.z, front: -4.9 } : null,
       others,
       items: state.ground.map((g) => ({ key: `item:${g.stack.id}|${g.id}`, url: () => String(thumbs.get(...assetOf(g.stack.id))), x: g.x, z: g.z, wild: !!g.forage })),
@@ -3284,7 +3294,8 @@ export async function createGame(opts: GameOptions = {}) {
         auto = null
         const fx = -Math.sin(follow.yaw)
         const fz = -Math.cos(follow.yaw)
-        const top = Math.min(speedForStrength(state.running ? 1 : strength), slow ? FARM_AIM.maxSpeed : Infinity)
+        const wish = speedForStrength(state.running ? 1 : strength)
+        const top = slow ? fieldPace(fieldWalk, wish, FARM_AIM) : wish
         mx /= strength
         my /= strength
         tx = (fx * my - fz * mx) * top
@@ -3301,7 +3312,7 @@ export async function createGame(opts: GameOptions = {}) {
           then()
         } else if (auto.t > CONTROLS.autoWalkTimeout) auto = null
         else {
-          const pace = slow ? FARM_AIM.maxSpeed : PLAYER.walkSpeed
+          const pace = slow ? fieldPace(fieldWalk, PLAYER.walkSpeed, FARM_AIM) : PLAYER.walkSpeed
           tx = (dx / dist) * pace
           tz = (dz / dist) * pace
         }
@@ -3328,6 +3339,8 @@ export async function createGame(opts: GameOptions = {}) {
         if (exit) travel(exit)
       }
       speed = prev.distanceTo(curr) / dt
+      // หยุด ใช้เครื่องมือ หรือออกจากไร่ = นับช่องใหม่
+      fieldWalk = slow && !useAnim && !charge && (tx || tz) ? fieldWalk + speed * dt : 0
       bumpDoor(dt, tx, tz)
       walked += speed * dt
       if (walked > SOUND.stride) {
@@ -3365,6 +3378,7 @@ export async function createGame(opts: GameOptions = {}) {
       drawn.lerpVectors(prev, curr, alpha)
       player.position.copy(drawn)
       player.rotation.y = heading
+      if (useAnim && show) endShow() // ลงมือแล้ว: เลิกชูโชว์ เครื่องมืออยู่ในมือที่เดียว
       const running = speed > (PLAYER.walkSpeed + PLAYER.runSpeed) / 2
       const clip = useAnim
         ? clipOf(useAnim.clip, TOOL_CLIP[useAnim.tool])

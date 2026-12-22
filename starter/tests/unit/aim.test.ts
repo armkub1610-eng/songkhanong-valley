@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { FARM_AIM, TOOL_USE } from '../../src/data/controls'
 import { FIELD } from '../../src/data/farm'
 import { FIXED_DT, PLAYER } from '../../src/data/player'
-import { approach, centerPull, createPress, dirHeading, snapDir, stepAim, type Aim } from '../../src/sim/aim'
+import { approach, centerPull, createPress, fieldPace, dirHeading, snapDir, stepAim, type Aim } from '../../src/sim/aim'
 import { cellCenter } from '../../src/sim/field'
 
 const deg = (d: number) => (d * Math.PI) / 180
@@ -120,4 +120,18 @@ describe('ระยะไถลหลังปล่อยจอย', () => {
     expect(glide(PLAYER.walkSpeed, PLAYER.accelTime)).toBeGreaterThan(0.25)
     expect(FARM_AIM.maxSpeed).toBeLessThan(PLAYER.walkSpeed)
   })
+})
+
+describe('ความเร็วเดินข้ามไร่', () => {
+  it('3 ช่องแรกไม่เกิน 2.2 แล้วไล่ขึ้นเรื่อย ๆ จนเท่าความเร็วปกติ', () => {
+    for (const d of [0, 1, 2, FARM_AIM.slowCells]) expect(fieldPace(d, 3.6, FARM_AIM)).toBeCloseTo(2.2, 5)
+    let last = 2.2
+    for (let d = 3; d <= 5; d += 0.1) {
+      const v = fieldPace(d, 3.6, FARM_AIM)
+      expect(v).toBeGreaterThanOrEqual(last - 1e-9)
+      last = v
+    }
+    expect(fieldPace(FARM_AIM.slowCells + FARM_AIM.easeCells, 3.6, FARM_AIM)).toBeCloseTo(3.6, 5)
+  })
+  it('โยกเบา ๆ ยังช้าตามจอย', () => expect(fieldPace(9, 1.4, FARM_AIM)).toBe(1.4))
 })
