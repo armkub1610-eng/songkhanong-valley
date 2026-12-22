@@ -108,6 +108,7 @@ import { loadSettings, saveSettings } from './ui/settings'
 import { INTERIOR_PREFIX, mineZoneId } from './world/town'
 import { arrivalPoint, exitAt, zoneKeyOf } from './world/travel'
 import { routePoints } from './world/routes'
+import { onFlatPath } from './world/pens'
 import type { ZoneData, ZoneExit, ZoneMarker } from './world/types'
 import { getZone, zoneSource, useFlatFarm } from './world/zones'
 import { BUMP, DOOR_KIND, REFILL_SECONDS, TRANSITION, ZONE_BANNER, type DoorKind } from './data/transition'
@@ -3080,7 +3081,7 @@ export async function createGame(opts: GameOptions = {}) {
         tx = walkDir[0] * PLAYER.walkSpeed
         tz = walkDir[1] * PLAYER.walkSpeed
       }
-      if (!zone.indoor && !zone.flat && view.onPath(curr.x, curr.z)) {
+      if (!zone.indoor && (zone.flat ? onFlatPath(zone, curr.x, curr.z) : view.onPath(curr.x, curr.z))) {
         tx *= PLAYER.pathBoost
         tz *= PLAYER.pathBoost
       }
