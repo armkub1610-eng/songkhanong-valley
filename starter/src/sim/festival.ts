@@ -4,7 +4,7 @@ import { FESTIVALS, type FestivalDef } from '../data/festivals'
 import { GIFT_ALIAS } from '../data/gifts'
 import { RECIPE } from '../data/home'
 import { ITEMS } from '../data/items'
-import { BUILDING, VILLAGER, VILLAGERS } from '../data/town'
+import { BUILDING, VILLAGER, VILLAGERS, ZONES } from '../data/town'
 import { isAdult, isAway, winContest, type Animal } from './animals'
 import { dateOf } from './clock'
 import type { Content } from './content'
@@ -54,6 +54,20 @@ const addMany = (s: GameState, ids: string[], points: number, candidate: number)
 export function announcement(c: Content, dayIndex: number): { festival: FestivalDef; text: string | null } | null {
   const f = festivalOn(dayIndex + 1)
   return f && { festival: f, text: c.festivals?.[f.id]?.announce ?? null }
+}
+/** สถานที่และเวลาของงาน — ทุกหน้าที่บอกว่างานอยู่ไหน กี่โมง อ่านจาก FESTIVAL_RULE ที่นี่ที่เดียว */
+export function festivalWhere(id: string): string {
+  const rule = FESTIVAL_RULE[id]
+  return `ที่${ZONES[rule.zone].name} · ${rule.hours.map((h) => `${String(h % 24).padStart(2, '0')}:00`).join('–')}`
+}
+/** งานที่จะมาถึง (นับวันนี้ด้วย) */
+export function comingFestivals(dayIndex: number, count: number): { festival: FestivalDef; dayIndex: number }[] {
+  const out: { festival: FestivalDef; dayIndex: number }[] = []
+  for (let d = dayIndex; out.length < count && d < dayIndex + 240; d++) {
+    const festival = festivalOn(d)
+    if (festival) out.push({ festival, dayIndex: d })
+  }
+  return out
 }
 export type FestivalNow = { festival: FestivalDef; rule: FestivalRule; phase: 'before' | 'open' | 'over'; /** ลงแข่งได้ (ปีแรกบางงานได้แค่ดู) */ canEnter: boolean }
 export function festivalNow(dayIndex: number, minute: number): FestivalNow | null {

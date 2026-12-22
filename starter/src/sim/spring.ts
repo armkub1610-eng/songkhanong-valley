@@ -45,7 +45,6 @@ export function dropEgg(s: Spring, inv: Inventory, clock: Clock): { spring: Spri
   if (inv.handItem?.id !== 'egg' || s.eggs.length >= SPRING.eggMax) return null
   return { spring: { eggs: [...s.eggs, now(clock) + SPRING.eggMinutes] }, inv: consumeHand(inv) }
 }
-export const eggsReady = (s: Spring, clock: Clock): number => s.eggs.filter((t) => t <= now(clock)).length
 /** นาทีที่ต้องรอจนฟองแรกสุก (null = ไม่มีไข่ในบ่อ) */
 export const eggWait = (s: Spring, clock: Clock): number | null => (s.eggs.length ? Math.max(0, Math.ceil(Math.min(...s.eggs) - now(clock))) : null)
 /** ตักไข่ที่สุกแล้วขึ้น: ที่ถือไม่ไหวคงอยู่ในบ่อ */

@@ -153,6 +153,8 @@ const KITCHEN: ZoneMarker[] = [
 ]
 /** วิทยุตั้งบนชั้นชิดผนังเหนือ */
 const radioAt = (x: number): ZoneMarker => ({ key: 'radio', label: 'วิทยุ', at: [x, -2.6], action: 'radio', range: 4 })
+/** กรอบรูปของปู่บนโต๊ะข้างเตียง (จุดค้นหาเบาะแสชิ้นแรก ขึ้นเฉพาะตอนมีเบาะแสให้หา) */
+export const CLUE_AT: [number, number] = [-1.4, -2.6]
 HOME_ROOMS.home1.markers = [BED, radioAt(0.6)]
 HOME_ROOMS.home2.markers = HOME_ROOMS.home3.markers = [BED, radioAt(-0.2), ...KITCHEN]
 

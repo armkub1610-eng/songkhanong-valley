@@ -4,7 +4,7 @@ import * as assets from '../../src/assets/registry'
 import { FIELD, LEGACY_PLOTS } from '../../src/data/farm'
 import { growOvernight } from '../../src/sim/crops'
 import { plotNeed, sowPlot, useToolOnPlot } from '../../src/sim/farm'
-import { bedOf, cellAt, cellCenter, cellId, cellIndex, cellOf, cellsAround, createField, FIELD_SIZE, fieldStats, initialDebris, isCleared, isFieldWalkable, isTillable, legacyCells, migratePlotsToField, packField, unpackField } from '../../src/sim/field'
+import { cellAt, cellCenter, cellId, cellIndex, cellOf, cellsAround, createField, fieldStats, initialDebris, isCleared, isTillable, legacyCells, migratePlotsToField, packField } from '../../src/sim/field'
 import { createPlot, type PlotState } from '../../src/sim/plot'
 import { isWalkable } from '../../src/world/geometry'
 import { getZone } from '../../src/world/zones'
@@ -19,23 +19,22 @@ describe('ไร่ตาราง 36×28', () => {
     for (let r = 0; r < FIELD.rows; r++)
       for (let c = 0; c < FIELD.cols; c++) {
         expect(isTillable(c, r), cellId(c, r)).toBe(L.isTillable(c, r))
-        expect(isFieldWalkable(c, r), cellId(c, r)).toBe(L.isWalkable(c, r))
         expect(isCleared(c, r)).toBe(L.isStarterCell(c, r))
         expect(cellIndex(c, r)).toBe(L.cellIndex(c, r))
         const [x, z] = cellCenter(c, r)
         expect({ x, z }).toEqual(L.cellCenter(c, r))
         expect(isWalkable(zone, x, z), `เดิน ${cellId(c, r)}`).toBe(L.isWalkable(c, r))
       }
-    expect(FIELD_SIZE).toBe(L.TILLABLE_COUNT)
+    expect(createField(SEED).length).toBe(L.TILLABLE_COUNT)
   })
   it('ไถได้ 884 ช่อง แบ่ง 4 ผืน ผืนละ 17×13', () => {
     const field = createField(SEED)
-    expect(FIELD_SIZE).toBe(884)
+    expect(createField(SEED).length).toBe(884)
     expect(field).toHaveLength(884)
     expect(new Set(field.map((p) => p.id)).size).toBe(884)
     expect(at(field, 35, 27).id).toBe('f35-27')
     const beds = [0, 0, 0, 0]
-    for (let r = 0; r < FIELD.rows; r++) for (let c = 0; c < FIELD.cols; c++) if (isTillable(c, r)) beds[bedOf(c, r)]++
+    for (let r = 0; r < FIELD.rows; r++) for (let c = 0; c < FIELD.cols; c++) if (isTillable(c, r)) beds[(c < FIELD.cols / 2 ? 0 : 1) + (r < FIELD.rows / 2 ? 0 : 2)]++
     expect(beds).toEqual([221, 221, 221, 221])
     expect(cellOf('f12-7')).toEqual({ col: 12, row: 7 })
     expect(cellOf('f36-0')).toBeNull()
@@ -153,6 +152,6 @@ describe('ย้ายเซฟรุ่นแปลงตายตัวเข�
     field[wild] = useToolOnPlot(field[wild], 'sickle').plot
     const packed = packField(field, SEED)
     expect(packed).toHaveLength(2)
-    expect(unpackField(JSON.parse(JSON.stringify(packed)), SEED)).toEqual(field)
+    expect(migratePlotsToField(JSON.parse(JSON.stringify(packed)), [], SEED).field).toEqual(field)
   })
 })

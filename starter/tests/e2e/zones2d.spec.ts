@@ -67,7 +67,7 @@ test('พื้นจริงขึ้นตั้งแต่เฟรมแ�
 })
 
 test('เข้าร้านของชำทางประตูในเมือง 2D แล้วออกมาหน้าร้านเดิม', async ({ page }) => {
-  const errors = await openGame(page, '?day=2&time=10:00&weather=sun&zone=z02-riverside', '')
+  const errors = await openGame(page, '?day=3&time=10:00&weather=sun&zone=z02-riverside', '')
   const door = (await snap(page)).spots.find((m) => m.key === 'door:grocery')!
   await page.evaluate(([x, z]) => window.__valley!.teleport(x, z), [door.x, door.z + 0.6])
   await expect.poll(async () => (await snap(page)).target?.id).toBe('door:grocery')
