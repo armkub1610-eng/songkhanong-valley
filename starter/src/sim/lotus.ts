@@ -118,7 +118,7 @@ export function giftSpirit(s: GameState, id: string): { state: GameState; delta:
   const hand = s.inventory.handItem
   if (!def || !me || !hand || me.gifted === s.clock.dayIndex) return null
   const kind = ITEMS[hand.id]?.kind
-  if (!kind || kind === 'basket' || kind === 'seed') return null
+  if (!kind || kind === 'basket' || kind === 'seed' || kind === 'wine') return null
   const bad = hand.id === 'food:burnt' || hand.id === 'scrap'
   const base = def.loved.includes(baseItem(hand.id))
     ? SPIRIT_RULES.loved

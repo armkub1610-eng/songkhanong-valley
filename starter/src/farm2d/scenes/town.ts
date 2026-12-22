@@ -38,7 +38,7 @@ const props: Prop[] = [
   // แผงลอยรอบลาน: ร่มเหลือง-ฟ้าหน้าถนนเหนือ ขนมและผลไม้ข้างป้ายรถเมล์ ดอกไม้กับโต๊ะขนมฝั่งขวา
   stall('stall-pair', -7.9, 1.6, 4), stall('stall-table', 6.4, 1.4, 2.6), stall('stall-fruit', -8.35, 14.6, 2.95), stall('stall-sweet', -5.4, 14.6, 3), stall('stall-flower', 7.3, 6, 3),
   // ต้นไม้ให้ร่มริมลาน
-  tree('mango', -11, 6.4), tree('coconut', 9, -0.6), tree('mango', -10.8, 18.4),
+  tree('apple', -11, 6.4), tree('birch', 9, -0.6), tree('apple', -10.8, 18.4),
   // ทางเดินกลางจากสะพานถึงน้ำพุ: พุ่มดอกสองข้าง
   ...[12.6, 14.6, 16.6].flatMap((z, i) => [bush(i % 2 ? 'bush-yellow' : 'bush-flower', -3.3, z), bush(i % 2 ? 'bush-flower' : 'bush-yellow', 1, z)]),
   thing('pot-fern', -6.2, 4.6, 0.7, 0.3), thing('pot-fern', 4.2, 4.6, 0.7, 0.3), thing('pot-pink2', -10.4, 2.6, 0.7, 0.3), thing('pot-pink2', 4.2, 1.8, 0.7, 0.3),
@@ -49,7 +49,7 @@ const props: Prop[] = [
   // กระถางและพุ่มไม้ล้อมอาคาร
   ...[[-8.8, -7.4], [6.8, -7.4], [9.4, 7], [21.2, 7], [23.2, 7], [34.8, 7], [-12.4, 7], [-24.6, 7], [9.6, 21], [21.6, 21]].flatMap(([x, z]) => pots(x, z)),
   ...([[-26.9, -8], [-12.6, -8.2], [8.8, -8.4], [21.6, -8.4], [23, -8.8], [38.4, -8.2], [-40.6, -8.2], [-40.8, 6], [-25.4, 3.2], [-11.6, 3.6], [9, 3.8], [21.8, 3.4], [35.6, 5.8], [38.4, 6.4], [-40.8, 20.2], [-25.6, 17], [-11.4, 20.4], [22.6, 17.4], [37.4, 20], [39.4, 21]] as [number, number][]).map(([x, z], i) => bush(i % 3 ? 'bush-flower' : 'bush-yellow', x, z)),
-  ...([[-39.6, 4.4], [37, 4.4], [39.8, 3.6], [-40.4, 17.6], [38.8, 17.4], [22.2, 1.4], [-25.2, 0.6], [-25, 15.6], [22.4, 15.4], [40, -9.6], [-41, -10]] as [number, number][]).map(([x, z], i) => tree(['mango', 'coconut', 'mango', 'bamboo'][i % 4], x, z)),
+  ...([[-39.6, 4.4], [37, 4.4], [39.8, 3.6], [-40.4, 17.6], [38.8, 17.4], [22.2, 1.4], [-25.2, 0.6], [-25, 15.6], [22.4, 15.4], [40, -9.6], [-41, -10]] as [number, number][]).map(([x, z], i) => tree(['apple', 'birch', 'apple', 'pine'][i % 4], x, z)),
   ...([[-5.6, 21.4], [1.8, 21.2]] as [number, number][]).map(([x, z]) => bush('bush-flower', x, z)),
   rock('rock-a', -39.4, 31.4), bush('bush-flower', -10, 31.6), bush('bush-gold', 8, 32), bush('bush-flower', 22.4, 31.6), bush('bush-flower', -28, 31.4), bush('bush-yellow', 35.6, 31.4),
   lily(-34, 27.4), lily(-30, 28.6, true), lily(-12, 27.6), lily(-9.4, 28.6, true), lily(6, 28.2), lily(35.4, 28.4), lily(-17, 26.8, true), lily(38, 27, true),
@@ -94,7 +94,7 @@ export const townScene = makeScene({
     { kind: Land.path, areas: [{ line: [[-1, 30], [-1, 37]], half: 1.2 }] },
   ],
   woods: (x, z) => Math.max(-12 - z, z - 35, Math.abs(x) > 41 ? 0.2 : -9),
-  forest: ['mango', 'coconut', 'blossom', 'bamboo', 'mango', 'bush-flower', 'nipa', 'blossom'],
+  forest: ['apple', 'birch', 'blossom', 'pine', 'birch', 'bush-flower', 'pine', 'blossom'],
   props,
   bridges: [{ sprite: 'bridge-v', at: [-1, 30.2] }],
   lamps,

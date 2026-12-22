@@ -4,6 +4,7 @@ import { CONTROLS } from '../data/controls'
 import { SLOT_COUNT } from '../sim/toolbar'
 import { QUALITY_ORDER, VISUAL, type Quality } from '../data/visual'
 import { backpackIcon, fatigueIcon, isKeyClick, el, icon, setIcon, type IconName } from './icons'
+import { artV3 } from './artV3'
 import type { Settings } from './settings'
 
 export interface HudCallbacks {
@@ -19,6 +20,8 @@ export interface HudCallbacks {
   onMap(): void
   /** นกหวีด: เรียกหมาและม้า (นอกบ้านเท่านั้น) */
   onWhistle(): void
+  /** ขึ้น/ลงหลังม้า */
+  onRide(): void
   onMenu(): void
   /** กดค้างที่กรอบนาฬิกา */
   onClockHold(): void
@@ -60,6 +63,8 @@ export interface Hud {
   setMoney(amount: number): void
   /** ปุ่มนกหวีดขึ้นเฉพาะนอกบ้าน */
   setWhistle(shown: boolean): void
+  /** ปุ่มม้า: ซ่อน · ขึ้น (อยู่ใกล้ม้า) · ลง (กำลังขี่) */
+  setRide(mode: 'off' | 'mount' | 'dismount'): void
   setUseIcon(name: IconName): void
   /** ภาพของชิ้นที่จะใช้บนปุ่มใช้ (null = ไอคอนเส้น) */
   setUseArt(url: string | null): void
@@ -178,15 +183,21 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
   const stow = button('btn-stow', 'วิ่ง หรือยกเลิก', [stowIcon], { tap: cb.onStow, hold: cb.onStowHold })
   // นกหวีด: ปุ่มเล็กเหนือปุ่มเก็บ (ขนาดเท่าปุ่มขวาบน) ตามมือที่ตั้งไว้ · ขึ้นเฉพาะนอกบ้าน
   const whistleBtn = button('btn-whistle', 'นกหวีด เรียกหมาและม้า', [icon('note')], { tap: cb.onWhistle, immediate: true })
+  // ขี่ม้า: ปุ่มเล็กเหนือปุ่มนกหวีด ขึ้นเมื่ออยู่ใกล้ม้าหรือกำลังขี่
+  const rideBtn = button('btn-ride', 'ขึ้นขี่ม้า', [el('img', { alt: '', src: artV3('animals', 'horse') })], { tap: cb.onRide, immediate: true })
+  Object.assign((rideBtn.firstElementChild as HTMLElement).style, { width: '80%', height: '80%', objectFit: 'contain', pointerEvents: 'none' })
+  rideBtn.hidden = true
   const placeWhistle = (left: boolean) => {
-    const s = whistleBtn.style
-    s.width = s.height = 'var(--top)'
-    s.bottom = 'calc(var(--safe-b) + var(--sec) + var(--gap) * 2)'
-    s.setProperty(left ? 'left' : 'right', `calc(var(${left ? '--safe-l' : '--safe-r'}) + var(--use) + var(--gap) + 2px)`)
-    s.setProperty(left ? 'right' : 'left', 'auto')
+    for (const [b, up] of [[whistleBtn, ''], [rideBtn, ' + var(--top) + var(--gap)']] as const) {
+      const s = b.style
+      s.width = s.height = 'var(--top)'
+      s.bottom = `calc(var(--safe-b) + var(--sec) + var(--gap) * 2${up})`
+      s.setProperty(left ? 'left' : 'right', `calc(var(${left ? '--safe-l' : '--safe-r'}) + var(--use) + var(--gap) + 2px)`)
+      s.setProperty(left ? 'right' : 'left', 'auto')
+    }
   }
   placeWhistle(false)
-  const pad = el('div', { className: 'hud-pad' }, [use, stow, whistleBtn])
+  const pad = el('div', { className: 'hud-pad' }, [use, stow, whistleBtn, rideBtn])
   const useArt = el('img', { className: 'hud-thumb', alt: '', hidden: true })
   use.append(useArt)
 
@@ -278,6 +289,12 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
     },
     setWhistle(shown) {
       whistleBtn.hidden = !shown
+    },
+    setRide(mode) {
+      rideBtn.hidden = mode === 'off'
+      rideBtn.dataset.riding = mode === 'dismount' ? '1' : '0'
+      rideBtn.style.outline = mode === 'dismount' ? '3px solid #ffd35a' : ''
+      rideBtn.setAttribute('aria-label', mode === 'dismount' ? 'ลงจากหลังม้า' : 'ขึ้นขี่ม้า')
     },
     setMoney(amount) {
       money.textContent = `${amount} เหรียญ`

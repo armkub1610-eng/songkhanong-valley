@@ -155,7 +155,9 @@ test('ต้นไม้และหลังคาจางเหลือร�
   const faded = () => page.evaluate(() => (window.__valley!.flat() as unknown as { stats(): { faded: number } }).stats().faded)
   await page.evaluate(() => window.__valley!.teleport(-9, 1.2)) // ลานโล่งหน้าบ้าน
   await expect.poll(faded).toBe(0)
-  for (const [x, z, name] of [[-1, -5.2, 'หลังบ้าน'], [-10, -3.2, 'หลังต้นคูน'], [-25, -4.6, 'หลังโรงวัว']] as const) {
+  for (const [x, z, name] of [[-1, -5.2, 'หลังบ้าน'], [-10, -4.5, 'หลังต้นคูน'], [-25, -4.6, 'หลังโรงวัว']] as const) {
+    await page.evaluate(() => window.__valley!.teleport(-9, 1.2)) // ล้างของที่จางจากจุดก่อน
+    await expect.poll(faded).toBe(0)
     await page.evaluate(([x, z]) => window.__valley!.teleport(x, z), [x, z])
     await expect.poll(faded, name).toBeGreaterThan(0)
   }
