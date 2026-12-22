@@ -1,6 +1,6 @@
 // ลูก: ตั้งชื่อ เล่นด้วยวันละครั้ง — กติกาใน sim/family
 import { CHILD } from '../data/story'
-import { childStage, nameChild, playWithChild, type ChildStage, type FamilyNight } from '../sim/family'
+import { childName, childStage, nameChild, playWithChild, type ChildStage, type FamilyNight } from '../sim/family'
 import { el } from '../ui/icons'
 import type { Ctx } from './ctx'
 
@@ -9,14 +9,14 @@ const STAGE: Record<ChildStage, string> = { expecting: 'ใกล้คลอด
 export function createFamilyScreens(c: Ctx) {
   const child = () => c.state().life.family.child
   const openChild = () =>
-    c.open('child', child()?.name || 'ลูก', (body) => {
+    c.open('child', child()?.born == null ? 'ลูก' : childName(child()), (body) => {
       const s = c.state()
       const kid = child()
       if (!kid) return
       const day = s.clock.dayIndex
       body.append(c.note(`${STAGE[childStage(kid, day)]}${kid.born === null ? '' : ` · อายุ ${day - kid.born} วัน`} · หัวใจ ${kid.heart}/${CHILD.heartMax}`, 'child-stage'))
       if (kid.born === null) return
-      const name = el('input', { type: 'text', maxLength: 12, value: kid.name, testid: 'child-name' })
+      const name = el('input', { type: 'text', maxLength: 12, value: childName(kid), testid: 'child-name' })
       name.setAttribute('aria-label', 'ชื่อลูก')
       name.addEventListener('change', () => {
         c.adopt(nameChild(c.state(), name.value))

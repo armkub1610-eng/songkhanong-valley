@@ -151,7 +151,7 @@ test('บทจาก docs/content: บทจีบตามฤดู×สีห
     await near(page, id)
     await page.getByTestId('btn-use').tap()
     const line = (await snap(page)).talk[id].line
-    await expect(page.getByTestId('dialogue-text')).toHaveText(line.split('{player}').join('ต้นกล้า'))
+    await expect(page.getByTestId('dialogue-text')).toHaveText(line.split('{player}').join('โรบิน'))
     await closeDialogue(page)
     return line
   }

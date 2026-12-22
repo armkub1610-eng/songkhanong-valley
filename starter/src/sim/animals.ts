@@ -1,4 +1,5 @@
 // วงจรสัตว์เลี้ยง (HARVEST_PLAN 7) — ฟังก์ชันล้วน ไม่แก้ค่าที่รับเข้ามา
+import { ANIMAL_NAMES } from '../data/names'
 import { ANIMAL_HEALTH, ANIMAL_HEART, BREEDING, HOUSE_CAPACITY, POND, PRODUCT_GEAR, RESALE, SPECIES, type AnimalKind, type Grade, type House, type Product, type RanchGear, type Supply } from '../data/animals'
 import type { Weather } from '../data/weather'
 import { isWet } from './weather'
@@ -160,13 +161,15 @@ export function productItem(p: Product, g: Grade): string {
 
 function newborn(r: Ranch, kind: AnimalKind, heart: number, age: number, name?: string): Ranch {
   const id = `a${r.nextId}`
-  // ชื่อตั้งต้น: เลขแรกของชนิดนั้นที่ยังไม่มีใครใช้
-  let no = 1
-  while (r.animals.some((x) => x.name === `${SPECIES[kind].name} ${no}`)) no++
+  // ชื่อตั้งต้น: ชื่อแรกในรายการที่ยังไม่มีใครใช้ (ครบแล้วต่อท้ายด้วยเลข)
+  const pool = ANIMAL_NAMES[kind]
+  const at = (i: number) => (i < pool.length ? pool[i] : `${pool[i % pool.length]} ${Math.floor(i / pool.length) + 1}`)
+  let no = 0
+  while (r.animals.some((x) => x.name === at(no))) no++
   const a: Animal = {
     id,
     kind,
-    name: name ?? `${SPECIES[kind].name} ${no}`,
+    name: name ?? at(no),
     age,
     heart,
     fed: false,

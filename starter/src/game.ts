@@ -62,7 +62,7 @@ import { cellAt, cellCenter, cellId, cellOf, ringAround, createField, fieldFromS
 import { canGive, friendPrices, giftLevel, giveGift, heartColor, isBirthday, talkBonus } from './sim/friendship'
 import { CHILD_ILL_TEXT, PAIR_KEY, type CareKind } from './data/story'
 import { CANDIDATES } from './sim/content'
-import { callDoctor, canCare, careForChild, childIll, doctorFee, DOCTOR, illText, pairKeyOffers, propose, PROPOSE_ERROR_TEXT, spouseLine, type FamilyNight } from './sim/family'
+import { childName, callDoctor, canCare, careForChild, childIll, doctorFee, DOCTOR, illText, pairKeyOffers, propose, PROPOSE_ERROR_TEXT, spouseLine, type FamilyNight } from './sim/family'
 import { CATEGORY_NAME, currentGate, epilogue, gateOpensOn, inspectGate, repairGate, talkGate, totalScore, verdictScene, type Category } from './sim/story'
 import { GATE_PLAN, EVALUATION } from './data/story'
 import { seedLuck } from './sim/lotus'
@@ -3447,7 +3447,7 @@ export async function createGame(opts: GameOptions = {}) {
       row.append(b)
       body.append(row)
       if (childIll(toGameState())) body.append(actionRow([{ id: 'child-care', label: 'ดูแลลูก', run: () => openChildIll() }]))
-      else if (family.hasChild()) body.append(actionRow([{ id: 'child-open', label: `เล่นกับ${state.life.family.child?.name || 'ลูก'}`, run: () => family.openChild() }]))
+      else if (family.hasChild()) body.append(actionRow([{ id: 'child-open', label: `เล่นกับ${childName(state.life.family.child)}`, run: () => family.openChild() }]))
       if (!zone.indoor)
         body.append(
           actionRow([
