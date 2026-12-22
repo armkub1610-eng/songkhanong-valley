@@ -9,7 +9,7 @@ import { openGame, shotsRoot, snap, waitSim } from './helpers'
 
 test.beforeEach(({}, info) => test.skip(info.project.name !== 'mobile-landscape', 'จอมือถือแนวนอนพอ'))
 const TIMES = [0.02, 0.09, 0.19, 0.31, 0.38, 0.44, 0.53, 0.68]
-const DIRS = [[0, 1, 'KeyS'], [1, 0, 'KeyD'], [0, -1, 'KeyW'], [-1, 0, 'KeyA']] as const
+const DIRS = [[0, 1], [1, 0], [0, -1], [-1, 0]] as const
 const PLOT: Record<string, object> = {
   hoe: { debris: null }, can: { debris: null, tilled: true, crop: 'cabbage' }, sickle: { debris: 'weed' }, axe: { debris: 'twig' }, hammer: { debris: 'stone' },
 }
@@ -21,14 +21,11 @@ for (const tool of ['hoe', 'sickle', 'axe', 'hammer', 'can'])
     const id = cellId(COL, ROW)
     const [x, z] = cellCenter(COL, ROW)
     const rows: string[][] = []
-    for (const [dx, dz, key] of DIRS) {
+    for (const [facing, [dx, dz]] of DIRS.entries()) {
       // ช่องรอบ ๆ ว่าง ช่องกลางต้องการเครื่องมือนี้
       await page.evaluate((list) => list.forEach(([id, p]) => window.__valley!.setPlot(id as string, p as never)),
         Array.from({ length: 25 }, (_, i) => { const c = cellId(COL - 2 + (i % 5), ROW - 2 + Math.floor(i / 5)); return [c, { ...createPlot(c), debris: null, debrisHp: undefined, ...(c === id ? PLOT[tool] : {}) }] }))
-      await page.evaluate(([x, z]) => window.__valley!.teleport(x, z), [x - dx * 1.05, z - dz * 1.05])
-      await page.keyboard.down(key)
-      await waitSim(page, 0.05)
-      await page.keyboard.up(key)
+      await page.evaluate(([x, z, f]) => window.__valley!.teleport(x, z, f), [x - dx * 1.05, z - dz * 1.05, facing]) // หันตรงช่องเป้า ไม่ขึ้นกับความเร็วเครื่อง
       await waitSim(page, 0.4)
       expect((await snap(page)).target?.id).toBe(id)
       const before = JSON.stringify((await snap(page)).plots.find((p) => p.id === id))
@@ -73,13 +70,10 @@ test('แถบท่าชาร์จ 5 ระดับ แล้วปล่�
   const [x, z] = cellCenter(COL, ROW)
   await page.evaluate(() => { const v = window.__valley!; v.setTool('hoe' as never); const tools = v.gameState().gather.tools; v.setGather({ tools: { ...tools, hoe: { ...tools.hoe, level: 5 } } } as never) })
   const rows: string[][] = []
-  for (const [dx, dz, key] of DIRS) {
+  for (const [facing, [dx, dz]] of DIRS.entries()) {
     await page.evaluate((list) => list.forEach(([id, p]) => window.__valley!.setPlot(id as string, p as never)),
       Array.from({ length: 49 }, (_, i) => { const c = cellId(COL - 3 + (i % 7), ROW - 3 + Math.floor(i / 7)); return [c, { ...createPlot(c), debris: null, debrisHp: undefined }] }))
-    await page.evaluate(([x, z]) => window.__valley!.teleport(x, z), [x - dx * 1.05, z - dz * 1.05])
-    await page.keyboard.down(key)
-    await waitSim(page, 0.05)
-    await page.keyboard.up(key)
+    await page.evaluate(([x, z, f]) => window.__valley!.teleport(x, z, f), [x - dx * 1.05, z - dz * 1.05, facing]) // หันตรงช่องเป้า ไม่ขึ้นกับความเร็วเครื่อง
     await waitSim(page, 0.3)
     const row = await page.evaluate((times) => new Promise<string[]>((done) => {
       const v = window.__valley!

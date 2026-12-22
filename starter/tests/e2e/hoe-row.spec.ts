@@ -106,7 +106,8 @@ test('เดินข้ามไร่โดยไม่ใช้เครื�
   let early = 0
   await expect.poll(async () => {
     const p = (await snap(page)).player
-    if (p.x - start < FARM_AIM.slowCells - 0.1) early = Math.max(early, p.speed)
+    // เกมนับระยะที่เดินจริง (รวมที่เบนเข้ากลางแถว) ซึ่งยาวกว่าระยะแกน x เล็กน้อย
+    if (p.x - start < FARM_AIM.slowCells - 0.5) early = Math.max(early, p.speed)
     return p.x - start
   }, { intervals: [20], timeout: 15_000 }).toBeGreaterThan(FARM_AIM.slowCells + FARM_AIM.easeCells + 0.8)
   expect(early).toBeLessThanOrEqual(FARM_AIM.maxSpeed + 0.1)
