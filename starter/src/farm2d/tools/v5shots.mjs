@@ -11,7 +11,7 @@ mkdirSync(dir, { recursive: true })
 /** วันธรรมดาที่ไม่มีงาน: [ชื่อ, วัน, ชั่วโมง] */
 const LOOKS = [['spring', 1, 10], ['summer', 32, 10], ['autumn', 62, 10], ['winter', 95, 10], ['night', 1, 21]]
 const browser = await chromium.launch({ channel: 'msedge', args: ['--ignore-gpu-blocklist', '--enable-gpu', '--use-angle=d3d11'] })
-const chunks = (page) => page.waitForFunction(() => { const s = window.__valley.flat().stats(); return s.chunks >= s.chunksAll }, null, { timeout: 60000 })
+const chunks = (page) => page.waitForFunction(() => { const s = window.__valley.flat().stats(); return s.stale === 0 }, null, { timeout: 60000 })
 const queue = [...LOOKS]
 const work = async () => {
   for (let look; (look = queue.shift()); ) {
@@ -21,7 +21,7 @@ const work = async () => {
     await page.goto(`http://127.0.0.1:${port}/?zone=${zone}&time=10:00&weather=sun`)
     await page.waitForFunction(() => document.documentElement.dataset.ready === '1' && window.__valley.flat?.()?.stats().chunks > 6, null, { timeout: 60000 })
     await page.evaluate(([d, h]) => { window.__valley.setDay(d); window.__valley.setHour(h) }, [day, hour])
-    await page.waitForTimeout(name === 'spring' || name === 'night' ? 800 : 3500)
+    await page.waitForTimeout(800)
     for (const [spot, x, z] of name === 'spring' ? spots : spots.slice(0, 2)) {
       await page.evaluate(([x, z, h]) => { window.__valley.flat().zoomTo(-1, false); window.__valley.setHour(h); window.__valley.teleport(x, z) }, [x, z, hour])
       await chunks(page).catch(() => console.log(name, spot, 'พื้นโหลดไม่ครบ'))

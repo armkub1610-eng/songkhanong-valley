@@ -9,6 +9,13 @@ import { FAIR_AT } from './scenes/festival'
 export const CROWN: Record<string, [number, number]> = {
   apple: [2.6, 4.5], pine: [2, 5.6], willow: [2.8, 4.7], birch: [1.95, 5.4], blossom: [3.05, 5.5], maple: [2.6, 5.4], palm: [2.4, 5.2], koon: [5.6, 10.4], gold: [5.6, 10.4],
 }
+/** ของแต่งที่เปลี่ยนตามฤดูเพิ่มจาก SEASONAL (null = เก็บเข้าบ้าน) · พุ่มที่ชนได้ต้องเห็นเสมอ หน้าหนาวจึงเหลือพุ่มหิมะ ไม่หายไป */
+export const SCENE_SEASONS: Record<string, (string | null)[]> = {
+  'bush-yellow': ['bush-yellow', 'bush-yellow', 'bush-yellow', 'bush-green'],
+  'bush-gold': ['bush-gold', 'bush-gold', 'bush-gold', 'bush-green'],
+  towel: ['towel', 'towel', null, null],
+  mushrooms: ['mushrooms', 'mushrooms', 'mushrooms', null],
+}
 /** ต้นไม้ที่ยืนหน้าจุดนี้แล้วพุ่มใบทับตัวคน (กว้าง 0.9 สูง 2 ม.) */
 export const hides = (sprite: string, [tx, tz]: readonly [number, number], [x, z]: At): boolean => {
   const c = CROWN[sprite]
