@@ -63,7 +63,7 @@ test('เดินลงคลองและออกนอกโซนไม�
   expect(s.player.x).toBeLessThan(2.1) // ตลิ่งอยู่ที่ x = 2.1
   // ขอบโซนตะวันตก x = −9
   await page.evaluate(() => {
-    window.__valley!.teleport(-8, 5.5) // นอกช่องทางออกไปเนินไผ่ (z 0–4) ขอบโซนต้องกั้นไว้
+    window.__valley!.teleport(-8, 5.5) // นอกช่องทางออกไปเนินเมเปิล (z 0–4) ขอบโซนต้องกั้นไว้
     window.__valley!.setCamera(Math.PI / 2, 0, 7.35) // W = ไปทางตะวันตก
   })
   await page.keyboard.down('KeyW')

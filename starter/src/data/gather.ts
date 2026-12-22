@@ -39,7 +39,7 @@ export const ORES = [
   { id: 'shimmer', name: 'แร่ประกายลำธาร', sell: 60, color: '#c9a8f0' },
 ] as const
 export type MineId = 'yard' | 'tide'
-export const MINE_NAME: Record<MineId, string> = { yard: 'เหมืองท้ายอู่', tide: 'เหมืองน้ำลด' }
+export const MINE_NAME: Record<MineId, string> = { yard: 'เหมืองท้ายโรงตีเหล็ก', tide: 'เหมืองน้ำลด' }
 export const MINE = {
   floors: 30,
   shortcut: 5,
@@ -65,7 +65,7 @@ export const MACHINE_COST = { money: 18000, ore: 'flake', count: 1 } as const
 
 // ---------- ปลา (ราคาตั้งเอง) ----------
 export type Water = 'canal' | 'pond' | 'mouth' | 'forest'
-export const WATER_NAME: Record<Water, string> = { canal: 'ลำธาร', pond: 'บ่อปลา', mouth: 'ปากลำธาร', forest: 'สระบัวเนินไผ่' }
+export const WATER_NAME: Record<Water, string> = { canal: 'ลำธาร', pond: 'บ่อปลา', mouth: 'ปากลำธาร', forest: 'บึงบัวสายเนินเมเปิล' }
 export interface FishDef {
   id: string
   name: string
@@ -100,7 +100,7 @@ export const FISH: FishDef[] = [
   { id: 'reedking', name: 'ราชาดงกก', at: ['pond'], sell: 1000, seasons: ['spring'], weather: ['rain'], legend: true },
   { id: 'fogcarp', name: 'ไนหมอก', at: ['forest'], sell: 1100, seasons: ['winter'], weather: ['fog'], legend: true },
   { id: 'pearlray', name: 'กระเบนมุก', at: ['mouth'], sell: 1500, seasons: ['winter'], time: 'night', legend: true },
-  { id: 'thunderbarb', name: 'ตะเพียนสายฟ้า', at: ['canal'], sell: 1300, seasons: ['summer', 'autumn'], weather: ['rain'], legend: true },
+  { id: 'thunderbarb', name: 'ปลาสายฟ้า', at: ['canal'], sell: 1300, seasons: ['summer', 'autumn'], weather: ['rain'], legend: true },
 ]
 export const FISH_BY: Record<string, FishDef> = Object.fromEntries(FISH.map((f) => [f.id, f]))
 /** ขนาด: โอกาส ตัวคูณราคา (ตั้งเอง) */

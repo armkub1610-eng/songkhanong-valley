@@ -3,12 +3,12 @@ import type { ZoneData } from '../types'
 
 const zone: ZoneData = {
   id: 'demo-ridge',
-  name: 'สวนยกร่อง (ฉากทดลองเฟส 0)',
+  name: 'สวนแปลงยก (ฉากทดลองเฟส 0)',
   size: [34, 28],
   spawn: { at: [0, 5], facing: 180 },
   water: [
     { at: [10, 0], size: [4, 28] }, // คลองหลักฝั่งตะวันออก
-    { at: [-2, -2.5], size: [20, 1] }, // ร่องน้ำสวนยกร่อง
+    { at: [-2, -2.5], size: [20, 1] }, // ร่องน้ำสวนแปลงยก
   ],
   objects: [
     { key: 'house', category: 'buildings', id: 'grandpa', at: [-8, -8], solid: true, label: 'บ้านปู่' },
@@ -17,7 +17,7 @@ const zone: ZoneData = {
     { key: 'gate', category: 'buildings', id: 'gate', at: [10, -9], solid: true, label: 'ประตูระบายน้ำโรงสี' },
     { key: 'dock', category: 'buildings', id: 'dock', at: [7.2, 6], rot: 90, solid: false, label: 'ท่าเรือ' },
     { key: 'cassia', category: 'nature', id: 'cassia', at: [-11, 6], solid: true, label: 'ต้นแอปเปิลทองใหญ่' },
-    { key: 'mango', category: 'nature', id: 'mango', at: [4.5, -7], solid: true, label: 'ต้นมะม่วง' },
+    { key: 'mango', category: 'nature', id: 'mango', at: [4.5, -7], solid: true, label: 'ต้นพลัม' },
     { key: 'rock', category: 'nature', id: 'rock', at: [5, 9], solid: true },
     { key: 'dog', category: 'animals', id: 'dog', at: [-11, -1.2], rot: 140, solid: false, label: 'บิสกิต' },
   ],

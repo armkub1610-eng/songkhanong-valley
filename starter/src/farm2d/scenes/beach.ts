@@ -1,4 +1,4 @@
-// โซน E หาดเลนปากคลอง: ร้านริมหาด หาดทราย ท่าเรือ เรือเร่ คลองแยก และหาดเลนโกงกาง (แบบจัดวาง 2d-v3/scenes/zone-e-beach.png)
+// โซน E หาดเปลือกหอยปากคลอง: ร้านริมหาด หาดทราย ท่าเรือ เรือสินค้า คลองแยก และหาดเปลือกหอยโกงกาง (แบบจัดวาง 2d-v3/scenes/zone-e-beach.png)
 import type { ZoneData } from '../../world/types'
 import { box, flower, type Prop } from '../layout'
 import { bush, flatOne, glow, house, Land, makeScene, rail, rock, sceneColliders, thing, tree, zoneFrame, type At } from '../scene'
@@ -53,7 +53,7 @@ export const beachScene = makeScene({
 const { water, blocks } = sceneColliders(beachScene, DECKS)
 export const beachZone: ZoneData = {
   id: 'z08-mudflat',
-  name: 'หาดเลนปากลำธาร',
+  name: 'หาดเปลือกหอย',
   ...zoneFrame(BOUNDS),
   spawn: { at: [1.5, -10], facing: 0 },
   water,
@@ -63,10 +63,10 @@ export const beachZone: ZoneData = {
   hangouts: { natee: [2.2, 9.4], saeng: [-20.4, 9.4], june: [18, -5.6], sampao: [2.4, 14.4], khram: [-10, -1.4] },
   markers: [
     { key: 'door:beach', label: 'ร้านริมหาด', at: [-14, -2.4], action: 'enter', building: 'beach', range: 4 },
-    { key: 'door:boat', label: 'เรือเร่', at: [3.3, 15.4], action: 'enter', building: 'boat', range: 4 },
+    { key: 'door:boat', label: 'เรือสินค้ากัปตันแซม', at: [3.3, 15.4], action: 'enter', building: 'boat', range: 4 },
     { key: 'pier', label: 'ท่าเรือ', at: [3, 18], action: 'fish' },
     { key: 'fishing', label: 'จุดตกปลา', at: [-21, 11.3], action: 'fish' },
-    { key: 'shells', label: 'หาดเลน', at: [20, -5.4], range: 4 },
+    { key: 'shells', label: 'หาดเปลือกหอย', at: [20, -5.4], range: 4 },
     { key: 'to-farm', label: '↑ กลับฟาร์ม', at: [1.5, -20], range: 9 },
   ],
   exits: [

@@ -1576,7 +1576,7 @@ export async function createGame(opts: GameOptions = {}) {
         button: { label: 'สั่งทำ', enabled: state.money >= MACHINE_COST.money && countItem(inv(), MACHINE_COST.ore) > 0 && state.ranch.level[MACHINES[m].house] > 1, run },
       }
     })
-    panel.open('อู่ช่างแบรม · งานสั่งทำ', (body) => {
+    panel.open('โรงตีเหล็กแบรม · งานสั่งทำ', (body) => {
       const status = g.job ? `กำลังทำ${label(g.job.tool)} อีก ${g.job.done - state.clock.dayIndex} วัน` : `เงิน ${state.money} เหรียญ · ทำครั้งละชิ้น ชิ้นละ ${UPGRADE_DAYS} วัน`
       body.append(backButton(() => openShop('smith'), '‹ ร้าน'), el('p', { textContent: status, testid: 'smith-job' }))
       renderCards(body, [...upgrades, ...machines])
@@ -1672,7 +1672,7 @@ export async function createGame(opts: GameOptions = {}) {
         sound.sfx('confirm')
         return hud.toast(`ได้${itemName(got.item)}จาก${a.name}`)
       }
-      if (a.petted) return hud.toast(`ต้องมี${RANCH_GEAR[gear].name}ก่อน ซื้อได้ที่อู่ช่างแบรม`)
+      if (a.petted) return hud.toast(`ต้องมี${RANCH_GEAR[gear].name}ก่อน ซื้อได้ที่โรงตีเหล็กแบรม`)
     }
     if (!a.petted) {
       setRanch(petAnimal(state.ranch, id))
@@ -1716,7 +1716,7 @@ export async function createGame(opts: GameOptions = {}) {
       body.append(el('label', {}, ['ชื่อ', name]))
       const s = state.ranch.supplies
       const buttons = []
-      if (a.sickDays > 0) buttons.push({ id: 'animal-cure', label: `ใช้ยา (มี ${s.medicine})`, run: () => act(useMedicine(state.ranch, id), `${a.name}หายป่วยแล้ว`, 'ไม่มียาสัตว์ ซื้อได้ที่ร้านในทุ่งลมใต้') })
+      if (a.sickDays > 0) buttons.push({ id: 'animal-cure', label: `ใช้ยา (มี ${s.medicine})`, run: () => act(useMedicine(state.ranch, id), `${a.name}หายป่วยแล้ว`, 'ไม่มียาสัตว์ ซื้อได้ที่ร้านในทุ่งโคลเวอร์') })
       if ((a.kind === 'cow' || a.kind === 'sheep') && isAdult(a) && a.pregnant === null)
         buttons.push({ id: 'animal-breed', label: `ผสมพันธุ์ (ยา ${s.breeding})`, run: () => act(useBreeding(state.ranch, id), `${a.name}ตั้งท้องแล้ว`, s.breeding ? 'ยังผสมไม่ได้: ป่วยอยู่หรือคอกเต็ม' : 'ไม่มียาบำรุงแม่พันธุ์ ซื้อได้ที่คอกเดซี่') })
       if (resalePrice(a) > 0)
@@ -2206,7 +2206,7 @@ export async function createGame(opts: GameOptions = {}) {
     after()
   }
   const openKitchen = () => {
-    if (!hasKitchen(state.home)) return hud.toast('ต้องต่อเติมบ้าน 1 ก่อน คุยกับช่างกัสที่เนินไผ่')
+    if (!hasKitchen(state.home)) return hud.toast('ต้องต่อเติมบ้าน 1 ก่อน คุยกับช่างกัสที่เนินเมเปิล')
     const have = pantry(state.home, inv())
     panel.open('ครัว', (body) => {
       body.append(
@@ -2814,7 +2814,7 @@ export async function createGame(opts: GameOptions = {}) {
     hud.toast(`${BUILDING[id].name} · ${BUILDING[id].services}`)
   }
   /** แผนที่: 5 โซน อาคาร เวลาเปิด และคนที่อยู่ตอนนี้ */
-  /** "ออกทางไหน" ถึงโซนที่เลือก: ← เนินไผ่ แล้ว … */
+  /** "ออกทางไหน" ถึงโซนที่เลือก: ← เนินเมเปิล แล้ว … */
   const wayTo = (from: string, to: string) => {
     const steps = routeTo(from, to, getZone)
     if (!steps) return undefined
