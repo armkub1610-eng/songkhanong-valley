@@ -39,12 +39,16 @@ for (const [name, width, height] of [['844x390', 844, 390], ['960x300', 960, 300
     await checkLayout(page)
     await page.waitForTimeout(500)
     await page.screenshot({ path: out(`1-layout-${name}`) })
-    // วันยาวสุดและเงินหลักแสน
+    // วันจริงที่ข้อความยาวสุด (ใบไม้ร่วง 28 วันพฤหัส) และเงินหลักแสน
     await page.evaluate(() => {
+      window.__valley!.setDay(87)
       // แทนด้วยสำเนา: เกมเขียนข้อความทับตัวเดิมทุกเฟรม
-      const put = (id: string, t: string) => { const e = document.querySelector(`[data-testid="${id}"]`)!; const c = e.cloneNode() as Element; c.textContent = t; e.replaceWith(c) }
-      put('date', 'ใบไม้ร่วง 28'); put('weekday', 'วันพฤหัสบดี'); put('money', '999999 ฿')
+      const e = document.querySelector('[data-testid="money"]')!
+      const c = e.cloneNode() as Element
+      c.textContent = '999999 ฿'
+      e.replaceWith(c)
     })
+    await expect(page.getByTestId('date')).toHaveText('ใบไม้ร่วง 28')
     await checkLayout(page)
     await page.screenshot({ path: out(`1-longest-${name}`) })
     for (const patch of [{ buttonScale: 1.2 }, { buttonScale: 0.85 }, { leftHanded: true }]) {
@@ -130,5 +134,27 @@ test('ไอคอนความล้า: ซ่อนตอนไม่ล้
   expect(looks.size).toBe(3)
   await page.evaluate(() => window.__valley!.setVitals(100, 0))
   await expect(icon).toBeHidden()
+  expect(errors).toEqual([])
+})
+
+test('ไอคอนฤดูตามฤดูจริงของเกมครบ 4 ฤดู ทั้งวันแรกและวันสุดท้าย', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile-landscape')
+  const errors = await open(page)
+  const img = page.locator('.hud-clockface > img.hud-pic').first()
+  const seen = new Set<string>()
+  for (const [i, name, file] of [[0, 'ใบไม้ผลิ', 'zinnia'], [1, 'ร้อน', 'sunflower'], [2, 'ใบไม้ร่วง', 'pumpkin'], [3, 'หนาว', 'w-snow']] as const) {
+    const urls: string[] = []
+    for (const day of [0, 29]) {
+      await page.evaluate((d) => window.__valley!.setDay(d), i * 30 + day)
+      await expect(page.getByTestId('date')).toHaveText(new RegExp(`${name}.*${day + 1}$`))
+      await expect(img).toHaveAttribute('src', new RegExp(`${file}|^data:`))
+      expect(await img.evaluate((e: HTMLImageElement) => e.decode().then(() => e.naturalWidth))).toBeGreaterThan(0)
+      urls.push((await img.getAttribute('src'))!)
+    }
+    expect(urls[0]).toBe(urls[1]) // ทั้งฤดูใช้ไอคอนเดียว
+    seen.add(urls[0])
+    await page.locator('.hud-clockface').screenshot({ path: out(`5-season-${i + 1}`) })
+  }
+  expect(seen.size).toBe(4) // แต่ละฤดูคนละไอคอน
   expect(errors).toEqual([])
 })

@@ -12,7 +12,7 @@ import { footOf, type Prop } from '../layout'
 import { Land, type Scene } from '../scene'
 import { sceneOf } from '../scenes'
 import { burst, createLife, createParticles, createWanderer, rand, type Burst } from './life'
-import { clipTexture, frame, fromCanvas, hasFrame, hasSheet, itemTexture, loadArt, sheet, treeShadow } from './sheets'
+import { clipTexture, frame, fromCanvas, hasFrame, hasSheet, itemTexture, loadArt, roofShadow, sheet, treeShadow } from './sheets'
 import { WALL } from '../scenes/rooms'
 import { paintRoom } from './room'
 import { CHUNK, loadTiles, paintChunk, paintSoil, paintWater } from './terrain'
@@ -232,11 +232,13 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     if (kind === 'building' && p.solid) {
       // แดดจากซ้ายบน: เงาทอดไปขวาล่าง
       const b = p.solid
-      const g = new Graphics()
-      const [x0, x1, z0, z1] = [b.x0 * PX, b.x1 * PX, b.z0 * PX, b.z1 * PX]
-      g.poly([x0 + 6, z1, x1, z1, x1, z0 + 10, x1 + 24, z0 + 26, x1 + 24, z1 + 12, x0 + 24, z1 + 12]).fill({ color: LOOK2D.shadow.color, alpha: LOOK2D.shadow.alpha })
-      shadows.addChild(g)
-      return g
+      const f = roofShadow(Math.round((b.x1 - b.x0) * PX), Math.round((b.z1 - b.z0) * PX))
+      const s = new Sprite(f.texture)
+      s.position.set(Math.round(b.x0 * PX) - f.ax, Math.round(b.z0 * PX) - f.ay)
+      s.tint = LOOK2D.shadow.color
+      s.alpha = LOOK2D.shadow.alpha
+      shadows.addChild(s)
+      return s
     }
     const f = p.foot ?? [0.5, 0.4]
     const big = kind === 'tree'
