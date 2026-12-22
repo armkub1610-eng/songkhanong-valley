@@ -3,9 +3,12 @@
 // ใช้:
 //   const audio = createAudio()          // สร้างหลังผู้เล่นแตะจอครั้งแรก (ข้อกำหนดของเบราว์เซอร์)
 //   audio.sfx('hoe')                     // เล่นเสียงประกอบ
-//   audio.music('spring')                // เปลี่ยนเพลง (null = หยุด) จางเข้าออกเอง
+//   audio.music('spring')                // เพลงที่ฉากอยากได้ เรียกทุกเฟรมได้ (plan.ts ตัดสินว่าเล่น/เงียบ)
 //   audio.setVolume({ sfx: 0.8, music: 0.5 })
 // ตรวจ: ?review=audio (เรนเดอร์ทุกเสียงแบบออฟไลน์ วาดรูปคลื่น และกดฟังได้)
+
+import { createAmbience, type AmbienceKind } from './ambience'
+import { inGap, newPlan, stepPlan } from './plan'
 
 export const SFX = ['hoe', 'can', 'sickle', 'axe', 'hammer', 'step', 'hen', 'chick', 'cow', 'sheep', 'horse', 'dog', 'water', 'rain', 'bell', 'click', 'confirm', 'cancel', 'rod', 'brush', 'pail', 'shears', 'whistle'] as const
 export type SfxId = (typeof SFX)[number]
@@ -218,11 +221,20 @@ export function scheduleStep(ctx: Ctx, out: AudioNode, id: MusicId, step: number
 }
 
 // ---------- ตัวเล่น ----------
+// เพลงชุดใหม่ (sys-music): เรนเดอร์ทั้งเพลงในเธรดแยก (music-worker.ts) แล้วเล่นเป็นบัฟเฟอร์
+// ลำดับเล่น/ช่วงเงียบอยู่ใน plan.ts · เสียงธรรมชาติช่วงเงียบอยู่ใน ambience.ts
+// (TRACKS/scheduleStep/loopSeconds ด้านบนเป็นเพลงชุดเก่า เหลือไว้ให้หน้าตรวจ ?review=audio ใน art/ เท่านั้น)
+export const MUSIC_RATE = 22050
+/** เก็บเพลงที่เรนเดอร์แล้วไว้กี่เพลง (เพลงละราว 14 MB) */
+const KEEP = 2
+
 export interface GameAudio {
   context: AudioContext
   sfx(id: SfxId, volume?: number): void
-  /** เปลี่ยนเพลง (null = หยุด) จางออก/เข้า fade วินาที */
-  music(id: MusicId | null, fade?: number): void
+  /** เพลงที่ฉากอยากได้ (null = ปิด/พายุ) เรียกได้ทุกเฟรม: ไม่เริ่มเพลงใหม่ถ้าไม่จำเป็น */
+  music(id: MusicId | null): void
+  /** เสียงธรรมชาติที่จะได้ยินช่วงเงียบระหว่างเพลง */
+  ambience(kind: AmbienceKind): void
   playing(): MusicId | null
   setVolume(v: { sfx?: number; music?: number; master?: number }): void
   /** เรียกเมื่อผู้เล่นแตะจอครั้งแรก หรือกลับมาที่แท็บ */
@@ -239,20 +251,78 @@ export function createAudio(context: AudioContext = new AudioContext()): GameAud
   musicBus.connect(master)
   master.connect(limiter).connect(context.destination)
   musicBus.gain.value = 0.5
+  const nature = createAmbience(context, musicBus)
 
-  let current: { id: MusicId; gain: GainNode; step: number; next: number } | null = null
-  const tick = () => {
-    if (!current || context.state !== 'running') return
-    const stepTime = 30 / TRACKS[current.id].bpm
-    // จองล่วงหน้า 0.25 วินาที (กันสะดุดเมื่อเฟรมตก)
-    if (current.next < context.currentTime) current.next = context.currentTime + 0.05
-    while (current.next < context.currentTime + 0.25) {
-      scheduleStep(context, current.gain, current.id, current.step, current.next)
-      current.step = (current.step + 1) % 32
-      current.next += stepTime
+  const cache = new Map<MusicId, AudioBuffer>()
+  const pending = new Set<MusicId>()
+  let worker: Worker | null = null
+  let current: { id: MusicId; src: AudioBufferSourceNode; gain: GainNode } | null = null
+  let waiting: { id: MusicId; offset: number; since: number } | null = null
+  let plan = newPlan(context.currentTime)
+  let natureKind: AmbienceKind = 'none'
+
+  const store = (id: MusicId, left: Float32Array, right: Float32Array, rate: number) => {
+    pending.delete(id)
+    const buf = context.createBuffer(2, left.length, rate)
+    buf.copyToChannel(left as Float32Array<ArrayBuffer>, 0)
+    buf.copyToChannel(right as Float32Array<ArrayBuffer>, 1)
+    cache.set(id, buf)
+    for (const old of cache.keys()) if (cache.size > KEEP && old !== id && old !== current?.id) cache.delete(old)
+    if (waiting?.id === id) {
+      const w = waiting
+      waiting = null
+      start(id, w.offset + (context.currentTime - w.since))
     }
   }
-  const timer = setInterval(tick, 80)
+  const request = (id: MusicId) => {
+    if (cache.has(id) || pending.has(id)) return
+    pending.add(id)
+    try {
+      worker ??= new Worker(new URL('./music-worker.ts', import.meta.url), { type: 'module' })
+      worker.onmessage = (e: MessageEvent<{ id: MusicId; sampleRate: number; left: Float32Array; right: Float32Array }>) => store(e.data.id, e.data.left, e.data.right, e.data.sampleRate)
+      worker.postMessage({ id, sampleRate: MUSIC_RATE })
+    } catch {
+      // เบราว์เซอร์ไม่มี worker แบบโมดูล: เรนเดอร์ในเธรดหลักตอนว่าง (สะดุดครั้งเดียว)
+      setTimeout(() => {
+        void Promise.all([import('./score'), import('./synth')]).then(([score, synth]) => {
+          const r = synth.renderSong(score.SONGS[id], MUSIC_RATE)
+          store(id, r.left, r.right, r.sampleRate)
+        })
+      }, 50)
+    }
+  }
+  const fadeOut = (fade: number) => {
+    if (!current) return
+    const { src, gain } = current
+    const now = context.currentTime
+    gain.gain.cancelScheduledValues(now)
+    gain.gain.setValueAtTime(gain.gain.value, now)
+    gain.gain.linearRampToValueAtTime(0.0001, now + fade)
+    src.stop(now + fade + 0.05)
+    src.onended = () => gain.disconnect()
+    current = null
+  }
+  function start(id: MusicId, offset: number) {
+    const buf = cache.get(id)
+    if (!buf) {
+      waiting = { id, offset, since: context.currentTime }
+      return request(id)
+    }
+    if (offset >= buf.duration) return
+    fadeOut(1.5)
+    const now = context.currentTime
+    const gain = context.createGain()
+    const fadeIn = offset > 0 ? 1.5 : 0.3
+    gain.gain.setValueAtTime(0.0001, now)
+    gain.gain.linearRampToValueAtTime(1, now + fadeIn)
+    gain.connect(musicBus)
+    const src = context.createBufferSource()
+    src.buffer = buf
+    src.connect(gain)
+    src.start(now, offset)
+    current = { id, src, gain }
+  }
+  const lengthOf = (id: MusicId) => cache.get(id)?.duration
 
   return {
     context,
@@ -264,22 +334,21 @@ export function createAudio(context: AudioContext = new AudioContext()): GameAud
       g.connect(sfxBus)
       scheduleSfx(context, g, id)
     },
-    music(id, fade = 1.2) {
-      if (current?.id === id) return
-      const now = context.currentTime
-      if (current) {
-        const old = current.gain
-        old.gain.setValueAtTime(old.gain.value, now)
-        old.gain.linearRampToValueAtTime(0.0001, now + fade)
-        setTimeout(() => old.disconnect(), (fade + 4) * 1000)
+    music(want) {
+      if (context.state !== 'running') return
+      if (want) request(want)
+      const step = stepPlan(plan, context.currentTime, want, lengthOf, Math.random)
+      plan = step.plan
+      if (step.cmd?.type === 'play') start(step.cmd.id, step.cmd.offset)
+      else if (step.cmd?.type === 'stop') {
+        waiting = null
+        fadeOut(want === null ? 1.5 : 3)
       }
-      current = null
-      if (!id) return
-      const gain = context.createGain()
-      gain.gain.setValueAtTime(0.0001, now)
-      gain.gain.linearRampToValueAtTime(1, now + fade)
-      gain.connect(musicBus)
-      current = { id, gain, step: 0, next: now + 0.05 }
+      nature.set(inGap(plan) ? natureKind : 'none')
+      nature.tick()
+    },
+    ambience(kind) {
+      natureKind = kind
     },
     playing: () => current?.id ?? null,
     setVolume(v) {
@@ -289,7 +358,7 @@ export function createAudio(context: AudioContext = new AudioContext()): GameAud
     },
     resume: () => context.resume(),
     dispose() {
-      clearInterval(timer)
+      worker?.terminate()
       void context.close()
     },
   }
