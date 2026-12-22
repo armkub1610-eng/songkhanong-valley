@@ -51,7 +51,7 @@ import { buildZone } from './render/zoneView'
 import { brushAnimal, capacity, collect, createRanch, feedHouse, incubate, isAdult, isAway, missingGear, occupancy, petAnimal, playWithDog, renameAnimal, resalePrice, sellAnimal, setOutside, useBreeding, useMedicine, type Animal, type Ranch } from './sim/animals'
 import { advanceClock, dateOf, dayIndexOf, formatDate, formatTime, hourOf, type Clock } from './sim/clock'
 import { tide } from './sim/daylight'
-import { addEffort, addFatigue, collapse, condition, createVitals, sleep, spendForTool, type Wake } from './sim/energy'
+import { addEffort, addFatigue, collapse, condition, createVitals, fatigueLevel, sleep, spendForTool, type Wake } from './sim/energy'
 import { FACE_BY_HEART, festivalLine, fill, giftLine, romanceLines } from './sim/content'
 import { pickFrom, pickLine } from './sim/dialogue'
 import { cellAt, cellCenter, cellId, cellOf, cellsAround, createField, migratePlotsToField, moatRects, packField } from './sim/field'
@@ -2689,6 +2689,7 @@ export async function createGame(opts: GameOptions = {}) {
     hud.setWeather(WEATHER_NAME[weatherToday()], weatherArt(weatherToday()) || iconUrl(weatherToday()))
     hud.setMoney(state.money)
     hud.setEnergy(state.vitals.energy, state.vitals.energyMax)
+    hud.setFatigue(fatigueLevel(state.vitals))
   }
   /** ตั้งเวลาของวันนี้ (แผงทดสอบ/ดีบัก) */
   const setHour = (h: number) => {

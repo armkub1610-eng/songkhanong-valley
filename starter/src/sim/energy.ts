@@ -39,6 +39,9 @@ export function addFatigue(v: Vitals, amount: number, strained = false): Spend {
   return { vitals: { ...v, fatigue }, collapsed: fatigue >= ENERGY.fatigueMax, strained }
 }
 
+/** ระดับเตือนความล้า: 0 = ไม่ล้า (ไม่แสดงไอคอน) … 3 = ใกล้หมดสติ */
+export const fatigueLevel = (v: Vitals): 0 | 1 | 2 | 3 => ENERGY.fatigueWarn.filter((n) => v.fatigue >= n).length as 0 | 1 | 2 | 3
+
 export type Condition = 'fine' | 'sweat' | 'pant' | 'spent'
 /** สัญญาณจากตัวละคร: ปาดเหงื่อ ≤ 50%, หอบ ≤ 25%, ทรุดเข่าเมื่อพลัง 0 */
 export function condition(v: Vitals): Condition {

@@ -263,3 +263,10 @@ body:has(.hud-dialogue:not([hidden])) #labels .world-label:not(.emote) { visibil
 .hud-water[data-empty='1'] { background: #d9482b; }
 /* แนวตั้ง: จอยกับปุ่มใช้กินมุมล่างทั้งสองข้าง แถบจึงอยู่เหนือขึ้นไป */
 @media (max-width: 600px) and (orientation: portrait) { .hud-bar { bottom: calc(var(--safe-b) + 136px); } }
+/* ==== ไอคอนเตือนความล้า: ขึ้นข้างแถบพลังเมื่อเริ่มล้า ระดับสุดท้ายเต้น และกรอบไม่จางเมื่อไม่ได้แตะจอ ==== */
+.hud-fatigue { position: relative; width: 24px; height: 24px; margin: -3px 0; flex: none; }
+.hud-fatigue .hud-icon { width: 100%; height: 100%; display: block; }
+.hud-fatigue[data-level='3'] .hud-icon { animation: hud-tired 0.8s steps(2, jump-none) infinite; }
+@keyframes hud-tired { from { transform: none; } to { transform: scale(1.2); } }
+@media (prefers-reduced-motion: reduce) { .hud-fatigue[data-level='3'] .hud-icon { animation: none; } }
+#hud[data-idle='1'] .hud-status:is([data-fatigue='2'], [data-fatigue='3']) { opacity: 1; }

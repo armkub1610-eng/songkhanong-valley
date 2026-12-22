@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { countOf, createInventory, holdTool, type Inventory } from '../../src/sim/inventory'
+import { ENERGY } from '../../src/data/energy'
+import { addFatigue, createVitals, fatigueLevel } from '../../src/sim/energy'
 import { pickSlot, slotStack, thirdChoice, toolSlots } from '../../src/sim/toolbar'
 
 const bag = (hand: string | null, ...items: (string | null)[]): Inventory => ({ ...createInventory(), handItem: hand ? { id: hand, count: 3 } : null, items: items.map((id) => (id ? { id, count: 2 } : null)) })
@@ -41,5 +43,16 @@ describe('แถบเครื่องมือ 5 ช่อง', () => {
     expect(seen).toEqual(['seed:radish', 'seed:chili', 'seed:corn', 'seed:radish'])
     expect(['seed:radish', 'seed:chili', 'seed:corn', 'eggplant'].map((id) => countOf(inv, id))).toEqual([2, 2, 2, 3])
     expect(pickSlot(bag('eggplant'), 'seed')).toEqual(bag('eggplant')) // ไม่มีเมล็ด = ไม่เปลี่ยน
+  })
+})
+
+describe('ไอคอนเตือนความล้า', () => {
+  it('ไม่ล้า = ไม่แสดง แล้วไล่ 3 ระดับตามเกณฑ์ ก่อนถึงจุดหมดสติ', () => {
+    const at = (fatigue: number) => fatigueLevel({ ...createVitals(), fatigue })
+    expect([0, 1, 39, 40, 74, 75, 100].map(at)).toEqual([0, 1, 1, 2, 2, 3, 3])
+    expect(Math.max(...ENERGY.fatigueWarn)).toBeLessThan(ENERGY.fatigueMax)
+  })
+  it('ความล้าก้อนแรกที่เกมให้ ขึ้นไอคอนทันที', () => {
+    expect(fatigueLevel(addFatigue(createVitals(), ENERGY.lateHourFatigue).vitals)).toBeGreaterThan(0)
   })
 })

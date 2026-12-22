@@ -110,3 +110,25 @@ test('แตะช่องเพื่อเลือก ขีดน้ำ จ
   await page.screenshot({ path: out(`3-from-bag-${info.project.name}`) })
   expect(errors).toEqual([])
 })
+
+test('ไอคอนความล้า: ซ่อนตอนไม่ล้า ขึ้นข้างแถบพลัง 3 ระดับ และไม่ดันผังให้ทับกัน', async ({ page }, info) => {
+  const errors = await open(page)
+  const icon = page.getByTestId('fatigue')
+  await expect(icon).toBeHidden()
+  const looks = new Set<string>()
+  for (const [fatigue, level, text] of [[5, '1', 'เริ่มล้า'], [45, '2', 'ล้ามาก ควรพัก'], [80, '3', 'ใกล้หมดสติ รีบพัก']] as const) {
+    await page.evaluate((f) => window.__valley!.setVitals(40, f), fatigue)
+    await expect(icon).toBeVisible()
+    await expect(icon).toHaveAttribute('data-level', level)
+    await expect(icon).toHaveText(text)
+    looks.add(await icon.locator('svg').innerHTML())
+    const [a, b] = [await box(page, 'fatigue'), await box(page, 'status')]
+    expect(a.x + a.width).toBeLessThanOrEqual(b.x + b.width)
+    await checkLayout(page)
+    await page.screenshot({ path: out(`4-fatigue-${level}-${info.project.name}`) })
+  }
+  expect(looks.size).toBe(3)
+  await page.evaluate(() => window.__valley!.setVitals(100, 0))
+  await expect(icon).toBeHidden()
+  expect(errors).toEqual([])
+})

@@ -3,7 +3,7 @@
 import { CONTROLS } from '../data/controls'
 import { SLOT_COUNT } from '../sim/toolbar'
 import { QUALITY_ORDER, VISUAL, type Quality } from '../data/visual'
-import { backpackIcon, isKeyClick, el, icon, setIcon, type IconName } from './icons'
+import { backpackIcon, fatigueIcon, isKeyClick, el, icon, setIcon, type IconName } from './icons'
 import type { Settings } from './settings'
 
 export interface HudCallbacks {
@@ -52,6 +52,8 @@ export interface Hud {
   /** icon: URL ภาพอากาศ */
   setWeather(text: string, icon?: string): void
   setEnergy(energy: number, max: number): void
+  /** ไอคอนเตือนความล้า: 0 = ไม่แสดง */
+  setFatigue(level: 0 | 1 | 2 | 3): void
   setZone(name: string): void
   setMoney(amount: number): void
   setUseIcon(name: IconName): void
@@ -68,6 +70,8 @@ export interface Hud {
   setStats(text: string): void
   wake(): void
 }
+
+const FATIGUE_TEXT = ['เริ่มล้า', 'ล้ามาก ควรพัก', 'ใกล้หมดสติ รีบพัก']
 
 export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): Hud {
   let vibrate = true
@@ -133,13 +137,15 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
   const energy = el('progress', { max: 100, value: 100 })
   energy.setAttribute('aria-label', 'พลัง')
   const energyText = el('span', { testid: 'energy' })
+  const fatigue = el('span', { className: 'hud-fatigue', testid: 'fatigue', hidden: true })
+  fatigue.setAttribute('role', 'status')
   const date = el('span', { testid: 'date' })
   const weather = el('span', { testid: 'weather' })
   const status = el('aside', { className: 'hud-status', testid: 'status' }, [
     zone,
     tide,
     el('div', {}, [el('i', { className: 'hud-coin' }), money]),
-    el('div', {}, [el('i', { className: 'hud-sprout' }), energy, energyText]),
+    el('div', {}, [el('i', { className: 'hud-sprout' }), energy, energyText, fatigue]),
   ])
   // ---- กรอบเวลา (ซ้ายบน): ฤดู วันที่ วันในสัปดาห์ เวลา อากาศ — กดค้าง = ข้อมูลฟาร์ม ----
   const season = el('img', { className: 'hud-pic', alt: '', testid: 'season' })
@@ -245,6 +251,13 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
       energy.value = value
       const t = String(Math.round(value))
       if (energyText.textContent !== t) energyText.textContent = t
+    },
+    setFatigue(level) {
+      if (fatigue.dataset.level === String(level)) return
+      fatigue.dataset.level = String(level)
+      fatigue.hidden = !level
+      status.dataset.fatigue = String(level)
+      fatigue.replaceChildren(...(level ? [fatigueIcon(level), el('span', { className: 'sr-only', textContent: FATIGUE_TEXT[level - 1] })] : []))
     },
     setZone(name) {
       zone.textContent = name
