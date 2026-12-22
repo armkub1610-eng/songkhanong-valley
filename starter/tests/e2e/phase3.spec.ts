@@ -113,7 +113,7 @@ test('ซื้อเมล็ดที่ร้านของชำ → ปล
   expect(s.shipping.box).toEqual([])
   expect(s.shipping.shipped).toEqual({ radish: 1 })
   await expect(page.getByTestId('toast')).toHaveText('ชิดมาเก็บของแล้ว ได้ 55 เหรียญ')
-  await expect(page.getByTestId('money')).toHaveText(`${before + 55} ฿`)
+  await expect(page.getByTestId('money')).toHaveText(`${before + 55} เหรียญ`)
   await shot(page, info, 3, '04-paid-at-17')
   await page.getByTestId('btn-use').tap()
   await expect(page.getByTestId('box-log')).toHaveText('หัวแรดิช 1') // สมุดของที่เคยส่ง
@@ -156,7 +156,7 @@ test('กระเป๋าเต็ม: ของขึ้นมือ แล�
   await page.getByTestId('btn-stow').tap()
   await expect(page.getByTestId('toast')).toHaveText('กระเป๋าเต็ม ของยังอยู่ในมือ')
 
-  // ซื้อกระเป๋ากลาง 2,500 ฿
+  // ซื้อกระเป๋ากลาง 2,500 เหรียญ
   await enterShop(page, 'grocery')
   await page.getByTestId('btn-use').tap()
   await page.getByTestId('buy-bag:medium').tap()

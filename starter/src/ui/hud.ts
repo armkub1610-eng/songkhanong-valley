@@ -263,7 +263,7 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
       zone.textContent = name
     },
     setMoney(amount) {
-      money.textContent = String(amount)
+      money.textContent = `${amount} เหรียญ`
     },
     setUseArt(url) {
       picture(useArt, url ?? '')
