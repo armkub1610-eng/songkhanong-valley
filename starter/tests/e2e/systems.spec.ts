@@ -137,7 +137,8 @@ test('เทศกาล: เข้าร่วม ชวนคู่ไปง�
     g.setInventory({ ...g.snapshot().inventory, handItem: null })
     g.setFriendship('rin', 500)
     g.setDay(7)
-    g.setHour(18)
+    g.setHour(19) // คลินิกปิดหกโมง แล้วเดินมาถึงท่าเรือเมือง
+    g.gotoZone('z08-mudflat')
   })
   await expect.poll(async () => (await snap(page)).npcs.some((n) => n.id === 'rin')).toBe(true)
   const b = (await snap(page)).npcs.find((n) => n.id === 'rin')!
