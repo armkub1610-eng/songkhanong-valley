@@ -284,8 +284,8 @@ export function createAudio(context: AudioContext = new AudioContext()): GameAud
     } catch {
       // เบราว์เซอร์ไม่มี worker แบบโมดูล: เรนเดอร์ในเธรดหลักตอนว่าง (สะดุดครั้งเดียว)
       setTimeout(() => {
-        void Promise.all([import('./score'), import('./synth')]).then(([score, synth]) => {
-          const r = synth.renderSong(score.SONGS[id], MUSIC_RATE)
+        void Promise.all([import('./score-lively'), import('./synth')]).then(([score, synth]) => {
+          const r = synth.renderSong(score.SONGS_LIVELY[id], MUSIC_RATE)
           store(id, r.left, r.right, r.sampleRate)
         })
       }, 50)

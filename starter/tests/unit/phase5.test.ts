@@ -77,9 +77,9 @@ describe('ตารางประจำวันและการเข้า�
     expect(canEnter(BUILDING.grocery, dayIndexOf(1, 0, 9), 10 * 60, 'sun').ok).toBe(false) // วันเทศกาลร้านปิด
     expect(buildingSign(BUILDING.beach)).toBe('ร้านริมหาด เปิด 11:00–19:00 · เฉพาะฤดูร้อน')
     expect(buildingSign(BUILDING.lotus)).toBe('ศาลาริมบึง · เปิดตลอด')
-    expect(canEnter(BUILDING.chief, MON, 7 * 60, 'sun')).toEqual({ ok: false, reason: 'บ้านผู้ใหญ่แฮโรลด์ · มาเยี่ยมได้ 08:00–20:00' })
+    expect(canEnter(BUILDING.chief, MON, 7 * 60, 'sun')).toEqual({ ok: false, reason: 'บ้านแฮโรลด์ · มาเยี่ยมได้ 08:00–20:00' })
     expect(canEnter(BUILDING.chief, MON, 10 * 60, 'sun')).toEqual({ ok: true })
-    expect(canEnter(BUILDING.chief, MON, 18 * 60, 'sun')).toEqual({ ok: false, reason: 'ผู้ใหญ่แฮโรลด์ไม่อยู่บ้าน' }) // ออกไปลานกลางเมือง
+    expect(canEnter(BUILDING.chief, MON, 18 * 60, 'sun')).toEqual({ ok: false, reason: 'แฮโรลด์ไม่อยู่บ้าน' }) // ออกไปลานกลางเมือง
     expect(canEnter(BUILDING.lotus, MON, 23 * 60, 'sun')).toEqual({ ok: true }) // ที่สาธารณะเปิดตลอด
   })
 })
@@ -170,7 +170,7 @@ describe('โลก 5 โซนและทางเชื่อม (HARVEST_PLA
     const [n, w, e] = [by('north'), by('west'), by('east')]
     expect([n.to, w.to, e.to]).toEqual(['z02-riverside', 'z05-nipa-forest', 'z07-ranch'])
     expect(exitAt(farm, mid(n), n.line! - 0.1, 0, -3)?.to).toBe('z02-riverside') // เหนือ → เมือง
-    expect(exitAt(farm, w.line! - 0.1, mid(w), -3, 0)?.to).toBe('z05-nipa-forest') // ตะวันตก (ซ้าย) → เนินไผ่
+    expect(exitAt(farm, w.line! - 0.1, mid(w), -3, 0)?.to).toBe('z05-nipa-forest') // ตะวันตก (ซ้าย) → เนินเมเปิล
     expect(exitAt(farm, e.line! + 0.1, mid(e), 3, 0)?.to).toBe('z07-ranch')
     expect(exitAt(farm, mid(n), n.line! - 0.1, 0, 3)).toBeNull() // เดินกลับเข้าสวน
     expect(exitAt(farm, mid(n), n.line! + 2, 0, -3)).toBeNull() // ยังไม่ถึงขอบ
@@ -241,7 +241,7 @@ describe('ร้านทั้งหมด (HARVEST_PLAN 8.3)', () => {
     expect(isOpen(SHOPS.beach, MON, 12 * 60)).toBe(false) // ร้านริมหาดเปิดเฉพาะฤดูร้อน
     expect(isOpen(SHOPS.beach, dayIndexOf(1, 1, 5), 12 * 60)).toBe(true)
   })
-  it('สินค้าตามร้าน: ของชำขายเมล็ดพืช+กระเป๋า+ตะกร้า เรือนดอกไม้ขายเมล็ดดอกไม้ ช่างไม้ขายไม้ 50 เหรียญ', () => {
+  it('สินค้าตามร้าน: ของชำขายเมล็ดพืช+กระเป๋า+ตะกร้า ร้านดอกไม้ขายเมล็ดดอกไม้ ช่างไม้ขายไม้ 50 เหรียญ', () => {
     const grocery = shopOffers('grocery', 'spring', inv)
     expect(grocery.map((o) => o.id)).toEqual(expect.arrayContaining(['seed:radish', 'bag:medium', 'basket']))
     const florist = shopOffers('florist', 'spring', inv)

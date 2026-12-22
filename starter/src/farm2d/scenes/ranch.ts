@@ -1,4 +1,4 @@
-// โซน C ทุ่งลมใต้: โรงวัว ไซโล คอกม้า ลานประกวด ร้านคอกบัวผัน เล้าเดช ล้อมทุ่งวัวกลางโซน (แบบจัดวาง 2d-v3/scenes/zone-c-ranch.png)
+// โซน C ทุ่งโคลเวอร์: โรงวัว ไซโล คอกม้า ลานประกวด ร้านคอกบัวผัน เล้าเดช ล้อมทุ่งวัวกลางโซน (แบบจัดวาง 2d-v3/scenes/zone-c-ranch.png)
 import type { ZoneData } from '../../world/types'
 import { box, flower, type Prop } from '../layout'
 import { bush, flatOne, glow, house, Land, makeScene, rock, sceneColliders, thing, tree, zoneFrame, type At, type Lamp } from '../scene'
@@ -59,7 +59,7 @@ export const ranchScene = makeScene({
 const { water, blocks } = sceneColliders(ranchScene)
 export const ranchZone: ZoneData = {
   id: 'z07-ranch',
-  name: 'ทุ่งลมใต้',
+  name: 'ทุ่งโคลเวอร์',
   ...zoneFrame(BOUNDS),
   spawn: { at: [-10, 2.6], facing: 180 },
   water,

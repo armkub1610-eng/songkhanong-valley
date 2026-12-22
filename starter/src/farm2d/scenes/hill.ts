@@ -1,4 +1,4 @@
-// โซน B เนินไผ่: ลำธารจากน้ำตกไหลผ่ากลาง สะพานสองแห่ง บ่อน้ำอุ่น เหมือง บ้านช่างไม้ สระบัว ศาลายอดเนิน (แบบจัดวาง 2d-v3/scenes/zone-b-bamboo-hill.png)
+// โซน B เนินเมเปิล: ลำธารจากน้ำตกไหลผ่ากลาง สะพานสองแห่ง บ่อน้ำอุ่น เหมือง บ้านช่างไม้ บึงบัวสาย ศาลายอดเนิน (แบบจัดวาง 2d-v3/scenes/zone-b-bamboo-hill.png)
 import type { ZoneData } from '../../world/types'
 import { box, flower, toRect, type Prop } from '../layout'
 import { bush, flatOne, glow, house, Land, lily, makeScene, rail, rock, sceneColliders, thing, tree, zoneFrame, type At, type Lamp } from '../scene'
@@ -73,7 +73,7 @@ const RAILS = [box(-27, -11.6, -24.2, -10.1), box(-21.8, -11.6, -19, -10.1)]
 const blocks = [...solids, ...RAILS.map(toRect)]
 export const hillZone: ZoneData = {
   id: 'z05-nipa-forest',
-  name: 'เนินไผ่',
+  name: 'เนินเมเปิล',
   ...zoneFrame(BOUNDS),
   spawn: { at: [26, 3.5], facing: 180 },
   water,
@@ -87,7 +87,7 @@ export const hillZone: ZoneData = {
     { key: 'door:lotus', label: 'ศาลาริมบึง', at: [-16.5, 14], action: 'enter', building: 'lotus', range: 4 },
     { key: 'hotspring', label: 'บ่อน้ำอุ่น', at: [7, -4.6], action: 'soak' },
     { key: 'icecave', label: 'เหมืองน้ำลด', at: [-27, 1.8], action: 'tideMine' },
-    { key: 'lotus-pond', label: 'สระบัว', at: [-10.4, 14], action: 'fish' },
+    { key: 'lotus-pond', label: 'บึงบัวสาย', at: [-10.4, 14], action: 'fish' },
     { key: 'waterfall', label: 'น้ำตก', at: [-9, -9.6] },
     { key: 'summit', label: 'ยอดเนิน · ส่องกล้อง', at: [-23, -12.4], action: 'view' },
     { key: 'to-farm', label: '→ กลับฟาร์ม', at: [28.8, 3.5], range: 9 },

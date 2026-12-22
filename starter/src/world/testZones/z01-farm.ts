@@ -56,12 +56,12 @@ const zone: ZoneData = {
     { key: 'pond', label: 'บ่อปลา', at: [0.6, 9.65], action: 'fish' },
     { key: 'pier', label: 'ท่าตกปลา', at: [2.1, 1.2], action: 'fish' },
     { key: 'coop', label: 'คอกริมสวน', at: [-8.4, -5.5], action: 'ranch' }, // สัตว์ของผู้เล่นวาดโดย render/herd.ts
-    { key: 'exit-west', label: 'ไปเนินไผ่', at: [-8.6, 1], range: 4 },
+    { key: 'exit-west', label: 'ไปเนินเมเปิล', at: [-8.6, 1], range: 4 },
     { key: 'exit-north', label: 'ไปเมืองฮันนี่ฮิลล์', at: [-5.5, -11.4], range: 4 },
-    { key: 'exit-east', label: 'ไปทุ่งลมใต้', at: [4.6, -5.4], range: 4 },
+    { key: 'exit-east', label: 'ไปทุ่งโคลเวอร์', at: [4.6, -5.4], range: 4 },
   ],
   plots: [],
-  // ทางออกตาม docs/CAST_AND_TOWN.md หัวข้อ 2: ซ้าย→B เนินไผ่ · บน→D เมือง · ขวา→C ทุ่งลมใต้ (ข้ามสันประตูน้ำมุมตะวันออกเฉียงเหนือ)
+  // ทางออกตาม docs/CAST_AND_TOWN.md หัวข้อ 2: ซ้าย→B เนินเมเปิล · บน→D เมือง · ขวา→C ทุ่งโคลเวอร์ (ข้ามสันประตูน้ำมุมตะวันออกเฉียงเหนือ)
   exits: [
     { to: 'z05-nipa-forest', edge: 'west', span: [-1.4, 2.8], line: YARD_WEST },
     { to: 'z02-riverside', edge: 'north', span: [-9, -2.75] },

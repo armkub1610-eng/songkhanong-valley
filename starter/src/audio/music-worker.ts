@@ -1,5 +1,6 @@
 // เรนเดอร์เพลงในเธรดแยก: มือถือช้าก็ไม่กระตุก (เธรดหลักแค่รับผลไปเล่น)
-import { SONGS, type SongId } from './score'
+import type { SongId } from './score'
+import { SONGS_LIVELY as SONGS } from './score-lively'
 import { renderSong } from './synth'
 
 self.onmessage = (e: MessageEvent<{ id: SongId; sampleRate: number }>) => {

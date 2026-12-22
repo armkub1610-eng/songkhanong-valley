@@ -311,7 +311,7 @@
     "script": [
       { "speaker": "arunee", "text": "สวัสดี {player} ขอเวลาสักครู่นะ", "face": "normal" },
       { "speaker": "arunee", "text": "สะพานข้ามลำธารผุไปหลายแผ่นแล้ว", "face": "sad" },
-      { "speaker": "arunee", "text": "เทศบาลกำลังเรี่ยไรเงินซ่อมจากทุกบ้าน", "face": "normal" },
+      { "speaker": "arunee", "text": "ศาลากลางกำลังเรี่ยไรเงินซ่อมจากทุกบ้าน", "face": "normal" },
       { "speaker": "arunee", "text": "ร่วมสักสามร้อยเหรียญได้ไหม", "face": "normal" }
     ],
     "reward": { "cost": { "money": 300 }, "yes": { "points": 8 } }
