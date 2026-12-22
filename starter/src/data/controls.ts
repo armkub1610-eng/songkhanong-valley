@@ -67,7 +67,7 @@ export const TRAVEL = {
   /** ชาวบ้านหันมาหาเมื่อผู้เล่นเข้าใกล้เท่านี้ */
   crowdNotice: 5,
   /** ตรวจตำแหน่งชาวบ้านใหม่ทุกกี่นาทีในเกม */
-  crowdEveryMinutes: 10,
+  crowdEveryMinutes: 2,
   /** ชาวบ้านที่ไกลกว่านี้ไม่ถูกวาด */
   crowdVisible: 16,
 } as const

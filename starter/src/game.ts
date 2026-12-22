@@ -106,7 +106,8 @@ import { renderMap } from './ui/map'
 import { createDialogue, createPanel, createStickRing } from './ui/overlays'
 import { loadSettings, saveSettings } from './ui/settings'
 import { INTERIOR_PREFIX, mineZoneId } from './world/town'
-import { arrivalPoint, exitAt, standPoints, zoneKeyOf } from './world/travel'
+import { arrivalPoint, exitAt, zoneKeyOf } from './world/travel'
+import { routePoints } from './world/routes'
 import type { ZoneData, ZoneExit, ZoneMarker } from './world/types'
 import { getZone, zoneSource, useFlatFarm } from './world/zones'
 import { BUMP, DOOR_KIND, REFILL_SECONDS, TRANSITION, ZONE_BANNER, type DoorKind } from './data/transition'
@@ -317,7 +318,7 @@ export async function createGame(opts: GameOptions = {}) {
         : key
           ? villagersOutside(key, dayIndex, minute, weatherToday())
           : []
-    const at = standPoints(zone, list.map((v) => v.id))
+    const at = routePoints(zone, list.map((v) => v.id), dayIndex, minute, weatherToday()) // กิจวัตร: ยืนที่จุดแวะหรือเดินตามถนน
     const r = crowd.sync(list.map((v) => ({ id: v.id, name: v.name, x: at.get(v.id)![0], z: at.get(v.id)![1] })))
     for (const id of r.removed) {
       labels.remove(`npc:${id}`)

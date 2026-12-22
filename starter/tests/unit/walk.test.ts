@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import * as assets from '../../src/assets/registry'
-import { BUILDINGS } from '../../src/data/town'
+import { BUILDINGS, VILLAGER } from '../../src/data/town'
+import { routineAt } from '../../src/sim/routine'
+import { routePoints } from '../../src/world/routes'
 import { PLAYER } from '../../src/data/player'
 import { isWalkable, zoneBounds } from '../../src/world/geometry'
 import { villagersOutside } from '../../src/sim/schedule'
-import { arrivalPoint, exitLine, standPoints, zoneKeyOf } from '../../src/world/travel'
+import { arrivalPoint, exitLine, zoneKeyOf } from '../../src/world/travel'
 import type { ZoneData } from '../../src/world/types'
 import { getZone } from '../../src/world/zones'
 
@@ -95,10 +97,16 @@ describe('ชาวบ้านไม่กระจุก (งาน 21 ธ.ค
       const key = zoneKeyOf(id)!
       for (let day = 0; day < 14; day++)
         for (let h = 6; h < 24; h++) {
-          const who = villagersOutside(key, day, h * 60, 'sun').map((v) => v.id)
-          const missing = who.filter((v) => !zone.hangouts?.[v])
+          // คนที่ยืนอยู่ (ไม่นับคนกำลังเดินผ่าน): จุดประจำต้องมีในฉาก ส่วนจุดแวะหน้าประตูมาจาก data/routines
+          const who = villagersOutside(key, day, h * 60, 'sun')
+            .filter((v) => routineAt(v, day, h * 60, 'sun').kind === 'stay')
+            .map((v) => v.id)
+          const missing = who.filter((v) => {
+            const st = routineAt(VILLAGER[v], day, h * 60, 'sun')
+            return st.kind === 'stay' && st.seg.spot === `hang:${v}` && !zone.hangouts?.[v]
+          })
           expect(missing, `${id} ไม่มีจุดประจำ`).toEqual([])
-          const pts = [...standPoints(zone, who)]
+          const pts = [...routePoints(zone, who, day, h * 60, 'sun')]
           for (const [a, p] of pts) {
             const near = pts.filter(([, q]) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 3.5).map(([b]) => b)
             expect(near.length, `${id} วัน ${day} ${h}:00 รอบ ${a}: ${near}`).toBeLessThanOrEqual(3)
