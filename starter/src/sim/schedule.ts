@@ -1,8 +1,9 @@
 // ตารางประจำวันของชาวบ้าน (CAST_AND_TOWN หัวข้อ 3): 3–4 จุดต่อวัน = บ้าน / ที่ทำงาน / ที่พักผ่อน
 // ตามวันในสัปดาห์และอากาศ: วันฝนอยู่ในอาคาร, วันหยุดร้านออกไปที่ประจำของตัวเอง, ค่ำกลับบ้าน
+import { WEEKDAY_FULL } from '../data/calendar'
 import { BUILDING, ROUTINE, VILLAGER, type BuildingDef, type VillagerDef, type ZoneKey } from '../data/town'
 import type { Weather } from '../data/weather'
-import { dateOf, isFestival } from './clock'
+import { dateOf, festivalClosed } from './clock'
 import { presentInside, presentOutside } from './routine'
 import { isStormy, isWet } from './weather'
 
@@ -23,7 +24,7 @@ export function buildingOpen(b: BuildingDef, dayIndex: number, minute: number): 
   if (b.onlySeason && d.season !== b.onlySeason) return false
   if (b.open === undefined || b.close === undefined) return true
   if (b.closedDays.includes(d.weekday)) return false
-  if (b.kind === 'shop' && isFestival(dayIndex)) return false
+  if (b.kind === 'shop' && festivalClosed(dayIndex)) return false
   return minute >= b.open * 60 && minute < b.close * 60
 }
 
@@ -31,7 +32,7 @@ export function buildingOpen(b: BuildingDef, dayIndex: number, minute: number): 
 function workDay(b: BuildingDef, dayIndex: number): boolean {
   const d = dateOf(dayIndex)
   if (b.onlySeason && d.season !== b.onlySeason) return false
-  return !b.closedDays.includes(d.weekday) && !(b.kind === 'shop' && isFestival(dayIndex))
+  return !b.closedDays.includes(d.weekday) && !(b.kind === 'shop' && festivalClosed(dayIndex))
 }
 
 export function whereIs(v: VillagerDef, dayIndex: number, minute: number, weather: Weather): Whereabouts {
@@ -78,8 +79,23 @@ export function canEnter(b: BuildingDef, dayIndex: number, minute: number, weath
     if (!ownerHome) return { ok: false, reason: `${owner?.name ?? 'เจ้าของบ้าน'}ไม่อยู่บ้าน` }
     return { ok: true }
   }
-  if (!buildingOpen(b, dayIndex, minute)) return { ok: false, reason: buildingSign(b) }
+  if (!buildingOpen(b, dayIndex, minute)) return { ok: false, reason: closedReason(b, dayIndex, minute) }
   return { ok: true }
+}
+
+/** ทำไมเข้าไม่ได้ตอนนี้: วันเทศกาล/วันหยุดบอกตรง ๆ และบอกว่าเปิดอีกทีเมื่อไร นอกเวลาบอกป้ายเวลาเปิด */
+export function closedReason(b: BuildingDef, dayIndex: number, minute: number): string {
+  const d = dateOf(dayIndex)
+  if (b.open === undefined || b.close === undefined || (b.onlySeason && d.season !== b.onlySeason)) return buildingSign(b)
+  const at = (h: number) => `${String(h).padStart(2, '0')}:00`
+  const why = b.kind === 'shop' && festivalClosed(dayIndex) ? 'เพราะมีเทศกาล' : b.closedDays.includes(d.weekday) ? 'เป็นวันหยุดร้าน' : ''
+  if (!why && minute < b.close * 60) return buildingSign(b)
+  for (let n = 1; n <= 7; n++) {
+    if (!buildingOpen(b, dayIndex + n, b.open * 60)) continue
+    const when = n === 1 ? 'พรุ่งนี้' : `วัน${WEEKDAY_FULL[dateOf(dayIndex + n).weekday]}`
+    return `${b.name} ${why ? `วันนี้ปิด ${why}` : 'ปิดแล้ว'} · เปิด${when} ${at(b.open)}`
+  }
+  return buildingSign(b)
 }
 
 const DAY = ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา']

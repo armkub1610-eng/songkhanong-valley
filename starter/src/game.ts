@@ -113,7 +113,8 @@ import { el, type IconName } from './ui/icons'
 import { createLabels, type WorldLabel } from './ui/labels'
 import type { Ctx } from './systems/ctx'
 import { createDailyScreens } from './systems/daily'
-import { createFestivalScreens } from './systems/festival'
+import { createFestivalScreens, FESTIVAL_SPOT } from './systems/festival'
+import { festivalNow } from './sim/festival'
 import { createWineScreens } from './systems/wine'
 import { createLotusScreens } from './systems/lotus'
 import { createFamilyScreens } from './systems/family'
@@ -3604,7 +3605,8 @@ export async function createGame(opts: GameOptions = {}) {
   let mapKey = ''
   /** วาดใหม่เมื่อเปลี่ยนโซนหรือข้ามวัน (ฤดูเปลี่ยนสี) */
   const syncMinimap = () => {
-    const now = `${zone.id}:${state.clock.dayIndex}`
+    const fest = festivalNow(state.clock.dayIndex, state.clock.minute)
+    const now = `${zone.id}:${state.clock.dayIndex}:${fest?.phase}`
     if (mapKey === now) return
     mapKey = now
     const s = zone.flat && !zone.indoor ? (sceneOf(zone.id) ?? null) : null
@@ -3613,6 +3615,18 @@ export async function createGame(opts: GameOptions = {}) {
       return { edge: e.edge, at: e.edge === 'north' || e.edge === 'south' ? [mid, line] : [line, mid] }
     })
     minimap.setZone(s, exits, ['spring', 'summer', 'autumn', 'winter'].indexOf(dateOf(state.clock.dayIndex).season), zoneTitle())
+    // วันงาน: ดาวทองที่จุดจัดงาน ถ้าอยู่โซนอื่นขึ้นที่ทางออกที่ต้องไป
+    let goal: readonly [number, number] | null = null
+    if (fest && fest.phase !== 'over') {
+      const target = ZONES[fest.rule.zone].id
+      if (target === zone.id) goal = FESTIVAL_SPOT[fest.rule.zone]
+      else {
+        const first = zone.indoor ? undefined : routeTo(zone.id, target, getZone)?.[0]
+        const i = first ? zone.exits.findIndex((e) => e.to === first.to && e.edge === first.edge) : -1
+        if (i >= 0) goal = exits[i].at
+      }
+    }
+    minimap.setGoal(goal)
   }
 
   const actions = createActions(canvas, {
