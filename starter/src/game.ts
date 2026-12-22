@@ -108,6 +108,8 @@ import { createHud, type SlotView } from './ui/hud'
 import { isSeed, pickSlot, slotStack, thirdChoice, toolSlots } from './sim/toolbar'
 import { el, type IconName } from './ui/icons'
 import { createLabels, type WorldLabel } from './ui/labels'
+import type { Ctx } from './systems/ctx'
+import { createDailyScreens } from './systems/daily'
 import { renderMap } from './ui/map'
 import { createDialogue, createPanel, createStickRing } from './ui/overlays'
 import { loadSettings, saveSettings } from './ui/settings'
@@ -887,6 +889,41 @@ export async function createGame(opts: GameOptions = {}) {
     panel.open(title, build)
     hud.setModal(true)
   }
+  // ---------- หน้าจอของระบบเสริม (src/systems): sim คืนสถานะใหม่ เกมรับทั้งชุด ----------
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+  const adopt = (g: GameState) => {
+    state.vitals = { ...g.vitals }
+    state.hearts = { ...g.hearts }
+    state.hay = g.hay
+    state.home = structuredClone(g.home)
+    state.gather = structuredClone(g.gather)
+    state.life = structuredClone(g.life)
+    state.shipping = structuredClone(g.shipping)
+    if (!same(g.ranch, state.ranch)) setRanch(structuredClone(g.ranch))
+    if (!same(g.inventory, inv())) setInventory(structuredClone(g.inventory))
+    state.money = g.money
+    refreshStatus()
+  }
+  const ctx: Ctx = {
+    content: CONTENT,
+    state: () => toGameState(),
+    adopt,
+    open: (kind, title, build) =>
+      storyPanel(title, (body) => {
+        body.dataset.story = kind
+        build(body)
+      }),
+    close: () => panel.close(),
+    toast: (text) => hud.toast(text),
+    good: () => sound.sfx('confirm'),
+    bad: () => sound.sfx('cancel'),
+    weather: () => weatherToday(),
+    button: storyButton,
+    text: (text) => storyText(text),
+    note: (text, testid) => el('p', { textContent: text, ...(testid ? { testid } : {}) }),
+    row: (buttons) => el('div', { className: 'gift-actions' }, buttons),
+  }
+  const daily = createDailyScreens(ctx)
   /** หน้าประตูน้ำ: ความคืบหน้า ขั้นของบานที่ทำอยู่ ตรวจจุด เลือกวิธีซ่อม */
   const openGate = (done?: { text: string | null; note: string | null }) => {
     const gs = toGameState()
@@ -1844,6 +1881,8 @@ export async function createGame(opts: GameOptions = {}) {
       return hud.toast(text.length ? `วันนี้มี: ${text.join(' · ')}` : 'ส่องกล้องแล้ว วันนี้เก็บของป่าไปหมดแล้ว')
     }
     if (action === 'tap') return hud.toast(inv().handTool === 'can' ? 'น้ำเต็มบัวแล้ว' : 'ถือบัวรดน้ำมาเติมที่ก๊อกนี้ได้')
+    if (action === 'radio') return daily.openRadio()
+    if (action === 'mailbox') return daily.openMailbox()
     if (action === 'tideMine') return openMineGate('tide')
     if (action === 'mineUp') return leaveBuilding()
     if (action === 'mineDown') return digDown()
@@ -3190,7 +3229,7 @@ export async function createGame(opts: GameOptions = {}) {
     hud.toast(
       reason === 'collapse'
         ? `หมดสติ… ตื่นที่คลินิก เสียค่ารักษา ${report.fee} เหรียญ`
-        : `${formatDate(report.dayIndex)} · ${WEATHER_NAME[report.weather]}${grew}${wilt}${lost}${sold}${forged}${work}${parcel}${herdNews}`,
+        : `${formatDate(report.dayIndex)} · ${WEATHER_NAME[report.weather]}${grew}${wilt}${lost}${sold}${forged}${work}${parcel}${herdNews}${daily.morningNote()}`,
     )
     // ฉากของเช้านี้: งานแต่ง แล้วตามด้วยผลประเมิน (ถ้าตรงวัน)
     const wedding = report.family.wedding

@@ -25,6 +25,7 @@ export const farm2dZone: ZoneData = {
     { key: 'home', label: 'บ้าน · นอน', at: [-1.3, -0.6], action: 'sleep' },
     { key: 'sluice', label: 'ประตูระบายน้ำโรงสี', at: [6.6, 11.3], action: 'gate' },
     { key: 'chest', label: 'หีบเครื่องมือ', at: [6.2, 0], action: 'chest' },
+    { key: 'mailbox', label: 'ตู้จดหมาย', at: [3.3, 0.9], action: 'mailbox' },
     { key: 'tap', label: 'ก๊อกน้ำ', at: [4.9, 0.8], action: 'tap' },
     { key: 'pond', label: 'บ่อปลา', at: [3.4, 19.1], action: 'fish' },
     { key: 'pier', label: 'ท่าตกปลา', at: [6.6, 20.4], action: 'fish' },
