@@ -41,7 +41,7 @@ describe('ผังฟาร์ม 2D', () => {
       expect(existsSync(new URL(base.href + '.webp'))).toBe(true)
       const m = JSON.parse(readFileSync(new URL(base.href + '.json'), 'utf8')) as { rows: number; clips: Record<string, unknown> }
       expect(m.rows % 8).toBe(0)
-      for (const c of ['idle', 'walk', 'run', 'hoe', 'can', 'harvest', 'axe', 'hammer', 'sickle', 'fish', 'carry', 'gift', 'pet', 'sleep', 'tired']) expect(c in m.clips, `${id} ${c}`).toBe(true)
+      for (const c of ['idle', 'walk', 'run', 'hoe', 'can', 'harvest', 'axe', 'hammer', 'sickle', 'fish', 'carry', 'charge-hoe', 'charge-can', 'charge-sickle', 'gift', 'pet', 'sleep', 'tired']) expect(c in m.clips, `${id} ${c}`).toBe(true)
     }
   })
   it('ท่าเหวี่ยงทุกเครื่องมือ: ภาพกระทบช่องเริ่มตรงเวลาที่ผลเกิด และจบใน 0.58 วินาที', () => {

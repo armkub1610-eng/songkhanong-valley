@@ -22,7 +22,7 @@ import { ZOOM, clampLevel, nearestLevel, renderScale, zoomScales, type ZoomLevel
 const PX = LOOK2D.px
 const TAU = Math.PI * 2
 
-export interface Actor { key: string; asset: string; x: number; z: number; heading: number; clip: string; t: number }
+export interface Actor { key: string; asset: string; x: number; z: number; heading: number; clip: string; t: number; /** ตัวสั่นตอนชาร์จ (ระดับ 2 ขึ้นไป) */ shake?: number }
 export interface FarmFrame {
   time: number
   dt: number
@@ -419,7 +419,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     if (!b.s.visible) return
     b.s.texture = clipTexture(sh, a.clip, a.t, facingRow(a.heading))
     b.s.anchor.set(0.5, 1 - sh.feet)
-    b.s.position.set(x, y)
+    b.s.position.set(x + (a.shake ? Math.round(Math.sin(performance.now() / (70 - a.shake * 8)) * (a.shake > 3 ? 1.4 : 0.7)) : 0), y)
     b.s.zIndex = y
     b.shadow.texture = frame(sh.height > 34 ? 'shadow-m' : 'shadow-s').texture
     b.shadow.scale.set(a.asset === 'cow' || a.asset === 'horse' ? 1.9 : 1, 1)

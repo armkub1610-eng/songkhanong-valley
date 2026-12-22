@@ -193,7 +193,7 @@ const sheets = await page.evaluate(async (images) => {
   for (const a of Object.values(ACT)) Object.assign(a, piece('A', a.poly, a.erase))
   // หัวเครื่องมือ (ใช้กับทิศหน้า/หลัง และจังหวะเงื้อ): at = จุดต่อด้าม, up = มุมของด้ามในภาพ
   const TOOL = {
-    can: { ...piece('A', [[1122, 198], [1166, 198], [1172, 170], [1188, 186], [1190, 215], [1212, 198], [1228, 212], [1227, 242], [1190, 247], [1168, 254], [1122, 238]]), at: [1150, 196], turn: 0, len: 0, s: 1.363 },
+    can: { ...piece('A', [[1122, 207], [1146, 207], [1146, 198], [1166, 198], [1172, 170], [1188, 186], [1190, 215], [1212, 198], [1228, 212], [1227, 242], [1190, 247], [1168, 254], [1122, 238]]), at: [1150, 196], turn: 0, len: 0, s: 1.363 },
     rod: { ...piece('A', [[1138, 480], [1156, 486], [1240, 420], [1292, 408], [1292, 386], [1230, 395]]), at: [1142, 484], turn: 36, len: 0, s: 1.447 },
   }
   // ไอคอน: grip = ปลายด้าม, head = จุดต่อหัว (พิกเซลของไอคอน), s = เทียบพิกเซลเกม, on/turn = หัวอยู่ตรงไหนในภาพท่าลง และมุมด้าม
@@ -240,6 +240,93 @@ const sheets = await page.evaluate(async (images) => {
     put(t, t.at, X, Y, name === 'rod' ? ang - 90 + t.turn : ang, t.s * (name === 'rod' ? len : flip), t.s)
   }
   const pack = (size, X, Y, squash, rot = 0) => size && put(PACK[size], PACK[size].at, X, Y, rot, 0.556 * squash, 0.556)
+  // ---------- สีหน้าตอนออกแรงชาร์จ (วาดเองทับหน้าเดิม) ----------
+  // พิกัดบนภาพหมุนรอบตัว: ตา คิ้ว ปาก [x0, y0, x1, y1] · head = กรอบหน้าไว้หาผิว
+  const FACE = {
+    0: { eyes: [[208, 132, 242, 168], [269, 132, 299, 168]], brows: [[206, 117, 245, 135], [266, 117, 304, 135]], mouth: [234, 170, 276, 188], skin: [255, 150], head: [180, 95, 330, 200], sweat: [[196, 128], [318, 146]], steam: [[112, 74], [402, 74]] },
+    7: { eyes: [[638, 131, 672, 168], [692, 131, 712, 168]], brows: [[633, 115, 676, 134], [691, 115, 715, 132]], mouth: [662, 168, 698, 187], skin: [682, 158], head: [585, 95, 722, 200], sweat: [[628, 140]], steam: [[532, 66], [784, 66]] },
+    6: { eyes: [[1065, 131, 1091, 167]], brows: [[1060, 112, 1096, 132]], mouth: [1076, 168, 1098, 186], skin: [1058, 162], head: [1005, 95, 1108, 200], sweat: [[1052, 134]], steam: [[912, 62], [1158, 78]] },
+    5: { head: [1430, 140, 1480, 200], eyes: [], brows: [], sweat: [[1484, 150]], steam: [[1292, 66], [1550, 110]] },
+    4: { head: [170, 640, 345, 680], eyes: [], brows: [], sweat: [[166, 640], [346, 650]], steam: [[112, 548], [398, 548]] },
+  }
+  const RED = {}
+  /** ผิวหน้าชุดแดง k (0–1): เฉพาะพิกเซลผิวในกรอบหน้า */
+  const flush = (dir, k) => (RED[dir + k] ??= (() => {
+    const [x0, y0, x1, y1] = FACE[dir].head
+    const c = canvas(x1 - x0, y1 - y0)
+    const fg = c.getContext('2d')
+    const d = src.T.getContext('2d').getImageData(x0, y0, c.width, c.height)
+    const p = d.data
+    for (let i = 0; i < p.length; i += 4) {
+      const [r, gg, b] = [p[i], p[i + 1], p[i + 2]]
+      if (!p[i + 3] || r < 190 || gg > 206 || gg < 90 || b < 62 || r - b > 172) { p[i + 3] = 0; continue }
+      p[i + 1] = gg * (1 - k * 0.52)
+      p[i + 2] = b * (1 - k * 0.38)
+    }
+    fg.putImageData(d, 0, 0)
+    return { c, x: x0, y: y0 }
+  })())
+  const INK = '#3a1a14'
+  const strain = (dir, level) => {
+    const f = FACE[dir]
+    const d = parts[dir]
+    g.save()
+    g.translate(OX - d.cx, OY - d.foot)
+    const red = [0, 0, 0, 0.25, 0.65, 1][level]
+    const tone = f.skin && (() => { const q = src.T.getContext('2d').getImageData(f.skin[0], f.skin[1], 1, 1).data; return `rgb(${q[0]},${q[1] * (1 - red * 0.52)},${q[2] * (1 - red * 0.38)})` })()
+    if (red) { const r = flush(dir, red); g.drawImage(r.c, r.x, r.y) }
+    g.lineCap = 'round'
+    g.lineJoin = 'round'
+    const line = (pts, w = 8, color = INK) => { g.strokeStyle = color; g.lineWidth = w; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke() }
+    const wipe = ([x0, y0, x1, y1]) => { g.fillStyle = tone; g.fillRect(x0, y0, x1 - x0, y1 - y0) }
+    if (level >= 2 && f.mouth) {
+      const two = f.eyes.length === 2
+      f.brows.forEach((b, i) => {
+        wipe(b)
+        // คิ้วขมวด: ปลายด้านในต่ำลง
+        const inner = two && i === 1 ? [b[0] + 5, b[2] - 5] : [b[2] - 5, b[0] + 5]
+        line([[inner[1], b[1] + 5 - (level > 3 ? 3 : 0)], [inner[0], b[3] - 1]], 11)
+      })
+      f.eyes.forEach((e, i) => {
+        const [x0, y0, x1, y1] = e
+        const [mx, my] = [(x0 + x1) / 2, (y0 + y1) / 2]
+        if (level === 2) {
+          // หรี่ตาเพ่ง
+          g.fillStyle = tone; g.fillRect(x0, y0, x1 - x0, 15)
+          line([[x0 + 4, y0 + 15], [x1 - 4, y0 + 15]], 8)
+        } else {
+          wipe(e)
+          if (level === 3) line([[x0 + 5, my - 1], [mx, my + 8], [x1 - 5, my - 1]], 8)
+          else {
+            // หลับตาปี๋ > <
+            const out = two && i === 0 ? -1 : 1
+            const w = Math.min(12, (x1 - x0) / 2 - 3)
+            line([[mx + out * w, my - 11], [mx - out * w, my + 1], [mx + out * w, my + 12]], 8)
+          }
+        }
+      })
+      wipe(f.mouth)
+      const [x0, y0, x1, y1] = f.mouth
+      const [mx, my] = [(x0 + x1) / 2, (y0 + y1) / 2]
+      if (level === 2) line([[x0 + 9, my], [x1 - 9, my]], 7)
+      else if (level === 3) line([[x0 + 7, my + 4], [mx, my - 4], [x1 - 7, my + 4]], 7)
+      else {
+        g.fillStyle = INK
+        g.fillRect(x0 + 1, my - (level === 4 ? 9 : 11), x1 - x0 - 2, level === 4 ? 18 : 25)
+        g.fillStyle = level === 4 ? '#fff6ea' : '#c4303a'
+        g.fillRect(x0 + 6, my - (level === 4 ? 4 : 6), x1 - x0 - 12, level === 4 ? 9 : 15)
+        if (level === 5) { g.fillStyle = '#fff6ea'; g.fillRect(x0 + 6, my - 6, x1 - x0 - 12, 5) }
+      }
+    }
+    const drop = ([x, y], s = 1) => { g.fillStyle = '#6fc7ee'; g.beginPath(); g.moveTo(x, y - 15 * s); g.quadraticCurveTo(x + 13 * s, y + 4, x, y + 11 * s); g.quadraticCurveTo(x - 13 * s, y + 4, x, y - 15 * s); g.fill(); g.fillStyle = '#e6f8ff'; g.fillRect(x - 4, y - 1, 5, 6) }
+    if (level >= 3) drop(f.sweat[0], 1)
+    if (level >= 4 && f.sweat[1]) drop(f.sweat[1], 1.1)
+    if (level === 5) for (const [x, y] of f.steam) {
+      g.fillStyle = '#ffffff'
+      for (const [dx, dy, r] of [[0, 0, 17], [x < d.cx ? -18 : 18, -14, 14], [x < d.cx ? -6 : 6, -24, 11]]) { g.beginPath(); g.arc(x + dx, y + dy, r, 0, TAU); g.fill() }
+    }
+    g.restore()
+  }
   /** ท่าประกอบจากชิ้นส่วน: legs/arms = [มุม, ยกขึ้น] ต่อข้าง; up = ตัวส่วนบนเลื่อนลง; lean = เอน */
   const pose = (dir, size, o) => {
     const d = parts[dir]
@@ -276,6 +363,7 @@ const sheets = await page.evaluate(async (images) => {
     body(() => {
       for (const [c, p] of d.fill) { g.fillStyle = c; g.save(); g.translate(OX - d.cx, OY - d.foot); path(g, p); g.fill(); g.restore() }
       put(d.torso, [d.cx, d.foot], OX, OY)
+      if (o.face) strain(dir, o.face)
       if (d.pack[3] === 'over') pack(size, ...at(d.pack), d.pack[2])
       if (d.view === 'side') { if (o.tool && !o.toolBehind) tool(); arm(0) }
       else if (d.view === 'front') { arm(0); arm(1); if (o.tool && !o.toolBehind) tool() }
@@ -390,6 +478,36 @@ const sheets = await page.evaluate(async (images) => {
       { arms: [[-10, 8], [-48, 0]], up: 0, tool: [name, 106, -126, 38, 0.76] },
     ][i])
   }
+  // ชาร์จ 5 ระดับ (เฟรมละระดับ): 1 เตรียม · 2 ยก หรี่ตา · 3 เอนหลัง หลับตา · 4 เอนมาก หน้าแดง กัดฟัน · 5 สุดแรง หน้าแดงจัด ร้องลั่น ควันออกหู
+  const charging = (name) => (dir, size, i) => {
+    const view = parts[dir].view
+    const can = name === 'can'
+    const face = i + 1
+    if (view === 'side') {
+      const lean = [2, -7, -14, -20, -27][i]
+      const legs = [[[0, 0], [0, 0]], [[-6, 0], [8, 0]], [[-12, 0], [14, 0]], [[-18, 0], [22, 0]], [[-20, 0], [46, 14]]][i]
+      const up = [3, 3, 7, 11, 8][i]
+      const tools = can
+        ? [[name, 62, -150, -8, 1, 1.15], [name, 70, -196, -14, 1, 1.15], [name, 66, -244, -26, 1, 1.15], [name, 40, -346, -34, 1, 1.15], [name, 0, -366, -56, 1, 1.15]]
+        : [[name, 34, -160, 38], [name, 44, -246, 4], [name, 24, -266, -46], [name, 6, -266, -78], [name, -6, -258, -112]]
+      const arms = can
+        ? [[[-62, 0], [-54, 0]], [[-96, 0], [-90, 0]], [[-126, 0], [-120, 0]], [[-152, 0], [-160, 0]], [[-172, 0], [-178, 0]]]
+        : [[[-62, 0], [-54, 0]], [[-128, 0], [-136, 0]], [[-155, 0], [-166, 0]], [[-168, 0], [-176, 0]], [[-178, 0], [-184, 0]]]
+      return pose(dir, size, { face, lean, legs, up, arms: arms[i], tool: tools[i], toolBehind: dir === '5' ? i < 2 : i >= 2 && !can })
+    }
+    const front = view === 'front'
+    const wide = [0, 4, 9, 14, 16][i]
+    const legs = [[wide * 0.9, 0, -wide * 0.6], [-wide * 0.9, i === 4 ? 16 : 0, wide * 0.6]]
+    const up = [4, 0, 8, 15, 10][i]
+    const lean = [0, 0, 5, 9, 14][i]
+    const tools = can
+      ? [[name, 6, -146, -4, 1, 1.25], [name, 6, -186, -8, 1, 1.25], [name, 66, -226, -14, 1, 1.25], [name, 20, -352, -18, 1, 1.25], [name, 0, -374, -34, 1, 1.25]]
+      : [[name, -10, -150, 42, 0.9], [name, 86, -250, -8], [name, 74, -258, 34], [name, 40, -276, 66], [name, 10, -286, 96]]
+    const arms = can
+      ? [[[-34, 0], [34, 0]], [[-52, 14], [52, 14]], [[-30, 0], [-142, 0]], RAISED[view], [[172, 6], [-172, 6]]]
+      : [[[-46, 6], [46, 6]], [[-22, 4], [-164, 0]], [[-36, 0], [-160, 0]], [[166, 0], [-168, 0]], [[176, 6], [-176, 6]]]
+    return pose(dir, size, { face, lean, legs, up, arms: arms[i], tool: tools[i], toolBehind: front ? i >= 2 && !can : i < 1 })
+  }
   const fishing = (dir, size, i) => {
     const view = parts[dir].view
     if ((dir === '6' || dir === '7') && i >= 2) return act('fish', size, i === 2 ? 5 : i === 4 ? 2 : 0)
@@ -410,6 +528,7 @@ const sheets = await page.evaluate(async (images) => {
     ['walk', 6, 9, true, (d, s, i) => step(d, s, i, 6, false)],
     ['run', 6, 13, true, (d, s, i) => step(d, s, i, 6, true)],
     ...['hoe', 'can', 'sickle', 'axe', 'hammer'].map((t) => [t, 6, 6 / 0.58, false, useTool(t), SWING_AT]),
+    ...['hoe', 'can', 'sickle'].map((t) => [`charge-${t}`, 5, 1, false, charging(t)]),
     ['harvest', 4, 4 / 0.58, false, bend('harvest')],
     ['gift', 3, 5, false, (d, s, i) => (d === '6' || d === '7' ? act('gift', s, i === 0 ? 5 : 0) : pose(d, s, { arms: parts[d].view === 'side' ? [[-70, 0], [-64, 0]] : [[-46, 6], [46, 6]], up: i === 1 ? 4 : 0 }))],
     ['fish', 5, 6, false, fishing],

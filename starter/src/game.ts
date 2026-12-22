@@ -399,7 +399,7 @@ export async function createGame(opts: GameOptions = {}) {
   const hand = { scale: 0, lastUse: -1e9 }
   /** ท่าใช้เครื่องมือที่กำลังเล่น: rem นับถอยหลังจาก TOOL_USE.duration, apply ถูกเรียกครั้งเดียวที่ applyAt */
   const press = createPress<Target>()
-  let useAnim: { tool: ToolId | 'sow'; rem: number; start: number; apply: (() => void) | null; clip?: string } | null = null
+  let useAnim: { tool: ToolId | 'sow'; rem: number; start: number; apply: (() => void) | null; clip?: string; /** ปล่อยจากท่าชาร์จ: เริ่มที่จังหวะเงื้อเลย */ wound?: boolean } | null = null
   let auto: { x: number; z: number; stop: number; then: () => void; t: number } | null = null
   let simTime = 0
 
@@ -1182,6 +1182,7 @@ export async function createGame(opts: GameOptions = {}) {
       hud.toast(done > 1 ? `${TOOL_DONE[tool]} ${done} ช่อง${tool === 'can' ? ` · น้ำเหลือ ${state.gather.water}` : ''}` : message)
       refreshTarget()
     }, t)
+    if (charged > 1 && useAnim) useAnim.wound = true
   }
   /** ผลของเครื่องมือกับช่องเดียว: ดิน ของที่ได้ หญ้าแห้ง — คืนข้อความ */
   const useOn = (id: string, tool: ToolId, level: number, setPlot: (id: string, next: PlotState) => void): string => {
@@ -1805,7 +1806,11 @@ export async function createGame(opts: GameOptions = {}) {
     if (useAnim) {
       const c = useAnim.clip ?? TOOL_CLIP[useAnim.tool]
       clip = CLIP_2D[c] ?? c
-      t = simTime - useAnim.start
+      t = Math.max(simTime - useAnim.start, useAnim.wound ? TOOL_USE.windUp : 0)
+    } else if (charge) {
+      // เฟรมละระดับ: ท่าและสีหน้าเปลี่ยนตามแรงที่ชาร์จ
+      clip = `charge-${charge.tool}`
+      t = charge.level - 1
     } else if (gesture && !walk) {
       clip = gesture.clip
       t = simTime - gesture.start
@@ -1828,7 +1833,7 @@ export async function createGame(opts: GameOptions = {}) {
       season: SEASONS.indexOf(dateOf(state.clock.dayIndex).season),
       weather: weatherToday(),
       house: houseLevel(state.home),
-      player: { key: 'player', asset: bag === 'small' ? 'player' : `player-${bag}`, x: drawn.x, z: drawn.z, heading, clip, t, held },
+      player: { key: 'player', asset: bag === 'small' ? 'player' : `player-${bag}`, x: drawn.x, z: drawn.z, heading, clip, t, held, shake: charge && charge.level > 1 ? charge.level : 0 },
       others,
       items: state.ground.map((g) => ({ key: `item:${g.stack.id}|${g.id}`, url: () => String(thumbs.get(...assetOf(g.stack.id))), x: g.x, z: g.z })),
       target: tg && ring.visible ? { x: ring.position.x, z: ring.position.z, kind: tg.kind, box: targetBox(), lift: tg.kind === 'npc' ? 74 : tg.kind === 'animal' ? 46 : tg.kind === 'spot' ? 40 : 28 } : null,

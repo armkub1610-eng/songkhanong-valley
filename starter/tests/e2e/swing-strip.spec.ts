@@ -66,3 +66,50 @@ for (const tool of ['hoe', 'sickle', 'axe', 'hammer', 'can'])
     writeFileSync(path.join(shotsRoot, 'review/tool-swings', `${tool}.png`), Buffer.from(strip.split(',')[1], 'base64'))
     expect(errors).toEqual([])
   })
+
+test('แถบท่าชาร์จ 5 ระดับ แล้วปล่อยลงช่อง', async ({ page }) => {
+  const errors = await openGame(page, '?time=10:00&weather=sun', '')
+  const [COL, ROW] = [22, 8]
+  const [x, z] = cellCenter(COL, ROW)
+  await page.evaluate(() => { const v = window.__valley!; v.setTool('hoe' as never); const tools = v.gameState().gather.tools; v.setGather({ tools: { ...tools, hoe: { ...tools.hoe, level: 5 } } } as never) })
+  const rows: string[][] = []
+  for (const [dx, dz, key] of DIRS) {
+    await page.evaluate((list) => list.forEach(([id, p]) => window.__valley!.setPlot(id as string, p as never)),
+      Array.from({ length: 49 }, (_, i) => { const c = cellId(COL - 3 + (i % 7), ROW - 3 + Math.floor(i / 7)); return [c, { ...createPlot(c), debris: null, debrisHp: undefined }] }))
+    await page.evaluate(([x, z]) => window.__valley!.teleport(x, z), [x - dx * 1.05, z - dz * 1.05])
+    await page.keyboard.down(key)
+    await waitSim(page, 0.05)
+    await page.keyboard.up(key)
+    await waitSim(page, 0.3)
+    const row = await page.evaluate((times) => new Promise<string[]>((done) => {
+      const v = window.__valley!
+      const canvas = document.querySelector<HTMLCanvasElement>('#farm2d')!
+      const out: string[] = []
+      const t0 = v.snapshot().simTime
+      v.useStart()
+      const grab = () => {
+        if (v.snapshot().simTime - t0 >= times[out.length]) {
+          const c = Object.assign(document.createElement('canvas'), { width: 150, height: 150 })
+          c.getContext('2d')!.drawImage(canvas, (canvas.width >> 1) - 75, (canvas.height >> 1) - 83, 150, 150, 0, 0, 150, 150)
+          out.push(c.toDataURL())
+        }
+        if (out.length < times.length) requestAnimationFrame(grab)
+        else done(out)
+      }
+      requestAnimationFrame(grab)
+    }), [0.15, 0.6, 1.05, 1.5, 1.95])
+    await page.evaluate(() => window.__valley!.useEnd())
+    await waitSim(page, 0.7)
+    expect((await snap(page)).plots.filter((p) => p.tilled).length).toBe(9)
+    rows.push(row)
+  }
+  const strip = await page.evaluate(async (rows) => {
+    const c = Object.assign(document.createElement('canvas'), { width: 300 * 5, height: 300 * rows.length })
+    const g = c.getContext('2d')!
+    g.imageSmoothingEnabled = false
+    for (const [r, row] of rows.entries()) for (const [i, url] of row.entries()) { const img = new Image(); img.src = url; await img.decode(); g.drawImage(img, i * 300, r * 300, 298, 298) }
+    return c.toDataURL('image/png')
+  }, rows)
+  writeFileSync(path.join(shotsRoot, 'review/tool-swings', 'charge-hoe.png'), Buffer.from(strip.split(',')[1], 'base64'))
+  expect(errors).toEqual([])
+})
