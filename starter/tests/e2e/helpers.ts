@@ -2,13 +2,14 @@ import { expect, type Page, type TestInfo } from '@playwright/test'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Game } from '../../src/game'
+import { cellCenter, cellId } from '../../src/sim/field'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 export const shotsRoot = path.resolve(here, '../../../docs/shots')
 
 export type Snapshot = ReturnType<Game['snapshot']>
 
-/** ชุดเทสต์เดิม (phase0–5) ผูกกับพิกัดของฟาร์ม 3D จึงเปิดด้วย ?render=3d; ฟาร์ม 2D มีชุดของตัวเองใน farm2d.spec.ts (render = '') */
+/** ชุดเทสต์ 3D เดิมที่ยังเหลือ (phase0, 2, 5) ผูกกับพิกัดของฟาร์ม 3D จึงเปิดด้วย ?render=3d; ฟาร์ม 2D มีชุดของตัวเองใน farm2d.spec.ts (render = '') */
 export async function openGame(page: Page, query = '', render = 'render=3d'): Promise<string[]> {
   if (render) query = query ? `${query}&${render}` : `?${render}`
   const errors: string[] = []
@@ -77,6 +78,24 @@ export async function fingers(page: Page) {
 export async function center(page: Page, testid: string) {
   const b = (await page.getByTestId(testid).boundingBox())!
   return { x: b.x + b.width / 2, y: b.y + b.height / 2, left: b.x, top: b.y, w: b.width, h: b.height }
+}
+
+/** ฉาก 2D: ยืนในช่องข้างเคียงแล้วหันเข้าหาช่องไร่ (col,row) จนเป็นเป้า — facing 0 = ลงล่างจอ (+z), 1 = ขวา, 2 = ขึ้น, 3 = ซ้าย; คืน id ของช่อง */
+export async function aimCell(page: Page, col: number, row: number, facing = 0): Promise<string> {
+  const [dx, dz] = [[0, 1], [1, 0], [0, -1], [-1, 0]][facing]
+  const [x, z] = cellCenter(col - dx, row - dz)
+  await page.evaluate(([x, z, f]) => window.__valley!.teleport(x, z, f), [x, z, facing])
+  const id = cellId(col, row)
+  await expect.poll(async () => (await snap(page)).target?.id).toBe(id)
+  return id
+}
+
+/** ยืนหน้าจุดใช้งานของโซนปัจจุบัน (ป้าย ประตู กล่อง หีบ) จนเป็นเป้า */
+export async function atSpot(page: Page, key: string, dx = 0, dz = 0.9) {
+  const m = (await snap(page)).spots.find((s) => s.key === key)
+  if (!m) throw new Error(`ไม่พบจุด ${key} ในโซนนี้`)
+  await page.evaluate(([x, z]) => window.__valley!.teleport(x, z), [m.x + dx, m.z + dz])
+  await expect.poll(async () => (await snap(page)).target?.id).toBe(key)
 }
 
 /** หยิบเครื่องมือแบบผู้เล่น: แตะช่องในแถบ ถ้าไม่อยู่ในแถบให้หยิบจากกระเป๋า */

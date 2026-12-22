@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
 import { openGame, shotsRoot } from './helpers'
 
 test('สมุดชาวบ้านและหน้าความสนิท: หัวใจเฉพาะคู่จีบ', async ({ page }, info) => {
-  await openGame(page)
+  await openGame(page, '', '')
   await page.evaluate(() => {
     const g = window.__valley! as unknown as { setFriendship(id: string, p: number): void }
     g.setFriendship('ploy', 300)

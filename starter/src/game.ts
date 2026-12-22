@@ -3907,8 +3907,13 @@ export async function createGame(opts: GameOptions = {}) {
       drawPlot(p)
       refreshTarget()
     },
-    teleport(x: number, z: number) {
+    /** facing: 0 = +Z (ลงล่างจอ), 1 = +X, 2 = −Z, 3 = −X — เทสต์ใช้เล็งช่องไร่ให้แน่นอน */
+    teleport(x: number, z: number, facing?: number) {
       teleport(x, z)
+      if (facing !== undefined) {
+        heading = dirHeading(facing)
+        aim = null
+      }
       refreshTarget()
     },
     zoomBy: (factor: number) => follow.zoomBy(factor),
