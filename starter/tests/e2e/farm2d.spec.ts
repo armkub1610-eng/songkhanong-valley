@@ -65,7 +65,7 @@ test('เดินจากบ้าน ผ่านคูน ถึงเล้
   await expect.poll(async () => (await snap(page)).target?.id).toBe(ids[1])
   await use(page)
   await expect.poll(async () => (await get(ids[1])).wet).toBe(true)
-  await page.evaluate(() => window.__valley!.setTool('sickle')) // หัวไชเท้าเกี่ยวด้วยเคียว
+  // หัวไชเท้าสุก: เก็บด้วยมือ ถือบัวรดน้ำอยู่ก็เก็บได้ ไม่ต้องหยิบเคียว
   await walk(page, cx + 2, cz - 0.75, false)
   await page.keyboard.press('s', { delay: 40 })
   await expect.poll(async () => (await snap(page)).target?.id).toBe(ids[2])
