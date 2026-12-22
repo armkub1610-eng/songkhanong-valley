@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "balance": "node scripts/balance-sim.mjs",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "art": "node src/farm2d/tools/art-all.mjs",
+    "art:status": "node src/farm2d/tools/art-all.mjs --status"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",

@@ -4,6 +4,7 @@ import { FLAT_ENABLED } from '../data/look2d'
 import { beachZone } from '../farm2d/scenes/beach'
 import { hillZone } from '../farm2d/scenes/hill'
 import { ranchZone } from '../farm2d/scenes/ranch'
+import { flatRoom } from '../farm2d/scenes/rooms'
 import { townZone } from '../farm2d/scenes/town'
 import { farm2dZone } from './farm2dZone'
 
@@ -32,7 +33,11 @@ export const useFlatFarm = (on: boolean): void => {
 
 export function getZone(id: string): ZoneData {
   if (flat && FLAT.has(id)) return FLAT.get(id)!
-  if (id.startsWith(INTERIOR_PREFIX)) return interiorZone(id.slice(INTERIOR_PREFIX.length)) // ฉากภายในอาคาร
+  if (id.startsWith(INTERIOR_PREFIX)) {
+    // ฉากภายในอาคาร
+    const room = interiorZone(id.slice(INTERIOR_PREFIX.length))
+    return flat ? flatRoom(room) : room
+  }
   if (id.startsWith(MINE_PREFIX)) return mineZone(id.slice(MINE_PREFIX.length)) // ชั้นเหมือง
   const z = zones.get(id)
   if (!z) throw new RangeError(`ไม่พบโซน ${id}`)

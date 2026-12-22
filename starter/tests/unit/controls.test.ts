@@ -19,12 +19,36 @@ function rig() {
     tap: (x, y) => log.push(`tap ${x},${y}`),
     orbit: (dx, dy) => log.push(`orbit ${dx},${dy}`),
     pinch: (f) => log.push(`pinch ${f.toFixed(2)}`),
+    pinchEnd: () => log.push('pinch-end'),
     doubleTap: () => log.push('double'),
   }
   return { g: new GestureRecognizer(ev, () => W), log, stick }
 }
 
 describe('ท่าทาง touch (HARVEST_PLAN 3.0)', () => {
+  it('บีบนิ้วคร่อมกลางจอ: ลงแทบพร้อมกัน = ซูมไม่เดิน (นิ้วไหนลงก่อนก็ได้); กำลังเดินหรือลงห่างกัน = จอยเดิม', () => {
+    for (const [first, second] of [[300, 540], [540, 300]]) {
+      const { g, log, stick } = rig()
+      g.down(1, first, 200, 0)
+      g.down(2, second, 200, 40)
+      expect(stick.active).toBe(false)
+      g.move(2, second + (second > first ? 240 : -240), 200)
+      expect(log.at(-1)).toBe('pinch 0.50')
+      g.up(1, first, 200, 100)
+      g.up(2, second, 200, 110)
+      expect(log.filter((l) => l === 'pinch-end')).toHaveLength(1)
+      expect(log.some((l) => l.startsWith('tap') || l === 'double')).toBe(false)
+    }
+    const walk = rig()
+    walk.g.down(1, 300, 200, 0)
+    walk.g.move(1, 300, 140)
+    walk.g.down(2, 540, 200, 40)
+    expect(walk.stick.active).toBe(true)
+    const late = rig()
+    late.g.down(1, 300, 200, 0)
+    late.g.down(2, 540, 200, CONTROLS.pinchTogetherMs + 50)
+    expect(late.stick.active).toBe(true)
+  })
   it('ฝั่งซ้าย: จอยลอย เกิดตรงจุดที่แตะ คำนวณแบบ radial พร้อม deadzone', () => {
     const { g, stick, log } = rig()
     g.down(1, 200, 300, 0)
@@ -84,7 +108,9 @@ describe('ท่าทาง touch (HARVEST_PLAN 3.0)', () => {
     g.move(3, 750, 200) // ระยะ 50 → 100 = ถ่างออก
     expect(log.at(-1)).toBe('pinch 0.50')
     g.up(3, 750, 200, 300)
+    expect(log.at(-1)).toBe('pinch-end') // ยกนิ้วแรก = จบการบีบครั้งเดียว
     g.up(2, 650, 200, 310)
+    expect(log.filter((l) => l === 'pinch-end')).toHaveLength(1)
     expect(log.some((l) => l.startsWith('tap'))).toBe(false)
     expect(stick.active).toBe(true) // จอยยังทำงานตลอด
     g.releaseAll()

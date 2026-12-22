@@ -1,5 +1,6 @@
 // ถ่ายภาพตรวจ 10 ภาพของฟาร์ม 2D จากเกมจริง (brief เฟส 9) + วัดเฟรมเรต + เก็บ error ในคอนโซล
 // ใช้: node src/farm2d/tools/shots.mjs <โฟลเดอร์> [ฉาก,ฉาก | all] [port] [กว้างxสูง@dpr]
+import { art, need } from './art-source.mjs'
 import { chromium } from '@playwright/test'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -60,9 +61,9 @@ const scenes = {
   '10-reference-comparison': async (n) => {
     await plant(); await v(() => window.__valley.setTool('can')); await v(() => window.__valley.setHome({ built: ['house1', 'house2'] })); await at(-8.6, 0.3, 'd'); await wait(1800)
     const real = (await page.screenshot()).toString('base64')
-    const ref = readFileSync(new URL('../../../../2d-v3/00-style-ref-owner-approved.png', import.meta.url)).toString('base64')
+    const ref = (art('00-style-ref-west-owner-approved.png') ?? need('00-style-ref-owner-approved.png')).toString('base64')
     const p = await browser.newPage({ viewport: { width: 1920, height: 580 } })
-    await p.setContent(`<body style="margin:0;background:#33232b;display:flex;gap:8px;font:20px sans-serif;color:#fff"><div><div style="height:36px;padding:6px 12px;box-sizing:border-box">ภาพมาตรฐานที่อนุมัติ (2d-v3/00-style-ref)</div><img style="width:956px" src="data:image/png;base64,${ref}"></div><div><div style="height:36px;padding:6px 12px;box-sizing:border-box">ภาพจากเกมจริง (บ้านระดับ 3 · สาย)</div><img style="width:956px" src="data:image/png;base64,${real}"></div></body>`)
+    await p.setContent(`<body style="margin:0;background:#33232b;display:flex;gap:8px;font:20px sans-serif;color:#fff"><div><div style="height:36px;padding:6px 12px;box-sizing:border-box">ภาพมาตรฐานที่อนุมัติ (00-style-ref)</div><img style="width:956px" src="data:image/png;base64,${ref}"></div><div><div style="height:36px;padding:6px 12px;box-sizing:border-box">ภาพจากเกมจริง (บ้านระดับ 3 · สาย)</div><img style="width:956px" src="data:image/png;base64,${real}"></div></body>`)
     await p.screenshot({ path: join(out, n) })
     await p.close()
     console.log(n)

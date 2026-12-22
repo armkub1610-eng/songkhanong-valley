@@ -34,7 +34,12 @@ export type Roamer = [asset: string, area: [number, number, number, number], spe
 /** ประตูที่เปิดได้: ช่อง [ซ้าย ขวา บน ล่าง] px เทียบจุดยึดของภาพ */
 export interface DoorSpot { building: string; at: [number, number]; hole: [number, number, number, number] }
 
+/** หน้าตาของห้องในอาคาร */
+export interface RoomLook { wall: 'wood' | 'plaster' | 'mint' | 'blue' | 'pink' | 'stone'; floor: 'wood' | 'tile' | 'stone' }
+
 export interface Scene {
+  /** ภายในอาคาร: ฉากหลังวาดจาก view/room.ts ไม่มีพื้นนอกอาคาร */
+  room?: RoomLook
   id: string
   /** atlas เฉพาะโซน (assets/atlas-<ชื่อ>.webp) */
   atlas?: string

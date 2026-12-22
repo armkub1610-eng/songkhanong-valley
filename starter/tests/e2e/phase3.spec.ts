@@ -1,17 +1,13 @@
 // เฟส 3 — กระเป๋า ของในมือ ตะกร้า กล่องส่งของ ร้านของชำ (HARVEST_PLAN 5, 8.3) บนจอมือถือแบบ touch
 // เกณฑ์ผ่าน: ซื้อเมล็ด → ปลูก → เก็บ → ใส่กล่อง → ได้เงิน 17:00
 import { expect, test, type Page } from '@playwright/test'
-import { openGame, shot, snap, waitSim } from './helpers'
+import { openGame, shot, snap, waitSim, pickTool } from './helpers'
 
 test.beforeEach(({}, info) => {
   test.skip(!info.project.use.hasTouch, 'ตัดสินที่จอมือถือแบบ touch')
 })
 
 const plot = async (page: Page, id: string) => (await snap(page)).plots.find((p) => p.id === id)!
-async function pickTool(page: Page, tool: string) {
-  for (let i = 0; i < 4 && (await snap(page)).tool !== tool; i++) await page.getByTestId('btn-tool').tap()
-  expect((await snap(page)).tool).toBe(tool)
-}
 async function pressUse(page: Page) {
   await page.getByTestId('btn-use').tap()
   await expect.poll(async () => (await snap(page)).using, { timeout: 30_000 }).toBeNull()
@@ -206,7 +202,7 @@ test('ตะกร้า: ซื้อ ถือ เก็บผลลงตะ�
   await page.getByTestId('panel-close').tap()
   await backToFarm(page)
   // ถือตะกร้า
-  for (let i = 0; i < 4 && (await snap(page)).handItem?.id !== 'basket'; i++) await page.getByTestId('btn-item').tap()
+  for (let i = 0; i < 4 && (await snap(page)).handItem?.id !== 'basket'; i++) await page.getByTestId('slot-4').tap()
   expect((await snap(page)).handItem?.id).toBe('basket')
   // เก็บผล 3 แปลง ลงตะกร้าทั้งหมด
   await pickTool(page, 'sickle')
@@ -218,7 +214,7 @@ test('ตะกร้า: ซื้อ ถือ เก็บผลลงตะ�
   await pressUse(page)
   s = await snap(page)
   expect(s.inventory.basket).toEqual([{ id: 'eggplant', count: 2 }, { id: 'chili', count: 1 }])
-  await expect(page.getByTestId('item-count')).toHaveText('3')
+  await expect(page.getByTestId('slot-3-count')).toHaveText('3')
   await expect(page.getByTestId('toast')).toContainText('ใส่ตะกร้า (3/30)')
   await shot(page, info, 3, '06-basket')
   // เทลงกล่องส่งของ
@@ -253,6 +249,6 @@ test('เซฟ/โหลดเก็บกระเป๋า ของในม
   const s = await snap(page)
   expect(s.inventory).toEqual(saved.inventory)
   expect(s.handItem).toEqual({ id: 'seed:radish', count: 9 })
-  await expect(page.getByTestId('btn-item')).toHaveAttribute('data-item', 'เมล็ดหัวไชเท้า')
+  await expect(page.getByTestId('slot-3')).toHaveAttribute('data-item', 'เมล็ดหัวไชเท้า')
   await waitSim(page, 0.2)
 })

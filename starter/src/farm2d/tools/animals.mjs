@@ -1,12 +1,12 @@
-// สัตว์จาก 2d-v3/props/animals-*.png (4 ทิศ ท่าเดียว) → actors/<id>.webp + json 8 ทิศ: ยืนหายใจ เดิน กิน นอน
+// สัตว์จาก props/ ในโฟลเดอร์ภาพ: animals-*.png (4 ทิศ ท่าเดียว) → actors/<id>.webp + json 8 ทิศ: ยืนหายใจ เดิน กิน นอน
 // ใช้: node src/farm2d/tools/animals.mjs   (ท่าเดิน/กินเกิดจากสลับขาและเอียงตัว จนกว่าจะมีเฟรมวาดจริง)
 import { chromium } from '@playwright/test'
 import { readFileSync, writeFileSync } from 'node:fs'
-import { art, dataUrl } from './art-source.mjs'
+import { dataUrl, need } from './art-source.mjs'
 
 /** id ในเกม: [ไฟล์, ความสูง px — สัดส่วนต่อผู้เล่น 64 px ตาม brief] */
 const LIST = { hen: ['chicken', 23], chick: ['chick', 13], cow: ['cow', 68], calf: ['calf', 44], dog: ['dog', 33], horse: ['horse', 80], foal: ['foal', 48], sheep: ['sheep', 47], lamb: ['lamb', 32] }
-const jobs = Object.entries(LIST).map(([id, [file, height]]) => ({ id, height, url: dataUrl(art(`2d-v3/props/animals-${file}.png`)) }))
+const jobs = Object.entries(LIST).map(([id, [file, height]]) => ({ id, height, url: dataUrl(need(`props/animals-${file}.png`)) }))
 const browser = await chromium.launch({ channel: 'msedge' })
 const page = await browser.newPage()
 await page.addScriptTag({ content: readFileSync(new URL('figures.js', import.meta.url), 'utf8') })

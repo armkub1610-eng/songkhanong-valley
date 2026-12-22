@@ -165,7 +165,7 @@ test('จอเตี้ย 960×300: แถบบนบางแถวเดี
   await page.setViewportSize({ width: 960, height: 300 })
   await open(page)
   const box = async (id: string) => (await page.getByTestId(id).boundingBox())!
-  const ids = ['status', 'clockface', 'btn-bag', 'btn-map', 'btn-menu', 'btn-use', 'btn-stow', 'btn-tool', 'btn-item', 'stick']
+  const ids = ['status', 'clockface', 'btn-bag', 'btn-map', 'btn-menu', 'btn-use', 'btn-stow', 'toolbar', 'stick']
   const r = Object.fromEntries(await Promise.all(ids.map(async (id) => [id, await box(id)] as const)))
   expect(r.status.height).toBeLessThanOrEqual(36)
   expect(r.clockface.height).toBeLessThanOrEqual(36)
