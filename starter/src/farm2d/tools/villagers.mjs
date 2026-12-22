@@ -24,13 +24,13 @@ const made = await page.evaluate(async (jobs) => {
     return { c, g, d: g.getImageData(0, 0, c.width, c.height) }
   }
   /** ลบพื้นขาวกับเงาใต้เท้าจากขอบเข้ามา แล้วแบ่งเป็น n รูป */
-  const figures = ({ c, g, d }, n, shadow) => {
+  const figures = ({ c, g, d }, n, shadow, gap = false) => {
     const { width: W, height: H } = c
     const p = d.data
     const bg = (i) => {
       const [r, gg, b] = [p[i * 4], p[i * 4 + 1], p[i * 4 + 2]]
       if (r > 238 && gg > 238 && b > 236) return true
-      return shadow && Math.floor(i / W) > H * 0.6 && r > gg + 14 && r > b + 8 && r - b < 70 && Math.abs(gg - b) < 26 && r > 88 && r < 225
+      return shadow && Math.floor(i / W) > H * 0.6 && r > gg + 14 && r > b + 8 && r - b < 94 && Math.abs(gg - b) < 26 && r > 88 && r < 246
     }
     const seen = new Uint8Array(W * H)
     const q = []
@@ -38,6 +38,22 @@ const made = await page.evaluate(async (jobs) => {
     while (q.length) {
       const i = q.pop()
       for (const j of [i - 1, i + 1, i - W, i + W]) if (j >= 0 && j < W * H && !seen[j] && bg(j)) { seen[j] = 1; q.push(j) }
+    }
+    // ช่องว่างระหว่างขาที่ขอบเข้าไม่ถึง: ก้อนที่มีทั้งพื้นขาวและเงาใต้เท้าติดกัน (รองเท้าหรือผ้าขาวไม่มีเงาปน; gap = คนที่ช่องขาไม่มีเงาและไม่ได้ใส่ของขาวช่วงล่าง)
+    if (shadow) {
+      const done = new Uint8Array(W * H)
+      for (let i = Math.floor(H * 0.6) * W; i < W * H; i++) {
+        if (seen[i] || done[i] || !bg(i)) continue
+        const part = [i]
+        done[i] = 1
+        let [white, shade] = [0, 0]
+        for (let k = 0; k < part.length; k++) {
+          const a = part[k]
+          if (p[a * 4 + 1] > 238) white++; else shade++
+          for (const j of [a - 1, a + 1, a - W, a + W]) if (j >= 0 && j < W * H && !seen[j] && !done[j] && bg(j)) { done[j] = 1; part.push(j) }
+        }
+        if ((white > 40 && shade > 12) || (gap && white > 150)) for (const a of part) seen[a] = 1
+      }
     }
     const cols = new Uint16Array(W)
     for (let i = 0; i < W * H; i++) if (seen[i]) p[i * 4 + 3] = 0
@@ -85,7 +101,7 @@ const made = await page.evaluate(async (jobs) => {
   const result = []
   for (const j of jobs) {
     const src = await read(j.sprite)
-    const four = figures(src, 4, true)
+    const four = figures(src, 4, true, ['boon', 'saeng'].includes(j.id))
     const s = 62 / Math.max(...four.map((f) => f.b - f.t + 1))
     const [front, right, back, left] = four.map((f) => shrink(src, f, s, true))
     const rows = [front, left, left, back, back, back, right, right] // ทิศเฉียงใช้ภาพด้านข้าง

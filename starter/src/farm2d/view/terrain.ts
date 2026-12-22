@@ -100,7 +100,7 @@ const OVER: [Land, number, number][] = [
   [Land.paving, EDGE.grassPaving, GROUND.paving],
 ]
 /** สีขอบเมื่อพื้นสองชนิดชนกันโดยไม่มีหญ้าคั่น หรือขอบที่แผ่นต้นฉบับจางเกินไป */
-const RIM: Partial<Record<number, [number, number, number]>> = { [EDGE.grassPaving]: [172, 98, 66], [EDGE.grassPath]: [196, 146, 40], [EDGE.grassSand]: [206, 164, 82], [EDGE.sandWater]: [232, 252, 246] }
+const RIM: Partial<Record<number, [number, number, number]>> = { [EDGE.grassPaving]: [172, 98, 66], [EDGE.grassPath]: [172, 122, 56], [EDGE.grassSoil]: [124, 82, 44], [EDGE.grassSand]: [206, 164, 82], [EDGE.sandWater]: [232, 252, 246] }
 
 /** เงาฝั่งบนผิวน้ำ (px ใต้ตลิ่งด้านบน) */
 const BANK = 7

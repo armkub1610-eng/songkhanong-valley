@@ -5,7 +5,8 @@ import { chromium } from '@playwright/test'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { art, dataUrl, find, folders, need } from './art-source.mjs'
 import { CUTS as BASE, SOURCES } from './cut-manifest.mjs'
-import { CUTS_V3, RETIRED, SHEETS_V3, SLOT_HEIGHT, SLOTS_V3, SOURCES_V3, SWAP_DIRS, ZONE_OF } from './cut-v3.mjs'
+import { leafTones } from './leaves.mjs'
+import { CUTS_V3, EXTRA, RETIRED, SHEETS_V3, SLOT_HEIGHT, SLOTS_V3, SOURCES_V3, SWAP_DIRS, ZONE_OF } from './cut-v3.mjs'
 
 /** ชิ้นจาก 2d/ วัดเทียบผู้เล่น 56 px; ผู้เล่น v3 สูง 64 px */
 const GROW = 64 / 56
@@ -66,6 +67,12 @@ for (const [i, c] of CUTS.entries()) {
   images[c.name] = dataUrl(file.data)
   CUTS[i] = { name: c.name, src: c.name, whole: true, height: SLOT_HEIGHT[c.name], like: c, bg: ['white'] }
   console.log('ใช้ภาพใหม่', file.path)
+}
+for (const [name, height] of Object.entries(EXTRA)) {
+  const file = swap(name)
+  if (!file) { console.log('ไม่พบ', name); continue }
+  images[name] = dataUrl(file.data)
+  CUTS.push({ name, src: name, whole: true, height, bg: ['white'] })
 }
 
 const browser = await chromium.launch({ channel: 'msedge' })
@@ -162,7 +169,7 @@ const slice = async ({ cuts, images }) => {
       for (let x = 0; x < S.w; x++) if (cols[x] > 5) { l = Math.min(l, x); r = Math.max(r, x) }
       for (let y = 0; y < S.h; y++) if (rows[y] > 5) { t = Math.min(t, y); b = Math.max(b, y) }
       const like = cut.like
-      if (!like) { cut.scale = cut.scale0 ?? cut.width / (r - l + 1); cut.anchor = [(l + r) / 2, b]; cut.paperY = t + (b - t) * (cut.paperFrom ?? 0); if (cut.splitAt) cut.split = t + (b - t) * cut.splitAt } else {
+      if (!like) { cut.scale = cut.scale0 ?? (cut.height ? cut.height / (b - t + 1) : cut.width / (r - l + 1)); cut.anchor = [(l + r) / 2, b]; cut.paperY = t + (b - t) * (cut.paperFrom ?? 0); if (cut.splitAt) cut.split = t + (b - t) * cut.splitAt } else {
       const old = Math.max(...like.poly.map((p) => p[1])) - Math.min(...like.poly.map((p) => p[1]))
       cut.scale = (cut.height ?? old * like.scale) / (b - t + 1)
       cut.anchor = [(l + r) / 2, b]
@@ -483,6 +490,13 @@ const pack = (sprites) => page.evaluate(async ({ sprites, placeholders }) => {
   return { png: atlas.toDataURL('image/webp', 1), size: [AW, AH], frames: Object.fromEntries(sprites.map((sp) => [sp.name, { x: sp.x, y: sp.y, w: sp.w, h: sp.h, ax: sp.ax, ay: sp.ay, ...(placeholders.some((c) => sp.name === c || sp.name.startsWith(c + '.')) ? { placeholder: true } : {}) }])) }
 }, { sprites, placeholders })
 const all = parts.flat().sort((a, b) => rank.get(baseOf(a.name)) - rank.get(baseOf(b.name)))
+// ศาลาบนเนินวาดมาพร้อมต้นไม้ใบเหลืองกับใบแดง: เก็บภาพเดิมไว้ใช้ฤดูใบไม้ร่วง (@2) ฤดูอื่นใบเขียว หน้าหนาวใบเคลือบหิมะ (@3)
+const hut = all.find((s) => s.name === 'b-pavilion')
+if (hut) {
+  const [green, snow] = await page.evaluate(leafTones, { url: hut.url, w: hut.w, h: hut.h })
+  all.splice(all.indexOf(hut) + 1, 0, { ...hut, name: 'b-pavilion@2' }, { ...hut, name: 'b-pavilion@3', url: snow })
+  hut.url = green
+}
 for (const zone of ['atlas', ...Object.keys(ZONE_OF)]) {
   const mine = all.filter((s) => zoneOf(s.name) === zone)
   if (!mine.length) continue

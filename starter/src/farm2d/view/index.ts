@@ -3,7 +3,7 @@
 // พื้น/น้ำ (terrain.ts) → ของแบนบนพื้น → ดินพรวน → เงา → ทุกอย่างที่มีความสูงเรียงตามเท้า (y-sort ร่วมกันทุกหมวด) → อนุภาค → แสง → อากาศ
 import { Application, Container, Graphics, Sprite, Rectangle, Texture, TextureSource, TilingSprite } from 'pixi.js'
 import type * as THREE from 'three'
-import { COLOR, DAYLIGHT, LIT, LOOK2D, NIGHT_WASH, WEATHER_LOOK } from '../../data/look2d'
+import { COLOR, DAYLIGHT, LIT, LOOK2D, NIGHT_WASH, SEASONAL, WEATHER_LOOK } from '../../data/look2d'
 import { FARM_AIM } from '../../data/controls'
 import { FIELD } from '../../data/farm'
 import type { Doorway } from '../../render/doorway'
@@ -265,7 +265,9 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     const y = Math.round(p.at[1] * PX)
     const root = new Container()
     placed.push(p)
-    p = { ...p, sprite: look(p.sprite) }
+    const now = SEASONAL[p.sprite]?.[decor]
+    if (now === null) return
+    p = { ...p, sprite: look(now ?? p.sprite) }
     const tops: Sprite[] = []
     const skew: Sprite[] = []
     if (p.sprite === 'house') {
@@ -363,6 +365,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     // ของแต่งพื้นจาก 2d-v3/tiles/decor-ground: 0 กอหญ้า 1 ดอกขาว 2 ดอกชมพู 6 รอยเท้า 10 ก้อนดิน
     const onPath = pd < 0.12
     const name = depth < 0.7 ? 'reed' : onPath ? (rng() < 0.35 ? 'decor@10' : rng() < 0.4 ? 'small@2' : `tuft-${'abcde'[Math.floor(rng() * 5)]}`) : flowery && rng() < 0.4 ? `decor@${rng() < 0.6 ? 1 : 2}` : rng() < 0.45 ? 'decor@0' : `tuft-${'abcdef'[Math.floor(rng() * 6)]}`
+    if (SEASONAL[name]?.[decor] === null) continue
     const still = name === 'decor@10' || name === 'small@2'
     addProp({ sprite: name, at: [x, z], sway: still ? 0 : 1.4, flat: still, shadow: 'none' })
     if ((name === 'decor@1' || name === 'decor@2') && rng() < 0.12) flowerSpots.push([x, z])
