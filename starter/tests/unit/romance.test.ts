@@ -68,6 +68,18 @@ describe('ของขวัญตรงกับของจริงในเ�
 })
 
 describe('ฉากหัวใจจากบทจริง', () => {
+  // ฉากคู่แข่งมีที่และเวลาซ้อนกับฉากหัวใจได้ (เกิดตอนแต้มยังน้อย) จึงตรวจฉากหัวใจแยก
+  const HEARTS_ONLY: Content = { ...CONTENT, rivals: {} }
+  it('ฉากคู่แข่งจากบทจริง: ครบ 6 คู่ คู่ละ 4 ฉาก สถานที่และเวลาที่เกมรู้จัก', () => {
+    expect(Object.keys(CONTENT.rivals).sort()).toEqual(Object.keys(RIVALS).sort())
+    for (const [key, f] of Object.entries(CONTENT.rivals)) {
+      expect(f.events, key).toHaveLength(4)
+      for (const e of f.events) {
+        expect(SCENE_PLACE[e.place], `${key}/${e.place}`).toBeTruthy()
+        expect(SCENE_TIME[e.time], `${key}/${e.time}`).toBeTruthy()
+      }
+    }
+  })
   it('ทุกฉากของทั้ง 6 คนมีสถานที่และเวลาที่เกมรู้จัก', () => {
     for (const id of CANDIDATES) for (const e of CONTENT.hearts[id].events) {
       expect(SCENE_PLACE[e.place], `${id}/${e.place}`).toBeTruthy()
@@ -85,13 +97,13 @@ describe('ฉากหัวใจจากบทจริง', () => {
         const m = at(e.place, e.time)
         const need = [1, 140, 420, 560][i]
         g = { ...g, clock: { dayIndex: 10 + i, minute: m.minute }, hearts: { [id]: need - 1 } }
-        expect(sceneNow(CONTENT, g, m.weather, m)).toBeNull()
+        expect(sceneNow(HEARTS_ONLY, g, m.weather, m)).toBeNull()
         g.hearts[id] = need
-        const hit = sceneNow(CONTENT, g, m.weather, m)!
+        const hit = sceneNow(HEARTS_ONLY, g, m.weather, m)!
         expect(hit).toMatchObject({ kind: 'heart', id })
         g = finishScene(g, hit, i % 2)
         expect(g.hearts[id]).toBe(Math.max(0, need + (i % 2 ? -10 : 30)))
-        expect(sceneNow(CONTENT, { ...g, hearts: { [id]: 700 } }, m.weather, m)).toBeNull() // วันละฉาก
+        expect(sceneNow(HEARTS_ONLY, { ...g, hearts: { [id]: 700 } }, m.weather, m)).toBeNull() // วันละฉาก
       })
       expect(allHeartsSeen(g.life.romance, id)).toBe(true)
       expect(nextHeartEvent(CONTENT, g.life.romance, id)).toBeNull()
@@ -103,10 +115,10 @@ describe('ฉากหัวใจจากบทจริง', () => {
     const m = at(e.place, e.time)
     const g = { ...game({ bua: 500 }, 3), clock: { dayIndex: 3, minute: m.minute } }
     g.life.romance = { ...g.life.romance, seen: { bua: 2 } }
-    expect(sceneNow(CONTENT, g, 'rain', m)).not.toBeNull()
-    expect(sceneNow(CONTENT, g, 'sun', m)).toBeNull()
-    expect(sceneNow(CONTENT, g, 'rain', { ...m, inside: 'clinic' })).toBeNull()
-    expect(sceneNow(CONTENT, { ...g, clock: { dayIndex: 3, minute: 370 } }, 'rain', m)).toBeNull()
+    expect(sceneNow(HEARTS_ONLY, g, 'rain', m)).not.toBeNull()
+    expect(sceneNow(HEARTS_ONLY, g, 'sun', m)).toBeNull()
+    expect(sceneNow(HEARTS_ONLY, g, 'rain', { ...m, inside: 'clinic' })).toBeNull()
+    expect(sceneNow(HEARTS_ONLY, { ...g, clock: { dayIndex: 3, minute: 370 } }, 'rain', m)).toBeNull()
   })
 })
 

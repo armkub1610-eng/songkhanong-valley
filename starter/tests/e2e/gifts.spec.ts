@@ -184,6 +184,6 @@ test('บทจาก docs/content: บทจีบตามฤดู×สีห
     window.__valley!.setHour(10)
   })
   expect(await talk('kheng')).toBe(festivals.tea.villagers.kheng)
-  expect((await snap(page)).content).toEqual({ problems: 6, missing: expect.arrayContaining(['letters.json', 'radio.json', 'events.json', 'items.json']) })
+  expect((await snap(page)).content).toEqual({ problems: 6, missing: [] })
   expect(errors, errors.join('\n')).toEqual([])
 })

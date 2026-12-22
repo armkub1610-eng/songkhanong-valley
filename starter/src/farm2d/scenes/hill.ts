@@ -1,7 +1,7 @@
 // โซน B เนินไผ่: ลำธารจากน้ำตกไหลผ่ากลาง สะพานสองแห่ง บ่อน้ำอุ่น เหมือง บ้านช่างไม้ สระบัว ศาลายอดเนิน (แบบจัดวาง 2d-v3/scenes/zone-b-bamboo-hill.png)
 import type { ZoneData } from '../../world/types'
-import { box, toRect, type Prop } from '../layout'
-import { bush, flatOne, glow, house, Land, lily, makeScene, rock, sceneColliders, thing, tree, zoneFrame, type At } from '../scene'
+import { box, flower, toRect, type Prop } from '../layout'
+import { bush, flatOne, glow, house, Land, lily, makeScene, rail, rock, sceneColliders, thing, tree, zoneFrame, type At } from '../scene'
 
 const BOUNDS = box(-34, -24, 31, 25)
 /** ลำธารตั้งตรงช่วงที่มีสะพาน */
@@ -20,6 +20,15 @@ const props: Prop[] = [
   ...([[-14.2, -9.6], [-8.6, -8.6], [-9.8, -5.2], [-4.8, -4.4], [-6.6, -0.6], [-1.6, -2], [-6.4, 6.6], [-1.2, 7.4], [-5.6, 10], [-0.4, 11.4], [-4.6, 19], [0.6, 20], [-24.8, 8], [-9.2, 6.2], [12.6, -5], [27.6, -6.4], [15.6, -6.6], [-21.6, 1.4]] as At[]).map(([x, z], i) => rock(i % 2 ? 'rock-a' : 'rock-b', x, z)),
   ...([[-15.6, -10.4], [-7.4, -9.6], [-8.4, -2.8], [-2, -4.6], [-1.4, 5.8], [-7.2, 8.6], [0.4, 9.6], [0.2, -3.8], [13.6, -4.4], [15.8, -4.8], [28, -5], [11.4, 13.2], [24.8, 13.2], [-18.6, -9.6], [-27.8, -9.6], [-31.6, 2.6], [-22, 2], [-26, 10.6], [-7.4, 13.8], [4.4, 11], [12.2, 5.6], [22.6, 6], [5, -4.2 + 22], [-12, 19.4], [-20.6, 19.4], [8.4, 19.2]] as At[]).map(([x, z], i) => bush(['bush-flower', 'bush-yellow', 'bush-flower', 'wild', 'bush-gold'][i % 5], x, z)),
   thing('logs', 25.4, 14.6, 1.4, 0.4), thing('debris-stump', 9.4, 11.4, 0.9, 0.4), thing('bench', 13, 1, 1.6, 0.4),
+  // ของแต่งสวน v4: รังผึ้งข้างบ้านช่างไม้และศาลา ถัง รั้วเตี้ย ดอกไม้ และกกริมน้ำ
+  ...rail(0.4, 5.2, 11.9), ...rail(13.4, 19.6, 7.4), ...rail(-14.4, -9.8, 18.4),
+  thing('hive-straw', 0.4, 9.2, 1.2), thing('hive-straw', 0.2, 10.6, 1.2), thing('hive-straw', 1.8, 11.2, 1.2), thing('hive-box', -28.6, -7.8, 1.2), thing('hive-box', -28.8, -6, 1.2),
+  thing('barrel', 16.2, -4.7, 0.8), thing('barrel', 11.8, 11.6, 0.8), thing('barrel-flower', 24.6, 16.6, 0.9), thing('barrel-flower', 11, 0.6, 0.9), thing('barrel-flower', -10.4, 0.6, 0.9), thing('barrel-flower', 0.6, 6.2, 0.9),
+  thing('hydrangea', -9.2, -1.4, 1.2), thing('hydrangea', 4.6, 7.4, 1.2), thing('hydrangea', -20.4, 0.4, 1.2), thing('hydrangea', 10.4, 17.2, 1.2), thing('hydrangea', 16.6, 6.2, 1.2),
+  ...([['lupine', -10.6, -0.6], ['daisy', -8, 0.6], ['snapdragon', -12, 4.7], ['daisy', -15, 4.8], ['lupine', -19.4, 4.9], ['daisy', 2.2, 0.2], ['lupine', 3.6, -0.4], ['daisy', 1.4, -1.6], ['snapdragon', 5, 0.6], ['lupine', 9.4, 0.8], ['daisy', 12.6, 1.6], ['daisy', 17, 1.4], ['lupine', 19.4, 0.8],
+    ['daisy', 1.2, 7.6], ['lupine', 0.4, 8.2], ['daisy', 3.6, 8.2], ['snapdragon', 4.4, 9.4], ['daisy', 3.4, 11.4], ['lupine', 5, 12.6], ['daisy', 10.4, 6], ['snapdragon', 13.6, 5.6], ['lupine', 19.6, 5.6], ['daisy', 25, 5.8], ['daisy', 14.4, 9.6], ['lupine', 23.4, 9],
+    ['daisy', -5.4, 17.8], ['lupine', -9.6, 17.4], ['snapdragon', -14, 17.6], ['daisy', -18.6, 17.4], ['lupine', -23.4, 17.2], ['daisy', 3.6, 17.6], ['snapdragon', 6, 18], ['lupine', 13, 17.4], ['daisy', 18.6, 17.8], ['daisy', -29.6, 12], ['lupine', -29, 7], ['daisy', -25.6, 0.6], ['lupine', -20.4, -6], ['daisy', -25.4, -6.6], ['snapdragon', -19.4, -2.6], ['daisy', -14.6, -5.6], ['lupine', -16.6, -7]] as [string, number, number][]).map(([s, x, z]) => flower(s, x, z)),
+  ...([[-24.6, 6.6], [-24.4, 11.6], [-16.4, 5], [-8.2, 9.4], [-8, 11.8], [-13.6, -8.8], [-8.4, -7.2], [-5.9, 0.4], [-6.1, 8.8], [-0.6, 13], [-4, 18.6], [0.1, 18.4], [-1.9, 4.9], [-20, 5]] as At[]).map(([x, z]) => flower('cattail', x, z)),
   // แผ่นหินทางเดิน
   ...([[7, -3.6], [7.2, -2.2], [6.8, -0.8], [7, 0.6], [21.8, -4], [22.2, -2.2], [21.9, -0.4], [-23, -8.6], [-22.8, -7]] as At[]).map(([x, z], i) => flatOne(`step-${'abcd'[i % 4]}`, x, z)),
   lily(-22, 8), lily(-19, 9.6, true), lily(-12, 8.2), lily(-10.6, 10.6), lily(-22.4, 11), lily(-14.8, 6.8, true), lily(-10, 12.2, true),

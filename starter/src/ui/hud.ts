@@ -17,6 +17,8 @@ export interface HudCallbacks {
   onSlot(index: number): void
   onBag(): void
   onMap(): void
+  /** นกหวีด: เรียกหมาและม้า (นอกบ้านเท่านั้น) */
+  onWhistle(): void
   onMenu(): void
   /** กดค้างที่กรอบนาฬิกา */
   onClockHold(): void
@@ -56,6 +58,8 @@ export interface Hud {
   setFatigue(level: 0 | 1 | 2 | 3): void
   setZone(name: string): void
   setMoney(amount: number): void
+  /** ปุ่มนกหวีดขึ้นเฉพาะนอกบ้าน */
+  setWhistle(shown: boolean): void
   setUseIcon(name: IconName): void
   /** ภาพของชิ้นที่จะใช้บนปุ่มใช้ (null = ไอคอนเส้น) */
   setUseArt(url: string | null): void
@@ -172,7 +176,17 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
   const use = button('btn-use', 'ใช้', [useIcon], { tap: cb.onUse, immediate: true, up: cb.onUseEnd })
   const stowIcon = icon('run')
   const stow = button('btn-stow', 'วิ่ง หรือยกเลิก', [stowIcon], { tap: cb.onStow, hold: cb.onStowHold })
-  const pad = el('div', { className: 'hud-pad' }, [use, stow])
+  // นกหวีด: ปุ่มเล็กเหนือปุ่มเก็บ (ขนาดเท่าปุ่มขวาบน) ตามมือที่ตั้งไว้ · ขึ้นเฉพาะนอกบ้าน
+  const whistleBtn = button('btn-whistle', 'นกหวีด เรียกหมาและม้า', [icon('note')], { tap: cb.onWhistle, immediate: true })
+  const placeWhistle = (left: boolean) => {
+    const s = whistleBtn.style
+    s.width = s.height = 'var(--top)'
+    s.bottom = 'calc(var(--safe-b) + var(--sec) + var(--gap) * 2)'
+    s.setProperty(left ? 'left' : 'right', `calc(var(${left ? '--safe-l' : '--safe-r'}) + var(--use) + var(--gap) + 2px)`)
+    s.setProperty(left ? 'right' : 'left', 'auto')
+  }
+  placeWhistle(false)
+  const pad = el('div', { className: 'hud-pad' }, [use, stow, whistleBtn])
   const useArt = el('img', { className: 'hud-thumb', alt: '', hidden: true })
   use.append(useArt)
 
@@ -262,6 +276,9 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
     setZone(name) {
       zone.textContent = name
     },
+    setWhistle(shown) {
+      whistleBtn.hidden = !shown
+    },
     setMoney(amount) {
       money.textContent = `${amount} เหรียญ`
     },
@@ -300,6 +317,7 @@ export function createHud(root: HTMLElement, cb: HudCallbacks, debug: boolean): 
       vibrate = s.vibrate
       const B = CONTROLS.buttons
       root.dataset.hand = s.leftHanded ? 'left' : 'right'
+      placeWhistle(s.leftHanded)
       root.style.setProperty('--btn-scale', String(Math.min(B.scaleMax, Math.max(B.scaleMin, s.buttonScale))))
       root.style.setProperty('--btn-opacity', String(s.buttonOpacity))
       root.style.setProperty('--btn-idle-opacity', String((s.buttonOpacity * B.idleOpacity) / B.opacity))

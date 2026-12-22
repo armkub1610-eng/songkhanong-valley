@@ -1,0 +1,372 @@
+[
+  {
+    "id": "boat-visit",
+    "condition": { "fromDay": 3 },
+    "script": [
+      { "speaker": "narration", "text": "เรือลำเล็กแล่นมาจอดที่ท่าน้ำใกล้สวน", "face": "normal" },
+      { "speaker": "sampao", "text": "อ้าว {player} สวนเธอนี่เอง แวะทักสักหน่อย", "face": "smile" },
+      { "speaker": "sampao", "text": "เที่ยวนี้มีเมล็ดกะหล่ำปลีติดเรือมาซองหนึ่ง", "face": "normal" },
+      { "speaker": "sampao", "text": "ให้เธอสองร้อยเหรียญพอ ซองเดียวหมดแล้วหมดเลย", "face": "smile" },
+      { "speaker": "sampao", "text": "จะเอาไหมล่ะ", "face": "normal" }
+    ],
+    "reward": { "cost": { "money": 200 }, "yes": { "item": { "id": "seed:cabbage", "count": 9 }, "points": 2 } }
+  },
+  {
+    "id": "req-pen",
+    "condition": { "fromDay": 10 },
+    "script": [
+      { "speaker": "pen", "text": "{player} มาพอดีเลย ครัวฉันผักหมดเกลี้ยง", "face": "surprised" },
+      { "speaker": "pen", "text": "มื้อเย็นนี้ลูกค้าจองไว้แน่นทั้งร้าน", "face": "sad" },
+      { "speaker": "pen", "text": "ช่วยหาของสด ๆ จากสวนมาให้สักอย่างได้ไหม", "face": "normal" },
+      { "speaker": "pen", "text": "ภายในสามวันนะ ฉันให้ราคาดีกว่าตลาดแน่นอน", "face": "smile" }
+    ],
+    "reward": { "request": { "days": 3, "pay": 1.6 }, "points": 6 }
+  },
+  {
+    "id": "req-chan",
+    "condition": { "fromDay": 12 },
+    "script": [
+      { "speaker": "chan", "text": "ของบนชั้นร้านพี่หายไปครึ่งแถวแล้ว", "face": "sad" },
+      { "speaker": "chan", "text": "รถส่งของมาช้า ลูกค้าก็ถามหาทุกวัน", "face": "normal" },
+      { "speaker": "chan", "text": "{player} มีของสด ๆ จากสวนสักอย่างไหม", "face": "normal" },
+      { "speaker": "chan", "text": "เอามาส่งภายในสามวัน พี่จ่ายเพิ่มให้เลย", "face": "smile" }
+    ],
+    "reward": { "request": { "days": 3, "pay": 1.6 }, "points": 6 }
+  },
+  {
+    "id": "req-lamiet",
+    "condition": { "fromDay": 12 },
+    "script": [
+      { "speaker": "lamiet", "text": "{player} ป้ามีเรื่องจะไหว้วานหน่อยจ้ะ", "face": "normal" },
+      { "speaker": "lamiet", "text": "ลูกค้าสั่งขนมอบล็อตใหญ่ไว้ทั้งสัปดาห์", "face": "surprised" },
+      { "speaker": "lamiet", "text": "ป้าอยากได้ของสด ๆ จากสวนมาทำไส้สักอย่าง", "face": "normal" },
+      { "speaker": "lamiet", "text": "ได้ภายในสามวัน ป้าจ่ายให้งามแน่นอน", "face": "smile" }
+    ],
+    "reward": { "request": { "days": 3, "pay": 1.6 }, "points": 6 }
+  },
+  {
+    "id": "req-khram",
+    "condition": { "seasons": ["summer"] },
+    "script": [
+      { "speaker": "khram", "text": "แดดแรงขนาดนี้ คนแห่มาที่ร้านทั้งวันเลย", "face": "smile" },
+      { "speaker": "khram", "text": "ของในตู้เย็นหมดตั้งแต่บ่ายแล้วล่ะ", "face": "sad" },
+      { "speaker": "khram", "text": "{player} มีของสด ๆ จากสวนสักอย่างไหม", "face": "normal" },
+      { "speaker": "khram", "text": "ส่งมาภายในสามวัน ฉันให้ราคาพิเศษเลย", "face": "smile" }
+    ],
+    "reward": { "request": { "days": 3, "pay": 1.6 }, "points": 6 }
+  },
+  {
+    "id": "req-rin",
+    "condition": { "fromDay": 15 },
+    "script": [
+      { "speaker": "rin", "text": "{player} ขอเวลาสักครู่", "face": "normal" },
+      { "speaker": "rin", "text": "ช่วงนี้มีคนไข้พักฟื้นที่คลินิกหลายคน", "face": "normal" },
+      { "speaker": "rin", "text": "อาหารดี ๆ ช่วยได้มากกว่ายาบางขนาน", "face": "normal" },
+      { "speaker": "rin", "text": "ฉันอยากได้ของสด ๆ จากสวนสักอย่าง", "face": "normal" },
+      { "speaker": "rin", "text": "ภายในสามวัน ค่าของฉันจ่ายให้ตามสมควร", "face": "smile" }
+    ],
+    "reward": { "request": { "days": 3, "pay": 1.6 }, "points": 6 }
+  },
+  {
+    "id": "req-sombat",
+    "condition": { "fromDay": 20 },
+    "script": [
+      { "speaker": "sombat", "text": "อ้าว {player} มาก็ดีแล้ว", "face": "smile" },
+      { "speaker": "sombat", "text": "อาทิตย์นี้มีแขกจากเมืองอื่นมาเยี่ยม", "face": "normal" },
+      { "speaker": "sombat", "text": "ผมอยากเลี้ยงเขาด้วยของจากสวนในเมืองเรา", "face": "smile" },
+      { "speaker": "sombat", "text": "ช่วยหาของสด ๆ มาสักอย่าง ภายในสามวันนะ", "face": "normal" }
+    ],
+    "reward": { "request": { "days": 3, "pay": 1.6 }, "points": 6 }
+  },
+  {
+    "id": "req-dao",
+    "condition": { "fromDay": 8 },
+    "script": [
+      { "speaker": "dao", "text": "{player} คะ ห้องทดลองขาดตัวอย่างพืชค่ะ", "face": "sad" },
+      { "speaker": "dao", "text": "คุณโคลอี้ให้ฉันเก็บข้อมูลให้ครบอาทิตย์นี้", "face": "normal" },
+      { "speaker": "dao", "text": "ขอของสด ๆ จากสวนสักอย่าง ภายในสามวันนะคะ", "face": "shy" },
+      { "speaker": "dao", "text": "ห้องทดลองจ่ายค่าตัวอย่างให้ ไม่ให้ทำฟรีค่ะ", "face": "smile" }
+    ],
+    "reward": { "request": { "days": 3, "pay": 1.6 }, "points": 6 }
+  },
+  {
+    "id": "stray-dog",
+    "condition": { "needs": "animals" },
+    "script": [
+      { "speaker": "narration", "text": "เช้านี้มีเสียงเห่าดังมาจากทางคอกสัตว์", "face": "surprised" },
+      { "speaker": "narration", "text": "หมาจรตัวหนึ่งวนเวียนอยู่หน้ารั้ว", "face": "normal" },
+      { "speaker": "narration", "text": "สัตว์ในคอกตกใจ ไม่ยอมออกมากินหญ้า", "face": "sad" },
+      { "speaker": "narration", "text": "จะออกไปไล่มันกลับไปดี ๆ ไหม", "face": "normal" }
+    ],
+    "reward": { "cost": { "energy": 15 }, "yes": { "animals": 0.2 }, "no": { "animals": -0.3 } }
+  },
+  {
+    "id": "kids-play",
+    "condition": {},
+    "script": [
+      { "speaker": "narration", "text": "เสียงหัวเราะดังมาจากรั้วหน้าสวน", "face": "smile" },
+      { "speaker": "nueng", "text": "สวัสดีครับพี่ {player}!", "face": "smile" },
+      { "speaker": "nueng", "text": "ผมกับเพื่อนอยากเล่นซ่อนหากับพี่ครับ", "face": "shy" },
+      { "speaker": "nueng", "text": "สัญญาว่าจะไม่เหยียบแปลงผักเลย", "face": "normal" },
+      { "speaker": "nueng", "text": "พี่มาเล่นด้วยกันได้ไหมครับ", "face": "smile" }
+    ],
+    "reward": { "yes": { "points": 4, "energy": -8 }, "no": { "points": -1 } }
+  },
+  {
+    "id": "pick-flowers",
+    "condition": {},
+    "script": [
+      { "speaker": "busaba", "text": "{player} ดอกไม้ในสวนเธอบานสวยจังเลย", "face": "smile" },
+      { "speaker": "busaba", "text": "ร้านฉันต้องจัดช่อให้งานพรุ่งนี้", "face": "normal" },
+      { "speaker": "busaba", "text": "ดอกที่ร้านขาดไปแค่ดอกเดียวเอง", "face": "sad" },
+      { "speaker": "busaba", "text": "ฉันให้แปดสิบเหรียญ ขอดอกไม้สักดอกได้ไหม", "face": "shy" }
+    ],
+    "reward": { "cost": { "item": "flower" }, "yes": { "points": 5, "money": 80 } }
+  },
+  {
+    "id": "lost-pouch",
+    "condition": {},
+    "script": [
+      { "speaker": "narration", "text": "มีถุงผ้าใบเล็กตกอยู่หน้าประตูสวน", "face": "surprised" },
+      { "speaker": "narration", "text": "ข้างในมีเหรียญอยู่ราวร้อยห้าสิบ", "face": "normal" },
+      { "speaker": "chit", "text": "{player}! เห็นถุงผ้าสีน้ำตาลแถวนี้ไหม", "face": "surprised" },
+      { "speaker": "chit", "text": "ค่าส่งของทั้งวันของฉันอยู่ในนั้นหมดเลย", "face": "sad" },
+      { "speaker": "chit", "text": "ถ้าเจอแล้ว คืนให้ฉันได้ไหม", "face": "normal" }
+    ],
+    "reward": { "yes": { "points": 6 }, "no": { "money": 150, "points": -4 } }
+  },
+  {
+    "id": "lost-tool",
+    "condition": {},
+    "script": [
+      { "speaker": "it", "text": "แย่แล้ว คีมของลุงแบรมหายไปไหนไม่รู้", "face": "sad" },
+      { "speaker": "it", "text": "ผมถือเดินมาทางนี้ คงทำหล่นสักที่แถวนี้", "face": "sad" },
+      { "speaker": "it", "text": "ถ้าลุงรู้ ผมโดนบ่นยาวแน่เลยครับ", "face": "surprised" },
+      { "speaker": "it", "text": "{player} ช่วยผมหาหน่อยได้ไหมครับ", "face": "shy" }
+    ],
+    "reward": { "cost": { "energy": 12 }, "yes": { "points": 5, "item": { "id": "copper", "count": 1 } } }
+  },
+  {
+    "id": "driftwood",
+    "condition": { "seasons": ["summer"] },
+    "script": [
+      { "speaker": "narration", "text": "ลำธารพัดท่อนไม้มาติดอยู่ที่ท่าน้ำ", "face": "surprised" },
+      { "speaker": "narration", "text": "ไม้แห้งดี ยังใช้งานได้อีกเยอะ", "face": "normal" },
+      { "speaker": "narration", "text": "{player} ลากขึ้นฝั่ง ได้ไม้มาสิบสองท่อน", "face": "smile" }
+    ],
+    "reward": { "yes": { "wood": 12 } }
+  },
+  {
+    "id": "hay-extra",
+    "condition": { "needs": "animals" },
+    "script": [
+      { "speaker": "bua", "text": "{player}! ปีนี้หญ้าในทุ่งงามจนเกินพอ", "face": "smile" },
+      { "speaker": "bua", "text": "ฉันมัดหญ้าแห้งมาเผื่อให้สิบฟ่อน", "face": "normal" },
+      { "speaker": "bua", "text": "เอาไปเติมไซโลเลย สัตว์ของเธอจะได้อิ่ม", "face": "smile" }
+    ],
+    "reward": { "yes": { "hay": 10 } }
+  },
+  {
+    "id": "photo",
+    "condition": { "needs": "crop" },
+    "script": [
+      { "speaker": "pan", "text": "{player} แปลงผักตรงนี้แสงสวยมากเลย", "face": "surprised" },
+      { "speaker": "pan", "text": "ฉันกำลังทำสมุดภาพของเมืองฮันนี่ฮิลล์", "face": "normal" },
+      { "speaker": "pan", "text": "อยากให้มีสวนของเธออยู่ในเล่มด้วย", "face": "shy" },
+      { "speaker": "pan", "text": "ขอถ่ายรูปสักสองสามรูปได้ไหม", "face": "smile" }
+    ],
+    "reward": { "yes": { "points": 5 } }
+  },
+  {
+    "id": "soil-test",
+    "condition": { "fromDay": 5 },
+    "script": [
+      { "speaker": "maprang", "text": "{player} ดินแปลงนี้สีเข้มน่าสนใจมาก", "face": "surprised" },
+      { "speaker": "maprang", "text": "ฉันอยากรู้ว่าเธอบำรุงดินยังไง", "face": "normal" },
+      { "speaker": "maprang", "text": "ขอตักดินใส่ขวดไปตรวจสักนิดได้ไหม", "face": "shy" }
+    ],
+    "reward": { "yes": { "points": 3 } }
+  },
+  {
+    "id": "song-request",
+    "condition": { "fromDay": 5 },
+    "script": [
+      { "speaker": "june", "text": "เฮ้ {player} คืนนี้ฉันเปิดรายการขอเพลงนะ", "face": "smile" },
+      { "speaker": "june", "text": "ยังขาดคนขอเพลงอีกคนเดียว", "face": "normal" },
+      { "speaker": "june", "text": "เพลงอะไรก็ได้ ขอแค่ฟังแล้วยิ้มออก", "face": "smile" },
+      { "speaker": "june", "text": "ฉันจะอ่านชื่อเธอออกอากาศ ขอสักเพลงไหม", "face": "smile" }
+    ],
+    "reward": { "yes": { "points": 3 } }
+  },
+  {
+    "id": "book-delivery",
+    "condition": { "fromDay": 7 },
+    "script": [
+      { "speaker": "ploy", "text": "{player} คะ ขอรบกวนหน่อยนะคะ", "face": "shy" },
+      { "speaker": "ploy", "text": "ยายเฮเซลจองหนังสือไว้ แต่ขาไม่ค่อยดี", "face": "normal" },
+      { "speaker": "ploy", "text": "ฉันต้องเฝ้าห้องสมุด ออกไปเองไม่ได้", "face": "sad" },
+      { "speaker": "ploy", "text": "ช่วยเอาหนังสือไปส่งให้ยายได้ไหมคะ", "face": "normal" }
+    ],
+    "reward": { "cost": { "energy": 10 }, "yes": { "points": 4 } }
+  },
+  {
+    "id": "medicine-run",
+    "condition": { "fromDay": 9 },
+    "script": [
+      { "speaker": "ing", "text": "{player} ว่างอยู่ไหม ฉันมีเรื่องขอช่วย", "face": "normal" },
+      { "speaker": "ing", "text": "ยาแก้ปวดหลังของป้ามาเบลหมดพอดี", "face": "sad" },
+      { "speaker": "ing", "text": "แต่วันนี้คนไข้เต็มคลินิก ฉันออกไปไม่ได้", "face": "sad" },
+      { "speaker": "ing", "text": "ช่วยถือยาไปให้ป้าที่แผงตลาดได้ไหม", "face": "shy" }
+    ],
+    "reward": { "cost": { "energy": 10 }, "yes": { "points": 4 } }
+  },
+  {
+    "id": "fish-share",
+    "condition": {},
+    "script": [
+      { "speaker": "saeng", "text": "เช้านี้ปลากินเบ็ดดีเหลือเกิน", "face": "smile" },
+      { "speaker": "saeng", "text": "ได้มาเกินกว่าจะกินไหว เอาไปตัวหนึ่งสิ", "face": "normal" },
+      { "speaker": "narration", "text": "เฟลิกซ์ยื่นปลาเทราต์ตัวขนาดกลางให้", "face": "normal" },
+      { "speaker": "saeng", "text": "ย่างกินตอนร้อน ๆ อร่อยสุดแล้ว", "face": "smile" }
+    ],
+    "reward": { "yes": { "item": { "id": "fish:tilapia-m", "count": 1 } } }
+  },
+  {
+    "id": "bamboo-share",
+    "condition": { "seasons": ["spring"] },
+    "script": [
+      { "speaker": "ladda", "text": "{player} ฉันเพิ่งกลับจากเก็บของป่า", "face": "smile" },
+      { "speaker": "ladda", "text": "ปีนี้แอสพารากัสป่าขึ้นเต็มชายป่าเลย", "face": "surprised" },
+      { "speaker": "ladda", "text": "แบ่งไปลองสองยอดนะ ผัดเนยนิดเดียวก็อร่อย", "face": "smile" }
+    ],
+    "reward": { "yes": { "item": { "id": "shoot", "count": 2 } } }
+  },
+  {
+    "id": "mushroom-share",
+    "condition": { "seasons": ["autumn"] },
+    "script": [
+      { "speaker": "ladda", "text": "ฝนเพิ่งหยุด เห็ดขึ้นตามโคนไม้เต็มเลย", "face": "surprised" },
+      { "speaker": "ladda", "text": "ฉันเลือกมาแต่ดอกที่กินได้แล้วนะ", "face": "normal" },
+      { "speaker": "ladda", "text": "สองดอกนี้ของ {player} ทำสตูอุ่น ๆ กินสิ", "face": "smile" }
+    ],
+    "reward": { "yes": { "item": { "id": "mushroom", "count": 2 } } }
+  },
+  {
+    "id": "seed-swap",
+    "condition": { "seasons": ["spring", "summer"] },
+    "script": [
+      { "speaker": "niam", "text": "{player} มานี่หน่อย ยายมีของดีจะให้ดู", "face": "smile" },
+      { "speaker": "niam", "text": "เมล็ดลาเวนเดอร์ซองนี้ยายเก็บเองกับมือ", "face": "normal" },
+      { "speaker": "niam", "text": "ยายไม่เอาเงินหรอก ขอผักจากสวนสักอย่างพอ", "face": "smile" },
+      { "speaker": "niam", "text": "แลกกันไหมจ๊ะ", "face": "normal" }
+    ],
+    "reward": { "cost": { "item": "crop" }, "yes": { "item": { "id": "seed:jasmine", "count": 9 }, "points": 2 } }
+  },
+  {
+    "id": "egg-loan",
+    "condition": {},
+    "script": [
+      { "speaker": "phanadet", "text": "ช่วงนี้แม่ไก่ที่เล้าผมไม่ค่อยไข่เลย", "face": "sad" },
+      { "speaker": "phanadet", "text": "แต่ร้านพี่ลอร่าสั่งไว้ ยังขาดอยู่ฟองเดียว", "face": "normal" },
+      { "speaker": "phanadet", "text": "{player} มีไข่ติดตัวไหม ขอยืมสักฟองได้หรือเปล่า", "face": "shy" }
+    ],
+    "reward": { "cost": { "item": "egg" }, "yes": { "points": 6, "money": 60 } }
+  },
+  {
+    "id": "temple-clean",
+    "condition": {},
+    "script": [
+      { "speaker": "waew", "text": "{player} มาแต่เช้าเชียว ดีจริง", "face": "smile" },
+      { "speaker": "waew", "text": "เมื่อคืนลมแรง ใบไม้ร่วงเต็มลานโบสถ์เลย", "face": "normal" },
+      { "speaker": "waew", "text": "ครูแก่แล้ว กวาดคนเดียวคงไม่ไหว", "face": "sad" },
+      { "speaker": "waew", "text": "ช่วยครูกวาดลานสักหน่อยได้ไหม", "face": "normal" }
+    ],
+    "reward": { "cost": { "energy": 20 }, "yes": { "points": 6 } }
+  },
+  {
+    "id": "rope-help",
+    "condition": {},
+    "script": [
+      { "speaker": "kheng", "text": "เฮ้ {player} มาทางนี้หน่อย", "face": "surprised" },
+      { "speaker": "kheng", "text": "บานประตูระบายน้ำติดเศษไม้ ดึงไม่ขึ้นเลย", "face": "sad" },
+      { "speaker": "kheng", "text": "แรงลุงคนเดียวไม่พอ ต้องมีคนช่วยอีกแรง", "face": "normal" },
+      { "speaker": "kheng", "text": "ช่วยลุงดึงเชือกหน่อยได้ไหม", "face": "normal" }
+    ],
+    "reward": { "cost": { "energy": 15 }, "yes": { "points": 5 } }
+  },
+  {
+    "id": "roof-help",
+    "condition": { "fromDay": 14 },
+    "script": [
+      { "speaker": "tong", "text": "{player} วันนี้พอมีแรงเหลือไหม", "face": "normal" },
+      { "speaker": "tong", "text": "หลังคาบ้านหลังหนึ่งในเมืองรั่ว ต้องรีบซ่อม", "face": "sad" },
+      { "speaker": "tong", "text": "ผมอยากได้คนช่วยแบกไม้ขึ้นนั่งร้าน", "face": "normal" },
+      { "speaker": "tong", "text": "เศษไม้ที่เหลือเอาไปใช้ได้เลย ช่วยกันไหม", "face": "smile" }
+    ],
+    "reward": { "cost": { "energy": 20 }, "yes": { "points": 4, "wood": 10 } }
+  },
+  {
+    "id": "donation",
+    "condition": { "fromDay": 25 },
+    "script": [
+      { "speaker": "arunee", "text": "สวัสดี {player} ขอเวลาสักครู่นะ", "face": "normal" },
+      { "speaker": "arunee", "text": "สะพานข้ามลำธารผุไปหลายแผ่นแล้ว", "face": "sad" },
+      { "speaker": "arunee", "text": "เทศบาลกำลังเรี่ยไรเงินซ่อมจากทุกบ้าน", "face": "normal" },
+      { "speaker": "arunee", "text": "ร่วมสักสามร้อยเหรียญได้ไหม", "face": "normal" }
+    ],
+    "reward": { "cost": { "money": 300 }, "yes": { "points": 8 } }
+  },
+  {
+    "id": "dog-find",
+    "condition": { "needs": "dog" },
+    "script": [
+      { "speaker": "narration", "text": "หมาของ {player} วิ่งกลับมาหางกระดิก", "face": "smile" },
+      { "speaker": "narration", "text": "ในปากคาบอะไรวาว ๆ มาด้วย", "face": "surprised" },
+      { "speaker": "narration", "text": "เป็นเปลือกหอยลายสวยจากริมน้ำนั่นเอง", "face": "smile" }
+    ],
+    "reward": { "yes": { "item": { "id": "seashell", "count": 1 } } }
+  },
+  {
+    "id": "taste-test",
+    "condition": { "fromDay": 6 },
+    "script": [
+      { "speaker": "natee", "text": "{player} มาพอดี ผมลองทำเมนูใหม่อยู่", "face": "smile" },
+      { "speaker": "natee", "text": "มาร์ธาให้ยืมครัวตอนร้านว่าง", "face": "normal" },
+      { "speaker": "natee", "text": "แต่ยังไม่กล้ายกให้ใครชิมเลย", "face": "shy" },
+      { "speaker": "natee", "text": "ช่วยชิมให้หน่อยได้ไหม บอกตรง ๆ เลยนะ", "face": "normal" }
+    ],
+    "reward": { "yes": { "energy": 20, "points": 2 } }
+  },
+  {
+    "id": "cold-night",
+    "condition": { "seasons": ["winter"] },
+    "script": [
+      { "speaker": "taphan", "text": "ลมหนาวคืนนี้แรงกว่าทุกปี", "face": "sad" },
+      { "speaker": "taphan", "text": "ม้าในคอกยืนสั่นทั้งคืน ตาสงสารมัน", "face": "sad" },
+      { "speaker": "taphan", "text": "ผ้าห่มผืนเก่าก็ขาดไปหมดแล้ว", "face": "normal" },
+      { "speaker": "taphan", "text": "{player} มีขนแกะแบ่งให้ตาสักก้อนไหม", "face": "normal" }
+    ],
+    "reward": { "cost": { "item": "wool" }, "yes": { "points": 9 } }
+  },
+  {
+    "id": "honey-wild",
+    "condition": { "seasons": ["spring", "autumn"] },
+    "script": [
+      { "speaker": "narration", "text": "มีเสียงหึ่ง ๆ ดังอยู่ใต้ชายคาบ้าน", "face": "surprised" },
+      { "speaker": "narration", "text": "ผึ้งป่ามาทำรังเล็ก ๆ ไว้ตั้งแต่เมื่อไรไม่รู้", "face": "normal" },
+      { "speaker": "narration", "text": "{player} ค่อย ๆ ตัดรวง ได้น้ำผึ้งมาขวดหนึ่ง", "face": "smile" }
+    ],
+    "reward": { "yes": { "item": { "id": "honey", "count": 1 } } }
+  },
+  {
+    "id": "ore-tip",
+    "condition": { "fromDay": 20 },
+    "script": [
+      { "speaker": "hin", "text": "{player} ดูนี่สิ ขุดได้เมื่อวาน", "face": "smile" },
+      { "speaker": "hin", "text": "สายแร่เงินชั้นล่างเริ่มโผล่ให้เห็นแล้ว", "face": "surprised" },
+      { "speaker": "hin", "text": "ก้อนนี้ให้เธอไว้ดูเป็นตัวอย่าง", "face": "normal" },
+      { "speaker": "hin", "text": "ลงเหมืองไปเจอแบบนี้ ทุบเลยไม่ต้องลังเล", "face": "smile" }
+    ],
+    "reward": { "yes": { "item": { "id": "silver", "count": 1 } } }
+  }
+]
