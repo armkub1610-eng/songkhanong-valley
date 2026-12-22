@@ -17,7 +17,7 @@ const rows = await page.evaluate(async () => {
   }
   const alpha = (f) => (f.d ??= f.g.getImageData(f.x, f.y, f.w, f.h).data)
   const out = []
-  for (const id of ['z01-farm', 'z02-riverside', 'z05-nipa-forest', 'z07-ranch', 'z08-mudflat']) for (const p of sceneOf(id).props) {
+  for (const id of ['z01-farm', 'z02-riverside', 'z05-nipa-forest', 'z07-ranch', 'z08-mudflat', 'z03-plaza', 'z04-forest', 'z06-mountain']) for (const p of sceneOf(id).props) {
     if (p.flat || SEASONAL[p.sprite]?.[0] === null || p.sprite === 'house') continue
     const name = [p.sprite, `${p.sprite}@0`, `${p.sprite}@0.base`, `${p.sprite}.base`].find((n) => frames[n])
     if (!name) { out.push({ id, sprite: p.sprite, at: p.at, kind: 'ไม่มีภาพ' }); continue }

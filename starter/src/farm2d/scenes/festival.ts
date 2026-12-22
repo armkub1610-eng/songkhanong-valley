@@ -6,7 +6,7 @@ import type { Scene } from '../scene'
 import type { ZoneRect } from '../../world/types'
 
 /** [กลางเวที x, แนวเสา z] ของแต่ละโซน (จุดร่วมงานอยู่หน้าเวที) */
-export const FAIR_AT: Record<ZoneKey, [number, number]> = { A: [-10.5, -0.1], B: [2.6, 5.7], C: [6.2, 0.8], D: [-1, 8.4], E: [-11, -0.7] }
+export const FAIR_AT: Record<ZoneKey | 'F' | 'G' | 'H', [number, number]> = { A: [-10.5, -0.1], B: [-4, 1.9], C: [6.2, 0.8], D: [0, 14.6], E: [-11, -0.7], F: [0, 2], G: [11, 1.2], H: [-3, -17.4] }
 /** ครึ่งระยะระหว่างเสา (ม.): ธงราวกว้าง 160 px พอดีหัวเสา */
 const HALF = 2.5
 const posts = (key: ZoneKey): [number, number][] => { const [x, z] = FAIR_AT[key]; return [[x - HALF, z], [x + HALF, z]] }

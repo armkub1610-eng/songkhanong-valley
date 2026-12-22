@@ -20,7 +20,7 @@ it('เสาโคมไม้ชนที่ตัวเสา ไม่ใช
   const b = footOf({ sprite: 'lamp-wood', at: [10, 5], foot: [0.25, 0.4] })!
   expect(b.x1).toBeLessThan(10)
 })
-it('ตรอกในเมืองสองฝั่งเดินทะลุได้', () => {
+it('ซอยผ่านสนามและถนนวนในเมืองเดินทะลุได้', () => {
   const town = getZone(ZONES.D.id)
-  for (const x of [-25.3, 22.2]) for (let z = 0; z <= 19; z += z === 6.75 ? 6.25 : 0.25) for (const dx of [-0.35, 0, 0.35]) expect(isWalkable(town, x + dx, z), `${x + dx},${z}`).toBe(true)
+  for (const x of [-28, -7.6, 7, 28]) for (let z = -5.5; z <= 16; z += 0.25) for (const dx of [-0.35, 0, 0.35]) expect(isWalkable(town, x + dx, z), `${x + dx},${z}`).toBe(true)
 })

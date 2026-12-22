@@ -5,12 +5,15 @@ import type { ZoneKey } from '../../data/town'
 import { beachScene } from './beach'
 import { farmScene } from './farm'
 import { dressScene } from './festival'
+import { forestScene } from './forest'
 import { hillScene } from './hill'
+import { mountainScene } from './mountain'
+import { plazaScene } from './plaza'
 import { ranchScene } from './ranch'
 import { roomScene } from './rooms'
 import { townScene } from './town'
 
-const SCENES = new Map<string, Scene>([farmScene, townScene, hillScene, ranchScene, beachScene].map((s) => [s.id, s]))
+const SCENES = new Map<string, Scene>([farmScene, townScene, hillScene, ranchScene, beachScene, plazaScene, forestScene, mountainScene].map((s) => [s.id, s]))
 /** โซนที่กำลังจัดงานเทศกาล → ฉากที่มีของตกแต่ง (จำไว้ต่อฉากเดิม ฉากชิ้นเดิมไม่ต้องสร้างภาพใหม่) */
 const dressed = new Map<string, ZoneKey>()
 const DRESSED = new WeakMap<Scene, Scene>()
