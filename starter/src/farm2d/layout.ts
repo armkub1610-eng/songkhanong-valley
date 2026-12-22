@@ -85,7 +85,7 @@ export const PROPS: Prop[] = [
   { sprite: 'barn', at: BARN, solid: box(-29.9, -4, -20.9, -1.1), sort: -1.1, fade: true, shadow: 'building' },
   { sprite: 'coop', at: COOP, solid: box(-17.2, -2.6, -13.6, -1.3), sort: -1.2, fade: true, shadow: 'none' },
   { sprite: 'gatehut', at: HUT, solid: box(2.3, 9.4, 8.7, 10.8), sort: 10.8, fade: true, shadow: 'none' },
-  { sprite: 'fishpond', at: [3.4, 18.9], solid: box(0.8, 15, 6, 18.7), sort: 18.6, shadow: 'none' },
+  { sprite: 'fishpond', at: [3.4, 18.9], solid: box(1.5, 15.2, 5.6, 18.7), sort: 18.6, shadow: 'none' },
   { sprite: 'boat', at: [9.7, 14.2], bob: 1, shadow: 'none' },
   { sprite: 'umbrella', at: [-8.8, -1], foot: [0.6, 0.45], fade: true, shadow: 'round' },
   { sprite: 'dock', at: [8.7, 21.9], flat: true, shadow: 'none' },
