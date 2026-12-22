@@ -3,7 +3,7 @@ import { BOATS, RACE_COINS, RHYTHM, type Prize } from '../data/festivalRules'
 import { SEED_COST } from '../data/lotus'
 import { itemName } from '../data/items'
 import { VILLAGER, ZONES } from '../data/town'
-import { attend, betBoat, buyCoins, canShow, chartToday, enter, ENTRY_ERROR_TEXT, festivalNow, giveSweet, greet, type Entry, type FestivalNow, type Outcome } from '../sim/festival'
+import { attend, betBoat, buyCoins, canShow, chartToday, enter, ENTRY_ERROR_TEXT, festivalNow, giveSweet, greet, type Entry, type FestivalNow, type Outcome, yearSummary } from '../sim/festival'
 import { tradeCoins } from '../sim/lotus'
 import { hashSeed } from '../sim/rng'
 import { dateOffer } from '../sim/romance'
@@ -15,7 +15,7 @@ const hours = (n: FestivalNow) => n.rule.hours.map((h) => `${String(h % 24).padS
 const prizeText = (p: Prize | null) => [p?.money ? `${p.money.toLocaleString('en-US')} เหรียญ` : '', p?.coins ? `เหรียญงาน ${p.coins}` : '', p?.item ? itemName(p.item) : ''].filter(Boolean).join(' · ')
 const TASTE = { great: 'อร่อยมาก', good: 'อร่อยดี', bad: 'รสแปลก' } as const
 /** จุดร่วมงานของแต่ละโซน: ที่ว่างกลางลาน ไม่ทับที่ยืนของชาวบ้าน */
-export const FESTIVAL_SPOT = { A: [-10.5, 1.2], B: [5, 7], C: [6, 2.9], D: [-1, 9.6], E: [-11, 1.6] } as const
+export const FESTIVAL_SPOT = { A: [-10.5, 1.2], B: [2.6, 7.2], C: [6, 2.9], D: [-1, 9.6], E: [-11, 1.6] } as const
 
 export function createFestivalScreens(c: Ctx, playerName: () => string) {
   const now = () => {
@@ -49,12 +49,26 @@ export function createFestivalScreens(c: Ctx, playerName: () => string) {
     })
   }
 
+  /** ส่งท้ายปี: สรุปปีที่ผ่านมา */
+  const summary = (): HTMLElement[] => {
+    const y = yearSummary(c.state())
+    const rows: [string, string][] = [
+      ['shipped', `ส่งของ ${y.shippedKinds} ชนิด รวม ${y.shippedTotal.toLocaleString('en-US')} ชิ้น`],
+      ['festivals', `ไปงานเทศกาล ${y.festivals.length} งาน`],
+      ['friends', `เพื่อนสนิท ${y.friends.length} คน${y.friends.length ? ` · ${y.friends.map(name).join(' ')}` : ''}`],
+      ['animals', `สัตว์ ${y.animals} ตัว`],
+      ['gates', `ซ่อมประตูน้ำ ${y.gates} แห่ง`],
+      ['money', `เงิน ${y.money.toLocaleString('en-US')} เหรียญ`],
+    ]
+    return [c.note(`สรุปปีที่ ${y.year}`, 'year-title'), ...rows.map(([k, text]) => c.note(text, `year-${k}`))]
+  }
   /** ปุ่มลงกิจกรรมของงานวันนี้ */
   const activities = (n: FestivalNow): HTMLElement[] => {
     const s = c.state()
     const played = s.life.festival.today.day === s.clock.dayIndex && s.life.festival.today.played
     const out: HTMLElement[] = []
     const play = n.rule.play
+    if (play === 'summary') return summary()
     if (played) out.push(c.note('ลงกิจกรรมของวันนี้แล้ว', 'festival-played'))
     else if (!n.canEnter) out.push(c.note(ENTRY_ERROR_TEXT.watch, 'festival-watch'))
     else if (play === 'circle') out.push(c.row([c.button('วงคนหนุ่มสาว', 'play-young', () => submit({ play, with: 'young' })), c.button('วงผู้ใหญ่', 'play-elders', () => submit({ play, with: 'elders' }))]))

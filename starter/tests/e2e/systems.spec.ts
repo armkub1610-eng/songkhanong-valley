@@ -409,3 +409,106 @@ test('แร่และช่าง: ขุดพื้นเหมืองด
   expect([after.money, after.home.wood, after.home.greenhouseBroken]).toEqual([3977, 0, false])
   expect(errors, errors.join('\n')).toEqual([])
 })
+
+test('ภูตที่ศาลาริมบึง: ถวายของ ให้ของขวัญ ชวนมาช่วยงาน เช้ามาช่วยจริง', async ({ page }, info) => {
+  const errors = await openGame(page, '?time=10:00&weather=sun', '')
+  await page.evaluate(() => {
+    const g = window.__valley!
+    const life = structuredClone(g.gameState().life)
+    life.lotus.spirits.rain.points = 28
+    g.patchState({ life })
+    g.enterBuilding('lotus')
+    g.setInventory({ ...g.snapshot().inventory, handItem: { id: 'cucumber', count: 2 } })
+  })
+  await expect.poll(async () => (await snap(page)).spots.some((s) => s.key === 'counter')).toBe(true)
+  await atSpot(page, 'counter', 0, 0.4)
+  await tap(page, 'btn-use')
+  await expect(page.getByTestId('lotus-hand')).toContainText('แตงกวา')
+  await fits(page)
+  await shot(page, info.project.name, '11-lotus')
+  await tap(page, 'lotus-offer')
+  await expect(page.getByTestId('toast')).toContainText('หายล้า')
+  await expect(page.getByTestId('lotus-offer')).toHaveText('วันนี้ถวายแล้ว')
+  // ให้ของโปรด: 28 + 8 แล้วชวนรดน้ำ 3 วัน
+  await tap(page, 'spirit-rain')
+  await tap(page, 'spirit-gift')
+  await expect(page.getByTestId('spirit-points')).toContainText('36/100')
+  await page.getByTestId('hire-water-3').scrollIntoViewIfNeeded()
+  await fits(page)
+  await shot(page, info.project.name, '12-spirit')
+  await tap(page, 'hire-water-3')
+  await expect(page.getByTestId('spirit-job')).toContainText('รดน้ำ อีก 3 วัน')
+  await tap(page, 'lotus-back')
+  await tap(page, 'lotus-seeds')
+  await expect(page.getByTestId('seeds-bloom')).toContainText('0%')
+  await tap(page, 'panel-close')
+  // เช้าวันถัดไป: ภูตรดน้ำแปลงที่มีพืช
+  const watered = await page.evaluate(() => {
+    const g = window.__valley!
+    const plots = g.gameState().plots.map((p, i) => (i < 3 ? { ...p, tilled: true, crop: 'radish', growth: 1, wet: false } : p))
+    g.patchState({ plots } as never)
+    g.sleepNow()
+    return g.gameState().plots.filter((p) => p.crop === 'radish' && p.wet).length
+  })
+  expect(watered).toBeGreaterThanOrEqual(3)
+  expect(errors, errors.join('\n')).toEqual([])
+})
+
+test('ลูก: ตั้งชื่อและเล่นด้วยวันละครั้งจากข้างเตียง', async ({ page }, info) => {
+  const errors = await openGame(page, '?time=10:00&weather=sun', '')
+  await page.evaluate(() => {
+    const g = window.__valley!
+    const life = structuredClone(g.gameState().life)
+    Object.assign(life.family, { spouse: 'ploy', since: 0, child: { news: 1, born: 5, name: '', heart: 0, played: -1 } })
+    g.patchState({ life })
+    g.setDay(80)
+  })
+  await atSpot(page, 'home', 0, 0.3)
+  await tap(page, 'btn-use')
+  await tap(page, 'child-open')
+  await expect(page.getByTestId('child-stage')).toContainText('คลานได้แล้ว')
+  await page.getByTestId('child-name').fill('ข้าวหอม')
+  await page.getByTestId('child-name').press('Enter')
+  await expect(page.getByTestId('panel')).toContainText('ข้าวหอม')
+  await tap(page, 'child-play')
+  await expect(page.getByTestId('child-play')).toHaveText('วันนี้เล่นแล้ว')
+  await fits(page)
+  await shot(page, info.project.name, '13-child')
+  const kid = (await page.evaluate(() => window.__valley!.gameState())).life.family.child!
+  expect([kid.name, kid.played]).toEqual(['ข้าวหอม', 80])
+  expect(kid.heart).toBeGreaterThan(0)
+  await tap(page, 'child-play')
+  await expect(page.getByTestId('toast')).toContainText('วันละครั้ง')
+  expect(errors, errors.join('\n')).toEqual([])
+})
+
+test('เครื่องประดับ: สั่งทำที่โรงตีเหล็กด้วยแร่และค่าแรง', async ({ page }, info) => {
+  const errors = await openGame(page, '?time=12:00&weather=sun&money=2000', '')
+  await page.evaluate(() => {
+    const g = window.__valley!
+    g.setDay(1)
+    g.setInventory({ ...g.snapshot().inventory, handItem: { id: 'shimmer', count: 1 } })
+    g.openShop('smith')
+  })
+  await tap(page, 'shop-smith')
+  await shot(page, info.project.name, '14-jewelry')
+  await tap(page, 'card-jewelry')
+  await expect(page.getByTestId('toast')).toContainText('เครื่องประดับ')
+  const s = await snap(page)
+  expect(s.money).toBe(500)
+  const have = [s.inventory.handItem, ...s.inventory.items].map((x) => x?.id)
+  expect(have).toContain('jewelry')
+  expect(have).not.toContain('shimmer')
+  expect(errors, errors.join('\n')).toEqual([])
+})
+
+test('ส่งท้ายปี: สรุปปีที่งาน', async ({ page }, info) => {
+  const errors = await openGame(page, '?time=10:00&weather=sun&money=4321', '')
+  await festivalDay(page, 119, 18, 'z05-nipa-forest')
+  await expect(page.getByTestId('year-title')).toHaveText('สรุปปีที่ 1')
+  await expect(page.getByTestId('year-money')).toContainText('4,321')
+  await expect(page.getByTestId('year-festivals')).toContainText('1 งาน')
+  await fits(page)
+  await shot(page, info.project.name, '15-year')
+  expect(errors, errors.join('\n')).toEqual([])
+})
