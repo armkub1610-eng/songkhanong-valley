@@ -28,7 +28,7 @@ export function renderMap(
   zones: MapZone[],
   selected: ZoneKey,
   onSelect: (key: ZoneKey) => void,
-  opts: { image?: { url: string; aspect: number }; player?: { key: ZoneKey; u: number; v: number } } = {},
+  opts: { image?: { url: string; aspect: number }; player?: { key: ZoneKey; u: number; v: number }; /** ทางไปโซนที่เลือกจากตรงนี้ */ way?: string } = {},
 ): void {
   const grid = el('div', { className: 'map-grid', testid: 'map-grid' })
   if (opts.image) {
@@ -63,6 +63,7 @@ export function renderMap(
   body.append(el('div', { className: 'map-page' }, [grid, info]))
   const z = zones.find((x) => x.key === selected)!
   info.append(el('h3', { textContent: z.name, testid: 'map-selected' }))
+  if (opts.way) info.append(el('p', { className: 'map-way', textContent: opts.way, testid: 'map-way' }))
   if (z.outside.length) info.append(el('p', { className: 'map-people', textContent: `กลางแจ้งตอนนี้: ${z.outside.join(' · ')}`, testid: 'map-outside' }))
   for (const bd of z.buildings)
     info.append(

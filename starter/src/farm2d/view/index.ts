@@ -1,7 +1,7 @@
 // ตัววาดฟาร์ม 2D (PixiJS) — remodel-2d-farm เฟส 1–7
 // รับสถานะจากเกมทางเดียว (FarmFrame) แล้ววาด: ไม่มีกติกาเกมในไฟล์นี้ และไม่แก้สถานะเกม
 // พื้น/น้ำ (terrain.ts) → ของแบนบนพื้น → ดินพรวน → เงา → ทุกอย่างที่มีความสูงเรียงตามเท้า (y-sort ร่วมกันทุกหมวด) → อนุภาค → แสง → อากาศ
-import { Application, Container, Graphics, Sprite, TextureSource, TilingSprite, type Texture } from 'pixi.js'
+import { Application, Container, Graphics, Sprite, Rectangle, Texture, TextureSource, TilingSprite } from 'pixi.js'
 import type * as THREE from 'three'
 import { COLOR, DAYLIGHT, LIT, LOOK2D, NIGHT_WASH, WEATHER_LOOK } from '../../data/look2d'
 import { FARM_AIM } from '../../data/controls'
@@ -21,8 +21,10 @@ import { ZOOM, clampLevel, nearestLevel, renderScale, zoomScales, type ZoomLevel
 
 const PX = LOOK2D.px
 const TAU = Math.PI * 2
+/** แช่บ่อ: ส่วนของความสูงตัวที่อยู่ใต้น้ำ */
+const SOAK_HIDE = 0.42
 
-export interface Actor { key: string; asset: string; x: number; z: number; heading: number; clip: string; t: number }
+export interface Actor { key: string; asset: string; x: number; z: number; heading: number; clip: string; t: number; /** ตัวสั่นตอนชาร์จ (ระดับ 2 ขึ้นไป) */ shake?: number }
 export interface FarmFrame {
   time: number
   dt: number
@@ -33,10 +35,12 @@ export interface FarmFrame {
   house: number
   player: Actor & { /** ของที่ชูอยู่เหนือหัว */ held: { key: string; url: () => string; grow: number } | null }
   others: Actor[]
-  items: { key: string; url: () => string; x: number; z: number }[]
+  items: { key: string; url: () => string; x: number; z: number; /** ของป่า: ใหญ่ขึ้นและมีประกายให้เห็นแต่ไกล */ wild?: boolean; /** วางบนโต๊ะร้าน: ยกสูงจากพื้น (px) */ lift?: number }[]
   target: { x: number; z: number; kind: string; /** กรอบเป็นช่อง [กว้าง, สูง] */ box: [number, number]; lift: number } | null
   bubble: { name: string; x: number; z: number; t: number } | null
   talking: boolean
+  /** กำลังแช่บ่อ: จุดผิวน้ำ (เห็นแค่หัวกับไหล่) */
+  soak?: { x: number; z: number; front: number } | null
 }
 
 export interface Farm2d {
@@ -419,11 +423,42 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     if (!b.s.visible) return
     b.s.texture = clipTexture(sh, a.clip, a.t, facingRow(a.heading))
     b.s.anchor.set(0.5, 1 - sh.feet)
-    b.s.position.set(x, y)
+    b.s.position.set(x + (a.shake ? Math.round(Math.sin(performance.now() / (70 - a.shake * 8)) * (a.shake > 3 ? 1.4 : 0.7)) : 0), y)
     b.s.zIndex = y
     b.shadow.texture = frame(sh.height > 34 ? 'shadow-m' : 'shadow-s').texture
     b.shadow.scale.set(a.asset === 'cow' || a.asset === 'horse' ? 1.9 : 1, 1)
     b.shadow.position.set(x + 2, y)
+  }
+
+  // คนแช่บ่อ: ตัดภาพยืนหันหน้าเหลือหัวกับไหล่ มีวงน้ำรอบตัว
+  const bather = new Container()
+  const batherBody = new Sprite()
+  batherBody.anchor.set(0.5, 1)
+  const rings = new Graphics()
+  bather.addChild(rings, batherBody)
+  bather.visible = false
+  things.addChild(bather)
+  let batherOf: Texture | null = null
+  const drawBather = (asset: string, at: { x: number; z: number; front: number }, time: number) => {
+    const sh = sheet(hasSheet(asset) ? asset : 'nuan')
+    if (!sh) return
+    const full = clipTexture(sh, 'idle', 0, facingRow(0))
+    if (batherOf !== full) {
+      batherOf = full
+      const { x, y, width, height } = full.frame
+      const feet = height * sh.feet
+      batherBody.texture = new Texture({ source: full.source, frame: new Rectangle(x, y, width, Math.round(height - feet - sh.height * SOAK_HIDE)) })
+    }
+    const bob = Math.round(Math.sin(time * 1.6))
+    bather.position.set(Math.round(at.x * PX), Math.round(at.z * PX))
+    bather.zIndex = at.front * PX
+    batherBody.position.y = bob
+    rings.clear()
+    rings.ellipse(0, 0, 15, 4).fill({ color: 0x2f86a8, alpha: 0.55 })
+    for (let i = 0; i < 2; i++) {
+      const k = (time * 0.45 + i / 2) % 1
+      rings.ellipse(0, 1, 13 + 13 * k, 3.5 + 4 * k).stroke({ color: 0xe9fbff, alpha: 0.75 * (1 - k), width: 1 })
+    }
   }
 
   const heldSprite = new Sprite()
@@ -757,7 +792,13 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
       plots.set(p.id, { p, col: c.col, row: c.row })
       plotsDirty = true
     },
-    burst: (kind, x, z) => active && burst(particles, kind, x, z),
+    burst: (kind, x, z) => {
+      if (!active) return
+      // ช่องที่ตัวละครบังอยู่ (หันหลังให้กล้อง): เศษกระเด็นออกสองข้างตัว
+      const behind = player.y - z * PX
+      if (behind > 8 && behind < 48 && Math.abs(player.x - x * PX) < 14) for (const side of [-0.55, 0.55]) burst(particles, kind, x + side, z)
+      else burst(particles, kind, x, z)
+    },
     door(name) {
       const spot = scene.doors.find((d) => d.building === name)
       if (name !== 'home' && !spot) return { set() {}, rattle() {}, dispose() {} }
@@ -850,7 +891,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
       lights.position.set(-view.x, -view.y)
       waterBase.tilePosition.set(-view.x, -view.y)
       waterGlint.tilePosition.set(-view.x + Math.round(Math.sin(f.time * 0.35) * 5), -view.y + Math.round(f.time * 4) % 128)
-      cull(f.time, f.dt, f.player)
+      cull(f.time, f.dt, f.soak ? { ...f.player, z: 999 } : f.player)
       if (scene.field) refreshCells()
       for (const c of cells.values()) if (c.plant && c.key.at(-1) === 'l') c.plant.skew.x = 0.04 * Math.sin(f.time * 1.6 + c.plant.x * 0.05)
 
@@ -874,7 +915,9 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
         houses.forEach((s, i) => { s.visible = i === level - 1 })
         paintPanes()
       }
-      drawActor(f.player)
+      bather.visible = !!f.soak
+      if (f.soak) drawBather(f.player.asset, f.soak, f.time)
+      else drawActor(f.player)
       for (const a of f.others) drawActor(a)
       wanderers.forEach((a, i) => drawActor({ key: `wander${i}`, ...a }))
       for (const [key, b] of bodies)
@@ -898,7 +941,8 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
       const present = new Set(f.items.map((i) => i.key))
       for (const [key, s] of itemSprites) if (!present.has(key)) { s.s.destroy(); s.shadow.destroy(); itemSprites.delete(key) }
       f.items.forEach((i, n) => {
-        const t = itemTexture(i.key.split('|')[0], i.url, 20)
+        const t = itemTexture(i.key.split('|')[0] + (i.wild ? ':wild' : ''), i.url, i.wild || i.lift ? 28 : 20)
+        if (i.wild && Math.random() < f.dt * 0.7) burst(particles, 'sparkle', i.x, i.z)
         if (!t) return
         let s = itemSprites.get(i.key)
         if (!s) {
@@ -912,8 +956,9 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
           itemSprites.set(i.key, s)
         }
         const y = Math.round(i.z * PX)
-        s.s.position.set(Math.round(i.x * PX), y - Math.round(1.5 + 1.5 * Math.sin(f.time * 2.6 + n)))
-        s.s.zIndex = y
+        s.s.position.set(Math.round(i.x * PX), i.lift ? y - i.lift : y - Math.round(1.5 + 1.5 * Math.sin(f.time * 2.6 + n)))
+        s.shadow.visible = !i.lift
+        s.s.zIndex = i.lift ? y + 1 : y
         s.shadow.position.set(Math.round(i.x * PX), y)
       })
       // เป้าหมายตรงหน้า
@@ -946,9 +991,11 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
         bubble.position.set(Math.round(bb.x * PX) + 12, Math.round(bb.z * PX) - 62 - Math.round(Math.abs(Math.sin(f.time * 4)) * 2))
       }
       // หยดน้ำจากบัวระหว่างรด
-      if (f.player.clip === 'can' && f.player.t > 0.2 && f.player.t < 0.5) {
+      if (f.player.clip === 'can' && f.player.t > 0.28 && f.player.t < 0.5) {
         const [sx, sz] = [Math.sin(f.player.heading), Math.cos(f.player.heading)]
-        for (let i = 0; i < 2; i++) particles.add(frame('dot').texture, (f.player.x + sx * 0.62) * PX + rand(-3, 3), (f.player.z + sz * 0.45) * PX - 18, { vx: sx * 34 + rand(-9, 9), vy: sz * 20, g: 210, life: 0.42, floor: (f.player.z + sz * 0.85) * PX + 8, tint: i ? 0x9be8f6 : 0x54bfe0, h: 3 })
+        // หันหลัง/หันหน้า: ฝักบัวอยู่ข้างขวาของตัว น้ำโค้งเข้าหาช่องเป้า
+        const spout = sz < -0.7 ? 30 : sz > 0.7 ? 15 : 0
+        for (let i = 0; i < 2; i++) particles.add(frame('dot').texture, (f.player.x + sx * 0.8) * PX + rand(-3, 3) + spout, (f.player.z + sz * 0.45) * PX - 18, { vx: sx * 30 + rand(-9, 9) - spout * 1.4, vy: sz * 20, g: 210, life: 0.42, floor: (f.player.z + sz * 0.85) * PX + 8, tint: i ? 0x9be8f6 : 0x54bfe0, h: 3 })
       }
 
       life?.update(f.dt, f.time, view, f.player, day.dark, rainy)

@@ -85,3 +85,10 @@ export function createPress<T>(): Press<T> {
     drop: () => void (until = 0),
   }
 }
+
+/** เพดานความเร็วในไร่ เมื่อเดินต่อเนื่องมาแล้ว walked ช่องโดยไม่ใช้เครื่องมือ: ช้าช่วงแรก แล้วไล่กลับถึงความเร็วที่โยก (want) */
+export function fieldPace(walked: number, want: number, o: { maxSpeed: number; slowCells: number; easeCells: number }): number {
+  if (want <= o.maxSpeed) return want
+  const k = Math.min(1, Math.max(0, (walked - o.slowCells) / o.easeCells))
+  return o.maxSpeed + (want - o.maxSpeed) * k * k * (3 - 2 * k)
+}
