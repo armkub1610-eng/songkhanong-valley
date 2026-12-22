@@ -1,5 +1,5 @@
 // ถ่ายภาพเกมจริงโซนละ 2 ภาพ (844×390) หรือแผนที่เต็มโซนไว้ตรวจผัง
-// ใช้: node src/farm2d/tools/tour.mjs <โฟลเดอร์> [map] [port] [only=farm,town] · ต้องเปิด vite ไว้ก่อน
+// ใช้: node src/farm2d/tools/tour.mjs <โฟลเดอร์> [map] [port] [only=farm,town] [day=96] · ต้องเปิด vite ไว้ก่อน
 import { chromium } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -9,6 +9,8 @@ const out = args[0]
 const map = args.includes('map')
 const port = args.find((a) => /^\d+$/.test(a)) ?? '5180'
 const only = args.find((a) => a.startsWith('only='))?.slice(5).split(',')
+/** day=96 = ถ่ายฤดูอื่น (30 วันต่อฤดู: 0 ผลิ 30 ร้อน 60 ร่วง 90 หนาว) */
+const day = args.find((a) => a.startsWith('day='))?.slice(4)
 /** โซน → จุดยืน 2 จุด [ชื่อ, x, z, ชั่วโมง] */
 const ZONES = {
   farm: ['z01-farm', [['home', -1.3, 1, 10], ['barn', -21, 1.4, 16.8]]],
@@ -24,6 +26,10 @@ await Promise.all(Object.entries(ZONES).filter(([k]) => !only || only.includes(k
   page.on('pageerror', (e) => console.log(key, 'pageerror', String(e)))
   await page.goto(`http://127.0.0.1:${port}/?zone=${zone}&time=10:00&weather=sun`)
   await page.waitForFunction(() => document.documentElement.dataset.ready === '1' && window.__valley.flat?.()?.stats().chunks > 6, null, { timeout: 60000 })
+  if (day) {
+    await page.evaluate((d) => window.__valley.setDay(d), +day)
+    await page.waitForTimeout(5000)
+  }
   if (map) {
     await page.evaluate(() => { document.querySelector('#hud').style.display = 'none'; window.__valley.flat().overview(true) })
     await page.waitForFunction(() => { const s = window.__valley.flat().stats(); return s.chunks >= s.chunksAll }, null, { timeout: 60000 })
