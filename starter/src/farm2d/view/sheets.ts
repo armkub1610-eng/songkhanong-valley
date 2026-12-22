@@ -205,7 +205,7 @@ const add = (name: string, canvas: HTMLCanvasElement, ax: number, ay: number) =>
 function drawSmall(): void {
   add('fence-post', draw(9, 31, (r) => post(r, 0, 0)), 4, 29)
   add('fence-rail', draw(32, 20, (r) => { rail(r, 0, 0, 32); rail(r, 0, 11, 32) }), 0, 21)
-  add('fence-side', draw(9, 44, (r) => { r(3, 0, 4, 44, INK); r(4, 0, 1, 44, '#e09a55'); r(5, 0, 1, 44, '#a86437') }), 4, 34)
+  add('fence-side', draw(9, 44, (r) => { r(2, 0, 5, 44, '#4a2612'); r(3, 0, 1, 44, '#e2a85c'); r(4, 0, 1, 44, '#bd7a38'); r(5, 0, 1, 44, '#8a4f24') }), 4, 34)
   add('chest', draw(30, 24, (r) => {
     r(0, 0, 30, 24, INK); r(1, 1, 28, 9, '#c98247'); r(1, 1, 28, 2, '#eab06c'); r(1, 11, 28, 12, '#a86437'); r(1, 20, 28, 3, '#7c4a2b')
     for (const x of [4, 23]) { r(x, 1, 3, 22, '#6f7682'); r(x, 1, 1, 22, '#aab3bd') }
