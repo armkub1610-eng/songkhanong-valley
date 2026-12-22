@@ -1,6 +1,5 @@
 // หน้าจอในเมนู: เมนูรวม สมุดชาวบ้าน ปฏิทิน สรุปฟาร์ม ของที่ส่ง พยากรณ์อากาศ และหน้าเริ่มเกม
 // ทุกหน้ารับข้อมูลที่คำนวณแล้ว วาดเป็น DOM อย่างเดียว ไม่แตะสถานะเกม
-import { FESTIVALS } from '../data/festivals'
 import { FESTIVAL_RULE } from '../data/festivalRules'
 import { ZONES } from '../data/town'
 import { FESTIVALS } from '../data/festivals'
