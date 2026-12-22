@@ -19,12 +19,15 @@ export const BOUNDS = box(-48, -18, 15, 41.5)
 const EDGE_W = ISLAND.x0
 const EDGE_E = ISLAND.x1
 const EDGE_N = ISLAND.z0
+const EDGE_S = ISLAND.z1
 
-export interface Bridge { key: string; to: string; edge: 'west' | 'east' | 'north'; /** พื้นสะพานที่เดินได้ */ deck: Box; line: number; sprite: 'bridge' | 'bridge-v'; at: [number, number] }
+export interface Bridge { key: string; to: string; edge: 'west' | 'east' | 'north' | 'south'; /** พื้นสะพานที่เดินได้ */ deck: Box; line: number; sprite: 'bridge' | 'bridge-v'; at: [number, number] }
 export const BRIDGES: Bridge[] = [
   { key: 'west', to: 'z05-nipa-forest', edge: 'west', deck: box(EDGE_W - CANAL, 0.35, EDGE_W, 1.65), line: EDGE_W - 3, sprite: 'bridge', at: [EDGE_W - CANAL / 2, 2.65] },
   { key: 'east', to: 'z07-ranch', edge: 'east', deck: box(EDGE_E, 4.35, EDGE_E + CANAL, 5.65), line: EDGE_E + 3, sprite: 'bridge', at: [EDGE_E + CANAL / 2, 6.65] },
   { key: 'north', to: 'z02-riverside', edge: 'north', deck: box(-20, EDGE_N - CANAL, -17.4, EDGE_N), line: EDGE_N - 3, sprite: 'bridge-v', at: [-18.7, EDGE_N + 0.5] },
+  // ลงใต้ไปหาด: ฟาร์มเป็นศูนย์กลาง ออกทางไหนก็ตรงกับทิศบนแผนที่ (เจ้าของสั่ง 22 ธ.ค. 2026 11:25)
+  { key: 'south', to: 'z08-mudflat', edge: 'south', deck: box(-0.3, EDGE_S, 2.3, EDGE_S + CANAL), line: EDGE_S + 3, sprite: 'bridge-v', at: [1, EDGE_S + CANAL + 0.5] },
 ]
 
 /** ทางดิน: เส้นหักพร้อมครึ่งความกว้าง */
@@ -38,6 +41,7 @@ export const PATHS: { half: number; points: [number, number][] }[] = [
   { half: 0.75, points: [[1.2, 5], [0.7, 8], [1.2, 11.4], [3.6, 11.6]] },
   { half: 0.65, points: [[0.4, 11.4], [0, 15], [0.5, 20], [6.6, 20.4]] },
   { half: 0.7, points: [[-31.4, -0.6], [-31.2, 1]] },
+  { half: 0.9, points: [[0.5, 20], [1, 26], [1, 34]] },
 ]
 
 export interface Prop {
@@ -100,7 +104,7 @@ export const PROPS: Prop[] = [
   { sprite: 'koon', at: KOON, foot: [1.05, 0.6], fade: true, sway: 1, shadow: 'tree' },
   tree('coconut', -38.4, -5.6), tree('coconut', -20.6, -6.4), tree('mango', -31.6, -7.2), tree('mango', -15.6, -6.4),
   tree('coconut', 5.8, -5), tree('coconut', -7.6, -6), tree('mango', -23.6, -7.4), tree('mango', -34.8, -7.6),
-  tree('coconut', 6.1, 24.2), tree('mango', 2.4, 25.8), tree('coconut', 5.2, 30.4), tree('mango', 1.2, 30.2),
+  tree('coconut', 6.1, 24.2), tree('coconut', 5.2, 30.4),
   tree('mango', -38.6, 6), tree('coconut', -38.6, 17.5), tree('mango', -38.5, 27.5),
   // ---- พุ่มไม้ ดอกไม้ หิน: ล้อมโคนอาคารและริมแปลง ----
   bush('bush-flower', -9.2, -2), bush('bush-yellow', -13, -2.3), bush('bush-flower', -6.5, -2.2), rock('rock-a', -12.8, -1.2),
@@ -109,7 +113,7 @@ export const PROPS: Prop[] = [
   bush('bush-flower', -23, 2.2), bush('bush-gold', -27.4, 2.2), bush('bush-flower', -33.6, 2.3), rock('rock-a', -36.4, 2.3),
   bush('bush-yellow', -39.2, -1), bush('bush-gold', 6.2, 7), bush('bush-flower', 3, 7), rock('rock-b', 6, 12.4),
   bush('bush-flower', -0.9, 9.6), bush('bush-flower', 6.2, 14.4), bush('bush-gold', -0.9, 17.4), bush('bush-flower', 2.8, 22.4),
-  rock('rock-a', 4.4, 28), bush('bush-yellow', 0.6, 27.6), bush('bush-flower', -38.4, 11.4), rock('rock-b', -38.4, 22.4),
+  rock('rock-a', 4.4, 28), bush('bush-yellow', 3.1, 27.4), bush('bush-flower', -38.4, 11.4), rock('rock-b', -38.4, 22.4),
   bush('bush-yellow', -30, 32.4), bush('bush-flower', -17.5, 32.5), bush('bush-flower', -6, 32.4), bush('bush-gold', -23.4, 32.6),
   // ---- ดอกไม้ป่าเป็นกอ: หน้าบ้าน ริมทาง ริมแปลง ----
   ...([[-4.4, 2.35], [-11.6, 2.4], [-20.6, 2.4], [-30.4, 2.4], [4.4, -3.4], [-0.9, 7.4], [6, 8.8], [-0.8, 13.4], [6.2, 21.8], [3.4, 29], [-38.6, 14.4], [-38.4, 25], [-13.4, -3.6], [-7.4, -3.4], [-21.4, -5], [-29.8, -5.4]] as [number, number][]).map(([x, z]): Prop => ({ sprite: 'wild', at: [x, z], sway: 0.5, shadow: 'none' })),
@@ -194,6 +198,7 @@ export function farmWater(): ZoneRect[] {
     if (b.edge === 'west') d.x0 = b.line - 0.8
     if (b.edge === 'east') d.x1 = b.line + 0.8
     if (b.edge === 'north') d.z0 = b.line - 0.8
+    if (b.edge === 'south') d.z1 = b.line + 0.8
     ring = cutRects(ring, toRect(d))
   }
   return ring

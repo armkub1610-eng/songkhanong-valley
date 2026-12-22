@@ -219,6 +219,7 @@ html, body {
 .map-zone { display: grid; gap: 2px; align-content: center; min-height: 44px; text-align: center; }
 .map-zone small { opacity: .8; font-size: 16px; }
 .map-zone[data-here='1'] { outline: 3px solid #f2b705; outline-offset: -3px; }
+.map-way { margin: 0 0 6px; font-weight: 700; color: #1f5a4a; }
 .map-people { margin: 0; font-size: 16px; }
 .map-state { font-size: 16px; font-weight: 700; white-space: nowrap; }
 /* จอมืดสั้น ๆ ตอนเปลี่ยนฉาก */

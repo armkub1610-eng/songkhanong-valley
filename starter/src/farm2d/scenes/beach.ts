@@ -32,7 +32,7 @@ export const beachScene = makeScene({
   ground: [
     { kind: Land.sand, areas: [{ box: box(-60, -1.6, 9.6, 40), radius: 2 }, { line: [[-24, -2], [-2, -2]], half: 1.6 }] },
     { kind: Land.mud, areas: [{ box: box(12, -8, 60, 40), radius: 3 }, { box: box(16, -14, 60, 0), radius: 3 }] },
-    { kind: Land.path, areas: [{ line: [[1.5, -25], [1.5, -10], [0.6, -5.9], [-1.4, -2.4]], half: 1.2 }, { line: [[0.6, -5.9], [8.4, -5.9]], half: 1 }, { line: [[-38, -4.6], [-30, -4.4], [-25.6, -2]], half: 1.2 }] },
+    { kind: Land.path, areas: [{ line: [[1.5, -25], [1.5, -10], [0.6, -5.9], [-1.4, -2.4]], half: 1.2 }, { line: [[0.6, -5.9], [8.4, -5.9]], half: 1 }, { line: [[-29, -4.2], [-25.6, -2]], half: 1.2 }] },
   ],
   woods: (x, z) => Math.max(-14.4 - z, Math.min(x - 32.4, 8 - z), Math.min(-33.8 - x, 6 - z)),
   forest: ['mango', 'coconut', 'nipa', 'mango', 'bush-flower', 'coconut'],
@@ -59,12 +59,10 @@ export const beachZone: ZoneData = {
     { key: 'pier', label: 'ท่าเรือ', at: [3, 18], action: 'fish' },
     { key: 'fishing', label: 'จุดตกปลา', at: [-21, 11.3], action: 'fish' },
     { key: 'shells', label: 'หาดเลน', at: [20, -5.4], range: 4 },
-    { key: 'to-town', label: 'ไปเมืองฮันนี่ฮิลล์', at: [1.5, -20], range: 4 },
-    { key: 'to-ranch', label: 'ไปทุ่งลมใต้', at: [-33.6, -4.5], range: 4 },
+    { key: 'to-farm', label: '↑ กลับฟาร์ม', at: [1.5, -20], range: 9 },
   ],
   exits: [
-    { to: 'z02-riverside', edge: 'north', span: [0.1, 2.9] },
-    { to: 'z07-ranch', edge: 'west', span: [-6, -3.2] },
+    { to: 'z01-farm', edge: 'north', span: [0.1, 2.9] },
   ],
   forage: [[-30, 3.4], [-15, 6.4], [-24, 8.6], [16.4, 1.4], [24.4, -7], [-6.4, 6.4]],
 }

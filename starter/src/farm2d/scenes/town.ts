@@ -129,13 +129,14 @@ export const townZone: ZoneData = {
     { key: 'plaza', label: 'ลานกลางเมือง', at: [-1, 5.4], range: 3 },
     { key: 'bus', label: 'ป้ายรถเมล์', at: [-7.4, 21.4] },
     { key: 'jetty', label: 'ท่าตกปลา', at: [31, 26.3], action: 'fish' },
-    { key: 'to-farm', label: 'กลับฟาร์ม', at: [-1, 25], range: 4 },
-    { key: 'to-beach', label: 'ไปหาดเลน', at: [39.6, -5.5], range: 5 },
-    { key: 'to-ranch', label: 'ไปทุ่งลมใต้', at: [39.6, 9.5], range: 5 },
+    { key: 'to-farm', label: '↓ กลับฟาร์ม', at: [-1, 25], range: 9 },
+    { key: 'to-ranch2', label: '→ ไปทุ่งลมใต้', at: [39.6, -5.5], range: 9 },
+    { key: 'to-ranch', label: '→ ไปทุ่งลมใต้', at: [39.6, 9.5], range: 9 },
   ],
   exits: [
     { to: 'z01-farm', edge: 'south', line: 28, span: [-2.3, 0.3] },
-    { to: 'z08-mudflat', edge: 'east', span: [-7.6, -3.4] },
+    // ถนนฝั่งขวาทั้งสองสายไปทุ่งสัตว์เหมือนกัน ไม่มีทางหลง
     { to: 'z07-ranch', edge: 'east', span: [7.6, 11.4] },
+    { to: 'z07-ranch', edge: 'east', span: [-7.6, -3.4] },
   ],
 }

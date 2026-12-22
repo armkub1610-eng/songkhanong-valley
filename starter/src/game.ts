@@ -110,7 +110,7 @@ import { renderMap } from './ui/map'
 import { createDialogue, createPanel, createStickRing } from './ui/overlays'
 import { loadSettings, saveSettings } from './ui/settings'
 import { INTERIOR_PREFIX, mineZoneId } from './world/town'
-import { arrivalPoint, exitAt, zoneKeyOf } from './world/travel'
+import { EDGE_ARROW, routeTo, arrivalPoint, exitAt, zoneKeyOf } from './world/travel'
 import { routePoints } from './world/routes'
 import { onFlatPath } from './world/pens'
 import type { ZoneData, ZoneExit, ZoneMarker } from './world/types'
@@ -2611,6 +2611,12 @@ export async function createGame(opts: GameOptions = {}) {
     hud.toast(`${BUILDING[id].name} · ${BUILDING[id].services}`)
   }
   /** แผนที่: 5 โซน อาคาร เวลาเปิด และคนที่อยู่ตอนนี้ */
+  /** "ออกทางไหน" ถึงโซนที่เลือก: ← เนินไผ่ แล้ว … */
+  const wayTo = (from: string, to: string) => {
+    const steps = routeTo(from, to, getZone)
+    if (!steps) return undefined
+    return steps.length ? `ทางไป: ${steps.map((x) => `ออกทาง ${EDGE_ARROW[x.edge]} ${getZone(x.to).name}`).join(' แล้ว')}` : 'คุณอยู่ที่นี่'
+  }
   const openMap = (selected = zoneKeyOf(zone.indoor ? (state.returnTo?.zone ?? '') : zone.id) ?? 'A') => {
     const here = zoneKeyOf(zone.indoor ? (state.returnTo?.zone ?? '') : zone.id)
     const on = getZone(here ? ZONES[here].id : zone.id)
@@ -2620,6 +2626,7 @@ export async function createGame(opts: GameOptions = {}) {
       (body) =>
         renderMap(body, mapZones(here, state.clock.dayIndex, state.clock.minute, weatherToday()), selected, (key) => openMap(key), {
           image: PIXEL_MAP,
+          way: here ? wayTo(ZONES[here].id, ZONES[selected].id) : undefined,
           player: here ? { key: here, u: (at.x - (on.center?.[0] ?? 0)) / on.size[0] + 0.5, v: (at.z - (on.center?.[1] ?? 0)) / on.size[1] + 0.5 } : undefined,
         }),
     )
