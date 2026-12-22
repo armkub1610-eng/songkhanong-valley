@@ -27,7 +27,7 @@ import { createPhysics } from './physics/physics'
 import { createCrowd } from './render/crowd'
 import { createHerd } from './render/herd'
 import { createFieldRender, type FieldRender } from './render/fieldView'
-import { createFarm2d, type Actor, type Farm2d } from './farm2d/view'
+import { createFarm2d, type Actor, type Farm2d, type FarmFrame } from './farm2d/view'
 import { ZOOM_NAME, clampLevel, createWheelStep } from './farm2d/view/zoom'
 import type { Burst, HitBurst } from './farm2d/view/life'
 import { LOOK2D } from './data/look2d'
@@ -96,7 +96,8 @@ import { createPlot, isGreenhousePlot, type PlotState } from './sim/plot'
 import { createRng, hashSeed } from './sim/rng'
 import { canEnter, villagersInside, villagersOutside, whereIs } from './sim/schedule'
 import { boxValue, canShip, createShipping, pickupIfDue, putInBox } from './sim/shipping'
-import { BUY_ERROR_TEXT, buy, buyForHome, buyForRanch, eat, isOpen, shopOffers, shopSign } from './sim/shop'
+import { displaySlots } from './farm2d/scenes/rooms'
+import { BUY_ERROR_TEXT, buy, buyForHome, buyForRanch, eat, isOpen, shopOffers, shopSign, type Offer } from './sim/shop'
 import { mapZones } from './sim/townMap'
 import type { SaveV3 } from './sim/save'
 import { createGate, GATES, type GameState } from './sim/state'
@@ -479,7 +480,7 @@ export async function createGame(opts: GameOptions = {}) {
   const thumbs = { get: (category: string, id: string, options?: { level: number }) => (options && category === 'tools' ? barArt(id, options.level) : '') || artV3(category, id) || assets.icon(category, id) || (category === 'seeds' && assets.icon('harvest', id)) || ownThumbs.get(category, id) }
   /** หมวดและ id ใน registry ของของชิ้นหนึ่ง */
   const assetOf = (itemId: string): [string, string] =>
-    ITEMS[itemId]?.kind === 'crop' || ITEMS[itemId]?.kind === 'flower' ? ['harvest', itemId] : ITEMS[itemId]?.kind === 'food' ? ['food', itemId.slice(5)] : ITEMS[itemId]?.kind === 'pantry' || ITEMS[itemId]?.kind === 'material' ? ['supplies', itemId] : ITEMS[itemId]?.kind === 'forage' ? ['forage', itemId] : ITEMS[itemId]?.kind === 'ore' ? ['ore', itemId] : ITEMS[itemId]?.kind === 'fish' ? ['fish', itemId.slice(5).replace(/-[ml]$/, '')] : ITEMS[itemId]?.kind === 'product' ? ['products', baseItem(itemId)] : itemId === BASKET.id ? ['gear', itemId] : ITEMS[itemId]?.kind === 'seed' ? ['seeds', itemId.replace('seed:', '')] : ['props', itemId]
+    itemId === GIFT_WRAP.id ? ['tools', 'gift'] : ITEMS[itemId]?.kind === 'crop' || ITEMS[itemId]?.kind === 'flower' ? ['harvest', itemId] : ITEMS[itemId]?.kind === 'food' ? ['food', itemId.slice(5)] : ITEMS[itemId]?.kind === 'pantry' || ITEMS[itemId]?.kind === 'material' ? ['supplies', itemId] : ITEMS[itemId]?.kind === 'forage' ? ['forage', itemId] : ITEMS[itemId]?.kind === 'ore' ? ['ore', itemId] : ITEMS[itemId]?.kind === 'fish' ? ['fish', itemId.slice(5).replace(/-[ml]$/, '')] : ITEMS[itemId]?.kind === 'product' ? ['products', baseItem(itemId)] : itemId === BASKET.id ? ['gear', itemId] : ITEMS[itemId]?.kind === 'seed' ? ['seeds', itemId.replace('seed:', '')] : ['props', itemId]
   /** เบ็ดอยู่หมวด gear ใน registry เครื่องมืออื่นอยู่หมวด tools */
   const toolAsset = (id: string): [string, string] => (id === 'rod' ? ['gear', 'rod'] : ['tools', id])
   const toolLook = (id: string) => ({ level: levelOf(state.gather, id) })
@@ -694,6 +695,7 @@ export async function createGame(opts: GameOptions = {}) {
     const dog = view.objects.get('dog')
     if (dog) consider({ kind: 'animal', id: 'dog', x: dog.position.x, z: dog.position.z }, RANGE.animal)
     for (const m of spots) consider({ kind: 'spot', id: m.key, x: m.at[0], z: m.at[1] }, RANGE.spot)
+    for (const d of onDisplay()) consider({ kind: 'spot', id: `sell:${d.offer.id}`, x: d.x, z: d.z }, 1.3, 0.4)
     if (mineRun) for (const r of mineRun.rocks) consider({ kind: 'rock', id: r.id, x: r.x, z: r.z }, RANGE.rock)
     if (best) return best
     for (const pv of plotViews.values()) consider({ kind: 'plot', id: pv.id, x: pv.position.x, z: pv.position.z }, RANGE.plot)
@@ -740,9 +742,20 @@ export async function createGame(opts: GameOptions = {}) {
     const need = plotNeed(state.plots.get(t.id)!)
     return need === 'sow' ? 'seed' : (need ?? (inv().handTool as ToolId | null) ?? 'hand')
   }
+  /** ป้ายราคาของชิ้นที่ยืนอยู่หน้าโต๊ะ (ร้านค้า) */
+  let tagOf = ''
+  const priceTag = (t: Target | null) => {
+    const id = t?.kind === 'spot' && t.id.startsWith('sell:') ? t.id : ''
+    if (id === tagOf) return
+    labels.remove('price')
+    tagOf = id
+    const d = id && onDisplay().find((x) => `sell:${x.offer.id}` === id)
+    if (d) labels.add('price', `${d.offer.name.replace(/ \(.*\)$/, '')} · ${d.offer.price.toLocaleString('en-US')}`, new THREE.Vector3(d.x, 1.6, d.z), 3)
+  }
   const refreshTarget = () => {
     const t = modal() || seq.busy() || soaking ? null : (charge?.target ?? press.target(findTarget))
     state.target = t
+    priceTag(t)
     ring.visible = arrow.visible = !!t
     if (t) {
       const s = t.kind === 'plot' ? (field ? 0.72 : 1) : t.kind === 'spot' ? 1 : t.kind === 'npc' || t.kind === 'animal' ? 0.75 : 0.5
@@ -1118,6 +1131,7 @@ export async function createGame(opts: GameOptions = {}) {
       faceTo(t.x, t.z)
       return t.id === 'dog' ? playDog() : tendAnimal(t.id)
     }
+    if (t.kind === 'spot' && t.id.startsWith('sell:')) return askBuy(t.id.slice(5))
     if (t.kind === 'spot') return useSpot(t.id)
     if (t.kind === 'rock') return hitRock(t)
     const p = state.plots.get(t.id)!
@@ -1925,7 +1939,7 @@ export async function createGame(opts: GameOptions = {}) {
       player: { key: 'player', asset: bag === 'small' ? 'player' : `player-${bag}`, x: drawn.x + (dip.x - drawn.x) * dip.k, z: drawn.z + (dip.z - drawn.z) * dip.k, heading, clip, t, held: soaking ? null : held, shake: charge && charge.level > 1 ? charge.level : 0 },
       soak: soaking ? { x: dip.x, z: dip.z, front: -4.9 } : null,
       others,
-      items: state.ground.map((g) => ({ key: `item:${g.stack.id}|${g.id}`, url: () => String(thumbs.get(...assetOf(g.stack.id))), x: g.x, z: g.z, wild: !!g.forage })),
+      items: onDisplay().map((d): FarmFrame['items'][number] => ({ key: `shop:${d.offer.id}|0`, url: () => offerPic(d.offer), x: d.x, z: d.z, lift: 24 })).concat(state.ground.map((g) => ({ key: `item:${g.stack.id}|${g.id}`, url: () => String(thumbs.get(...assetOf(g.stack.id))), x: g.x, z: g.z, wild: !!g.forage }))),
       target: tg && ring.visible ? { x: ring.position.x, z: ring.position.z, kind: tg.kind, box: targetBox(), lift: tg.kind === 'npc' ? 74 : tg.kind === 'animal' ? 46 : tg.kind === 'spot' ? 40 : 28 } : null,
       bubble: emote ? { name: emote.bubble, x: emote.obj.position.x, z: emote.obj.position.z, t: emote.t } : null,
       talking: dialogue.isOpen(),
@@ -2256,6 +2270,76 @@ export async function createGame(opts: GameOptions = {}) {
   }
   /** ร้านของชำ: การ์ดสินค้า มีราคา จำนวนที่มี ปุ่ม +/− และปุ่มซื้อ (เงินไม่พอปุ่มจางพร้อมข้อความ) */
   const shopQty = new Map<string, number>()
+  const offersOf = (shopId: string) =>
+    friendPrices(shopOffers(shopId, dateOf(state.clock.dayIndex).season, inv(), state.shipping.shipped, state.ranch, state.home), shopId, state.hearts).concat(pairKeyOffers(shopId, state.hearts, state.life.family))
+  /** ของที่วางโชว์บนโต๊ะในร้านนี้ (ของที่ถือกลับได้เท่านั้น; ของกิน สัตว์ และของที่ล้นโต๊ะซื้อที่เคาน์เตอร์) */
+  const onDisplay = () => {
+    const shopId = zone.indoor && zone.flat ? zone.building : undefined
+    const slots = shopId ? displaySlots(shopId) : []
+    if (!slots.length || !shopId || !SHOP_STOCK[shopId] || !isOpen(SHOPS[shopId], state.clock.dayIndex, state.clock.minute)) return []
+    // กระเป๋าช่องแรก ตะกร้าช่องสอง: ขายไปแล้วช่องว่างไว้ ของอื่นไม่เลื่อนที่
+    const fixed = (id: string) => (id.startsWith('bag:') ? 0 : id === BASKET.id ? 1 : -1)
+    let next = SHOP_STOCK[shopId].some((x) => x.kind === 'bag') ? 2 : 0
+    return offersOf(shopId)
+      .filter((o) => 'item' in o.give || 'bag' in o.give)
+      .map((offer) => ({ offer, slot: slots[fixed(offer.id) >= 0 ? fixed(offer.id) : next++] }))
+      .filter((d) => !!d.slot)
+      .map((d) => ({ offer: d.offer, x: d.slot[0], z: d.slot[1] }))
+  }
+  const offerPic = (o: Offer): string => String('bag' in o.give ? thumbs.get('tools', 'bag') : 'item' in o.give ? thumbs.get(...assetOf(o.give.item)) : iconUrl('shop'))
+  const offerNote = (o: Offer): string => {
+    if ('bag' in o.give) return `ใส่เครื่องมือ ${BAG_SIZES[o.give.bag].tools} ช่อง ของอีก ${BAG_SIZES[o.give.bag].items} ช่องจ้ะ`
+    if (o.id === BASKET.id) return `ใส่ผักได้ ${BASKET.capacity} ชิ้น เทลงกล่องส่งของทีเดียวเลยจ้ะ`
+    const crop = 'item' in o.give ? ITEMS[o.give.item]?.crop : undefined
+    return crop ? `ปลูกราว ${CROP[crop].growDays} วันก็เก็บได้จ้ะ` : 'ของดีเลยจ้ะ'
+  }
+  /** หยิบของบนโต๊ะ: เจ้าของร้านบอกราคา แล้วเลือกจ่ายหรือวางคืน */
+  const askBuy = (id: string, qty = 1): void => {
+    const shopId = zone.building!
+    const offer = onDisplay().find((d) => d.offer.id === id)?.offer
+    if (!offer) return
+    const owner = VILLAGER[BUILDING[shopId].residents[0]]
+    const total = offer.price * qty
+    const afford = state.money >= total
+    panel.open(
+      owner.name,
+      (body) => {
+        const line = `${offer.name}${qty > 1 ? ` ${qty} ชุด` : ''} ${total.toLocaleString('en-US')} เหรียญจ้ะ ${afford ? offerNote(offer) : 'เงินยังไม่พอนะ ไว้มาใหม่ได้จ้ะ'}`
+        const face = pixelFace(owner.id, afford ? 'smile' : 'sad')
+        body.append(
+          el('div', { className: 'buy-talk' }, [...(face ? [el('img', { className: 'buy-face', src: face, alt: '' })] : []), el('p', { textContent: line, testid: 'buy-line' }), pic(offerPic(offer))]),
+          el('p', { className: 'buy-money', textContent: `เงินของคุณ ${state.money.toLocaleString('en-US')} เหรียญ` }),
+        )
+        const row = el('div', { className: 'gift-actions' })
+        const button = (label: string, testid: string, run: () => void) => {
+          const b = el('button', { type: 'button', textContent: label, testid })
+          b.addEventListener('click', run)
+          row.append(b)
+        }
+        if (!offer.single && state.money >= offer.price) {
+          button('−', 'buy-less', () => askBuy(id, Math.max(1, qty - 1)))
+          button('+', 'buy-more', () => askBuy(id, Math.min(11, qty + 1)))
+        }
+        if (afford)
+          button(`จ่าย ${total.toLocaleString('en-US')} เหรียญ`, 'buy-pay', () => {
+            const done = buy(offer, qty, inv(), state.money)
+            if (!done.ok) return hud.toast(BUY_ERROR_TEXT[done.error!])
+            state.money = done.money
+            setInventory(done.inv)
+            refreshStatus()
+            sound.sfx('confirm')
+            panel.close()
+            dialogue.open(owner.name, owner.role, [`รับมา ${total.toLocaleString('en-US')} เหรียญ ขอบใจมากจ้ะ`], lookOf(owner, 'smile'))
+            hud.setModal(true)
+            hud.toast(`ได้${offer.name}${qty > 1 ? ` ×${qty}` : ''}แล้ว`)
+          })
+        button('วางคืน', 'buy-back', () => panel.close())
+        body.append(row)
+      },
+      true,
+    )
+    hud.setModal(true)
+  }
   const openShop = (shopId: string) => {
     const shop = SHOPS[shopId]
     if (!isOpen(shop, state.clock.dayIndex, state.clock.minute)) return hud.toast(shopSign(shop))
@@ -2263,13 +2347,21 @@ export async function createGame(opts: GameOptions = {}) {
       body.append(el('p', { textContent: `เงินของคุณ ${state.money} เหรียญ · ${shopSign(shop)}`, testid: 'shop-money' }))
       if (shopId === 'smith') body.append(actionRow([{ id: 'shop-smith', label: 'อัปเกรดเครื่องมือ · เครื่องแปรรูป', run: openSmith }]))
       if (shopId === 'carpenter') body.append(actionRow([{ id: 'shop-build', label: 'ต่อเติมบ้านและฟาร์ม', run: openBuild }]))
-      for (const offer of friendPrices(shopOffers(shopId, dateOf(state.clock.dayIndex).season, inv(), state.shipping.shipped, state.ranch, state.home), shopId, state.hearts).concat(pairKeyOffers(shopId, state.hearts, state.life.family))) {
+      // กระเป๋ากับตะกร้าขึ้นก่อน (เจ้าของเข้าร้านแล้วหาไม่เจอ 22 ธ.ค. 2026: อยู่ล่างสุดของรายการยาว)
+      const upgrade = (id: string) => (id.startsWith('bag:') || id === BASKET.id ? 0 : 1)
+      const offers = offersOf(shopId)
+      offers.sort((a, b) => upgrade(a.id) - upgrade(b.id))
+      const grid = el('div', { className: 'shop-grid' })
+      body.append(grid)
+      for (const offer of offers) {
         const qty = offer.single ? 1 : (shopQty.get(offer.id) ?? 1)
         const total = offer.price * qty
         const give = offer.give
         const have = 'item' in give ? countOfItem(give.item) : 'supply' in give ? (give.supply === 'hay' ? state.hay : state.ranch.supplies[give.supply]) : 'animal' in give ? state.ranch.animals.filter((a) => a.kind === give.animal).length : 'wood' in give ? state.home.wood : null
         const picture =
-          'item' in give
+          'bag' in give
+            ? String(thumbs.get('tools', 'bag'))
+            : 'item' in give
             ? thumbs.get(...assetOf(give.item))
             : 'animal' in give
               ? thumbs.get('animals', SPECIES[give.animal].asset[SPECIES[give.animal].price === undefined ? 'baby' : 'adult'])
@@ -2337,7 +2429,7 @@ export async function createGame(opts: GameOptions = {}) {
           controls.append(step('−', `qty-minus-${offer.id}`, -1), el('output', { textContent: String(qty), testid: `qty-${offer.id}` }), step('+', `qty-plus-${offer.id}`, 1))
         }
         controls.append(buyBtn)
-        body.append(
+        grid.append(
           el('div', { className: 'hud-card', testid: `offer-${offer.id}` }, [
             pic(picture),
             el('div', {}, [el('b', { textContent: offer.name }), el('br'), el('small', { textContent: `${offer.price} เหรียญ${have === null ? '' : ` · มีอยู่ ${have}`}` })]),
@@ -2370,6 +2462,7 @@ export async function createGame(opts: GameOptions = {}) {
     zone = next
     view = buildZone(zone, scene, physics)
     for (const l of view.labels) labels.add(l.key, l.text, l.position, l.range)
+    tagOf = ''
     buildPlotViews()
     spots = spotsOf(zone)
     syncCrowd()

@@ -302,3 +302,14 @@ html, body {
 .friend-bar { display: inline-block; vertical-align: middle; width: 72px; height: 10px; border: 2px solid #6b4423; background: #e9d6ad; }
 .friend-bar i { display: block; height: 100%; background: #b98a4a; }
 .people-card .friend-bar { display: block; margin-top: 3px; }
+/* ร้านค้า: เห็นหลายชิ้นพร้อมกัน ปุ่มอยู่ใต้ชื่อ ไม่บีบชื่อจนตัดทีละพยางค์ */
+.hud-panel:has(.shop-grid) { width: min(780px, calc(100% - 24px)); }
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.shop-grid .hud-card { grid-template-columns: auto 1fr; align-content: space-between; }
+.shop-grid .hud-stepper { grid-column: 1 / -1; }
+.shop-grid .hud-stepper button { min-height: 44px; min-width: 44px; padding: 0 10px; }
+.shop-grid .hud-stepper button:last-child { flex: 1; }
+.buy-talk { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
+.buy-talk p { margin: 0; font-size: 18px; line-height: 1.6; }
+.buy-face { width: 84px; height: 84px; image-rendering: pixelated; object-fit: contain; }
+.buy-talk .hud-pic { width: 48px; height: 48px; }

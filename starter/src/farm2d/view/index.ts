@@ -35,7 +35,7 @@ export interface FarmFrame {
   house: number
   player: Actor & { /** ของที่ชูอยู่เหนือหัว */ held: { key: string; url: () => string; grow: number } | null }
   others: Actor[]
-  items: { key: string; url: () => string; x: number; z: number; /** ของป่า: ใหญ่ขึ้นและมีประกายให้เห็นแต่ไกล */ wild?: boolean }[]
+  items: { key: string; url: () => string; x: number; z: number; /** ของป่า: ใหญ่ขึ้นและมีประกายให้เห็นแต่ไกล */ wild?: boolean; /** วางบนโต๊ะร้าน: ยกสูงจากพื้น (px) */ lift?: number }[]
   target: { x: number; z: number; kind: string; /** กรอบเป็นช่อง [กว้าง, สูง] */ box: [number, number]; lift: number } | null
   bubble: { name: string; x: number; z: number; t: number } | null
   talking: boolean
@@ -941,7 +941,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
       const present = new Set(f.items.map((i) => i.key))
       for (const [key, s] of itemSprites) if (!present.has(key)) { s.s.destroy(); s.shadow.destroy(); itemSprites.delete(key) }
       f.items.forEach((i, n) => {
-        const t = itemTexture(i.key.split('|')[0] + (i.wild ? ':wild' : ''), i.url, i.wild ? 28 : 20)
+        const t = itemTexture(i.key.split('|')[0] + (i.wild ? ':wild' : ''), i.url, i.wild || i.lift ? 28 : 20)
         if (i.wild && Math.random() < f.dt * 0.7) burst(particles, 'sparkle', i.x, i.z)
         if (!t) return
         let s = itemSprites.get(i.key)
@@ -956,8 +956,9 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
           itemSprites.set(i.key, s)
         }
         const y = Math.round(i.z * PX)
-        s.s.position.set(Math.round(i.x * PX), y - Math.round(1.5 + 1.5 * Math.sin(f.time * 2.6 + n)))
-        s.s.zIndex = y
+        s.s.position.set(Math.round(i.x * PX), i.lift ? y - i.lift : y - Math.round(1.5 + 1.5 * Math.sin(f.time * 2.6 + n)))
+        s.shadow.visible = !i.lift
+        s.s.zIndex = i.lift ? y + 1 : y
         s.shadow.position.set(Math.round(i.x * PX), y)
       })
       // เป้าหมายตรงหน้า
