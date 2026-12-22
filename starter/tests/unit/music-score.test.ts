@@ -2,12 +2,13 @@
 import { describe, expect, it } from 'vitest'
 import { SONGS, barsOf, chordOf, midiOf, songNotes, songSeconds, type SongId } from '../../src/audio/score'
 import { MIX, renderSong } from '../../src/audio/synth'
+import { MUSIC, MUSIC_NAME } from '../../src/audio'
 
 const IDS = Object.keys(SONGS) as SongId[]
 
-describe('เพลงชุดใหม่ (ตัวอย่าง spring night shop)', () => {
-  it('มีครบสามเพลงตัวอย่าง', () => {
-    expect(IDS.sort()).toEqual(['night', 'shop', 'spring'])
+describe('เพลงชุดใหม่ 7 เพลง', () => {
+  it('มีครบ 7 เพลงตรงกับรายการเพลงของเกม', () => {
+    expect(IDS.sort()).toEqual([...MUSIC].sort())
   })
 
   it.each(IDS)('%s: 66–92 bpm ยาว 60–90 วิ ท่อน A B A\' C ห้องละ 4 จังหวะ', (id) => {
@@ -35,6 +36,8 @@ describe('เพลงชุดใหม่ (ตัวอย่าง spring nig
     for (const n of notes) expect(['guitar', 'piano', 'musicbox', 'flute', 'bass']).toContain(n.inst)
     expect(Math.max(...notes.map((n) => n.midi))).toBeLessThanOrEqual(midiOf('D6'))
   })
+
+  it.each(IDS)('%s: ชื่อเพลงตรงกับในเกม', (id) => expect(SONGS[id].name).toBe(MUSIC_NAME[id]))
 
   it('แปลงโน้ตและคอร์ด', () => {
     expect(midiOf('C4')).toBe(60)

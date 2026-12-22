@@ -1,7 +1,7 @@
 // โน้ตเพลงชุดใหม่ (docs/tasks/sys-music.md ข้อ 2) — แต่งเองทั้งหมด ไม่ลอกทำนองเพลงหรือเกมอื่น
 // แนวชนบทอบอุ่น: กีตาร์ดีด เปียโนนุ่ม กล่องดนตรี ฟลุตเบา ๆ · 66–92 bpm · หลายท่อน A B A' C · ไม่มีเครื่องเคาะ
 // ไฟล์นี้เป็นข้อมูลล้วน: แปลงเป็นรายการโน้ต (`songNotes`) แล้วให้ synth.ts เรนเดอร์เป็นเสียง
-// ตอนนี้มี 3 เพลงตัวอย่างให้เจ้าของเกมฟังก่อน (spring night shop) อีก 4 เพลงรอผลฟัง
+// เจ้าของเกมฟังตัวอย่าง spring night shop แล้วผ่าน (22 ธ.ค. 2026) จึงแต่งครบ 7 เพลง
 
 export type Inst = 'guitar' | 'piano' | 'musicbox' | 'flute' | 'bass'
 /** แบบเล่นคลอ: arp = กีตาร์ไล่โน้ตเขบ็ต, arpSoft = ไล่ตัวดำ, broken = เปียโนมือซ้ายช้า ๆ, strum = กีตาร์ดีดคอร์ดจังหวะ 2 กับ 4 */
@@ -130,7 +130,123 @@ const shop: Song = {
   ],
 }
 
-export const SONGS = { spring, night, shop } as const
+const summer: Song = {
+  id: 'summer',
+  name: 'ลมจากท่า',
+  bpm: 88,
+  swing: 0.08,
+  sections: [
+    {
+      name: 'A', lead: 'flute', comp: 'strum', bass: 'twice', vel: 0.78,
+      chords: ['D', 'G', 'Bm', 'A', 'D', 'G', 'Em A', 'D'],
+      melody: ['F#5:1 A5:1 B5:1 A5:1', 'G5:1.5 F#5:0.5 E5:2', 'D5:1 F#5:1 B5:1 A5:1', 'E5:3 r:1', 'F#5:1 A5:1 D6:1 C#6:1', 'B5:1 A5:0.5 G5:0.5 E5:2', 'G5:1 F#5:1 E5:1 C#5:1', 'D5:3 r:1'],
+    },
+    {
+      name: 'B', lead: 'piano', comp: 'arp', bass: 'once', vel: 0.7,
+      chords: ['G', 'A', 'F#m', 'Bm', 'G', 'D', 'Em', 'A7'],
+      melody: ['B4:1 D5:1 G5:2', 'C#5:1 E5:1 A5:2', 'A5:1 F#5:1 C#5:2', 'D5:3 r:1', 'G5:1 B5:1 A5:1 G5:1', 'F#5:2 D5:2', 'E5:1 G5:1 B5:1 G5:1', 'A5:3 r:1'],
+    },
+    {
+      name: "A'", lead: 'flute', comp: 'strum', bass: 'twice', vel: 0.8,
+      chords: ['D', 'G', 'Bm', 'A', 'G', 'A', 'D', 'D'],
+      melody: ['F#5:1 A5:1 B5:1 A5:1', 'G5:1.5 F#5:0.5 E5:2', 'D5:1 F#5:1 B5:1 A5:1', 'E5:3 r:1', 'B5:1 D6:1 B5:1 G5:1', 'A5:1.5 G5:0.5 E5:2', 'F#5:1 E5:1 D5:1 A4:1', 'D5:3 r:1'],
+    },
+    {
+      name: 'C', lead: 'flute', comp: 'arpSoft', bass: 'once', vel: 0.58,
+      chords: ['Bm', 'G', 'A', 'D'],
+      melody: ['F#5:2 D5:2', 'B4:2 D5:2', 'C#5:2 E5:2', 'D5:4'],
+    },
+  ],
+}
+
+const autumn: Song = {
+  id: 'autumn',
+  name: 'รวงส้ม',
+  bpm: 76,
+  swing: 0,
+  sections: [
+    {
+      name: 'A', lead: 'piano', comp: 'arp', bass: 'once', vel: 0.72,
+      chords: ['Em', 'C', 'G', 'D', 'Em', 'C', 'Am', 'B7'],
+      melody: ['G4:1 B4:1 E5:1.5 D5:0.5', 'C5:1 E5:1 G5:2', 'B4:1 D5:1 G5:1 F#5:1', 'F#5:2 D5:1 r:1', 'E5:1 G5:1 B5:1.5 A5:0.5', 'G5:1 E5:1 C5:2', 'A4:1 C5:1 E5:1 D5:1', 'D#5:3 r:1'],
+    },
+    {
+      name: 'B', lead: 'flute', comp: 'arp', bass: 'once', vel: 0.66,
+      chords: ['C', 'D', 'Bm', 'Em', 'Am', 'D'],
+      melody: ['E5:2 G5:1 E5:1', 'F#5:2 A5:1 F#5:1', 'D5:1 F#5:1 B5:2', 'G5:3 r:1', 'A5:1 G5:1 E5:1 C5:1', 'D5:3 r:1'],
+    },
+    {
+      name: "A'", lead: 'piano', comp: 'arp', bass: 'once', vel: 0.72,
+      chords: ['Em', 'C', 'G', 'D', 'Am B7', 'Em'],
+      melody: ['G4:1 B4:1 E5:1.5 D5:0.5', 'C5:1 E5:1 G5:2', 'B4:1 D5:1 G5:1 F#5:1', 'F#5:2 D5:1 r:1', 'C5:1 E5:1 D#5:1 F#5:1', 'E5:3 r:1'],
+    },
+    {
+      name: 'C', lead: 'piano', comp: 'arpSoft', bass: 'once', vel: 0.55,
+      chords: ['C', 'Am', 'B7', 'Em'],
+      melody: ['E5:2 G4:2', 'C5:2 A4:2', 'B4:2 D#5:2', 'E5:4'],
+    },
+  ],
+}
+
+const winter: Song = {
+  id: 'winter',
+  name: 'ม่านคลอง',
+  bpm: 66,
+  swing: 0,
+  sections: [
+    {
+      name: 'A', lead: 'piano', comp: 'broken', bass: 'none', vel: 0.6,
+      chords: ['Dm', 'Bb', 'F', 'C', 'Dm', 'A'],
+      melody: ['A4:2 D5:1 E5:1', 'F5:3 r:1', 'C5:1 F5:1 A5:1 G5:1', 'E5:3 r:1', 'D5:1 F5:1 A5:1 F5:1', 'E5:2 C#5:2'],
+    },
+    {
+      name: 'B', lead: 'musicbox', comp: 'broken', bass: 'none', vel: 0.55,
+      chords: ['Gm', 'C', 'F', 'Dm', 'Bb', 'A'],
+      melody: ['D6:1 Bb5:1 G5:2', 'C6:1 G5:1 E5:2', 'A5:1 C6:1 F5:2', 'D5:3 r:1', 'F5:1 Bb5:1 D6:1 C6:1', 'C#6:2 A5:2'],
+    },
+    {
+      name: "A'", lead: 'piano', comp: 'broken', bass: 'none', vel: 0.6,
+      chords: ['Dm', 'Bb', 'Gm A', 'Dm'],
+      melody: ['A4:2 D5:1 E5:1', 'F5:2 D5:2', 'Bb4:1 D5:1 C#5:1 E5:1', 'D5:3 r:1'],
+    },
+    {
+      name: 'C', lead: 'piano', comp: 'broken', bass: 'none', vel: 0.48,
+      chords: ['Bb', 'F', 'Gm', 'Dm'],
+      melody: ['D5:2 F5:2', 'C5:4', 'Bb4:2 D5:2', 'D5:4'],
+    },
+  ],
+}
+
+const festival: Song = {
+  id: 'festival',
+  name: 'ลานเรือ',
+  bpm: 92,
+  swing: 0.15,
+  sections: [
+    {
+      name: 'A', lead: 'flute', comp: 'strum', bass: 'twice', vel: 0.8,
+      chords: ['C', 'F', 'G', 'C', 'Am', 'F', 'G7', 'C'],
+      melody: ['E5:0.5 G5:0.5 C6:1 G5:1 E5:1', 'F5:1 A5:1 C6:1 A5:1', 'G5:1.5 F5:0.5 D5:2', 'E5:2 C5:1 r:1', 'A5:0.5 G5:0.5 E5:1 C5:1 E5:1', 'F5:1 E5:1 D5:1 C5:1', 'D5:1 G5:1 B5:1 D6:1', 'C6:3 r:1'],
+    },
+    {
+      name: 'B', lead: 'musicbox', comp: 'strum', bass: 'twice', vel: 0.72,
+      chords: ['F', 'G', 'Em', 'Am', 'Dm', 'G', 'C', 'G7'],
+      melody: ['A5:1 C6:1 A5:2', 'B5:1 D6:1 B5:2', 'G5:1 B5:1 E5:2', 'A5:3 r:1', 'F5:1 A5:1 D6:1 A5:1', 'B5:1 G5:1 D5:2', 'E5:1 G5:1 C6:2', 'B5:2 G5:1 r:1'],
+    },
+    {
+      name: "A'", lead: 'flute', comp: 'strum', bass: 'twice', vel: 0.82,
+      chords: ['C', 'F', 'G', 'C', 'F', 'G', 'C', 'C'],
+      melody: ['E5:0.5 G5:0.5 C6:1 G5:1 E5:1', 'F5:1 A5:1 C6:1 A5:1', 'G5:1.5 F5:0.5 D5:2', 'E5:2 C5:1 r:1', 'A5:1 C6:1 A5:1 F5:1', 'G5:1 B5:1 D6:1 B5:1', 'C6:1 G5:1 E5:1 G5:1', 'C5:3 r:1'],
+    },
+    {
+      name: 'C', lead: 'flute', comp: 'arpSoft', bass: 'once', vel: 0.6,
+      chords: ['Am', 'F', 'G', 'C'],
+      melody: ['E5:2 C5:2', 'F5:2 A5:2', 'G5:2 D5:2', 'C5:4'],
+    },
+  ],
+}
+
+export const SONGS = { spring, summer, autumn, winter, night, festival, shop } as const
 export type SongId = keyof typeof SONGS
 
 // ---------- แปลงโน้ต ----------
