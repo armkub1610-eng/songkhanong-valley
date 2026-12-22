@@ -63,24 +63,24 @@ export const SHEETS_V3 = {
   willow: { file: 'props/trees-willow.png', grid: [4, 1], cells: S4, scale: 1 / 6, split: 0.66, clean: true },
   birch: { file: 'props/trees-birch.png', grid: [4, 1], cells: S4, scale: 1 / 6, split: 0.66, clean: true },
   blossom: { file: 'props/trees-blossom.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 176, split: 0.66 },
-  'bush-flower': { file: 'props/bushes-flowering.png', cells: S4, width: 62 },
-  'bush-green': { file: 'props/bushes-green.png', cells: S4, width: 58 },
-  wild: { file: 'props/flowers-wild.png', cells: S4, width: 52 },
+  'bush-flower': { file: 'props/bushes-flowering.png', grid: [4, 1], cells: S4, scale: 1 / 6, clean: true },
+  'bush-green': { file: 'props/bushes-green.png', grid: [4, 1], cells: S4, scale: 1 / 6, clean: true },
+  wild: { file: 'props/flowers-wild.png', grid: [4, 1], cells: S4, scale: 1 / 6, clean: true },
   lotus: { file: 'props/flowers-lotus.png', cells: S4, width: 50 },
-  fence: { file: 'props/fences-wood.png', cells: S4, width: 78 },
-  'fence-white': { file: 'props/fences-white.png', cells: [0], width: 74 },
-  gate: { file: 'props/fences-gate.png', grid: [6, 1], join: 12, cells: [0], width: 84 },
-  bridge: { file: 'props/farm-bridge.png', cells: [0], width: 196 },
+  fence: { file: 'props/fences-wood.png', grid: [4, 1], cells: S4, scale: 1 / 6, clean: true },
+  'fence-white': { file: 'props/fences-white.png', grid: [1, 1], cells: [0], scale: 1 / 6, clean: true },
+  gate: { file: 'props/fences-gate.png', grid: [1, 1], cells: [0], scale: 1 / 6, clean: true },
+  bridge: { file: 'props/farm-bridge.png', grid: [1, 1], cells: [0], scale: 1 / 6, clean: true },
   boat: { file: 'props/farm-boat.png', cells: [1], width: 118 },
   shipbox: { file: 'props/farm-shipping-box.png', cells: [0, 2], width: 46 },
   mailbox: { file: 'props/farm-mailbox.png', cells: [1], width: 34 },
   hay: { file: 'props/farm-hay.png', cells: [0, 1], width: 60 },
   logs: { file: 'props/farm-logs.png', cells: [1, 0], width: 54 },
   'debris-weed': { file: 'props/debris-weeds.png', cells: S4, width: 28 },
-  'debris-stone': { file: 'props/debris-rock.png', cells: S4, width: 24 },
+  'debris-stone': { file: 'props/debris-rock.png', grid: [4, 1], cells: S4, scale: 1 / 6, clean: true },
   'debris-twig': { file: 'props/debris-branch.png', cells: S4, width: 32 },
   'debris-stump': { file: 'props/debris-stump.png', cells: S4, width: 38 },
-  'debris-boulder': { file: 'props/debris-boulder.png', cells: S4, width: 42 },
+  'debris-boulder': { file: 'props/debris-boulder.png', grid: [4, 1], cells: S4, scale: 1 / 6, clean: true },
 }
 /** พืช 23 ชนิด แผ่นละ 6 ช่อง: งอก ต้นอ่อน โต สุก ตอ (และผล ใช้เป็นไอคอน) — ย่อเท่ากันทั้งแผ่น ให้ต้นสุกกว้างไม่เกิน 43 px */
 export const CROP_IDS = ['radish', 'morningglory', 'cucumber', 'cabbage', 'strawberry', 'chili', 'tomato', 'corn', 'watermelon', 'pumpkin', 'eggplant', 'lemongrass', 'carrot', 'yam', 'spinach', 'fodder', 'kumquat', 'marigold', 'zinnia', 'jasmine', 'sunflower', 'butterflypea', 'ixora']
@@ -106,7 +106,8 @@ export const EXTRA = { 'wine-cellar': 162, 'wine-barrel-empty': 44, 'wine-barrel
   sacks: 48, 'grain-sacks': 44, 'barrel-sun': 54, 'crate-apple': 42, picnic: 52, 'flower-cart': 74, surfboard: 62, scarecrow: 60, hives: 52, 'chop-block': 38, 'log-pile': 48, 'hay-stack': 50, 'milk-can': 32, 'lamp-wood': 92, wheel: 42 }
 /** ชิ้นวาดเองขนาดจริง (1 พิกเซลเกม = 6 px พื้นโปร่ง จาก make-*.mjs): ย่อตรงๆ ไม่ลบสีขาวในภาพ */
 export const MADE = ['r-altar', 'r-garlands', 'r-lotus-stand', 'coconut-crate', 'busstop', 'bike-a', 'bike-b', 'waterfall',
-  'r-table', 'r-diner', 'r-shelf', 'r-nightstand', 'r-counter', 'r-bar', 'r-cafe', 'r-forge', 'r-anvil', 'r-coal', 'r-grind', 'r-toolwall', 'r-saws', 'r-workbench', 'r-planks', 'r-lumber', 'r-jars', 'r-medshelf', 'r-books', 'r-kitchenwall', 'r-calendar', 'r-studio', 'r-ward', 'r-flowers', 'r-sacks', 'r-feed', 'r-cans', 'r-nests', 'r-eggs', 'r-flowerpot']
+  'r-table', 'r-diner', 'r-shelf', 'r-nightstand', 'r-counter', 'r-bar', 'r-cafe', 'r-forge', 'r-anvil', 'r-coal', 'r-grind', 'r-toolwall', 'r-saws', 'r-workbench', 'r-planks', 'r-lumber', 'r-jars', 'r-medshelf', 'r-books', 'r-kitchenwall', 'r-calendar', 'r-studio', 'r-ward', 'r-flowers', 'r-sacks', 'r-feed', 'r-cans', 'r-nests', 'r-eggs', 'r-flowerpot',
+  'stall-flower', 'pot-pink', 'pot-pink2', 'pot-fern', 'rock-a', 'rock-b', 'bush-yellow', 'bush-gold', 'step-a', 'step-b', 'step-c', 'step-d', 'step-e', 'step-f', 'fence-post', 'bridge-v']
 export const RETIRED = ['egret', 'mangrove', 'fallen-a', 'fallen-b', 'house', 'watergate', 'palm-a', 'tree-yellow', 'tree-small', 'bridge-h', 'bridge-h.front', 'bush-pink', 'bush-pink2', 'lotus-a', 'lotus-b', 'crop-cabbage', 'crop-eggplant', 'crop-corn', 'crop-tomato', ...Object.keys(SHEETS_V3)]
 export const SLOT_HEIGHT = {
   house: 250, barn: 230, coop: 160, gatehut: 150, koon: 236,
