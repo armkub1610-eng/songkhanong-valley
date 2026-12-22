@@ -59,7 +59,7 @@ export const houseLevel = (h: Home): 1 | 2 | 3 => (h.built.includes('house2') ? 
 export const nextBuild = (h: Home): BuildDef | null => BUILDS.find((b) => !h.built.includes(b.id) && h.job?.id !== b.id) ?? null
 
 export type BuildError = 'busy' | 'money' | 'wood' | 'done'
-export const BUILD_ERROR_TEXT: Record<BuildError, string> = { busy: 'ช่างโต้งกำลังทำงานเดิมอยู่', money: 'เงินไม่พอ', wood: 'ไม้ไม่พอ ฟันกิ่งไม้ ตอไม้ หรือซื้อที่นี่', done: 'ต่อเติมครบแล้ว' }
+export const BUILD_ERROR_TEXT: Record<BuildError, string> = { busy: 'ช่างกัสกำลังทำงานเดิมอยู่', money: 'เงินไม่พอ', wood: 'ไม้ไม่พอ ฟันกิ่งไม้ ตอไม้ หรือซื้อที่นี่', done: 'ต่อเติมครบแล้ว' }
 export function startBuild(h: Home, money: number, today: number): { ok: true; home: Home; money: number } | { ok: false; error: BuildError } {
   if (h.job) return { ok: false, error: 'busy' }
   const b = nextBuild(h)

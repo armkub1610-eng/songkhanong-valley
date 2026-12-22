@@ -41,14 +41,14 @@ const zone: ZoneData = {
   ],
   paths: [rect(-7.4, NORTH, -3.6, -5)], // ทางดินไปเมือง
   objects: [
-    { key: 'dog', category: 'animals', id: 'dog', at: [0.4, 7.1], rot: 150, label: 'ข้าวตัง' },
+    { key: 'dog', category: 'animals', id: 'dog', at: [0.4, 7.1], rot: 150, label: 'บิสกิต' },
   ],
   // ชาวบ้านมาตามตารางประจำวัน (sim/schedule): ลุงเข่งเฝ้าประตูน้ำทั้งวัน มะปรางมาดูแปลงหลังเลิกงาน
   hangouts: { kheng: [4.3, -4], maprang: [-6, 0.6], natee: [1.85, 0.4] },
   plaza: [-3.5, -4.5],
   markers: [
     { key: 'sell', label: 'กล่องส่งของ', at: [1.4, -4.5], action: 'ship' },
-    { key: 'door:gatehut', label: 'กระท่อมลุงเข่ง', at: [2.5, -3.75], action: 'enter', building: 'gatehut' },
+    { key: 'door:gatehut', label: 'กระท่อมลุงวอลเตอร์', at: [2.5, -3.75], action: 'enter', building: 'gatehut' },
     { key: 'home', label: 'บ้าน · นอน', at: [3.5, -5.5], action: 'sleep' },
     { key: 'sluice', label: 'ประตูน้ำ', at: [4.7, -3.35], action: 'gate' },
     { key: 'chest', label: 'หีบเครื่องมือ', at: [1.9, -6.6], action: 'chest' },
@@ -57,7 +57,7 @@ const zone: ZoneData = {
     { key: 'pier', label: 'ท่าตกปลา', at: [2.1, 1.2], action: 'fish' },
     { key: 'coop', label: 'คอกริมสวน', at: [-8.4, -5.5], action: 'ranch' }, // สัตว์ของผู้เล่นวาดโดย render/herd.ts
     { key: 'exit-west', label: 'ไปเนินไผ่', at: [-8.6, 1], range: 4 },
-    { key: 'exit-north', label: 'ไปเมืองทรงคนอง', at: [-5.5, -11.4], range: 4 },
+    { key: 'exit-north', label: 'ไปเมืองฮันนี่ฮิลล์', at: [-5.5, -11.4], range: 4 },
     { key: 'exit-east', label: 'ไปทุ่งลมใต้', at: [4.6, -5.4], range: 4 },
   ],
   plots: [],

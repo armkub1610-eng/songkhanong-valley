@@ -20,8 +20,8 @@ describe('เมืองทรงคนอง (CAST_AND_TOWN 2–3)', () => {
     // ชาวบ้านเดิม 48 คน = อยู่ในเมือง 31 + คลัง 17
     const kept = VILLAGERS.filter((v) => v.legacyName).map((v) => v.legacyName!)
     expect(kept).toHaveLength(31)
-    expect([...kept, ...ARCHIVED_NAMES].sort()).toEqual(ORIGINAL.map((v) => v.name).sort())
-    expect(VILLAGERS.filter((v) => v.candidate).map((v) => v.name).sort()).toEqual(['จูน', 'บัวผัน', 'พลอย', 'มะปราง', 'หมอริน', 'อิง'].sort())
+    expect([...kept, ...ARCHIVED_NAMES].sort()).toEqual(ORIGINAL.map((v) => v.legacyName).sort())
+    expect(VILLAGERS.filter((v) => v.candidate).map((v) => v.name).sort()).toEqual(['โรซี่', 'เดซี่', 'เอมมี่', 'โคลอี้', 'หมอแคลร์', 'ลิลี่'].sort())
   })
   it('ทุกคนมีบ้าน/ที่ทำงานในตารางอาคาร และทุกอาคารมีผู้อยู่ตรงกัน', () => {
     for (const v of VILLAGERS) {
@@ -77,9 +77,9 @@ describe('ตารางประจำวันและการเข้า�
     expect(canEnter(BUILDING.grocery, dayIndexOf(1, 0, 9), 10 * 60, 'sun').ok).toBe(false) // วันเทศกาลร้านปิด
     expect(buildingSign(BUILDING.beach)).toBe('ร้านริมหาด เปิด 11:00–19:00 · เฉพาะฤดูร้อน')
     expect(buildingSign(BUILDING.lotus)).toBe('ศาลาบัว · เปิดตลอด')
-    expect(canEnter(BUILDING.chief, MON, 7 * 60, 'sun')).toEqual({ ok: false, reason: 'บ้านผู้ใหญ่สมบัติ · มาเยี่ยมได้ 08:00–20:00' })
+    expect(canEnter(BUILDING.chief, MON, 7 * 60, 'sun')).toEqual({ ok: false, reason: 'บ้านผู้ใหญ่แฮโรลด์ · มาเยี่ยมได้ 08:00–20:00' })
     expect(canEnter(BUILDING.chief, MON, 10 * 60, 'sun')).toEqual({ ok: true })
-    expect(canEnter(BUILDING.chief, MON, 18 * 60, 'sun')).toEqual({ ok: false, reason: 'ผู้ใหญ่สมบัติไม่อยู่บ้าน' }) // ออกไปลานกลางเมือง
+    expect(canEnter(BUILDING.chief, MON, 18 * 60, 'sun')).toEqual({ ok: false, reason: 'ผู้ใหญ่แฮโรลด์ไม่อยู่บ้าน' }) // ออกไปลานกลางเมือง
     expect(canEnter(BUILDING.lotus, MON, 23 * 60, 'sun')).toEqual({ ok: true }) // ที่สาธารณะเปิดตลอด
   })
 })
@@ -235,8 +235,8 @@ describe('ร้านทั้งหมด (HARVEST_PLAN 8.3)', () => {
   const inv = createInventory()
   it('ร้านใช้เวลาเปิดปิดจากตารางอาคารที่เดียว', () => {
     expect(Object.keys(SHOPS).sort()).toEqual(BUILDINGS.filter((b) => b.kind === 'shop').map((b) => b.id).sort())
-    expect(SHOPS.grocery).toMatchObject({ owner: 'พี่จันทร์', open: 9, close: 17, closedDays: [2, 6] })
-    expect(SHOPS.kitchen.owner).toBe('เพ็ญ')
+    expect(SHOPS.grocery).toMatchObject({ owner: 'พี่ลอร่า', open: 9, close: 17, closedDays: [2, 6] })
+    expect(SHOPS.kitchen.owner).toBe('มาร์ธา')
     for (const id of Object.keys(SHOP_STOCK)) expect(SHOPS[id], id).toBeDefined()
     expect(isOpen(SHOPS.beach, MON, 12 * 60)).toBe(false) // ร้านริมหาดเปิดเฉพาะฤดูร้อน
     expect(isOpen(SHOPS.beach, dayIndexOf(1, 1, 5), 12 * 60)).toBe(true)
@@ -273,9 +273,9 @@ describe('แผนที่', () => {
     expect(map.reduce((n, z) => n + z.buildings.length, 0)).toBe(22)
     const town = map.find((z) => z.key === 'D')!
     const grocery = town.buildings.find((b) => b.id === 'grocery')!
-    expect(grocery).toMatchObject({ open: true, sign: 'ร้านของชำ เปิด 09:00–17:00 · หยุด พ, อา', people: ['พี่จันทร์', 'หนึ่ง'] })
+    expect(grocery).toMatchObject({ open: true, sign: 'ร้านของชำ เปิด 09:00–17:00 · หยุด พ, อา', people: ['พี่ลอร่า', 'เบน'] })
     expect(town.buildings.find((b) => b.id === 'library')!.open).toBe(false) // จันทร์ ห้องสมุดหยุด
-    expect(map.find((z) => z.key === 'A')!.outside).toContain('ลุงเข่ง')
+    expect(map.find((z) => z.key === 'A')!.outside).toContain('ลุงวอลเตอร์')
     const night = mapZones('D', MON, 22 * 60, 'sun')
     expect(night.every((z) => z.outside.length === 0)).toBe(true) // ค่ำแล้วทุกคนกลับบ้าน
     expect(night.find((z) => z.key === 'D')!.buildings.find((b) => b.id === 'grocery')!.open).toBe(false)

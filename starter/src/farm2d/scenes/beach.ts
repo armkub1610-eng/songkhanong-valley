@@ -60,7 +60,7 @@ export const beachZone: ZoneData = {
     { key: 'pier', label: 'ท่าเรือ', at: [3, 18], action: 'fish' },
     { key: 'fishing', label: 'จุดตกปลา', at: [-21, 11.3], action: 'fish' },
     { key: 'shells', label: 'หาดเลน', at: [20, -5.4], range: 4 },
-    { key: 'to-town', label: 'ไปเมืองทรงคนอง', at: [1.5, -20], range: 4 },
+    { key: 'to-town', label: 'ไปเมืองฮันนี่ฮิลล์', at: [1.5, -20], range: 4 },
     { key: 'to-ranch', label: 'ไปทุ่งลมใต้', at: [-33.6, -4.5], range: 4 },
   ],
   exits: [

@@ -13,13 +13,13 @@ const LOTS: [building: string, sprite: string, label: string, x: number, z: numb
   ['lab', 'b-lab', 'เรือนทดลองดิน', 15, -8, 10.6, 4, [4, 40, -102, -20], 0.7],
   ['temple', 'b-temple', 'ศาลาวัด', 31, -8, 13.1, 6, [-60, -14, -122, -62], -1.1],
   ['library', 'b-library', 'ห้องสมุดใต้ต้นคูน', -33, 6.5, 13.8, 6, [-20, 34, -92, -32], 0.3],
-  ['kitchen', 'b-kitchen', 'เรือนครัวเพ็ญ', -18.5, 6.5, 11.2, 5.5, null, -0.8],
+  ['kitchen', 'b-kitchen', 'เรือนครัวมาร์ธา', -18.5, 6.5, 11.2, 5.5, null, -0.8],
   ['florist', 'b-florist', 'เรือนดอกไม้', 15.5, 6.5, 10, 5, [-26, 24, -104, -16]],
   ['grocery', 'b-grocery', 'ร้านของชำ', 29, 6.5, 10.6, 5.5, null],
-  ['chief', 'b-chief', 'บ้านผู้ใหญ่สมบัติ', -33, 20.5, 13.8, 5.5, [-22, 32, -78, -8]],
-  ['smith', 'b-smith', 'อู่ช่างบูรณ์', -18, 20.5, 11.2, 5, null, -0.6],
+  ['chief', 'b-chief', 'บ้านผู้ใหญ่แฮโรลด์', -33, 20.5, 13.8, 5.5, [-22, 32, -78, -8]],
+  ['smith', 'b-smith', 'อู่ช่างแบรม', -18, 20.5, 11.2, 5, null, -0.6],
   ['market', 'b-market', 'แผงตลาดลานกลาง', 15.5, 20.5, 11.2, 4.4, null],
-  ['niam', 'b-niam', 'บ้านยายเนียม', 30, 20.5, 12.5, 4, [-54, -10, -150, -90], -0.4],
+  ['niam', 'b-niam', 'บ้านยายโรส', 30, 20.5, 12.5, 4, [-54, -10, -150, -90], -0.4],
 ]
 const STREETS: [number, number][][] = [[[-46, -5.5], [46, -5.5]], [[-46, 9.5], [46, 9.5]], [[-41, 23.4], [41, 23.4]]]
 const stall = (sprite: string, x: number, z: number, w: number): Prop => ({ sprite, at: [x, z], solid: box(x - w / 2, z - 1.1, x + w / 2, z - 0.1), sort: z - 0.1, fade: true, shadow: 'round', foot: [w / 2, 0.4] })
@@ -98,7 +98,7 @@ export const townScene = makeScene({
 const { water, blocks } = sceneColliders(townScene, DECKS)
 export const townZone: ZoneData = {
   id: 'z02-riverside',
-  name: 'เมืองทรงคนอง',
+  name: 'เมืองฮันนี่ฮิลล์',
   flat: true,
   center: [(BOUNDS.x0 + BOUNDS.x1) / 2, (BOUNDS.z0 + BOUNDS.z1) / 2],
   size: [BOUNDS.x1 - BOUNDS.x0, BOUNDS.z1 - BOUNDS.z0],

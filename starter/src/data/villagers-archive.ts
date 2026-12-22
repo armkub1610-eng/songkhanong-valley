@@ -2,4 +2,4 @@
 import { ARCHIVED_NAMES } from './town'
 import { VILLAGERS as ORIGINAL, type Villager } from './villagers'
 
-export const ARCHIVED_VILLAGERS: Villager[] = ORIGINAL.filter((v) => (ARCHIVED_NAMES as readonly string[]).includes(v.name))
+export const ARCHIVED_VILLAGERS: Villager[] = ORIGINAL.filter((v) => (ARCHIVED_NAMES as readonly string[]).includes(v.legacyName))
