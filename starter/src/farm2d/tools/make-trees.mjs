@@ -180,7 +180,34 @@ const out = await page.evaluate(() => {
     })
   })
 
-  return Object.entries({ apple, pine, willow, birch }).map(([n, f]) => { const cells = [0, 1, 2, 3].map(f), c = up(strip(cells)); return [n, c.toDataURL('image/png'), c.width, c.height, cells.map(trim)] })
+  // ---- เมเปิล: เรือนยอดกว้างเป็นชั้น ใบแฉกห้า ร่วงแดงจัด ----
+  const MAPLE = [
+    ['#3d5a1e', '#5f8428', '#8bb034', '#b9d14a', '#f0a06a'],
+    ['#143a1c', '#22592a', '#367a2f', '#569c38', '#8cc24c'],
+    ['#4e0f10', '#8e1f18', '#c93a1e', '#ec6a26', '#fdb04a'],
+  ]
+  const maple = (s) => pixels(168, 186, (g) => {
+    setSeed(712)
+    const [x, y] = [84, 178], star = (a, b, c, r) => { g.beginPath(); for (let k = 0; k < 10; k++) { const d = k % 2 ? 1.15 : 3.1, q = r + (k * TAU) / 10; g.lineTo(a + Math.cos(q) * d, b + Math.sin(q) * d) } g.closePath(); g.fillStyle = c; g.fill() }
+    const C = [[0, -150, 26, 17], [-27, -134, 27, 18], [27, -132, 27, 18], [-49, -108, 27, 18], [49, -106, 27, 18], [0, -120, 30, 19], [-60, -80, 21, 14], [60, -78, 21, 14], [-28, -92, 26, 16], [28, -90, 26, 16], [0, -76, 22, 13], [-40, -66, 18, 11], [40, -64, 18, 11]]
+    roots(g, x, y, 20)
+    const trunk = () => { const at = limb(g, [[x, y - 5], [x + 2, y - 30], [x - 1, y - 62], [x, y - 100]], 17, 7); bark(g, at, 14, 0.7) }
+    if (s === 3) {
+      const l = []; trunk()
+      for (const [h, a, n, w] of [[-56, -2.55, 30, 6], [-58, -0.6, 30, 6], [-74, -2.2, 30, 6], [-76, -0.95, 30, 6], [-96, -1.85, 30, 5.6], [-96, -1.3, 30, 5.6]]) twigs(g, x, y + h, a, n, w, 3, BARK, l)
+      snowOn(g, l, 1.1); for (const [u, v] of [[-48, -92], [38, -110], [58, -76], [-12, -140]]) star(x + u, y + v, '#b5442a', 0.6)
+      for (const [u, w] of [[-9, 12], [9, 12]]) { oval(g, x + u, y + 2.4, w, 3, SNOW[1]); oval(g, x + u, y + 1.6, w - 1, 2.2, SNOW[2]) }
+      return
+    }
+    const p = MAPLE[s]
+    for (const [u, v, a, b] of C) oval(g, x + u, y + v + 3, a * 0.95, b * 0.96, p[0])
+    trunk(); for (const [u, v] of [[-44, -82], [-24, -104], [24, -104], [44, -80]]) limb(g, [[x, y - 50], [x + u * 0.45, y + v * 0.8], [x + u, y + v]], 8, 3)
+    for (const [u, v, a, b] of C) clump(g, x + u, y + v, a, b, p.slice(0, s ? 5 : 4), star, a * b * 0.2, u > 20 ? 0.14 : u < -20 ? -0.06 : 0)
+    if (!s) for (const [u, v, a, b] of C) for (let k = 0; k < 5; k++) star(x + u + (rnd() - 0.6) * a * 1.5, y + v - b * (0.2 + rnd() * 0.6), p[4], rnd() * 3)
+    if (s === 2) for (let k = 0; k < 16; k++) star(x + (rnd() - 0.5) * 84, y - 1 + rnd() * 5, p[2 + Math.floor(rnd() * 3)], rnd() * 3)
+  })
+
+  return Object.entries({ apple, pine, willow, birch, maple }).map(([n, f]) => { const cells = [0, 1, 2, 3].map(f), c = up(strip(cells)); return [n, c.toDataURL('image/png'), c.width, c.height, cells.map(trim)] })
 })
 for (const [n, u] of out) writeFileSync(new URL(`../art-made/props/trees-${n}.png`, import.meta.url), Buffer.from(u.split(',')[1], 'base64'))
 console.log(out.map(([n, , , , t]) => `${n} ${t.map((v) => v.join('x')).join(' ')}`).join(' · '))

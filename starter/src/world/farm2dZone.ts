@@ -32,10 +32,9 @@ export const farm2dZone: ZoneData = {
     { key: 'pond', label: 'บ่อปลา', at: [3.4, 19.1], action: 'fish' },
     { key: 'pier', label: 'ท่าตกปลา', at: [6.6, 20.4], action: 'fish' },
     { key: 'coop', label: 'คอกริมสวน', at: [-16.4, -0.7], action: 'ranch' },
-    { key: 'exit-west', label: '← ไปเนินเมเปิล', at: [-40.4, 1], range: 9 },
-    { key: 'exit-north', label: '↑ ไปเมืองฮันนี่ฮิลล์', at: [-18.7, -10.1], range: 9 },
-    { key: 'exit-south', label: '↓ ไปชายหาด', at: [1, 33], range: 9 },
-    { key: 'exit-east', label: '→ ไปทุ่งโคลเวอร์', at: [7.4, 5], range: 9 },
+    { key: 'exit-west', label: '← ไปเมืองฮันนี่ฮิลล์', at: [-40.4, 0.6], range: 9 },
+    { key: 'exit-south', label: '↓ ไปทุ่งโคลเวอร์', at: [1, 33], range: 9 },
+    { key: 'exit-east', label: '→ ไปธารน้ำพุร้อน', at: [7.4, 4.6], range: 9 },
   ],
   plots: [],
   exits: BRIDGES.map((b) => ({
