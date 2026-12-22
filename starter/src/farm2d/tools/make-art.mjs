@@ -178,7 +178,7 @@ mkdirSync(dir, { recursive: true })
 for (const [name, url] of out) writeFileSync(new URL(`${name}.png`, dir), Buffer.from(url.split(',')[1], 'base64'))
 console.log(out.map(([n, , w, h]) => `${n} ${w}x${h}`).join(' · '))
 // ต้นไม้ชั่วคราวจากเมเปิล v4 (trees-kun 4 ฤดู): แผ่น 2×2 แบบเดียวกับไฟล์ต้นไม้ v3 ต่างกันที่ด้านและเฉดเขียว
-const TREES = { 'trees-mango': [false, [1, 1, 1]], 'trees-nipa': [true, [0.84, 0.96, 0.8]], 'trees-coconut': [true, [0.95, 1, 0.9]], 'trees-bamboo': [false, [0.7, 0.88, 0.78]], 'trees-blossom': [false, [0.9, 1, 0.92], 'pink'] }
+const TREES = { 'trees-blossom': [false, [0.9, 1, 0.92], 'pink'] }
 const trees = Object.entries(TREES).filter(([k]) => !only || only.includes(k))
 if (trees.length) {
   const seasons = ['spring', 'summer', 'autumn', 'winter'].map((s) => dataUrl(need(`props/trees-kun-${s}.png`)))

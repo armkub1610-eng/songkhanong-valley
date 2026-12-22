@@ -105,10 +105,10 @@ export const PROPS: Prop[] = [
   ...([[9, -15.6, 0.7], [9, -14, 0.2], [7, -16.6, 0.4], [7, -13.2, 1.5], [11, -17, -0.4], [11, -23.4, 0.2], [12, -28.4, 0.2], [11, -26.6, 0.6], [8, 4.6, 4.2], [8, 3.4, 4.8], [4, -9.6, 0.2], [4, -12.4, 1.2], [13, -30, -1.6]] as [number, number, number][]).map(([k, x, z]): Prop => ({ sprite: k >= 4 && k <= 8 ? `small@${k - 4}` : `decor@${k}`, at: [x, z], flat: true, shadow: 'none' })),
   // ---- ต้นไม้หลักบนเกาะ ----
   { sprite: 'koon', at: KOON, foot: [1.05, 0.6], fade: true, sway: 1, shadow: 'tree' },
-  tree('coconut', -38.4, -5.6), tree('coconut', -20.6, -6.4), tree('mango', -31.6, -7.2), tree('mango', -15.6, -6.4),
-  tree('coconut', 5.8, -5), tree('coconut', -7.6, -6), tree('mango', -23.6, -7.4), tree('mango', -34.8, -7.6),
-  tree('coconut', 6.1, 24.2), tree('coconut', 5.2, 30.4),
-  tree('mango', -38.6, 6), tree('coconut', -38.6, 17.5), tree('mango', -38.5, 27.5),
+  tree('birch', -38.4, -5.6), tree('birch', -20.6, -6.4), tree('apple', -31.6, -7.2), tree('apple', -15.6, -6.4),
+  tree('birch', 5.8, -5), tree('birch', -7.6, -6), tree('apple', -23.6, -7.4), tree('apple', -34.8, -7.6),
+  tree('birch', 6.1, 24.2), tree('birch', 5.2, 30.4),
+  tree('apple', -38.6, 6), tree('birch', -38.6, 17.5), tree('apple', -38.5, 27.5),
   // ---- พุ่มไม้ ดอกไม้ หิน: ล้อมโคนอาคารและริมแปลง ----
   bush('bush-flower', -9.2, -2), bush('bush-yellow', -13, -2.3), bush('bush-flower', -6.5, -2.2), rock('rock-a', -12.8, -1.2),
   bush('bush-flower', 6.4, 1.7), bush('bush-yellow', 5.9, -1.5), bush('bush-flower', 3.2, 2.3), bush('bush-gold', -17.5, -0.9),
@@ -130,8 +130,8 @@ export const PROPS: Prop[] = [
   ...([[-4.4, 2.35], [-11.6, 2.4], [-20.6, 2.4], [-30.4, 2.4], [4.4, -3.4], [-0.9, 7.4], [6, 8.8], [-0.8, 13.4], [6.2, 21.8], [3.4, 29], [-38.6, 14.4], [-38.4, 25], [-13.4, -3.6], [-7.4, -3.4], [-21.4, -5], [-29.8, -5.4]] as [number, number][]).map(([x, z]): Prop => ({ sprite: 'wild', at: [x, z], sway: 0.5, shadow: 'none' })),
   bush('bush-green', -9.6, -3.4), bush('bush-green', 4.9, -7), bush('bush-green', -26.6, -7.6), bush('bush-green', -16.8, -5), bush('bush-green', 4.6, 23.6), bush('bush-green', -38.7, 9),
   // ---- ริมคลอง: จากและไผ่ ----
-  { sprite: 'nipa', at: [-39, 20], foot: [0.5, 0.3], sway: 0.7, shadow: 'round' }, { sprite: 'nipa', at: [6.1, 28.6], foot: [0.5, 0.3], sway: 0.7, shadow: 'round' }, { sprite: 'nipa', at: [-10.4, -9], foot: [0.5, 0.3], sway: 0.7, shadow: 'round' },
-  tree('bamboo', -28.2, -7.4), tree('bamboo', -12.8, -7.2), tree('bamboo', 2.2, -7.6),
+  tree('willow', -39, 20), tree('willow', 6.1, 28.6), tree('willow', -10.4, -9),
+  tree('pine', -28.2, -7.4), tree('pine', -12.8, -7.2), tree('pine', 2.2, -7.6),
   // ---- บัวในคลองและบ่อ ----
   ...([[-42.6, 9, 'a'], [-42.2, 21, 'c'], [-31, 36.2, 'b'], [-14, 36, 'a'], [-2, 36.4, 'c'], [9.6, 16, 'b'], [9.4, 27, 'a'], [-13, -12.4, 'b'], [-32, -12.6, 'c'], [2.2, -12.6, 'a'], [9.8, -6, 'c'], [8.6, 1.4, 'a'], [9.8, 2.6, 'c'], [8.5, 3.2, 'b'], [10.2, 0.4, 'b']] as [number, number, string][]).map(
     ([x, z, k]): Prop => ({ sprite: k === 'c' ? 'lotus-c' : 'lotus', at: [x, z], flat: true, bob: 0.6, shadow: 'none' }),

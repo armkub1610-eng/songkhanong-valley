@@ -8,7 +8,7 @@ const props: Prop[] = [
   house('b-barn2', -9, -9, 14.4, 5), house('b-silo', 1.6, -9.4, 5.4, 2.4), house('b-stable', 11.4, -9, 12.8, 4.6), house('b-arena', 26.6, -1, 16, 8),
   house('b-ranch', -25, 0, 13, 4.8), house('b-poultry', 24.6, 12, 12.4, 4.4),
   { sprite: 'koon', at: [-14, 1], foot: [1.05, 0.6], fade: true, sway: 1, shadow: 'tree' },
-  ...([[-17.6, -8.6], [-32, -7], [18.6, 5.2], [33.8, 8], [-32.6, 9], [16, 11.4]] as At[]).map(([x, z], i) => tree(i % 3 ? 'mango' : 'coconut', x, z)),
+  ...([[-17.6, -8.6], [-32, -7], [18.6, 5.2], [33.8, 8], [-32.6, 9], [16, 11.4]] as At[]).map(([x, z], i) => tree(i % 3 ? 'apple' : 'birch', x, z)),
   thing('hay', -13.6, 6.8, 1.7, 0.5), thing('hay', -12, 7.2, 1.7, 0.5), thing('hay', 4.6, -7.9, 1.7, 0.5), thing('hay', 6.6, 6.4, 1.7, 0.5), thing('logs', -17, 1, 1.5, 0.4),
   thing('bench', -31, 3.8, 1.6, 0.4), thing('bench', 14.4, 4.4, 1.6, 0.4),
   ...([[-32.4, 0], [-17.4, -0.4], [-16.6, -8.8], [4.4, -9.6], [18.6, -9], [18, -1.4], [35, -1.4], [17.6, 11.8], [31.4, 11.8], [-9, 4.4], [10.8, 6.4], [-9.2, 13], [9.8, 13], [-15.6, 9.6], [-20, 8.4], [-26, 8], [-31, 15.6], [-22, 17.6], [-12, 18.4], [-2, 18.6], [8, 18.4], [18, 17.8], [28, 17.6], [34, 14], [19.4, 7.2], [-5, -3.6], [6.4, -3.4], [-13.6, -3.4]] as At[]).map(([x, z], i) => bush(['bush-flower', 'bush-yellow', 'wild', 'bush-flower', 'bush-gold'][i % 5], x, z)),
@@ -42,7 +42,7 @@ export const ranchScene = makeScene({
     },
   ],
   woods: (x, z) => Math.max(-14.6 - z, z - 20.6, x - 36, -34 - x),
-  forest: ['mango', 'coconut', 'blossom', 'bush-flower', 'bamboo', 'mango', 'nipa'],
+  forest: ['apple', 'birch', 'blossom', 'bush-flower', 'pine', 'birch', 'pine'],
   props,
   // ทุ่งวัว: เว้นช่องประตูด้านเหนือ
   fencesH: [[-8, -0.6, 5], [2, 9, 5], [-8, 9, 13.2]],

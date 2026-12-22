@@ -57,10 +57,11 @@ const S4 = [0, 1, 2, 3]
 export const SHEETS_V3 = {
   // ต้นคูนยักษ์แยกไฟล์ต่อฤดู (ในภาพมีผู้เล่นยืนเทียบขนาดทางซ้าย ตัดออกด้วย cropX) — สูงราว 4 เท่าผู้เล่น
   koon: { files: ['spring', 'summer', 'autumn', 'winter'].map((s) => `props/trees-kun-${s}.png`), cropX: 118, width: 470, split: 0.66 },
-  mango: { file: 'props/trees-mango.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 184, split: 0.66 },
-  coconut: { file: 'props/trees-coconut.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 170, split: 0.66 },
-  bamboo: { file: 'props/trees-bamboo.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 156, split: 0.66 },
-  nipa: { file: 'props/trees-nipa.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 140, split: 0.66 },
+  // ต้นไม้วาดเอง 4 ชนิด (make-trees.mjs): พื้นโปร่งอยู่แล้ว ห้ามลบสีขาวในภาพ (เปลือกเบิร์ช หิมะ ดอกแอปเปิล)
+  apple: { file: 'props/trees-apple.png', grid: [4, 1], cells: S4, scale: 1 / 6, split: 0.66, clean: true },
+  pine: { file: 'props/trees-pine.png', grid: [4, 1], cells: S4, scale: 1 / 6, split: 0.66, clean: true },
+  willow: { file: 'props/trees-willow.png', grid: [4, 1], cells: S4, scale: 1 / 6, split: 0.66, clean: true },
+  birch: { file: 'props/trees-birch.png', grid: [4, 1], cells: S4, scale: 1 / 6, split: 0.66, clean: true },
   blossom: { file: 'props/trees-blossom.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 176, split: 0.66 },
   'bush-flower': { file: 'props/bushes-flowering.png', cells: S4, width: 62 },
   'bush-green': { file: 'props/bushes-green.png', cells: S4, width: 58 },
