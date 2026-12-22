@@ -9,7 +9,7 @@ export interface FestivalDef {
 }
 
 export const FESTIVALS: FestivalDef[] = [
-  { id: 'newyear', season: 'spring', day: 1, name: 'เช้าปีใหม่ริมลำธาร' },
+  { id: 'newyear', season: 'spring', day: 1, name: 'เช้าปีใหม่ที่ลานเทศกาล' },
   { id: 'tea', season: 'spring', day: 7, name: 'งานจิบชายามบ่ายริมบึง' },
   { id: 'flowers', season: 'spring', day: 9, name: 'เทศกาลดอกไม้' },
   { id: 'sweets', season: 'spring', day: 15, name: 'วันขนมหวานแทนใจ' },

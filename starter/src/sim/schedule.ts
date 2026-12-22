@@ -1,15 +1,19 @@
 // ตารางประจำวันของชาวบ้าน (CAST_AND_TOWN หัวข้อ 3): 3–4 จุดต่อวัน = บ้าน / ที่ทำงาน / ที่พักผ่อน
 // ตามวันในสัปดาห์และอากาศ: วันฝนอยู่ในอาคาร, วันหยุดร้านออกไปที่ประจำของตัวเอง, ค่ำกลับบ้าน
 import { WEEKDAY_FULL } from '../data/calendar'
-import { BUILDING, ROUTINE, VILLAGER, type BuildingDef, type VillagerDef, type ZoneKey } from '../data/town'
+import { FESTIVAL_RULE } from '../data/festivalRules'
+import { BUILDING, ROUTINE, VILLAGER, ZONES, type BuildingDef, type VillagerDef, type ZoneKey } from '../data/town'
 import type { Weather } from '../data/weather'
 import { dateOf, festivalClosed } from './clock'
+import { festivalOn } from './romance'
 import { presentInside, presentOutside } from './routine'
 import { isStormy, isWet } from './weather'
 
 export type Activity = 'home' | 'work' | 'leisure' | 'away'
 
 export interface Whereabouts {
+  /** กำลังอยู่ในงานเทศกาล */
+  fair?: boolean
   activity: Activity
   zone: ZoneKey
   /** อาคารที่อยู่ข้างใน (null = อยู่กลางแจ้ง) */
@@ -35,12 +39,25 @@ function workDay(b: BuildingDef, dayIndex: number): boolean {
   return !b.closedDays.includes(d.weekday) && !(b.kind === 'shop' && festivalClosed(dayIndex))
 }
 
+/** คนนี้ไปงานเทศกาลของวันนี้ไหม: ทุกคนที่อยู่เมืองฤดูนี้ ยกเว้นคนที่ร้านเปิดทับเวลางาน (วันแรกของเกมร้านไม่ปิด) */
+export function attends(v: VillagerDef, dayIndex: number): boolean {
+  const f = festivalOn(dayIndex)
+  if (!f) return false
+  const home = BUILDING[v.home]
+  if (home.onlySeason && dateOf(dayIndex).season !== home.onlySeason) return false
+  const [from, to] = FESTIVAL_RULE[f.id].hours
+  return !(home.kind === 'shop' && workDay(home, dayIndex) && (home.open ?? 0) < to && (home.close ?? 24) > from)
+}
+
 export function whereIs(v: VillagerDef, dayIndex: number, minute: number, weather: Weather): Whereabouts {
   const home = BUILDING[v.home]
   const hour = (minute % 1440) / 60
   const atHome: Whereabouts = { activity: 'home', zone: home.zone, inside: home.id, place: home.name }
   // ร้านที่เปิดเฉพาะฤดู: นอกฤดูเจ้าของไม่อยู่เมือง
   if (home.onlySeason && dateOf(dayIndex).season !== home.onlySeason) return { activity: 'away', zone: home.zone, inside: null, place: 'ไม่อยู่ในเมืองฤดูนี้' }
+  // วันเทศกาล: อยู่ที่งานตลอดเวลางาน (อากาศวันงานเป็นแดดเสมอ)
+  const f = isStormy(weather) || isWet(weather) || !attends(v, dayIndex) ? null : FESTIVAL_RULE[festivalOn(dayIndex)!.id]
+  if (f && hour >= f.hours[0] && hour < f.hours[1] && minute < 1440) return { activity: 'leisure', zone: f.zone, inside: null, place: ZONES[f.zone].name, fair: true }
   // กลางคืนและพายุ: อยู่บ้าน
   if (minute >= 1440 || hour < ROUTINE.wake || hour >= ROUTINE.homeBy || isStormy(weather)) return atHome
   const from = v.hours?.[0] ?? home.open ?? ROUTINE.workFrom

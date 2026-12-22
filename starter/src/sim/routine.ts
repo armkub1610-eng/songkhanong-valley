@@ -2,7 +2,7 @@
 // แผนของวัน = ช่วงเวลาต่อกันของ "อยู่ที่ไหน ท่าไหน" สร้างจาก whereIs (บ้าน/งาน/พักผ่อน) แล้วแทรกจุดแวะและนัดเจอจาก data/routines
 // ระหว่างช่วงที่ที่อยู่เปลี่ยน ชาวบ้านเดินจริง WALK.minutes นาทีก่อนถึงเวลาของจุดถัดไป (ไม่วาร์ป)
 import { MEETUPS, ROUTINE_STOPS, WALK, type Pose, type SpotRef } from '../data/routines'
-import { BUILDING, ROUTINE, VILLAGER, VILLAGERS, type VillagerDef, type ZoneKey } from '../data/town'
+import { BUILDING, ROUTINE, VILLAGER, VILLAGERS, ZONES, type VillagerDef, type ZoneKey } from '../data/town'
 import type { Weather } from '../data/weather'
 import { dateOf } from './clock'
 import { buildingOpen, whereIs, type Activity } from './schedule'
@@ -33,6 +33,8 @@ const spotZone = (spot: SpotRef, fallback: ZoneKey): ZoneKey => {
 
 const sameSpot = (a: Segment, b: Segment) => a.spot === b.spot && a.zone === b.zone && a.pose === b.pose && a.activity === b.activity
 
+const isFair = (s: Segment) => s.spot.startsWith('fair:')
+
 const cache = new Map<string, Segment[]>()
 
 /** แผนทั้งวันของชาวบ้านหนึ่งคน (เรียงตามเวลา ไม่ทับกัน ครอบคลุม 0–1440 ยกเว้นวันที่ไม่อยู่เมือง) — จำผลไว้ต่อคน/วัน/อากาศ */
@@ -57,7 +59,7 @@ function buildPlan(v: VillagerDef, dayIndex: number, weather: Weather): Segment[
       activity: w.activity,
       zone: w.zone,
       inside: w.inside,
-      spot: w.inside ? `in:${w.inside}` : `hang:${v.id}`,
+      spot: w.inside ? `in:${w.inside}` : w.fair ? `fair:${v.id}` : `hang:${v.id}`,
       pose: w.activity === 'work' ? 'work' : 'stand',
     }
     const last = base[base.length - 1]
@@ -79,8 +81,12 @@ function buildPlan(v: VillagerDef, dayIndex: number, weather: Weather): Segment[
   }
   for (const s of ROUTINE_STOPS[v.id] ?? []) add(s.from, s.to, s.spot, s.pose, s.days, s.whenOpen, undefined, s.zone)
   for (const m of MEETUPS) if (m.with.includes(v.id)) add(m.from, m.to, m.spot, 'chat', m.days, m.whenOpen, m.with.filter((x) => x !== v.id))
+  // งานเทศกาล: อยู่จนงานเลิกแล้วค่อยเดินกลับ (รวมเวลาเดินไว้หลังงาน) จุดแวะอื่นไม่ดึงคนออกจากงาน
+  for (const [i, s] of base.entries()) if (isFair(s) && base[i + 1]) base[i + 1].from = s.to += WALK.crossZoneMinutes
+  const fair = base.find(isFair)
   let plan = base
   for (const e of extras) {
+    if (fair && e.from < fair.to && e.to > fair.from) continue
     // แทรกเฉพาะช่วงที่คนนั้นตื่นอยู่และไม่ได้อยู่บ้านตอนกลางคืน
     const covered = plan.filter((s) => s.from < e.to && s.to > e.from)
     if (!covered.length || e.from < ROUTINE.wake * 60 || e.to > ROUTINE.homeBy * 60) continue
@@ -98,7 +104,7 @@ function buildPlan(v: VillagerDef, dayIndex: number, weather: Weather): Segment[
   // เลิกงานแล้วไปโซนอื่น: ออกเดินตอนร้านปิดพอดี ไม่ทิ้งร้านก่อนเวลาที่ป้ายบอก
   return plan.map((s) => ({ ...s })).map((s, i, all) => {
     const next = all[i + 1]
-    if (next && s.activity === 'work' && next.activity === 'leisure' && s.zone !== next.zone && next.to - next.from > WALK.crossZoneMinutes) next.from = s.to += WALK.crossZoneMinutes
+    if (next && !isFair(next) && s.activity === 'work' && next.activity === 'leisure' && s.zone !== next.zone && next.to - next.from > WALK.crossZoneMinutes) next.from = s.to += WALK.crossZoneMinutes
     return s
   })
 }
@@ -163,7 +169,7 @@ export function planSummary(v: VillagerDef, dayIndex: number, weather: Weather):
     .filter((s) => !(s.activity === 'home' && (s.from === 0 || s.to === 1440)))
     .map((s) => {
       const [kind, id] = s.spot.split(':')
-      const place = kind === 'hang' ? (s.activity === 'leisure' && id === v.id ? v.leisure.place : BUILDING[v.home].name) : BUILDING[id]?.name ?? id
+      const place = kind === 'fair' ? ZONES[s.zone].name : kind === 'hang' ? (s.activity === 'leisure' && id === v.id ? v.leisure.place : BUILDING[v.home].name) : BUILDING[id]?.name ?? id
       return `${pad(s.from)}–${pad(s.to)} ${kind === 'door' ? `หน้า${place}` : place}`
     })
 }

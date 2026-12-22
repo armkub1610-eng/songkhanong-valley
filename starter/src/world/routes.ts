@@ -3,6 +3,7 @@ import { WALK, WALK_LANES, type SpotRef } from '../data/routines'
 import { VILLAGER, ZONES, type ZoneKey } from '../data/town'
 import type { Weather } from '../data/weather'
 import { routineAt, type RoutineState, type Segment } from '../sim/routine'
+import { fairStands } from './fairStand'
 import { arrivalPoint, exitLine, routeTo, standPoints, zoneKeyOf } from './travel'
 import type { ZoneData } from './types'
 import { getZone } from './zones'
@@ -30,6 +31,7 @@ function spotPoint(zone: ZoneData, spot: SpotRef, id: string, partners: string[]
     return [at[0] + k * WALK.gap * 1.1, at[1] + 0.6]
   }
   const who = VILLAGER[ref] ? ref : id
+  if (kind === 'fair') return fairStands(zone).get(who) ?? null
   return standPoints(zone, [who]).get(who) ?? null
 }
 
