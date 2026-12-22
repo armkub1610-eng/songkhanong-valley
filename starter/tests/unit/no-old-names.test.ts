@@ -48,6 +48,7 @@ const SOURCES: Record<string, string> = {
       ...walk('src/farm2d/scenes'),
       ...walk('src/world').filter((p) => p.endsWith('.ts')),
       'src/ui/ranch.ts',
+      'src/ui/hud.ts',
       'src/game.ts',
     ].map((p) => [p, code(p)]),
   ),

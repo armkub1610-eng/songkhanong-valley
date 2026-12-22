@@ -18,7 +18,7 @@ test('เวลาเดินกลางแจ้ง หยุดเมื่�
   expect(s0.clock).toMatchObject({ year: 1, season: 'spring', day: 1, weekday: 0 })
   expect(s0.clock.minute).toBeLessThan(366) // ตื่น 06:00
   await expect(page.getByTestId('date')).toHaveText('ปี 1 · ใบไม้ผลิ 1 จ.')
-  await expect(page.getByTestId('money')).toHaveText('500 ฿')
+  await expect(page.getByTestId('money')).toHaveText('500 เหรียญ')
   await expect(page.getByTestId('energy')).toHaveText('100')
   await waitSim(page, 2.8) // 2.8 วินาที = 4 นาทีในเกม
   const s1 = await snap(page)

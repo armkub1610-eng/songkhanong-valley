@@ -241,7 +241,7 @@ describe('ร้านทั้งหมด (HARVEST_PLAN 8.3)', () => {
     expect(isOpen(SHOPS.beach, MON, 12 * 60)).toBe(false) // ร้านริมหาดเปิดเฉพาะฤดูร้อน
     expect(isOpen(SHOPS.beach, dayIndexOf(1, 1, 5), 12 * 60)).toBe(true)
   })
-  it('สินค้าตามร้าน: ของชำขายเมล็ดพืช+กระเป๋า+ตะกร้า เรือนดอกไม้ขายเมล็ดดอกไม้ ช่างไม้ขายไม้ 50 ฿', () => {
+  it('สินค้าตามร้าน: ของชำขายเมล็ดพืช+กระเป๋า+ตะกร้า เรือนดอกไม้ขายเมล็ดดอกไม้ ช่างไม้ขายไม้ 50 เหรียญ', () => {
     const grocery = shopOffers('grocery', 'spring', inv)
     expect(grocery.map((o) => o.id)).toEqual(expect.arrayContaining(['seed:radish', 'bag:medium', 'basket']))
     const florist = shopOffers('florist', 'spring', inv)

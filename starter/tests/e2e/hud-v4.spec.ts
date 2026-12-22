@@ -45,7 +45,7 @@ for (const [name, width, height] of [['844x390', 844, 390], ['960x300', 960, 300
       // แทนด้วยสำเนา: เกมเขียนข้อความทับตัวเดิมทุกเฟรม
       const e = document.querySelector('[data-testid="money"]')!
       const c = e.cloneNode() as Element
-      c.textContent = '999999 ฿'
+      c.textContent = '999999 เหรียญ'
       e.replaceWith(c)
     })
     await expect(page.getByTestId('date')).toHaveText('ใบไม้ร่วง 28')
