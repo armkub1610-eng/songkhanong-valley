@@ -48,7 +48,7 @@ export const OFFERING = { energy: 30, fatigue: 25, spirits: 2, seedAt: 5, turtle
 /** เมล็ดคูนทอง 10 + สีคราม 1 */
 export const GOLDEN_SEEDS = [
   { id: 'farm', name: 'ไถเจอในสวนตัวเอง' },
-  { id: 'yard', name: 'ขุดเจอในเหมืองท้ายอู่' },
+  { id: 'yard', name: 'ขุดเจอในเหมืองท้ายโรงตีเหล็ก' },
   { id: 'offering', name: 'ถวายผลผลิตครบ 5 ครั้งที่ศาลาริมบึง' },
   { id: 'opening', name: 'ชนะว่ายข้ามลำธาร' },
   { id: 'cavemouth', name: 'ซ่อนอยู่หลังปากเหมืองน้ำลด' },
