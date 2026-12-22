@@ -90,6 +90,19 @@ const DRAW: Record<Inst, Draw> = {
     partial(out, n, sr, f, 0.5, 1.8, 0.008, rel)
     partial(out, n, sr, f * 2, 0.12, 0.9, 0.008, rel)
   },
+  // มาริมบา: ไม้ตีนุ่ม ยอดฐานกลม เสียงไม้ช่วงบนหายเร็วมาก (ไม่มีเสียงแหลม)
+  marimba(out, n, sr, f) {
+    const midi = 69 + 12 * Math.log2(f / 440)
+    const t0 = Math.min(1.4, Math.max(0.45, 1.1 - (midi - 60) * 0.02))
+    partial(out, n, sr, f, 0.5, t0, 0.003, null)
+    partial(out, n, sr, f * 3.93, 0.06, t0 * 0.18, 0.002, null)
+    partial(out, n, sr, f * 2, 0.04, t0 * 0.3, 0.003, null)
+  },
+  // แอคคอร์เดียนนุ่ม: ลิ้นสองลิ้นเพี้ยนกันนิด ๆ (เสียงหวานแบบมิวเซตต์) เข้าออกนุ่ม ฮาร์มอนิกส์ลดเร็ว
+  accordion(out, n, sr, f, dur) {
+    const rel = { at: dur, len: 0.12 }
+    for (const d of [0.9985, 1.0015]) for (let k = 1; k <= 5 && f * k < 4500; k++) partial(out, n, sr, f * d * k, 0.16 / Math.pow(k, 1.5), 60, 0.05, rel)
+  },
   // กีตาร์ดีด Karplus–Strong: สัญญาณสุ่มกรองนุ่มวนในวงหน่วงเวลา
   guitar(out, n, sr, f, dur) {
     const period = Math.max(2, Math.round(sr / f - 0.5))
@@ -105,7 +118,7 @@ const DRAW: Record<Inst, Draw> = {
       }
     }
     const loss = Math.pow(0.001, 1 / (3.2 * sr)) // นอกจากการเฉลี่ยในวง
-    const end = Math.round((dur + 0.6) * sr)
+    const end = Math.round((dur + Math.min(0.6, dur * 1.5)) * sr) // ดีดสั้น (คอร์ดจังหวะยก) อุดสายเร็ว
     const rel = Math.round(0.4 * sr)
     let p = 0
     for (let i = 0; i < n; i++) {
@@ -129,10 +142,12 @@ function ringOf(note: Note): number {
     case 'piano': return note.dur + 0.45
     case 'flute': return note.dur + 0.2
     case 'bass': return note.dur + 0.25
+    case 'marimba': return 1.5
+    case 'accordion': return note.dur + 0.15
   }
 }
 
-const LEVEL: Record<Inst, number> = { piano: 0.9, musicbox: 0.75, flute: 0.6, bass: 0.8, guitar: 0.55 }
+const LEVEL: Record<Inst, number> = { piano: 0.9, musicbox: 0.75, flute: 0.6, bass: 0.8, guitar: 0.55, marimba: 0.85, accordion: 0.6 }
 
 /** Freeverb ย่อ: 4 คอมบ์ + 2 ออลพาส ต่อข้าง ขวาเลื่อนความยาวให้กว้าง */
 function reverb(input: Float32Array, sr: number, spread: number): Float32Array {
