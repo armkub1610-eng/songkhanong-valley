@@ -27,8 +27,8 @@ function grow(p: PlotState, season: Season, nights: number): PlotState {
 }
 
 describe('ตารางพืช (6.3)', () => {
-  it('ครบ 17 พืช + ดอกไม้ 6 ชนิด ค่าตามตาราง', () => {
-    expect(CROPS.filter((c) => c.kind !== 'flower')).toHaveLength(17)
+  it('ครบ 18 พืช (รวมองุ่น) + ดอกไม้ 6 ชนิด ค่าตามตาราง', () => {
+    expect(CROPS.filter((c) => c.kind !== 'flower')).toHaveLength(18)
     expect(CROPS.filter((c) => c.kind === 'flower').map((c) => c.id).sort()).toEqual(['butterflypea', 'ixora', 'jasmine', 'marigold', 'sunflower', 'zinnia'])
     expect(CROP.radish).toMatchObject({ seedPrice: 100, growDays: 4, sell: 55, source: 'grocery' })
     expect(CROP.radish.regrowDays).toBeUndefined()

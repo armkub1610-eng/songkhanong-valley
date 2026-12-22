@@ -1,8 +1,9 @@
 // บ้านผู้เล่น: กองไม้ ต่อเติม ครัว ตู้เก็บของ สูตรอาหาร (HARVEST_PLAN 9.1–9.2) — ฟังก์ชันล้วน
-import { BUILDS, BUILD_DAYS, BURNT, COOKWARE, DELIVERY_DAYS, FIRST_RECIPES, MAX_INGREDIENTS, RECIPE, RECIPES, type BuildDef, type BuildId, type Cookware, type Recipe } from '../data/home'
+import { ALL_BUILDS, BUILDS, BUILD_DAYS, BURNT, COOKWARE, DELIVERY_DAYS, FIRST_RECIPES, MAX_INGREDIENTS, RECIPE, RECIPES, type BuildDef, type BuildId, type Cookware, type Recipe } from '../data/home'
 import { ITEMS, baseItem } from '../data/items'
 import type { Ranch } from './animals'
 import type { Inventory, Stack } from './inventory'
+import { readWine, type Wine } from './wine'
 
 export interface Home {
   /** กองไม้ข้างบ้าน */
@@ -22,6 +23,8 @@ export interface Home {
   readWeek: number
   /** เรือนกระจกพังเพราะพายุ (พืชในเรือนไม่โตจนกว่าจะซ่อม) — เซฟเก่าไม่มี = ไม่พัง */
   greenhouseBroken?: boolean
+  /** ถังและชั้นของห้องบ่มไวน์ (ไม่มี = ยังไม่เคยหมัก) */
+  wine?: Wine
 }
 
 export const createHome = (): Home => ({ wood: 0, built: [], job: null, cookware: [], orders: [], storage: [], recipes: [...FIRST_RECIPES], cooked: {}, readWeek: -1 })
@@ -34,7 +37,7 @@ export function readHome(raw: unknown): Home {
   const list = (v: unknown): Record<string, unknown>[] => (Array.isArray(v) ? v.filter((x) => typeof x === 'object' && x !== null) : [])
   const nat = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0
   const strings = (v: unknown) => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string'))] : [])
-  const isBuild = (v: unknown): v is BuildId => BUILDS.some((b) => b.id === v)
+  const isBuild = (v: unknown): v is BuildId => ALL_BUILDS.some((b) => b.id === v)
   const isCookware = (v: unknown): v is Cookware => typeof v === 'string' && Object.hasOwn(COOKWARE, v)
   const job = list([r.job])[0]
   return {
@@ -48,6 +51,7 @@ export function readHome(raw: unknown): Home {
     cooked: Object.fromEntries(Object.entries((r.cooked ?? {}) as object).filter(([, n]) => nat(n))) as Record<string, number>,
     readWeek: typeof r.readWeek === 'number' ? r.readWeek : -1,
     ...(r.greenhouseBroken === true ? { greenhouseBroken: true } : {}),
+    ...(r.wine ? { wine: readWine(r.wine) } : {}),
   }
 }
 
@@ -60,9 +64,10 @@ export const nextBuild = (h: Home): BuildDef | null => BUILDS.find((b) => !h.bui
 
 export type BuildError = 'busy' | 'money' | 'wood' | 'done'
 export const BUILD_ERROR_TEXT: Record<BuildError, string> = { busy: 'ช่างกัสกำลังทำงานเดิมอยู่', money: 'เงินไม่พอ', wood: 'ไม้ไม่พอ ฟันกิ่งไม้ ตอไม้ หรือซื้อที่นี่', done: 'ต่อเติมครบแล้ว' }
-export function startBuild(h: Home, money: number, today: number): { ok: true; home: Home; money: number } | { ok: false; error: BuildError } {
+/** extra = งานเสริมที่ไม่อยู่ในลำดับ (ห้องบ่มไวน์) */
+export function startBuild(h: Home, money: number, today: number, extra?: BuildDef): { ok: true; home: Home; money: number } | { ok: false; error: BuildError } {
   if (h.job) return { ok: false, error: 'busy' }
-  const b = nextBuild(h)
+  const b = extra ? (h.built.includes(extra.id) ? null : extra) : nextBuild(h)
   if (!b) return { ok: false, error: 'done' }
   if (money < b.money) return { ok: false, error: 'money' }
   if (h.wood < b.wood) return { ok: false, error: 'wood' }

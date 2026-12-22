@@ -4,7 +4,7 @@ import * as assets from './assets/registry'
 import { createFollowCamera } from './camera/followCamera'
 import { CALENDAR, SEASONS } from './data/calendar'
 import { RANCH_ENERGY, RANCH_GEAR, SPECIES, SUPPLIES, type House } from './data/animals'
-import { BUILDS, BUILD_DAYS, BURNT, COOKWARE, DELIVERY_DAYS, GREENHOUSE_PLOTS, RECIPE, RECIPES } from './data/home'
+import { ALL_BUILDS, EXTRA_BUILDS, BUILD_DAYS, BURNT, COOKWARE, DELIVERY_DAYS, GREENHOUSE_PLOTS, RECIPE, RECIPES } from './data/home'
 import { CHARGE_SECONDS, FISH, FISH_SIZE, FISH_SPOTS, MACHINE_COST, MACHINES, MINE, MINE_NAME, ORES, PATTERN, UPGRADE_DAYS, WATER_NAME, type LevelTool, type Machine, type MineId } from './data/gather'
 import { CONTROLS, FARM_AIM, SWITCH_SHOW, TOOL_HIT, TOOL_USE, TRAVEL } from './data/controls'
 import { ENERGY, MONEY } from './data/energy'
@@ -56,7 +56,7 @@ import { FACE_BY_HEART, festivalLine, fill, giftLine, romanceLines } from './sim
 import { pickFrom, pickLine } from './sim/dialogue'
 import { approach, centerPull, createPress, fieldPace, dirHeading, sameCell, snapDir, stepAim, type Aim } from './sim/aim'
 import { cellAt, cellCenter, cellId, cellOf, ringAround, createField, fieldFromSave, moatRects, packField } from './sim/field'
-import { friendPrices, giftLevel, giveGift, heartColor, isBirthday, talkBonus } from './sim/friendship'
+import { canGive, friendPrices, giftLevel, giveGift, heartColor, isBirthday, talkBonus } from './sim/friendship'
 import { CHILD_ILL_TEXT, PAIR_KEY, type CareKind } from './data/story'
 import { CANDIDATES } from './sim/content'
 import { callDoctor, canCare, careForChild, childIll, doctorFee, DOCTOR, illText, pairKeyOffers, propose, PROPOSE_ERROR_TEXT, spouseLine, type FamilyNight } from './sim/family'
@@ -111,6 +111,9 @@ import { createLabels, type WorldLabel } from './ui/labels'
 import type { Ctx } from './systems/ctx'
 import { createDailyScreens } from './systems/daily'
 import { createFestivalScreens } from './systems/festival'
+import { createWineScreens } from './systems/wine'
+import { barrelState, hasCellar, wineOf } from './sim/wine'
+import { setCellar } from './world/farm2dZone'
 import { renderMap } from './ui/map'
 import { createDialogue, createPanel, createStickRing } from './ui/overlays'
 import { loadSettings, saveSettings } from './ui/settings'
@@ -484,7 +487,7 @@ export async function createGame(opts: GameOptions = {}) {
   const thumbs = { get: (category: string, id: string, options?: { level: number }) => (options && category === 'tools' ? barArt(id, options.level) : '') || artV3(category, id) || assets.icon(category, id) || (category === 'seeds' && assets.icon('harvest', id)) || ownThumbs.get(category, id) }
   /** หมวดและ id ใน registry ของของชิ้นหนึ่ง */
   const assetOf = (itemId: string): [string, string] =>
-    itemId === GIFT_WRAP.id ? ['tools', 'gift'] : ITEMS[itemId]?.kind === 'crop' || ITEMS[itemId]?.kind === 'flower' ? ['harvest', itemId] : ITEMS[itemId]?.kind === 'food' ? ['food', itemId.slice(5)] : ITEMS[itemId]?.kind === 'pantry' || ITEMS[itemId]?.kind === 'material' ? ['supplies', itemId] : ITEMS[itemId]?.kind === 'forage' ? ['forage', itemId] : ITEMS[itemId]?.kind === 'ore' ? ['ore', itemId] : ITEMS[itemId]?.kind === 'fish' ? ['fish', itemId.slice(5).replace(/-[ml]$/, '')] : ITEMS[itemId]?.kind === 'product' ? ['products', baseItem(itemId)] : itemId === BASKET.id ? ['gear', itemId] : ITEMS[itemId]?.kind === 'seed' ? ['seeds', itemId.replace('seed:', '')] : ['props', itemId]
+    itemId === GIFT_WRAP.id ? ['tools', 'gift'] : ITEMS[itemId]?.kind === 'crop' || ITEMS[itemId]?.kind === 'flower' ? ['harvest', itemId] : ITEMS[itemId]?.kind === 'food' ? ['food', itemId.slice(5)] : ITEMS[itemId]?.kind === 'pantry' || ITEMS[itemId]?.kind === 'material' ? ['supplies', itemId] : ITEMS[itemId]?.kind === 'forage' ? ['forage', itemId] : ITEMS[itemId]?.kind === 'ore' ? ['ore', itemId] : ITEMS[itemId]?.kind === 'fish' ? ['fish', itemId.slice(5).replace(/-[ml]$/, '')] : ITEMS[itemId]?.kind === 'product' || ITEMS[itemId]?.kind === 'wine' ? ['products', baseItem(itemId)] : itemId === BASKET.id ? ['gear', itemId] : ITEMS[itemId]?.kind === 'seed' ? ['seeds', itemId.replace('seed:', '')] : ['props', itemId]
   /** เบ็ดอยู่หมวด gear ใน registry เครื่องมืออื่นอยู่หมวด tools */
   const toolAsset = (id: string): [string, string] => (id === 'rod' ? ['gear', 'rod'] : ['tools', id])
   const toolLook = (id: string) => ({ level: levelOf(state.gather, id) })
@@ -650,7 +653,7 @@ export async function createGame(opts: GameOptions = {}) {
     hud.toast(`วาง${itemName(h.id)}ลงพื้น`)
   }
   const dropOnGround = (stack: Stack, x: number, z: number) => {
-    const obj = ['product', 'food', 'pantry', 'forage', 'material', 'ore', 'fish'].includes(ITEMS[stack.id]?.kind ?? '') ? assets.make(...assetOf(stack.id)) : ITEMS[stack.id]?.kind === 'crop' ? assets.make('harvest', stack.id) : assets.make(stack.id === BASKET.id ? 'gear' : 'seeds', stack.id.replace('seed:', ''))
+    const obj = ['product', 'food', 'pantry', 'forage', 'material', 'ore', 'fish', 'wine'].includes(ITEMS[stack.id]?.kind ?? '') ? assets.make(...assetOf(stack.id)) : ITEMS[stack.id]?.kind === 'crop' ? assets.make('harvest', stack.id) : assets.make(stack.id === BASKET.id ? 'gear' : 'seeds', stack.id.replace('seed:', ''))
     obj.position.set(x, 0.05, z)
     view.root.add(obj)
     state.ground.push({ id: `g${++groundSeq}`, stack, obj, x, z })
@@ -926,6 +929,20 @@ export async function createGame(opts: GameOptions = {}) {
   }
   const daily = createDailyScreens(ctx)
   const fair = createFestivalScreens(ctx, () => playerName())
+  const cellar = createWineScreens(ctx, () => syncCellar())
+  /** ห้องบ่มไวน์ในฟาร์มตามเซฟ: ภาพถังเปลี่ยนตามสถานะ (ตัวชนเปลี่ยนเมื่อเพิ่งสร้างเสร็จ) */
+  let cellarKey = ''
+  const syncCellar = (loading = false) => {
+    const barrels = hasCellar(state.home) ? wineOf(state.home).barrels.map((_, i) => barrelState(state.home, i, state.clock.dayIndex).state) : null
+    const want = barrels?.join() ?? ''
+    if (want === cellarKey) return
+    const grew = !want || !cellarKey
+    cellarKey = want
+    setCellar(barrels)
+    if (loading || !zone.field) return
+    if (grew) loadZone(zone.id, { x: curr.x, z: curr.z })
+    else flat?.setScene(zone.id)
+  }
   /** จุดร่วมงานเทศกาล: ขึ้นในโซนที่จัดเฉพาะช่วงเวลางาน */
   let fairKey = ''
   const syncFair = () => {
@@ -1145,6 +1162,10 @@ export async function createGame(opts: GameOptions = {}) {
   }
   /** กล่องยืนยันก่อนให้ของ */
   const askGift = (def: (typeof VILLAGER)[string], obj: THREE.Object3D, itemId: string) => {
+    if (!canGive(def.id, itemId)) {
+      sound.sfx('cancel')
+      return hud.toast(`${itemName(itemId)}ให้ได้เฉพาะผู้ใหญ่`)
+    }
     panel.open(
       `ให้${itemName(itemId)}กับ${def.name}?`,
       (body) => {
@@ -1198,7 +1219,7 @@ export async function createGame(opts: GameOptions = {}) {
         const h = inv().handItem
         const kind = h ? ITEMS[h.id]?.kind : undefined
         if (h?.id === PAIR_KEY.id && CANDIDATES.includes(def.id)) askPropose(def, npc.obj)
-        else if (h && (kind === 'crop' || kind === 'flower' || kind === 'product' || kind === 'food' || kind === 'forage' || kind === 'fish' || kind === 'ore' || kind === 'gift')) askGift(def, npc.obj, h.id)
+        else if (h && (kind === 'crop' || kind === 'flower' || kind === 'product' || kind === 'food' || kind === 'forage' || kind === 'fish' || kind === 'ore' || kind === 'gift' || kind === 'wine')) askGift(def, npc.obj, h.id)
         else if (!fair.askInvite(def.id, () => talkTo(def, npc.obj))) talkTo(def, npc.obj)
         refreshTarget()
         return
@@ -1899,6 +1920,8 @@ export async function createGame(opts: GameOptions = {}) {
     }
     if (action === 'tap') return hud.toast(inv().handTool === 'can' ? 'น้ำเต็มบัวแล้ว' : 'ถือบัวรดน้ำมาเติมที่ก๊อกนี้ได้')
     if (action === 'festival') return fair.open()
+    if (action === 'cellar') return cellar.openCellar()
+    if (action === 'barrel') return cellar.useBarrel(Number(key.split(':')[1]))
     if (action === 'radio') return daily.openRadio()
     if (action === 'mailbox') return daily.openMailbox()
     if (action === 'tideMine') return openMineGate('tide')
@@ -2332,16 +2355,17 @@ export async function createGame(opts: GameOptions = {}) {
     panel.open('ต่อเติมกับช่างกัส', (body) => {
       body.append(backButton(() => openShop('carpenter'), '‹ ร้าน'), el('p', { textContent: `เงิน ${state.money} เหรียญ · กองไม้ ${h.wood} ท่อน`, testid: 'build-stock' }))
       const next = nextBuild(h)
-      for (const b of BUILDS) {
+      for (const b of ALL_BUILDS) {
+        const extra = EXTRA_BUILDS.includes(b)
         const done = h.built.includes(b.id)
         const working = h.job?.id === b.id
         const kids: (Node | string)[] = [el('div', {}, [el('b', { textContent: b.name }), el('br'), el('small', { textContent: `${b.money} เหรียญ · ไม้ ${b.wood} · ${b.gives}` })])]
-        if (done || working || b !== next) kids.push(el('small', { textContent: done ? 'เสร็จแล้ว' : working ? `อีก ${h.job!.done - state.clock.dayIndex} วันเสร็จ` : 'รอลำดับก่อนหน้า' }))
+        if (done || working || (b !== next && !extra)) kids.push(el('small', { textContent: done ? 'เสร็จแล้ว' : working ? `อีก ${h.job!.done - state.clock.dayIndex} วันเสร็จ` : 'รอลำดับก่อนหน้า' }))
         else {
           const go = el('button', { type: 'button', textContent: 'สั่งทำ', testid: `build-${b.id}` })
           go.dataset.afford = state.money >= b.money && h.wood >= b.wood && !h.job ? '1' : '0'
           go.addEventListener('click', () => {
-            const r = startBuild(state.home, state.money, state.clock.dayIndex)
+            const r = startBuild(state.home, state.money, state.clock.dayIndex, extra ? b : undefined)
             if (!r.ok) return hud.toast(BUILD_ERROR_TEXT[r.error])
             state.home = r.home
             state.money = r.money
@@ -2589,6 +2613,7 @@ export async function createGame(opts: GameOptions = {}) {
   document.body.append(fade)
   /** quiet = มีม่านปิดจออยู่แล้ว; view = มุมกล้อง (เรเดียน) ถ้าไม่ใช่ด้านหลังตัวละคร */
   const loadZone = (id: string, at?: { x: number; z: number; facing?: number; view?: number }, quiet = false) => {
+    syncCellar(true)
     const next = getZone(id) // โยน error ถ้าไม่มีโซนนี้ ก่อนจะรื้อฉากเดิม
     if (!quiet) fade.dataset.on = '1'
     // ของที่วางบนพื้นอยู่กับโซนเดิม
@@ -3006,7 +3031,7 @@ export async function createGame(opts: GameOptions = {}) {
           { icon: iconUrl('farm'), label: 'อาหารไก่', value: String(r.supplies.chickenfeed) },
           { icon: iconUrl('hay') || iconUrl('farm'), label: 'หญ้าแห้ง (วัว แกะ ม้า)', value: String(state.hay) },
           { icon: thumbs.get('supplies', 'wood'), label: 'ไม้', value: `${state.home.wood} ท่อน` },
-          ...(state.home.job ? [{ icon: iconUrl('farm'), label: BUILDS.find((b) => b.id === state.home.job!.id)!.name, value: `อีก ${state.home.job.done - state.clock.dayIndex} วันเสร็จ` }] : []),
+          ...(state.home.job ? [{ icon: iconUrl('farm'), label: ALL_BUILDS.find((b) => b.id === state.home.job!.id)!.name, value: `อีก ${state.home.job.done - state.clock.dayIndex} วันเสร็จ` }] : []),
         ])
         return
       }
@@ -3240,7 +3265,7 @@ export async function createGame(opts: GameOptions = {}) {
     const sold = report.shipped ? ` · ${SHIPPING.collector}เก็บของไปแล้ว ได้ ${report.shipped} เหรียญ` : ''
     const n = report.animals
     const forged = report.tool ? ` · ช่างแบรมส่ง${TOOLS.find((t) => t.id === report.tool!.tool)!.label}${levelName(report.tool.tool, report.tool.level)}คืนแล้ว` : ''
-    const work = report.home.finished ? ` · ${BUILDS.find((b) => b.id === report.home.finished)!.name}เสร็จแล้ว` : ''
+    const work = report.home.finished ? ` · ${ALL_BUILDS.find((b) => b.id === report.home.finished)!.name}เสร็จแล้ว` : ''
     const parcel = report.home.delivered.length ? ` · ของมาส่ง: ${report.home.delivered.map((id) => COOKWARE[id].name).join(' ')}` : ''
     const who = (ids: string[], text: string) => (ids.length ? ` · ${ids.map((id) => names.get(id)).join(', ')} ${text}` : '')
     const herdNews =
@@ -3691,6 +3716,7 @@ export async function createGame(opts: GameOptions = {}) {
         animate(a, 'idle', time + i * 1.3)
       }
       syncFair()
+      syncCellar()
       if (crowdStamp !== crowdKey()) syncCrowd() // ชาวบ้านมา/ไปตามตารางเวลา
       crowd.update(time, drawn.x, drawn.z)
       herd.update(time, drawn.x, drawn.z)

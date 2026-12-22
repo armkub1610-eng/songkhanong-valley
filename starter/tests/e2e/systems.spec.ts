@@ -6,6 +6,8 @@ import { VILLAGER } from '../../src/data/town'
 import { FESTIVALS } from '../../src/data/festivals'
 import { dayIndexOf } from '../../src/sim/clock'
 import { atSpot, openGame, shotsRoot, snap } from './helpers'
+import { presentOutside } from '../../src/sim/routine'
+import { weatherOn } from '../../src/sim/weather'
 
 test.beforeEach(({}, info) => {
   test.skip(!info.project.use.hasTouch, 'ทดสอบบนจอสัมผัส')
@@ -180,5 +182,87 @@ test('เทศกาล: เข้าร่วม ชวนคู่ไปง�
   await tap(page, 'panel-close')
   await tap(page, 'btn-use')
   await expect(page.getByTestId('play-start')).toBeVisible()
+  expect(errors, errors.join('\n')).toEqual([])
+})
+
+test('องุ่นและไวน์: ซื้อเมล็ด สร้างห้องบ่ม หมัก 7 วัน เก็บขวด บ่มแล้วราคาขึ้น ให้เด็กไม่ได้', async ({ page }, info) => {
+  const errors = await openGame(page, '?time=10:00&weather=sun&money=20000', '')
+  // ฤดูใบไม้ร่วง: เมล็ดองุ่นวางขายที่ร้านของชำ
+  await page.evaluate(() => {
+    const g = window.__valley!
+    g.setDay(60)
+    g.enterBuilding('grocery')
+  })
+  await expect.poll(async () => (await snap(page)).indoor).toBe(true)
+  await page.evaluate(() => window.__valley!.openShop('grocery'))
+  await expect(page.getByTestId('panel')).toContainText('เมล็ดองุ่น')
+  await tap(page, 'panel-close')
+  await page.evaluate(() => window.__valley!.leaveBuilding())
+
+  await expect.poll(async () => (await snap(page)).indoor).toBe(false)
+  // สั่งช่างไม้ แล้วเสร็จใน 3 วัน
+  await page.evaluate(() => {
+    const g = window.__valley!
+    g.setHour(12)
+    g.setHome({ wood: 150 })
+    g.openShop('carpenter')
+  })
+  await tap(page, 'shop-build')
+  await page.getByTestId('build-winecellar').scrollIntoViewIfNeeded()
+  await tap(page, 'build-winecellar')
+  expect((await snap(page)).money).toBe(8000)
+  await tap(page, 'panel-close')
+  for (let i = 0; i < 3; i++) await page.evaluate(() => window.__valley!.sleepNow())
+  await page.evaluate(() => window.__valley!.gotoZone('z01-farm'))
+  await expect.poll(async () => (await snap(page)).spots.some((s) => s.key === 'cellar')).toBe(true)
+
+  // ใส่องุ่นลงถัง
+  await page.evaluate(() => window.__valley!.setInventory({ ...window.__valley!.snapshot().inventory, handItem: { id: 'grape', count: 10 } }))
+  await atSpot(page, 'barrel:0', 0, 0.5)
+  await tap(page, 'btn-use')
+  await expect(page.getByTestId('toast')).toContainText('เริ่มหมัก')
+  expect((await snap(page)).inventory.handItem).toEqual({ id: 'grape', count: 5 })
+  await page.waitForTimeout(1200)
+  await shot(page, info.project.name, '05-cellar')
+  for (let i = 0; i < 7; i++) await page.evaluate(() => window.__valley!.sleepNow())
+  await page.evaluate(() => window.__valley!.gotoZone('z01-farm'))
+  await atSpot(page, 'barrel:0', 0, 0.5)
+  await tap(page, 'btn-use')
+  await expect(page.getByTestId('toast')).toContainText('ได้ไวน์ 1 ขวด')
+
+  // บ่มครบ 1 ฤดู: ราคาขึ้นเป็น 1,400
+  await atSpot(page, 'cellar', 0, 0.3)
+  await tap(page, 'btn-use')
+  await expect(page.getByTestId('rack-wine')).toContainText('ขาย 900')
+  await tap(page, 'panel-close')
+  await page.evaluate(() => window.__valley!.setDay(window.__valley!.gameState().clock.dayIndex + 30))
+  await tap(page, 'btn-use')
+  await expect(page.getByTestId('rack-wine-aged')).toContainText('ขาย 1,400')
+  await fits(page)
+  await shot(page, info.project.name, '06-cellar-panel')
+  await page.evaluate(() => window.__valley!.setInventory({ ...window.__valley!.snapshot().inventory, handItem: null }))
+  await tap(page, 'take-wine-aged')
+  await expect(page.getByTestId('rack-empty')).toBeVisible()
+  await tap(page, 'panel-close')
+
+  // เด็กรับไวน์ไม่ได้
+  // เลือกวันที่หนึ่งออกมาข้างนอกจริง (วันพายุเขาอยู่ในบ้าน)
+  const at = await page.evaluate(() => ({ seed: window.__valley!.gameState().weatherSeed, day: window.__valley!.gameState().clock.dayIndex }))
+  let day = at.day
+  while (!presentOutside('D', day, 18 * 60 + 20, weatherOn(at.seed, day)).some((v) => v.id === 'nueng')) day++
+  await page.evaluate((day) => {
+    const g = window.__valley!
+    g.setInventory({ ...g.snapshot().inventory, handItem: { id: 'wine-aged', count: 1 } })
+    g.setDay(day)
+    g.setHour(18.2)
+    g.gotoZone('z02-riverside')
+  }, day)
+  await expect.poll(async () => (await snap(page)).npcs.some((n) => n.id === 'nueng')).toBe(true)
+  const kid = (await snap(page)).npcs.find((n) => n.id === 'nueng')!
+  await page.evaluate(([x, z]) => window.__valley!.teleport(x, z), [kid.x, kid.z + 0.9])
+  await expect.poll(async () => (await snap(page)).target?.id).toBe('nueng')
+  await tap(page, 'btn-use')
+  await expect(page.getByTestId('toast')).toContainText('เฉพาะผู้ใหญ่')
+  expect((await snap(page)).inventory.handItem).toEqual({ id: 'wine-aged', count: 1 })
   expect(errors, errors.join('\n')).toEqual([])
 })

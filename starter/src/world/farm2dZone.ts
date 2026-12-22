@@ -1,7 +1,9 @@
 // โซน A ฉบับ 2D (docs/tasks/remodel-2d-farm.md) — ผัง ตัวชน และจุดใช้งานจาก farm2d/layout.ts
 // id ชื่อ กุญแจจุดใช้งาน และตารางไร่เหมือนเดิมทุกอย่าง เซฟเก่าใช้ต่อได้ · ฉบับ 3D เดิมยังอยู่ที่ testZones/z01-farm.ts (เปิดด้วย ?render=3d)
-import { BOUNDS, BRIDGES, farmBlocks, farmWater, PEN_SLOTS } from '../farm2d/layout'
+import { BARREL_AT, BOUNDS, BRIDGES, CELLAR_DOOR, cellarProps, PROPS, farmBlocks, farmWater, PEN_SLOTS } from '../farm2d/layout'
 import { moatRects } from '../sim/field'
+import { setFarmProps } from '../farm2d/scenes'
+import { WINE } from '../data/wine'
 import type { ZoneData } from './types'
 
 export const farm2dZone: ZoneData = {
@@ -42,4 +44,19 @@ export const farm2dZone: ZoneData = {
     line: b.line,
     span: b.edge === 'north' || b.edge === 'south' ? [b.deck.x0, b.deck.x1] : [b.deck.z0, b.deck.z1],
   })),
+}
+
+const plain = { blocks: farm2dZone.blocks!, markers: farm2dZone.markers! }
+/** ห้องบ่มไวน์ในฟาร์ม: ภาพ ตัวชน และจุดกด (null = ยังไม่สร้าง) */
+export function setCellar(barrels: string[] | null): void {
+  const props = barrels ? cellarProps(barrels) : PROPS
+  setFarmProps(props)
+  farm2dZone.blocks = barrels ? [...farmBlocks(props), ...moatRects()] : plain.blocks
+  farm2dZone.markers = barrels
+    ? [
+        ...plain.markers,
+        { key: 'cellar', label: 'ห้องบ่มไวน์', at: CELLAR_DOOR, action: 'cellar', range: 5 },
+        ...BARREL_AT.slice(0, WINE.barrels).map((at, i) => ({ key: `barrel:${i}`, label: `ถัง ${i + 1}`, at: [at[0], at[1] + 0.4] as [number, number], action: 'barrel' as const, range: 3 })),
+      ]
+    : plain.markers
 }
