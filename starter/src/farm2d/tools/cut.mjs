@@ -55,7 +55,7 @@ for (const [name, s] of Object.entries(SHEETS_V3)) {
   const b = art(s.file)
   if (!b) { console.log('ไม่พบ', s.file); continue }
   images[s.file] = dataUrl(b)
-  s.cells.forEach((cell, i) => CUTS.push({ name: `${name}@${i}`, src: s.file, whole: true, cell, grid: s.grid, join: s.join, cropX: s.cropX, scale0: s.scale, fit: s.fit, width: s.width, splitAt: s.split, bg: ['white', 'paper'], paperFrom: 0.72, minIsland: 120, gaps: s.split ? 14 : 40 }))
+  s.cells.forEach((cell, i) => CUTS.push({ name: `${name}@${i}`, src: s.file, whole: true, cell, grid: s.grid, join: s.join, cropX: s.cropX, scale0: s.scale, fit: s.fit, width: s.width, splitAt: s.split, bg: s.clean ? [] : ['white', 'paper'], paperFrom: 0.72, minIsland: 120, gaps: s.clean ? undefined : s.split ? 14 : 40 }))
 }
 /** ภาพเดี่ยวของชิ้นนี้ ถ้าวางไว้ใน 2 โฟลเดอร์ย่อย ภาพชุดใหม่กว่าชนะ */
 const swap = (name) => SWAP_DIRS.map((d) => find(`${d}/${name}.png`)).filter(Boolean).sort((a, b) => folderRank(a.path) - folderRank(b.path))[0]

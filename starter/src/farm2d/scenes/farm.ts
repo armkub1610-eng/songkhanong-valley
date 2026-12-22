@@ -19,7 +19,7 @@ export const farmScene: Scene = {
     return Math.min(pathDistance(x, z), Math.max(OUTER.path[0] - d, d - OUTER.path[1]))
   },
   woods: (x, z) => islandDistance(x, z) - OUTER.forest - 0.35,
-  forest: ['coconut', 'mango', 'bamboo', 'mango', 'nipa', 'bush-green', 'mango', 'bush-flower', 'coconut', 'bamboo', 'rock-b'],
+  forest: ['birch', 'apple', 'pine', 'birch', 'apple', 'bush-green', 'pine', 'bush-flower', 'birch', 'pine', 'rock-b'],
   props: PROPS,
   bridges: BRIDGES,
   fencesH: FENCES_H,
