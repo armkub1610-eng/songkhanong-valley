@@ -10,7 +10,7 @@ const STREAM_X = 40
 const props: Prop[] = [
   house('b-barn2', -9, -9, 14.4, 5), house('b-silo', -21.4, -9.4, 7.4, 2.4), house('b-stable', 11.4, -9, 12.8, 4.6), house('b-arena', 26.6, -1, 16, 8),
   house('b-ranch', 24.6, 12, 13, 4.8), house('b-poultry', -25, 0, 12.4, 4.4),
-  { sprite: 'koon', at: [-12.4, 1], foot: [1.05, 0.6], fade: true, sway: 1, shadow: 'tree' },
+  { sprite: 'koon', at: [-15.2, 1.2], foot: [1.05, 0.6], fade: true, sway: 1, shadow: 'tree' },
   ...([[-17.6, -8.6], [-32, -7], [18.6, 5.2], [33.8, 8], [-32.6, 9], [16, 11.4]] as At[]).map(([x, z], i) => tree(i % 3 ? 'apple' : 'birch', x, z)),
   ...([[36.4, -9], [44.6, -8], [45, 9], [36.8, 16.6], [44.8, 16.4]] as At[]).map(([x, z], i) => tree(i % 2 ? 'birch' : 'pine', x, z)),
   ...([[38, -11], [42.2, -5], [37.9, -1.6], [42.2, 6.8], [37.8, 9.6], [42, 14]] as At[]).map(([x, z]) => flower('cattail', x, z)), lily(40, 11, true), lily(40.2, -7, true),
@@ -27,7 +27,7 @@ const props: Prop[] = [
   // ผืนโคลเวอร์ในทุ่งและริมทาง รางน้ำ ป้ายชี้ทาง
   ...([[-5.6, 7.6], [-1.6, 6.8], [6.4, 7.4], [-5, 11.4], [7, 11.6], [2.6, 12.9], [-13, 5.8], [-20, 7.2], [12, 9.6], [18, 1.6], [-3.6, 0.2], [6, 0.2], [-12, 17.6], [2.6, 18.2], [14, 18], [33.4, 16.6], [-29.4, 7.4], [-16, -3.4], [17.4, -5.6]] as At[]).map(([x, z]) => flatOne('clover', x, z)),
   thing('trough', 3.4, 7, 2.2, 0.4), thing('trough', 16.4, -6.6, 2.2, 0.4), thing('trough', -15.6, -5.6, 2.2, 0.4),
-  thing('signpost', 3.8, 4.2, 0.6, 0.3), thing('signpost', -28.2, 5, 0.6, 0.3), thing('signpost', 35, 4.6, 0.6, 0.3),
+  thing('signpost', 3.8, 4.2, 0.6, 0.3), thing('signpost', -28.2, 5, 0.6, 0.3), thing('signpost', 36, 4.8, 0.6, 0.3),
   // แปลงข้าวโพดอาหารสัตว์และทานตะวันสองแถว
   ...[-29.4, -27.8, -26.2, -23.8, -22.2, -20.6].flatMap((x, i) => [flower(i % 2 ? 'plant-fodder@3' : 'plant-corn@3', x, 9.4), flower('plant-sunflower@3', x, 11.4)]),
   ...([['lupine', -24.4, -8.4], ['daisy', -26, -7.4], ['snapdragon', -22.6, -7.6], ['daisy', -19.6, -8.4], ['daisy', -6.4, -1.6], ['lupine', -4.6, -0.6], ['snapdragon', -8, -0.4], ['daisy', 4.4, -1.4], ['lupine', 7.4, -0.8], ['daisy', 10, -1.6], ['snapdragon', 12.4, -0.6], ['lupine', 24, -11.8], ['daisy', 27, -12.4], ['daisy', 20.4, 3.2], ['lupine', 22.4, 4.4], ['daisy', 25.4, 4], ['snapdragon', 28, 4.8], ['daisy', -26, 5.2], ['lupine', -28.6, 5.6], ['daisy', -11, 17.2], ['lupine', 0, 17.4], ['daisy', 12, 17.4], ['snapdragon', -18.4, 17.2]] as [string, number, number][]).map(([s, x, z]) => flower(s, x, z)),
@@ -63,7 +63,7 @@ export const ranchScene = makeScene({
     ['horse', [5.6, -5.4, 14, -2.6], 0.9, 0.5], ['foal', [-10, -5.2, -3, -2.6], 1, 0.5],
     ['hen', [18.6, 15.6, 26, 17], 0.6, 0.5], ['hen', [22, 15.6, 31, 17], 0.6, 0.5], ['chick', [20, 15.6, 28, 17], 0.7, 0.4], ['dog', [-22, 4, -16, 7], 0.9, 0.7],
   ],
-  petals: [-12.4, 1],
+  petals: [-15.2, 1.2],
   seed: 7171,
 })
 const { water, blocks } = sceneColliders(ranchScene, [box(STREAM_X - 3, ROAD - BRIDGE_DECK.half, STREAM_X + 3, ROAD + BRIDGE_DECK.half)])

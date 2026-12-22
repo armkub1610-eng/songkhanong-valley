@@ -199,10 +199,12 @@ const out = await page.evaluate(() => {
   /** ผักบุ้งทะเลเลื้อยบนทราย (แบน) */
   const beachvine = (s) => pixels(92, 50, (g) => {
     setSeed(730); const c = [['#24502a', '#3b7f34', '#6bb044', '#a6d860'], ['#1d4828', '#2f7030', '#569c3c', '#92cc52'], ['#55501c', '#87812a', '#b3a83c', '#dccf66'], ['#4a6660', '#789a90', '#a9c4ba', '#eef6f4']][s]
-    const A = [...Array(7)].map((_, k) => [[46, 27], [46 + Math.cos(k * 0.9) * 22, 26 + Math.sin(k * 0.9) * 13 + 4], [46 + Math.cos(k * 0.9 + 0.35) * 42, 25 + Math.sin(k * 0.9 + 0.35) * 21]])
-    for (const a of A) curve(g, a, '#7a4a2c', 1.6)
-    for (const a of A) for (let t = 0.12; t <= 1; t += 0.13) { const q = (i) => (1 - t) ** 2 * a[0][i] + 2 * t * (1 - t) * a[1][i] + t * t * a[2][i], [x, y] = [q(0) + (rnd() - 0.5) * 5, q(1) + (rnd() - 0.5) * 4]; oval(g, x, y, 4.4, 3.4, c[0]); oval(g, x - 1.2, y - 0.4, 2.2, 2.3, c[2]); oval(g, x + 1.4, y - 0.2, 2.1, 2.2, c[1]); oval(g, x - 1.6, y - 1.1, 1, 0.8, c[3]) }
-    if (s < 2) for (const [x, y] of [[22, 15], [40, 33], [58, 16], [71, 31], [30, 38], [48, 9]]) { oval(g, x, y, 4.4, 4, '#6d2a78'); oval(g, x, y - 0.3, 3.5, 3.1, '#d77fd6'); oval(g, x, y, 1.7, 1.5, '#fbe0f6') }
+    // เถายาวไม่เท่ากัน ใบกลมเว้าโปรยหลวมๆ เห็นทรายลอดระหว่างใบ
+    const A = [[0.1, 42], [0.8, 26], [1.7, 19], [2.6, 34], [3.3, 40], [4.1, 24], [5.0, 18], [5.7, 33]].map(([a, l]) => [[46, 26], [46 + Math.cos(a + 0.35) * l * 0.55, 26 + Math.sin(a + 0.35) * l * 0.34], [46 + Math.cos(a) * l, 26 + Math.sin(a) * l * 0.52]])
+    for (const a of A) curve(g, a, '#8a5630', 1.3)
+    const leaf = (x, y, r, a) => { for (const e of [-1, 1]) { const u = x + Math.cos(a) * e * r * 0.55, v = y + Math.sin(a) * e * r * 0.4; oval(g, u, v, r * 0.85, r * 0.72, c[0]) } for (const e of [-1, 1]) { const u = x + Math.cos(a) * e * r * 0.55, v = y + Math.sin(a) * e * r * 0.4 - 0.4; oval(g, u, v, r * 0.62, r * 0.5, e < 0 ? c[2] : c[1]) } oval(g, x - r * 0.5, y - r * 0.4, r * 0.24, r * 0.2, c[3]) }
+    for (const a of A) for (let t = 0.1; t <= 1; t += 0.17) { const q = (i) => (1 - t) ** 2 * a[0][i] + 2 * t * (1 - t) * a[1][i] + t * t * a[2][i], e = rnd() < 0.5 ? -1 : 1; leaf(q(0) + (rnd() - 0.5) * 5, q(1) + e * (2 + rnd() * 3.4), 3.1 + rnd() * 1.7, rnd() * 3) }
+    if (s < 2) for (const [x, y] of [[24, 19], [40, 36], [60, 17], [72, 30], [48, 14]]) { oval(g, x, y, 3.8, 3.4, '#6d2a78'); oval(g, x, y - 0.3, 3, 2.6, '#d77fd6'); oval(g, x, y, 1.3, 1.1, '#fbe0f6') }
   })
   const one = { stairs: stairs(), signpost: signpost(), medallion: medallion(), balustrade: balustrade(), 'stone-lantern': lantern(), footbath: footbath(), mushrooms: mushrooms(), telescope: telescope(), cairn: cairn(), moonstone: moonstone(), trough: trough(), towel: towel(), sandcastle: castle(), 'net-rack': nets(), 'notice-board': board(), 'stage-small': stage() }
   const S4 = [0, 1, 2, 3], sheets = { cliff: S4.map(cliff), hedge: S4.map(hedge), planter: S4.map(planter), arch: S4.map(arch), leafpile: S4.map(leafpile), clover: S4.map(clover), dune: S4.map(dune), beachvine: S4.map(beachvine) }

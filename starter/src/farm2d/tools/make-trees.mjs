@@ -219,7 +219,7 @@ const out = await page.evaluate(() => {
     const frond = (a, len, tone) => {
       const ex = hx + Math.cos(a) * len, ey = hy + Math.sin(a) * len * 0.62 + len * 0.36, mx = hx + Math.cos(a) * len * 0.52, my = hy + Math.sin(a) * len * 0.62 - len * 0.2
       const P = (t) => [(1 - t) ** 2 * hx + 2 * t * (1 - t) * mx + t * t * ex, (1 - t) ** 2 * hy + 2 * t * (1 - t) * my + t * t * ey]
-      for (const [dx, k, w] of [[1, 0, 3], [0, 1, 1.9]]) for (let t = 0.08; t <= 1; t += 0.036) { const [u, v] = P(t), [u2, v2] = P(Math.min(1, t + 0.02)), d = Math.atan2(v2 - v, u2 - u) || 0, L = 15 * Math.sin(0.45 + t * 2.3) + 2; for (const e of [-1, 1]) { const q = d + e * (1.0 - t * 0.35); curve(g, [[u, v], [u + Math.cos(q) * L * 0.6, v + Math.sin(q) * L * 0.6 + 1 + dx], [u + Math.cos(q) * L, v + Math.sin(q) * L + 4 + dx]], k ? p[Math.max(1, Math.min(3, tone + (e < 0 ? 1 : 0)))] : p[0], w) } }
+      for (const [dx, k, w] of [[1, 0, 2.7], [0, 1, 1.4]]) for (let t = 0.1; t <= 1; t += 0.06) { const [u, v] = P(t), [u2, v2] = P(Math.min(1, t + 0.02)), d = Math.atan2(v2 - v, u2 - u) || 0, L = 14 * Math.sin(0.5 + t * 2.3) + 2; for (const e of [-1, 1]) { const q = d + e * (1.15 - t * 0.5); curve(g, [[u, v], [u + Math.cos(q) * L * 0.6, v + Math.sin(q) * L * 0.6 + 1 + dx], [u + Math.cos(q) * L, v + Math.sin(q) * L + 4 + dx]], k ? p[Math.max(1, Math.min(3, tone + (e < 0 ? 1 : 0)))] : p[0], w) } }
       curve(g, [[hx, hy], [mx, my], [ex, ey]].map((_, i) => P(i / 2)), p[3], 1.3)
       if (s === 3) for (const t of [0.3, 0.45, 0.6]) { const [u, v] = P(t); oval(g, u, v - 1.4, 6, 2.2, SNOW[1]); oval(g, u, v - 2.2, 5.4, 1.6, SNOW[2]) }
     }

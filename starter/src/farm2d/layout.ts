@@ -104,7 +104,7 @@ export const PROPS: Prop[] = [
   { sprite: 'koon', at: KOON, foot: [1.05, 0.6], fade: true, sway: 1, shadow: 'tree' },
   tree('birch', -38.4, -5.6), tree('birch', -20.6, -6.4), tree('apple', -31.6, -7.2), tree('apple', -15.6, -6.4),
   tree('blossom', -18.7, -6.8), tree('apple', -16.4, -8.4), tree('birch', -21, -8.6), bush('bush-green', -18.6, -9), tree('birch', 5.8, -5), tree('birch', -7.6, -6), tree('apple', -23.6, -7.4), tree('apple', -34.8, -7.6),
-  tree('birch', 6.1, 24.2), tree('birch', 5.2, 30.4),
+  tree('birch', 9.6, 24.6), tree('birch', 5.2, 30.4),
   tree('apple', -38.6, 6), tree('birch', -38.6, 17.5), tree('apple', -38.5, 27.5),
   // ---- พุ่มไม้ ดอกไม้ หิน: ล้อมโคนอาคารและริมแปลง ----
   bush('bush-flower', -9.2, -2), bush('bush-yellow', -13, -2.3), bush('bush-gold', -6.5, -1.6), rock('rock-a', -12.8, -1.2),
