@@ -2587,7 +2587,7 @@ export async function createGame(opts: GameOptions = {}) {
   const openSettings = () => {
     panel.open('ตั้งค่า', (body) => {
       body.append(backButton(() => (title ? panel.close() : openMenu()), title ? '‹ กลับ' : undefined))
-      const check = (label: string, testid: string, key: 'leftHanded' | 'vibrate' | 'voice' | 'hardAnimals' | 'reduceMotion') => {
+      const check = (label: string, testid: string, key: 'leftHanded' | 'vibrate' | 'voice' | 'hardAnimals' | 'reduceMotion' | 'musicOn') => {
         const input = el('input', { type: 'checkbox', checked: settings[key], testid })
         input.addEventListener('change', () => {
           settings = { ...settings, [key]: input.checked }
@@ -2614,6 +2614,7 @@ export async function createGame(opts: GameOptions = {}) {
       const full = fullscreenButton()
       if (full) body.append(full)
       body.append(
+        check('เปิดเพลง', 'set-music-on', 'musicOn'),
         range('เพลง', 'set-music', 'music', 0, 100),
         range('เสียงประกอบ', 'set-sfx', 'sfx', 0, 100),
         check('เสียงพูดตอนตัวหนังสือไหล', 'set-voice', 'voice'),

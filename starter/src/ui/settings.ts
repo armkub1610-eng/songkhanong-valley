@@ -12,6 +12,10 @@ export interface Settings {
   /** ระดับเสียง 0–1 */
   music: number
   sfx: number
+  /** ปิดเพลงอย่างเดียว เสียงประกอบยังอยู่ (sys-music ข้อ 1) */
+  musicOn: boolean
+  /** รุ่นค่าเสียง: 1 = ปรับเพลงเริ่มต้นเบาลงแล้ว */
+  audioV?: number
   /** เสียงติ๊ดตอนตัวอักษรไหล */
   voice: boolean
   textSpeed: TextSpeed
@@ -22,11 +26,26 @@ export interface Settings {
 }
 
 const KEY = 'songkhanong.settings.v2'
-const DEFAULTS: Settings = { leftHanded: false, buttonScale: 1, buttonOpacity: 0.7, vibrate: true, music: 0.6, sfx: 0.8, voice: true, textSpeed: 'mid', hardAnimals: false, reduceMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false }
+/** เพลงเริ่มต้น: ครึ่งหนึ่งของเดิม (เดิม 0.6 · เจ้าของเกม 22 ธ.ค. 2026 ว่าเพลงดังและน่ารำคาญ) */
+export const MUSIC_DEFAULT = 0.3
+const OLD_MUSIC_DEFAULT = 0.6
+const DEFAULTS: Settings = { leftHanded: false, buttonScale: 1, buttonOpacity: 0.7, vibrate: true, music: MUSIC_DEFAULT, sfx: 0.8, musicOn: true, audioV: 1, voice: true, textSpeed: 'mid', hardAnimals: false, reduceMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false }
+
+/** ค่าที่เก็บไว้ → ค่าตั้ง: ค่าเก่าที่ยังเป็นเพลงเริ่มต้นเดิม (ไม่เคยเลื่อน) ลดเหลือค่าใหม่ ระดับที่ผู้เล่นตั้งเองคงไว้ */
+export function readSettings(stored: unknown): Settings {
+  const raw = (typeof stored === 'object' && stored !== null ? stored : {}) as Partial<Settings>
+  const s: Settings = { ...DEFAULTS, ...raw }
+  if (!raw.audioV) {
+    if (raw.music === undefined || raw.music === OLD_MUSIC_DEFAULT) s.music = MUSIC_DEFAULT
+    s.audioV = 1
+  }
+  if (typeof s.musicOn !== 'boolean') s.musicOn = true
+  return s
+}
 
 export function loadSettings(): Settings {
   try {
-    return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }
+    return readSettings(JSON.parse(localStorage.getItem(KEY) ?? '{}'))
   } catch {
     return { ...DEFAULTS }
   }

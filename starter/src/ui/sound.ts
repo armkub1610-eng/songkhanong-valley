@@ -24,6 +24,9 @@ export function musicFor(s: Scene): MusicId | null {
   return s.season
 }
 
+/** เปิดเพลงไหม: สวิตช์ปิดเพลงแยกจากเสียงประกอบ และระดับ 0 ก็คือปิด */
+export const musicWanted = (s: Pick<Settings, 'music' | 'musicOn'>): boolean => s.musicOn !== false && s.music > 0
+
 export function createSound(settings: () => Settings) {
   let audio: GameAudio | null = null
   let known = new Set<string>()
@@ -68,7 +71,7 @@ export function createSound(settings: () => Settings) {
         duck = want
         applyVolume()
       }
-      audio.music(settings().music > 0 ? musicFor(scene) : null, SOUND.fade)
+      audio.music(musicWanted(settings()) ? musicFor(scene) : null, SOUND.fade)
       const now = audio.context.currentTime
       if (wet && now >= rainAt) {
         rainAt = now + SOUND.rainEvery
