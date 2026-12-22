@@ -8,7 +8,7 @@ export const ORE_BUYBACK = { rate: 1.2, minPrice: 1 } as const
 export const SMELT = { from: 'scrap', count: 10, to: 'copper', fee: 100 } as const
 
 /** ม้า "ลมใต้": ขี่ได้เมื่อโต (HARVEST_PLAN 8) — ความเร็วและหัวใจขั้นต่ำตั้งเอง */
-export const RIDE = { speed: 1.8, minHeart: 3 } as const
+export const RIDE = { speed: 1.8, minHeart: 3, /** ใกล้ม้าเท่านี้ (เมตร) จึงขึ้นได้ */ reach: 3, /** ยกตัวผู้เล่นขึ้นหลังม้า (เมตรบนจอ) */ seat: 1.3, /** จังหวะขาม้าต่อระยะเดิน */ gait: 0.5 } as const
 
 /** เรือนกระจก: พายุมีโอกาสพัง 20% (HARVEST_PLAN 4) · ค่าซ่อมกับช่างโต้ง (ตั้งเอง) */
 export const GREENHOUSE_STORM = { breakChance: 0.2, repairMoney: 6000, repairWood: 100, repairDays: 1 } as const

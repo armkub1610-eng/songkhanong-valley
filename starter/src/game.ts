@@ -49,6 +49,8 @@ import { actionRow, ageText, animalStatus, heartText, renderAnimals } from './ui
 import { createThumbs } from './render/thumbs'
 import { buildZone } from './render/zoneView'
 import { brushAnimal, capacity, collect, createRanch, feedHouse, incubate, isAdult, isAway, missingGear, occupancy, petAnimal, playWithDog, renameAnimal, resalePrice, sellAnimal, setOutside, useBreeding, useMedicine, type Animal, type Ranch } from './sim/animals'
+import { RIDE } from './data/workshop'
+import { canRide, RIDE_ERROR_TEXT, rideSpeed } from './sim/workshop'
 import { enterPoint, followStep, whistleShown, whistleText, whoComes, WHISTLE, type Companion, type Follower } from './sim/whistle'
 import { advanceClock, dateOf, dayIndexOf, formatDate, formatTime, hourOf, type Clock } from './sim/clock'
 import { tide } from './sim/daylight'
@@ -1979,6 +1981,7 @@ export async function createGame(opts: GameOptions = {}) {
     useHeld = true
     if (panel.isOpen() || charge) return
     if (soaking) return leaveSoak()
+    if (riding) dismount() // ใช้เครื่องมือหรือคุยต้องลงจากหลังม้าก่อน
     // กดระหว่างเหวี่ยง: จำไว้หนึ่งครั้ง ทำต่อเมื่อจบท่า
     if (useAnim) {
       if (field && farmHand()) {
@@ -2023,11 +2026,46 @@ export async function createGame(opts: GameOptions = {}) {
     sound.sfx('dog')
     who.forEach((w, i) => {
       if (called[w]) return void (called[w] = { ...called[w], moving: true })
-      const here = w === 'dog' ? view.objects.get('dog') : undefined
+      if (w === 'horse' && riding) return
+      const here = w === 'dog' ? view.objects.get('dog') : herdHorse()?.obj
       called[w] = here ? { x: here.position.x, z: here.position.z, heading: here.rotation.y, moving: true } : enterPoint(drawn.x, drawn.z, heading, i)
     })
   }
+  // ---------- ขี่ม้า: ปุ่มขึ้น/ลงเมื่ออยู่ใกล้ม้า ----------
+  let riding = false
+  /** ความสูงที่นั่งบนหลังม้า (0–1 ค่อย ๆ ขึ้นลง) */
+  let seat = 0
+  let rideMode = 'off'
+  const herdHorse = () => herd.members.find((m) => m.asset === 'horse')
+  const nearHorse = () => {
+    const at = called.horse ?? herdHorse()?.obj.position
+    return !!at && Math.hypot(at.x - curr.x, at.z - curr.z) < RIDE.reach
+  }
+  const canRideHere = () => !zone.indoor && !zone.mine
+  const dismount = () => {
+    riding = false
+    called.horse = { x: drawn.x, z: drawn.z - 0.6, heading, moving: false }
+  }
+  const toggleRide = () => {
+    if (riding) return dismount()
+    if (!canRideHere() || !nearHorse() || soaking || useAnim) return
+    const r = canRide(state.ranch)
+    if (!r.ok) {
+      sound.sfx('cancel')
+      return hud.toast(RIDE_ERROR_TEXT[r.error])
+    }
+    riding = true
+    auto = null
+    delete called.horse
+    sound.sfx('horse')
+  }
+  const syncRide = (dt: number) => {
+    seat = Math.min(1, Math.max(0, seat + (riding ? dt : -dt) * 5))
+    const mode = riding ? 'dismount' : canRideHere() && !soaking && nearHorse() ? 'mount' : 'off'
+    if (mode !== rideMode) hud.setRide((rideMode = mode) as 'off' | 'mount' | 'dismount')
+  }
   const stepCalled = (dt: number) => {
+    syncRide(dt)
     for (const w of ['dog', 'horse'] as const) {
       const f = called[w]
       if (!f) continue
@@ -2076,14 +2114,16 @@ export async function createGame(opts: GameOptions = {}) {
       t = stride
     } else if (held) clip = 'carry'
     else if (condition(state.vitals) === 'spent') clip = 'tired'
+    if (riding && !held) [clip, t] = ['idle', 0]
     const night = hour() >= 20 || hour() < 5
     const others: Actor[] = npcs.map((n) => ({ key: `npc:${n.id}`, asset: n.id, x: n.obj.position.x, z: n.obj.position.z, heading: n.obj.rotation.y, clip: (n.obj.userData.clip as string) ?? 'idle', t: (n.obj.userData.clipT as number) ?? time }))
-    herd.members.forEach((m, i) => others.push({ key: `herd:${m.id}`, asset: m.asset, x: m.obj.position.x, z: m.obj.position.z, heading: m.obj.rotation.y, clip: night ? 'sleep' : Math.sin(time * 0.31 + i * 1.9) > 0.25 ? 'eat' : 'idle', t: time + i * 1.3 }))
+    herd.members.forEach((m, i) => (riding || called.horse) && m.asset === 'horse' ? 0 : others.push({ key: `herd:${m.id}`, asset: m.asset, x: m.obj.position.x, z: m.obj.position.z, heading: m.obj.rotation.y, clip: night ? 'sleep' : Math.sin(time * 0.31 + i * 1.9) > 0.25 ? 'eat' : 'idle', t: time + i * 1.3 }))
     const dog = view.objects.get('dog')
     const dogRun = called.dog?.moving ? 'walk' : 'idle'
     if (dog) others.push({ key: 'dog', asset: 'dog', x: dog.position.x, z: dog.position.z, heading: called.dog ? called.dog.heading : Math.hypot(drawn.x - dog.position.x, drawn.z - dog.position.z) < 4 ? Math.atan2(drawn.x - dog.position.x, drawn.z - dog.position.z) : 0.5, clip: called.dog ? dogRun : night ? 'sleep' : 'idle', t: time * 2.4 })
     else if (called.dog) others.push({ key: 'call:dog', asset: 'dog', x: called.dog.x, z: called.dog.z, heading: called.dog.heading, clip: dogRun, t: time * 2.4 })
     if (called.horse) others.push({ key: 'call:horse', asset: 'horse', x: called.horse.x, z: called.horse.z, heading: called.horse.heading, clip: called.horse.moving ? 'walk' : 'idle', t: time * 1.6 })
+    if (riding) others.push({ key: 'ride:horse', asset: 'horse', x: drawn.x, z: drawn.z + 0.02, heading, clip: walk ? 'walk' : 'idle', t: walk ? stride * RIDE.gait : time })
     if (soaking && zone.soakAt) [dip.x, dip.z] = zone.soakAt
     dip.k = Math.min(1, Math.max(0, dip.k + (soaking ? dt : -dt) * 2.5)) // กล้องเลื่อนไปหาบ่อ
     const tg = state.target
@@ -2095,7 +2135,7 @@ export async function createGame(opts: GameOptions = {}) {
       season: SEASONS.indexOf(dateOf(state.clock.dayIndex).season),
       weather: weatherToday(),
       house: houseLevel(state.home),
-      player: { key: 'player', asset: bag === 'small' ? 'player' : `player-${bag}`, x: drawn.x + (dip.x - drawn.x) * dip.k, z: drawn.z + (dip.z - drawn.z) * dip.k, heading, clip, t, held: soaking ? null : held, shake: charge && charge.level > 1 ? charge.level : 0 },
+      player: { key: 'player', asset: bag === 'small' ? 'player' : `player-${bag}`, x: drawn.x + (dip.x - drawn.x) * dip.k, z: drawn.z + (dip.z - drawn.z) * dip.k - seat * RIDE.seat, heading, clip, t, held: soaking ? null : held, shake: charge && charge.level > 1 ? charge.level : 0 },
       soak: soaking ? { x: dip.x, z: dip.z, front: -4.9 } : null,
       others,
       items: onDisplay().map((d): FarmFrame['items'][number] => ({ key: `shop:${d.id}|0`, url: () => (d.offer ? offerPic(d.offer) : String(thumbs.get(...assetOf(d.id)))), x: d.x, z: d.z + 0.25, lift: 1, dim: !d.offer })).concat(state.ground.map((g) => ({ key: `item:${g.stack.id}|${g.id}`, url: () => String(thumbs.get(...assetOf(g.stack.id))), x: g.x, z: g.z, wild: !!g.forage }))),
@@ -2632,6 +2672,7 @@ export async function createGame(opts: GameOptions = {}) {
     view.dispose()
     zone = next
     called = {}
+    riding &&= !zone.indoor && !zone.mine && canRide(state.ranch).ok // ขี่ข้ามโซนได้ เข้าอาคารหรือเหมืองต้องลง
     hud.setWhistle(whistleShown(!!zone.indoor))
     view = buildZone(zone, scene, physics)
     for (const l of view.labels) if (l.key !== 'counter' || !SHOP_STOCK[zone.building ?? '']) labels.add(l.key, l.text, l.position, l.range) // ในร้านไม่ให้ป้ายเคาน์เตอร์บังเจ้าของ
@@ -3455,6 +3496,7 @@ export async function createGame(opts: GameOptions = {}) {
       onBag: queued(() => !modal() && openBag()),
       onMap: queued(() => !modal() && openMap()),
       onWhistle: guard(() => !modal() && whistle()),
+      onRide: guard(() => !modal() && toggleRide()),
       onMenu: queued(() => !modal() && openMenu()),
       onClockHold: guard(() => !modal() && openFarm()),
       onHour: setHour,
@@ -3625,6 +3667,9 @@ export async function createGame(opts: GameOptions = {}) {
         tx *= PLAYER.pathBoost
         tz *= PLAYER.pathBoost
       }
+      const ride = rideSpeed(riding)
+      tx *= ride
+      tz *= ride
       const time = slow && !tx && !tz ? FARM_AIM.stopTime : PLAYER.accelTime
       vel.set(approach(vel.x, tx, dt, time), approach(vel.y, tz, dt, time))
       if (vel.lengthSq() < 1e-5) vel.set(0, 0)
@@ -3823,6 +3868,7 @@ export async function createGame(opts: GameOptions = {}) {
         emote: emote?.bubble ?? null,
         faces: Object.fromEntries(npcs.map((m) => [m.id, (m.obj.userData.expression as string | undefined) ?? 'normal'])),
         content: { problems: CONTENT.problems.length, missing: CONTENT.missing },
+        riding,
         whistle: { shown: whistleShown(!!zone.indoor), called: Object.fromEntries(Object.entries(called).map(([k, f]) => [k, { x: f.x, z: f.z, moving: f.moving }])) },
         hour: hour(),
         clock: { ...state.clock, time: formatTime(state.clock.minute), ...dateOf(state.clock.dayIndex) },

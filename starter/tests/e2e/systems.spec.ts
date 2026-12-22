@@ -266,3 +266,74 @@ test('องุ่นและไวน์: ซื้อเมล็ด สร�
   expect((await snap(page)).inventory.handItem).toEqual({ id: 'wine-aged', count: 1 })
   expect(errors, errors.join('\n')).toEqual([])
 })
+
+/** ปุ่มขวาล่างไม่ทับกันและไม่ทับแผนที่ย่อ */
+const fitsPad = async (page: Page) => {
+  const boxes = await Promise.all(['btn-use', 'btn-stow', 'btn-whistle', 'btn-ride', 'minimap'].map(async (id) => ({ id, b: await page.getByTestId(id).boundingBox() })))
+  for (const [i, a] of boxes.entries())
+    for (const c of boxes.slice(i + 1))
+      if (a.b && c.b) expect(a.b.x + a.b.width <= c.b.x + 1 || c.b.x + c.b.width <= a.b.x + 1 || a.b.y + a.b.height <= c.b.y + 1 || c.b.y + c.b.height <= a.b.y + 1, `${a.id} ทับ ${c.id}`).toBe(true)
+}
+/** ใส่ม้าโตเต็มวัยไว้ในสวน */
+const giveHorse = (page: Page, heart: number) =>
+  page.evaluate((heart) => {
+    const g = window.__valley!
+    const ranch = g.gameState().ranch
+    const horse = { id: 'a90', kind: 'horse', name: 'วินดี้', age: 400, heart, fedToday: true, hungryDays: 0, sickDays: 0, petted: false, brushed: false, pregnant: null, awayUntil: null, product: null }
+    g.patchState({ ranch: { ...ranch, animals: [...ranch.animals.filter((a) => a.kind !== 'horse'), horse] } } as never)
+  }, heart)
+
+test('ขี่ม้า: เป่านกหวีด ขึ้นขี่ วิ่งเร็วขึ้น ข้ามโซนได้ ใช้มือหรือเข้าบ้านแล้วลง', async ({ page }, info) => {
+  const errors = await openGame(page, '?time=10:00&weather=sun', '')
+  const ride = page.getByTestId('btn-ride')
+  await expect(ride).toBeHidden()
+  await giveHorse(page, 1)
+  await page.evaluate(() => window.__valley!.teleport(1, 21))
+  await tap(page, 'btn-whistle')
+  await expect(ride).toBeVisible({ timeout: 15_000 })
+  await fitsPad(page)
+  // หัวใจยังไม่ถึง: ขึ้นไม่ได้
+  await tap(page, 'btn-ride')
+  await expect(page.getByTestId('toast')).toContainText('ยังไม่คุ้น')
+  expect((await snap(page)).riding).toBe(false)
+
+  await giveHorse(page, 5)
+  const pace = async () => {
+    await page.evaluate(() => window.__valley!.teleport(1, 14))
+    await page.keyboard.down('s')
+    await page.waitForTimeout(700)
+    const v = (await snap(page)).player.speed
+    await page.keyboard.up('s')
+    return v
+  }
+  const walk = await pace()
+  await tap(page, 'btn-whistle')
+  await expect(ride).toBeVisible({ timeout: 15_000 })
+  await tap(page, 'btn-ride')
+  expect((await snap(page)).riding).toBe(true)
+  await expect(ride).toHaveAttribute('aria-label', 'ลงจากหลังม้า')
+  expect((await pace()) / walk).toBeGreaterThan(1.5)
+  await shot(page, info.project.name, '07-riding')
+
+  // ข้ามโซนยังขี่อยู่ · กดปุ่มม้าอีกครั้ง = ลง ม้ายืนข้าง ๆ
+  await page.evaluate(() => window.__valley!.gotoZone('z02-riverside'))
+  expect((await snap(page)).riding).toBe(true)
+  await tap(page, 'btn-ride')
+  await expect.poll(async () => (await snap(page)).riding).toBe(false)
+  expect(Object.keys((await snap(page)).whistle.called)).toContain('horse')
+  // ใช้มือ = ลงก่อน
+  await tap(page, 'btn-ride')
+  expect((await snap(page)).riding).toBe(true)
+  await tap(page, 'btn-use')
+  await expect.poll(async () => (await snap(page)).riding).toBe(false)
+  // เข้าบ้าน = ลงเอง ปุ่มหาย
+  await page.evaluate(() => window.__valley!.gotoZone('z01-farm'))
+  await tap(page, 'btn-whistle')
+  await expect(ride).toBeVisible({ timeout: 15_000 })
+  await tap(page, 'btn-ride')
+  await page.evaluate(() => window.__valley!.enterHome('home'))
+  await expect.poll(async () => (await snap(page)).indoor).toBe(true)
+  expect((await snap(page)).riding).toBe(false)
+  await expect(ride).toBeHidden()
+  expect(errors, errors.join('\n')).toEqual([])
+})
