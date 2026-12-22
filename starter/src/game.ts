@@ -48,6 +48,7 @@ import { actionRow, ageText, animalStatus, heartText, renderAnimals } from './ui
 import { createThumbs } from './render/thumbs'
 import { buildZone } from './render/zoneView'
 import { brushAnimal, capacity, collect, createRanch, feedHouse, incubate, isAdult, isAway, missingGear, occupancy, petAnimal, playWithDog, renameAnimal, resalePrice, sellAnimal, setOutside, useBreeding, useMedicine, type Animal, type Ranch } from './sim/animals'
+import { enterPoint, followStep, whistleShown, whistleText, whoComes, WHISTLE, type Companion, type Follower } from './sim/whistle'
 import { advanceClock, dateOf, dayIndexOf, formatDate, formatTime, hourOf, type Clock } from './sim/clock'
 import { tide } from './sim/daylight'
 import { addEffort, addFatigue, collapse, condition, createVitals, fatigueLevel, sleep, spendForTool, type Wake } from './sim/energy'
@@ -1775,6 +1776,32 @@ export async function createGame(opts: GameOptions = {}) {
     charge = null
     if (!modal()) actOn(c.target, c.level)
   }
+  // ---------- นกหวีด: เรียกหมา (และม้าเมื่อมีแล้ว) มาหา เฉพาะนอกบ้าน ----------
+  /** สัตว์ที่ถูกเรียกในโซนนี้ (เปลี่ยนโซน = ล้าง) */
+  let called: Partial<Record<Companion, Follower>> = {}
+  let lastWhistle = -Infinity
+  const whistle = () => {
+    if (simTime - lastWhistle < WHISTLE.cooldown) return
+    lastWhistle = simTime
+    const who = whoComes(!!zone.indoor, state.ranch)
+    hud.toast(whistleText(who, dogName(), state.ranch.animals.find((a) => a.kind === 'horse')?.name ?? ''))
+    if (!who.length) return
+    sound.sfx('dog')
+    who.forEach((w, i) => {
+      if (called[w]) return void (called[w] = { ...called[w], moving: true })
+      const here = w === 'dog' ? view.objects.get('dog') : undefined
+      called[w] = here ? { x: here.position.x, z: here.position.z, heading: here.rotation.y, moving: true } : enterPoint(drawn.x, drawn.z, heading, i)
+    })
+  }
+  const stepCalled = (dt: number) => {
+    for (const w of ['dog', 'horse'] as const) {
+      const f = called[w]
+      if (!f) continue
+      called[w] = followStep(f, curr.x, curr.z, dt, w)
+      const obj = w === 'dog' ? view.objects.get('dog') : undefined
+      if (obj) obj.position.set(called[w]!.x, obj.position.y, called[w]!.z)
+    }
+  }
   // ---------- ส่งสถานะให้ตัววาด 2D ----------
   const CLIP_2D: Record<string, string> = { sow: 'harvest', hold: 'harvest', rod: 'fish', canEmpty: 'can', refill: 'can' }
   /** ระยะที่เดินสะสม: จังหวะก้าวตามระยะจริง เท้าไม่ไถล */
@@ -1814,7 +1841,10 @@ export async function createGame(opts: GameOptions = {}) {
     const others: Actor[] = npcs.map((n) => ({ key: `npc:${n.id}`, asset: n.id, x: n.obj.position.x, z: n.obj.position.z, heading: n.obj.rotation.y, clip: (n.obj.userData.clip as string) ?? 'idle', t: (n.obj.userData.clipT as number) ?? time }))
     herd.members.forEach((m, i) => others.push({ key: `herd:${m.id}`, asset: m.asset, x: m.obj.position.x, z: m.obj.position.z, heading: m.obj.rotation.y, clip: night ? 'sleep' : Math.sin(time * 0.31 + i * 1.9) > 0.25 ? 'eat' : 'idle', t: time + i * 1.3 }))
     const dog = view.objects.get('dog')
-    if (dog) others.push({ key: 'dog', asset: 'dog', x: dog.position.x, z: dog.position.z, heading: Math.hypot(drawn.x - dog.position.x, drawn.z - dog.position.z) < 4 ? Math.atan2(drawn.x - dog.position.x, drawn.z - dog.position.z) : 0.5, clip: night ? 'sleep' : 'idle', t: time * 2.4 })
+    const dogRun = called.dog?.moving ? 'walk' : 'idle'
+    if (dog) others.push({ key: 'dog', asset: 'dog', x: dog.position.x, z: dog.position.z, heading: called.dog ? called.dog.heading : Math.hypot(drawn.x - dog.position.x, drawn.z - dog.position.z) < 4 ? Math.atan2(drawn.x - dog.position.x, drawn.z - dog.position.z) : 0.5, clip: called.dog ? dogRun : night ? 'sleep' : 'idle', t: time * 2.4 })
+    else if (called.dog) others.push({ key: 'call:dog', asset: 'dog', x: called.dog.x, z: called.dog.z, heading: called.dog.heading, clip: dogRun, t: time * 2.4 })
+    if (called.horse) others.push({ key: 'call:horse', asset: 'horse', x: called.horse.x, z: called.horse.z, heading: called.horse.heading, clip: called.horse.moving ? 'walk' : 'idle', t: time * 1.6 })
     const tg = state.target
     const bag = inv().size
     flat!.update({
@@ -2269,6 +2299,8 @@ export async function createGame(opts: GameOptions = {}) {
     physics.clear()
     view.dispose()
     zone = next
+    called = {}
+    hud.setWhistle(whistleShown(!!zone.indoor))
     view = buildZone(zone, scene, physics)
     for (const l of view.labels) labels.add(l.key, l.text, l.position, l.range)
     buildPlotViews()
@@ -3071,6 +3103,7 @@ export async function createGame(opts: GameOptions = {}) {
       onSlot: guard(tapSlot),
       onBag: queued(() => !modal() && openBag()),
       onMap: queued(() => !modal() && openMap()),
+      onWhistle: guard(() => !modal() && whistle()),
       onMenu: queued(() => !modal() && openMenu()),
       onClockHold: guard(() => !modal() && openFarm()),
       onHour: setHour,
@@ -3078,6 +3111,7 @@ export async function createGame(opts: GameOptions = {}) {
     },
     opts.debug ?? false,
   )
+  hud.setWhistle(whistleShown(!!zone.indoor))
 
   const actions = createActions(canvas, {
     use: guard(use),
@@ -3274,6 +3308,7 @@ export async function createGame(opts: GameOptions = {}) {
         }
       }
       flushUse()
+      stepCalled(dt)
       simTime += dt
     },
     frame(alpha, dt, time) {
@@ -3421,6 +3456,7 @@ export async function createGame(opts: GameOptions = {}) {
         emote: emote?.bubble ?? null,
         faces: Object.fromEntries(npcs.map((m) => [m.id, (m.obj.userData.expression as string | undefined) ?? 'normal'])),
         content: { problems: CONTENT.problems.length, missing: CONTENT.missing },
+        whistle: { shown: whistleShown(!!zone.indoor), called: Object.fromEntries(Object.entries(called).map(([k, f]) => [k, { x: f.x, z: f.z, moving: f.moving }])) },
         hour: hour(),
         clock: { ...state.clock, time: formatTime(state.clock.minute), ...dateOf(state.clock.dayIndex) },
         weather: weatherToday(),
