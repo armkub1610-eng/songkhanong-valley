@@ -6,7 +6,7 @@ import { CROPS } from '../data/crops'
 import { COOKWARE, WOOD, type Cookware } from '../data/home'
 import { SHOP_STOCK, type ShopDef } from '../data/shops'
 import { HORSE_NAME, adoptHorse, buyAnimal, type Ranch } from './animals'
-import { dateOf, isFestival } from './clock'
+import { dateOf, festivalClosed } from './clock'
 import { grocerySeeds, inSeason } from './crops'
 import type { Vitals } from './energy'
 import { canOrder, orderCookware, type Home } from './home'
@@ -15,7 +15,7 @@ import { canFit, addToBag, hasBasket, nextBag, upgradeBag, type Inventory } from
 export function isOpen(shop: ShopDef, dayIndex: number, minute: number): boolean {
   const d = dateOf(dayIndex)
   if (shop.onlySeason && d.season !== shop.onlySeason) return false
-  if (shop.closedDays.includes(d.weekday) || isFestival(dayIndex)) return false // วันเทศกาลร้านปิด
+  if (shop.closedDays.includes(d.weekday) || festivalClosed(dayIndex)) return false // วันเทศกาลร้านปิด
   return minute >= shop.open * 60 && minute < shop.close * 60
 }
 

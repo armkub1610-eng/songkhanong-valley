@@ -147,6 +147,8 @@ describe('ร้านของชำ (8.3 / CAST_AND_TOWN)', () => {
     expect(isOpen(shop, mon + 2, 12 * 60)).toBe(false) // พุธ
     expect(isOpen(shop, mon + 6, 12 * 60)).toBe(false) // อาทิตย์
     expect(isOpen(shop, dayIndexOf(1, 0, 9), 12 * 60)).toBe(false) // เทศกาลดอกไม้
+    expect(isOpen(shop, 0, 12 * 60)).toBe(true) // วันแรกของเกม: ซื้อเมล็ดได้เลย
+    expect(isOpen(shop, dayIndexOf(2, 0, 1), 12 * 60)).toBe(false) // ปีใหม่ปีถัดไปปิด
     expect(shopSign(shop)).toBe('ร้านของชำ เปิด 09:00–17:00 · หยุด พ, อา')
   })
   it('สต็อกเมล็ดตามฤดู + กระเป๋าใบถัดไป + ตะกร้า', () => {
