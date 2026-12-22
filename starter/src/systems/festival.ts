@@ -1,5 +1,5 @@
 // งานเทศกาล: เข้าร่วม กิจกรรม คะแนน รางวัล นัดไปงาน (HARVEST_PLAN 11) — กติกาใน sim/festival, sim/social
-import { BOATS, RACE_COINS, RHYTHM, type Prize } from '../data/festivalRules'
+import { BOATS, FESTIVAL_SPOT, RACE_COINS, RHYTHM, type Prize } from '../data/festivalRules'
 import { SEED_COST } from '../data/lotus'
 import { itemName } from '../data/items'
 import { VILLAGER, ZONES } from '../data/town'
@@ -14,8 +14,7 @@ import { playMud, playRhythm } from './rhythm'
 const hours = (n: FestivalNow) => n.rule.hours.map((h) => `${String(h % 24).padStart(2, '0')}:00`).join('–')
 const prizeText = (p: Prize | null) => [p?.money ? `${p.money.toLocaleString('en-US')} เหรียญ` : '', p?.coins ? `เหรียญงาน ${p.coins}` : '', p?.item ? itemName(p.item) : ''].filter(Boolean).join(' · ')
 const TASTE = { great: 'อร่อยมาก', good: 'อร่อยดี', bad: 'รสแปลก' } as const
-/** จุดร่วมงานของแต่ละโซน: ที่ว่างกลางลาน ไม่ทับที่ยืนของชาวบ้าน */
-export const FESTIVAL_SPOT = { A: [-10.5, 1.2], B: [-4, 4], C: [6, 2.9], D: [0, 16.4], E: [-11, 1.6], F: [0, 4.6], G: [11, 3], H: [-3, -14.6] } as const
+export { FESTIVAL_SPOT }
 
 export function createFestivalScreens(c: Ctx, playerName: () => string) {
   const now = () => {

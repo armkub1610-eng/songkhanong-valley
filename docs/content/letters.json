@@ -4,7 +4,7 @@
   { "id": "kheng-take-rest", "from": "kheng", "trigger": { "year": 1, "season": "spring", "day": 5 }, "text": "ทำงานไหวไหม {player}\nเหนื่อยก็พักนะ ไร่ไม่หนีไปไหนหรอก\nลุงวอลเตอร์" },
   { "id": "florist-flower-seeds", "from": "florist", "trigger": { "year": 1, "season": "spring", "day": 6 }, "text": "ร้านดอกไม้มีเมล็ดดาวเรืองกับบานชื่นแล้วจ้ะ\nปลูกไว้เป็นของขวัญก็น่ารักดี\nฟลอร่า" },
   { "id": "tea-invite", "from": "yaibua", "trigger": { "festival": "tea" }, "text": "พรุ่งนี้บ่ายมีงานจิบชาที่ศาลาริมบึง\nยายเตรียมชาไว้หนึ่งกา มานั่งด้วยกันนะ\nยายเฮเซล" },
-  { "id": "flowers-invite", "from": "florist", "trigger": { "festival": "flowers" }, "text": "พรุ่งนี้เทศกาลดอกไม้ที่ลานกลาง\nติดดอกไม้สักดอกที่เสื้อมาด้วยนะ\nฟลอร่ากับเกรซ" },
+  { "id": "flowers-invite", "from": "florist", "trigger": { "festival": "flowers" }, "text": "พรุ่งนี้เทศกาลดอกไม้ที่ลานเทศกาล\nติดดอกไม้สักดอกที่เสื้อมาด้วยนะ\nฟลอร่ากับเกรซ" },
   { "id": "rowing-invite", "from": "natee", "trigger": { "festival": "rowing" }, "text": "พรุ่งนี้แข่งเรือพาย ใครอยากลองพายก็มาได้\nเตรียมเสื้อสำรองมาด้วย อาจเปียกนิดหน่อย\nไมลส์" },
   { "id": "feast-invite", "from": "kitchen", "trigger": { "festival": "feast" }, "text": "พรุ่งนี้มีงานประกวดอาหารบ้านไร่\nเอาผักจากไร่มาสักอย่าง แล้วมาลุ้นด้วยกัน\nมาร์ธา" },
   { "id": "ranch-notice", "from": "ranch", "trigger": { "year": 1, "season": "spring", "day": 10 }, "text": "คอกเดซี่มีอาหารสัตว์และยาสัตว์ขาย\nเปิดเก้าโมงถึงบ่ายสาม หยุดวันจันทร์\nตาเฟร็ด" },

@@ -207,7 +207,27 @@ const out = await page.evaluate(() => {
     if (s === 2) for (let k = 0; k < 16; k++) star(x + (rnd() - 0.5) * 84, y - 1 + rnd() * 5, p[2 + Math.floor(rnd() * 3)], rnd() * 3)
   })
 
-  return Object.entries({ apple, pine, willow, birch, maple }).map(([n, f]) => { const cells = [0, 1, 2, 3].map(f), c = up(strip(cells)); return [n, c.toDataURL('image/png'), c.width, c.height, cells.map(trim)] })
+  // ---- มะพร้าวริมหาด: ลำต้นโค้งเอน ทางใบห้อยรอบยอด ----
+  const PALM = [['#1d4a24', '#2f7a30', '#56a838', '#9ad24c'], ['#163f24', '#26692c', '#469236', '#86c244'], ['#4a4a1c', '#7d7a26', '#ada233', '#dccb58'], ['#25483a', '#3f6d55', '#64917a', '#9dc0ad']]
+  const palm = (s) => pixels(156, 172, (g) => {
+    setSeed(840)
+    const [x, y, p] = [66, 164, PALM[s]], [hx, hy] = [84, 58], T = ['#4a2c18', '#8a6238', '#b88a52', '#e0ba7e']
+    for (const [u, w] of [[-7, 9], [7, 9]]) oval(g, x + u, y + 1, w, 3, s === 3 ? SNOW[1] : T[0])
+    const at = limb(g, [[x, y - 2], [x + 1, y - 34], [x + 8, y - 72], [hx, hy + 2]], 15, 8, T)
+    for (let t = 0.03; t < 0.97; t += 0.05) { const [a, b] = at(t), w = (15 - 7 * t ** 0.7) / 2; curve(g, [[a - w, b], [a, b + 2.4], [a + w, b]], T[0], 1.1); curve(g, [[a - w * 0.7, b + 1.4], [a - w * 0.1, b + 3.2]], T[3], 0.8) }
+    /** ทางใบหนึ่งก้าน: โค้งขึ้นแล้วห้อย ใบย่อยสองข้าง */
+    const frond = (a, len, tone) => {
+      const ex = hx + Math.cos(a) * len, ey = hy + Math.sin(a) * len * 0.62 + len * 0.36, mx = hx + Math.cos(a) * len * 0.52, my = hy + Math.sin(a) * len * 0.62 - len * 0.2
+      const P = (t) => [(1 - t) ** 2 * hx + 2 * t * (1 - t) * mx + t * t * ex, (1 - t) ** 2 * hy + 2 * t * (1 - t) * my + t * t * ey]
+      for (const [dx, k, w] of [[1, 0, 2.7], [0, 1, 1.4]]) for (let t = 0.1; t <= 1; t += 0.06) { const [u, v] = P(t), [u2, v2] = P(Math.min(1, t + 0.02)), d = Math.atan2(v2 - v, u2 - u) || 0, L = 14 * Math.sin(0.5 + t * 2.3) + 2; for (const e of [-1, 1]) { const q = d + e * (1.15 - t * 0.5); curve(g, [[u, v], [u + Math.cos(q) * L * 0.6, v + Math.sin(q) * L * 0.6 + 1 + dx], [u + Math.cos(q) * L, v + Math.sin(q) * L + 4 + dx]], k ? p[Math.max(1, Math.min(3, tone + (e < 0 ? 1 : 0)))] : p[0], w) } }
+      curve(g, [[hx, hy], [mx, my], [ex, ey]].map((_, i) => P(i / 2)), p[3], 1.3)
+      if (s === 3) for (const t of [0.3, 0.45, 0.6]) { const [u, v] = P(t); oval(g, u, v - 1.4, 6, 2.2, SNOW[1]); oval(g, u, v - 2.2, 5.4, 1.6, SNOW[2]) }
+    }
+    for (const [a, l, t] of [[-2.7, 56, 1], [-0.45, 56, 1], [-1.95, 48, 1], [-1.15, 48, 1], [2.75, 56, 1], [0.4, 56, 1], [2.2, 44, 2], [0.95, 44, 2], [-2.35, 50, 2], [-0.8, 50, 2], [-1.57, 40, 2]]) frond(a, l, t)
+    if (s !== 3) for (const [u, v] of [[-7, 7], [1, 10], [8, 6]]) { oval(g, hx + u, hy + v, 5.4, 5.8, '#3a2412'); oval(g, hx + u, hy + v, 4.4, 4.8, s === 2 ? '#a5652e' : '#7c9a34'); oval(g, hx + u - 1.4, hy + v - 1.6, 1.8, 1.8, s === 2 ? '#d39a5a' : '#bcd45e') }
+  })
+
+  return Object.entries({ apple, pine, willow, birch, maple, palm }).map(([n, f]) => { const cells = [0, 1, 2, 3].map(f), c = up(strip(cells)); return [n, c.toDataURL('image/png'), c.width, c.height, cells.map(trim)] })
 })
 for (const [n, u] of out) writeFileSync(new URL(`../art-made/props/trees-${n}.png`, import.meta.url), Buffer.from(u.split(',')[1], 'base64'))
 console.log(out.map(([n, , , , t]) => `${n} ${t.map((v) => v.join('x')).join(' ')}`).join(' · '))

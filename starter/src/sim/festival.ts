@@ -4,7 +4,7 @@ import { FESTIVALS, type FestivalDef } from '../data/festivals'
 import { GIFT_ALIAS } from '../data/gifts'
 import { RECIPE } from '../data/home'
 import { ITEMS } from '../data/items'
-import { BUILDING, VILLAGER, VILLAGERS, ZONES } from '../data/town'
+import { VILLAGER, VILLAGERS, ZONES } from '../data/town'
 import { isAdult, isAway, winContest, type Animal } from './animals'
 import { dateOf } from './clock'
 import type { Content } from './content'
@@ -14,6 +14,7 @@ import { giveSeed } from './lotus'
 import { addPoints, isCandidate, nat, obj as o, withLife } from './patch'
 import { createRng, hashSeed } from './rng'
 import { festivalOn } from './romance'
+import { attends } from './schedule'
 import { keepDate } from './social'
 import type { GameState } from './state'
 
@@ -77,11 +78,9 @@ export function festivalNow(dayIndex: number, minute: number): FestivalNow | nul
   const phase = minute < rule.hours[0] * 60 ? 'before' : minute < rule.hours[1] * 60 ? 'open' : 'over'
   return { festival, rule, phase, canEnter: phase === 'open' && dateOf(dayIndex).year >= (rule.fromYear ?? 1) }
 }
-/** ชาวบ้านที่มาร่วมงาน (ฝั่งแสดงผลเลือกวางเท่าที่งบไหว): ทุกคนที่อยู่เมืองฤดูนี้ */
+/** ชาวบ้านที่มาร่วมงาน (กติกาใน schedule.attends) */
 export function festivalCrowd(dayIndex: number): string[] {
-  if (!festivalOn(dayIndex)) return []
-  const season = dateOf(dayIndex).season
-  return VILLAGERS.filter((v) => (BUILDING[v.home].onlySeason ?? season) === season).map((v) => v.id)
+  return VILLAGERS.filter((v) => attends(v, dayIndex)).map((v) => v.id)
 }
 
 /** ก้าวเข้างาน: จดว่าร่วมงานปีนี้ และถ้านัดใครไว้ได้ +30 */

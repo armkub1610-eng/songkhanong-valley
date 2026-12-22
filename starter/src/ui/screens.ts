@@ -29,6 +29,9 @@ export function renderMenu(body: HTMLElement, entries: MenuEntry[]): void {
       { className: 'menu-grid' },
       entries.map((e) => {
         const b = el('button', { type: 'button', testid: `menu-${e.id}` }, [img(e.icon), el('span', { textContent: e.label })])
+        // 14 ปุ่มต้องพอดีจอ 844×390 โดยไม่เลื่อน แม้ป้ายยาวขึ้นสองบรรทัด
+        Object.assign(b.style, { minHeight: '76px', padding: '2px', gap: '2px', lineHeight: '1.25' })
+        Object.assign((b.firstElementChild as HTMLElement).style, { width: '28px', height: '28px' })
         b.addEventListener('click', e.open)
         return b
       }),

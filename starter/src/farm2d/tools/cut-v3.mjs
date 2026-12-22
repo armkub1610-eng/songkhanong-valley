@@ -59,6 +59,7 @@ export const SHEETS_V3 = {
   koon: { files: ['spring', 'summer', 'autumn', 'winter'].map((s) => `props/trees-kun-${s}.png`), cropX: 160, width: 356, split: 0.66 },
   // ต้นเดียวกันติดแอปเปิลทอง ใช้กลางเมืองที่เดียว (make-v5.mjs)
   gold: { files: ['spring', 'summer', 'autumn', 'winter'].map((s) => `props/trees-gold-${s}.png`), cropX: 160, width: 356, split: 0.66 },
+  palm: { file: 'props/trees-palm.png', grid: [4, 1], cells: S4, scale: 1 / 6, split: 0.66, clean: true },
   maple: { file: 'props/trees-maple.png', grid: [4, 1], cells: S4, scale: 1 / 6, split: 0.66, clean: true },
   // ต้นไม้วาดเอง 4 ชนิด (make-trees.mjs): พื้นโปร่งอยู่แล้ว ห้ามลบสีขาวในภาพ (เปลือกเบิร์ช หิมะ ดอกแอปเปิล)
   apple: { file: 'props/trees-apple.png', grid: [4, 1], cells: S4, scale: 1 / 6, split: 0.66, clean: true },
@@ -92,8 +93,8 @@ for (const id of CROP_IDS) SHEETS_V3[`plant-${id}`] = { file: `props/crops-${id}
 /** เป็ด (make-ducks.mjs): 0–3 ว่าย 4–5 มุดหากิน */
 // ของตกแต่งงานเทศกาล (make-festival.mjs) ช่องละฤดู
 for (const n of ['flags', 'post', 'stage']) SHEETS_V3[`fest-${n}`] = { file: `props/fest-${n}.png`, grid: [4, 1], cells: S4, scale: 1 / 6, clean: true }
-for (const n of ['hedge', 'planter', 'arch', 'leafpile', 'clover']) SHEETS_V3[n] = { file: `props/${n}.png`, grid: [4, 1], cells: S4, scale: 1 / 6, clean: true }
-SHEETS_V3.cliff = { file: 'props/cliff.png', grid: [4, 1], cells: S4, scale: 1 / 6, clean: true } // หน้าผา v5 ช่องละฤดู
+for (const n of ['hedge', 'planter', 'arch', 'leafpile', 'clover', 'dune', 'beachvine']) SHEETS_V3[n] = { file: `props/${n}.png`, grid: [4, 1], cells: S4, scale: 1 / 6, clean: true }
+SHEETS_V3.cliff = { file: 'props/cliff.png', grid: [4, 1], cells: S4, scale: 1 / 6, clean: true, outline: false } // หน้าผา v5 ช่องละฤดู
 SHEETS_V3.duck = { file: 'props/ducks.png', grid: [6, 1], cells: [0, 1, 2, 3, 4, 5], scale: 1 / 6, clean: true }
 SHEETS_V3['plant-grape'] = { file: 'props/crops-grape.png', grid: [6, 1], cells: [0, 1, 2, 3, 4], scale: 1 / 6 }
 /** ของแต่งพื้น 14 ชิ้น: กอหญ้า ดอกขาว ดอกชมพู แผ่นหิน ใบเหลือง ใบส้ม รอยเท้า รอยไก่ รอยหมา เมล็ด ก้อนดิน ฟาง กองฟาง ปุ๋ย */
@@ -109,7 +110,7 @@ export const ZONE_OF = {
   hill: ['b-mine', 'b-hotspring', 'waterfall', 'footbath'],
   ranch: ['b-ranch', 'b-barn2', 'b-stable', 'b-poultry', 'b-silo', 'b-arena', 'clover', 'trough'],
   room: ['r-bed', 'r-nightstand', 'r-shelf', 'r-fridge', 'r-stovetop', 'r-table', 'r-tv', 'r-lantern', 'r-calendar', 'r-window', 'r-kitchenwall', 'r-flowerpot', 'r-mat', 'r-slippers', 'r-stove', 'r-diner', 'r-crates-a', 'r-crates-b', 'r-jars', 'r-flowers', 'r-garlands', 'r-lotus-stand', 'r-forge', 'r-anvil', 'r-toolwall', 'r-coal', 'r-grind', 'r-workbench', 'r-planks', 'r-lumber', 'r-saws', 'r-sacks', 'r-feed', 'r-cans', 'r-medshelf', 'r-bar', 'r-counter', 'r-cafe', 'r-altar', 'r-books', 'r-studio', 'r-ward', 'r-cross', 'r-nests', 'r-eggs'],
-  beach: ['b-beach', 'b-boat', 'b-pier', 'duck', 'crab', 'shell-a', 'shell-b', 'shell-c', 'shell-d', 'starfish', 'coconut-basket', 'surfboard', 'towel', 'sandcastle', 'net-rack'],
+  beach: ['b-beach', 'b-boat', 'b-pier', 'duck', 'crab', 'shell-a', 'shell-b', 'shell-c', 'shell-d', 'starfish', 'coconut-basket', 'surfboard', 'towel', 'sandcastle', 'net-rack', 'palm', 'dune', 'beachvine'],
 }
 /** ชิ้นใหม่ที่ไม่มีของเดิมให้แทน (ไฟล์ใน art-made/props) → ความสูงในเกม (px) */
 export const EXTRA = { 'wine-cellar': 162, 'wine-barrel-empty': 44, 'wine-barrel-aging': 52, 'wine-barrel-ready': 51, 'hive-straw': 42, 'hive-box': 52, barrel: 30, 'barrel-flower': 54, lupine: 36, daisy: 24, cattail: 46, snapdragon: 28, hydrangea: 38,

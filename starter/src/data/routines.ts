@@ -9,9 +9,10 @@ export type Pose = 'stand' | 'work' | 'sit' | 'sweep' | 'fish' | 'chat' | 'feed'
  * จุดแวะ:
  * - `in:<อาคาร>` อยู่ในอาคาร
  * - `door:<อาคาร>` ยืนหน้าประตูอาคาร
+ * - `fair:<ชาวบ้าน>` ช่องยืนของคนนั้นในงานเทศกาล (world/fairStand)
  * - `hang:<ชาวบ้าน>` จุดประจำของคนนั้นในโซน (ฉากโซน hangouts)
  */
-export type SpotRef = `in:${string}` | `door:${string}` | `hang:${string}`
+export type SpotRef = `fair:${string}` | `in:${string}` | `door:${string}` | `hang:${string}`
 
 export interface RoutineStop {
   /** ชั่วโมงเริ่ม–จบ (ทศนิยมได้ เช่น 15.5 = 15:30) */

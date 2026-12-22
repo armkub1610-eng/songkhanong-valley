@@ -28,6 +28,39 @@ async function fits(page: Page) {
   for (const h of await page.locator('.gift-actions button').evaluateAll((all) => all.map((x) => x.getBoundingClientRect().height))) expect(h).toBeGreaterThanOrEqual(43.5)
 }
 
+test('เมนูหลัก: 14 ปุ่มอยู่ในจอครบโดยไม่ต้องเลื่อน ป้ายเต็มบรรทัด แตะได้อย่างน้อย 44 px', async ({ page }) => {
+  await openGame(page, '?day=2', '')
+  await page.getByTestId('btn-menu').click()
+  await expect(page.locator('.menu-grid button')).toHaveCount(14)
+  const r = await page.evaluate(() => {
+    const panel = document.querySelector('.hud-panel')!
+    const box = panel.getBoundingClientRect()
+    return {
+      scroll: panel.scrollHeight - panel.clientHeight,
+      buttons: [...document.querySelectorAll<HTMLElement>('.menu-grid button')].map((b) => {
+        const [q, t] = [b.getBoundingClientRect(), b.querySelector('span')!.getBoundingClientRect()]
+        return { label: b.textContent, w: q.width, h: q.height, inside: q.top >= box.top && q.bottom <= box.bottom && q.bottom <= innerHeight, text: t.left >= q.left && t.right <= q.right && t.top >= q.top && t.bottom <= q.bottom }
+      }),
+    }
+  })
+  expect(r.scroll).toBeLessThanOrEqual(0)
+  for (const b of r.buttons) {
+    expect(b, b.label!).toMatchObject({ inside: true, text: true })
+    expect(Math.min(b.w, b.h), b.label!).toBeGreaterThanOrEqual(44)
+  }
+})
+
+test('งานปีใหม่ที่ลานเทศกาล: คนมาจริงทั้งวันแรกของเกมและปีถัดไป', async ({ page }) => {
+  for (const [day, least] of [[0, 20], [120, 30]] as const) {
+    await openGame(page, '?time=9:00&zone=z03-plaza', '')
+    await page.evaluate((d) => window.__valley!.setDay(d), day)
+    for (const hour of [9, 11]) {
+      await page.evaluate((h) => window.__valley!.setHour(h), hour)
+      await expect.poll(async () => (await snap(page)).npcs.length, `วัน ${day} ${hour}:00`).toBeGreaterThanOrEqual(least)
+    }
+  }
+})
+
 test('วิทยุที่บ้านและตู้จดหมาย: ฟังพยากรณ์ อ่านจดหมาย สั่งของวันเสาร์แล้วรับหน้าบ้าน', async ({ page }, info) => {
   const errors = await openGame(page, '?time=9:00&weather=sun&money=2000', '')
   await page.evaluate(() => window.__valley!.sleepNow())
@@ -137,7 +170,8 @@ test('เทศกาล: เข้าร่วม ชวนคู่ไปง�
     g.setInventory({ ...g.snapshot().inventory, handItem: null })
     g.setFriendship('rin', 500)
     g.setDay(7)
-    g.setHour(18)
+    g.setHour(19) // คลินิกปิดหกโมง แล้วเดินมาถึงท่าเรือเมือง
+    g.gotoZone('z08-mudflat')
   })
   await expect.poll(async () => (await snap(page)).npcs.some((n) => n.id === 'rin')).toBe(true)
   const b = (await snap(page)).npcs.find((n) => n.id === 'rin')!

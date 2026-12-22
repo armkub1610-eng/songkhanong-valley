@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { clearSpots, hides } from '../../src/farm2d/forest'
 import { sceneOf } from '../../src/farm2d/scenes'
 import { SUMMIT_OPEN } from '../../src/farm2d/scenes/mountain'
 import { PLAZA_OPEN } from '../../src/farm2d/scenes/plaza'
@@ -43,6 +44,10 @@ describe('แผนที่ v5: ทางเดิน', () => {
       for (const m of zone.markers ?? []) if (m.key.startsWith('door:') && !near(...m.at, 2.2)) bad.push(m.key)
       expect(bad).toEqual([])
     })
+})
+it('ต้นไม้สูงไม่บังทางออก จุดโผล่ ประตู และป้ายของทุกโซน', () => {
+  const bad = zones.flatMap(({ id, name }) => { const s = sceneOf(id)!, spots = clearSpots(getZone(id)); return s.props.flatMap((p) => spots.filter((c) => hides(p.sprite, p.at, c)).map((c) => `${name}: ${p.sprite} ${p.at} บัง ${c.map((v) => v.toFixed(1))}`)) })
+  expect(bad).toEqual([])
 })
 it('ลานเทศกาลโล่งอย่างน้อย 24×14 และลานบนยอดเขาโล่ง', () => {
   expect(PLAZA_OPEN.x1 - PLAZA_OPEN.x0).toBeGreaterThanOrEqual(24)

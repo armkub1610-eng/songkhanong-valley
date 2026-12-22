@@ -12,6 +12,8 @@ import { isSeed } from '../../sim/crops'
 import { visualStage, type PlotState } from '../../sim/plot'
 import { footOf, type Prop } from '../layout'
 import { Land, type Scene } from '../scene'
+import { clearSpots, forestProps, SCENE_SEASONS } from '../forest'
+import { getZone } from '../../world/zones'
 import { sceneOf } from '../scenes'
 import { burst, createLife, createParticles, createWanderer, rand, type Burst } from './life'
 import { clipTexture, frame, fromCanvas, hasFrame, hasSheet, itemTexture, loadArt, roofShadow, sheet, treeShadow, winterArt } from './sheets'
@@ -69,7 +71,7 @@ export interface Farm2d {
   pinch(factor: number): void
   /** ปล่อยนิ้ว: ดีดเข้าระดับที่ใกล้ที่สุด คืนระดับนั้น (null = ไม่ได้บีบอยู่) */
   pinchEnd(): ZoomLevel | null
-  stats(): { scale: number; /** ระดับซูม และตัวคูณที่เห็นจริงตอนนี้ (ระหว่างเลื่อนไม่เป็นจำนวนเต็ม) */ zoom: ZoomLevel; shown: number; width: number; height: number; sprites: number; particles: number; chunks: number; chunksAll: number; frameMs: number; /** จำนวนเฟรมที่ออกจอโดยมีพื้นในจอขาด (ต้องเป็น 0) */ bare: number; /** ของที่จางอยู่เพราะบังผู้เล่น */ faded: number }
+  stats(): { scale: number; /** ระดับซูม และตัวคูณที่เห็นจริงตอนนี้ (ระหว่างเลื่อนไม่เป็นจำนวนเต็ม) */ zoom: ZoomLevel; shown: number; width: number; height: number; sprites: number; particles: number; chunks: number; chunksAll: number; /** แผ่นพื้นที่ยังไม่มีหรือยังเป็นฤดูเก่า */ stale: number; frameMs: number; /** จำนวนเฟรมที่ออกจอโดยมีพื้นในจอขาด (ต้องเป็น 0) */ bare: number; /** ของที่จางอยู่เพราะบังผู้เล่น */ faded: number }
 }
 
 const mixColor = (a: number, b: number, k: number): number => {
@@ -159,6 +161,9 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
   let groundSeason = -1
   let waiting = 0
   const asked = new Map<string, number>()
+  /** ฤดูของพื้นที่วางอยู่ และแผ่นฤดูใหม่ที่รอวางพร้อมกันทั้งจอ (ไม่ให้เห็นหญ้าตัดกับหิมะเป็นช่องสี่เหลี่ยม) */
+  const painted = new Map<string, number>()
+  const freshGround = new Map<string, [number, number, Uint8ClampedArray<ArrayBuffer>]>()
   const install = (cx: number, cy: number, data: Uint8ClampedArray<ArrayBuffer>) => {
     const c = document.createElement('canvas')
     c.width = c.height = CHUNK
@@ -172,12 +177,21 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
       chunks.set(key, s)
     } else s.texture.destroy(true)
     s.texture = fromCanvas(c)
+    painted.set(key, groundSeason)
+  }
+  const release = () => {
+    if (!freshGround.size) return
+    for (const [key, s] of chunks) if (s.visible && painted.get(key) !== groundSeason && !freshGround.has(key)) return
+    for (const [cx, cy, data] of freshGround.values()) install(cx, cy, data)
+    freshGround.clear()
   }
   worker.onmessage = (e: MessageEvent<{ scene: string; cx: number; cy: number; season: number; data: Uint8ClampedArray<ArrayBuffer> }>) => {
     waiting--
     const { cx, cy, season, data } = e.data
     if (season !== groundSeason || e.data.scene !== scene.id) return
-    install(cx, cy, data)
+    if (chunks.has(`${cx},${cy}`)) freshGround.set(`${cx},${cy}`, [cx, cy, data])
+    else install(cx, cy, data)
+    release()
   }
   /** ก้อนที่อยู่ในจอแต่ยังไม่มีพื้น: วาดในหน้าหลักทันที ไม่รอ worker — เฟรมแรกของฉากวาดครบทั้งจอ หลังจากนั้นเฟรมละก้อน */
   let primed = false
@@ -206,6 +220,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     if (season !== groundSeason) {
       groundSeason = season
       asked.clear()
+      freshGround.clear()
     }
     if (waiting > 2) return
     const mx = view.x + view.w / 2
@@ -268,7 +283,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     const y = Math.round(p.at[1] * PX)
     const root = new Container()
     placed.push(p)
-    const now = SEASONAL[p.sprite]?.[decor]
+    const now = (SCENE_SEASONS[p.sprite] ?? SEASONAL[p.sprite])?.[decor]
     if (now === null) return
     p = { ...p, sprite: look(now ?? p.sprite) }
     const tops: Sprite[] = []
@@ -347,19 +362,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
   }
   // แนวต้นไม้ฝั่งนอก + พุ่มไม้และกอหญ้าโปรยบนเกาะ (seed คงที่: หน้าตาเดิมทุกครั้ง)
   const rng = seeded(scene.seed)
-  const forest = scene.forest
-  for (let z = BOUNDS.z0 + 1; z < BOUNDS.z1 + 1.5; z += 2.1)
-    for (let x = BOUNDS.x0; x < BOUNDS.x1 + 1; x += 2.6) {
-      const [px, pz] = [x + rng() * 1.7 - 0.8, z + rng() * 1.3 - 0.6]
-      const d = scene.woods(px, pz)
-      const pick = Math.floor(rng() * forest.length)
-      if (d < 0) {
-        // ชายป่า: ดอกไม้เตี้ยเป็นระยะ
-        if (d > -2.6 && scene.path(px, pz) > 0.15 && scene.depth(px, pz) > 0.5 && scene.land(px, pz) === Land.grass && rng() < 0.6) addProp({ sprite: rng() < 0.5 ? 'bush-flower' : 'wild', at: [px, pz], sway: 0.6, shadow: 'round' })
-        continue
-      }
-      addProp({ sprite: forest[pick], at: [px, pz], sway: 1, shadow: forest[pick].startsWith('bush') || forest[pick].startsWith('rock') ? 'round' : 'tree', foot: [0.5, 0.4] })
-    }
+  for (const p of forestProps(scene, rng, scene.room ? [] : clearSpots(getZone(scene.id)))) addProp(p)
   const blocked = scene.props.map(footOf).filter((b) => !!b)
   flowerSpots = []
   const F = scene.field
@@ -741,6 +744,8 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
     for (const s of chunks.values()) { s.texture.destroy(true); s.destroy() }
     chunks.clear()
     asked.clear()
+    painted.clear()
+    freshGround.clear()
     primed = false
     for (const l of lamps) l.s.destroy()
     life?.destroy()
@@ -897,13 +902,13 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
       tween = { from: shown, to: scales[zoomAt + 1], t: 0, sx, sy }
       return zoomAt
     },
-    stats: () => ({ scale, zoom: zoomAt, shown, width: view.w, height: view.h, sprites: things.children.length + solids.length, particles: particles.count(), chunks: chunks.size, chunksAll: (cx1 - cx0 + 1) * (cy1 - cy0 + 1), frameMs, bare, faded: solids.filter((o) => o.root.alpha < 0.45).length }),
+    stats: () => ({ scale, zoom: zoomAt, shown, width: view.w, height: view.h, sprites: things.children.length + solids.length, particles: particles.count(), chunks: chunks.size, chunksAll: (cx1 - cx0 + 1) * (cy1 - cy0 + 1), stale: (cx1 - cx0 + 1) * (cy1 - cy0 + 1) - [...painted.values()].filter((s) => s === groundSeason).length, frameMs, bare, faded: solids.filter((o) => o.root.alpha < 0.45).length }),
     update(f) {
       if (!active) return
       const t0 = performance.now()
       tick++
       moveCamera(f)
-      if (f.season !== groundSeason) { groundSeason = f.season; asked.clear() }
+      if (f.season !== groundSeason) { groundSeason = f.season; asked.clear(); freshGround.clear() }
       if (!whole) fillView(f.season)
       askChunks(f.season)
       world.position.set(-view.x, -view.y)
