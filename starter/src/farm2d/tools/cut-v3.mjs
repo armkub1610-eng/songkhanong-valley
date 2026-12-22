@@ -57,10 +57,10 @@ const S4 = [0, 1, 2, 3]
 export const SHEETS_V3 = {
   // ต้นคูนยักษ์แยกไฟล์ต่อฤดู (ในภาพมีผู้เล่นยืนเทียบขนาดทางซ้าย ตัดออกด้วย cropX) — สูงราว 4 เท่าผู้เล่น
   koon: { files: ['spring', 'summer', 'autumn', 'winter'].map((s) => `props/trees-kun-${s}.png`), cropX: 118, width: 470, split: 0.66 },
-  mango: { file: 'props/trees-mango.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 190, split: 0.62 },
-  coconut: { file: 'props/trees-coconut.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 180, split: 0.5 },
-  bamboo: { file: 'props/trees-bamboo.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 186, split: 0.7 },
-  nipa: { file: 'props/trees-nipa.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 178, split: 0.7 },
+  mango: { file: 'props/trees-mango.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 184, split: 0.66 },
+  coconut: { file: 'props/trees-coconut.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 170, split: 0.66 },
+  bamboo: { file: 'props/trees-bamboo.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 156, split: 0.66 },
+  nipa: { file: 'props/trees-nipa.png', grid: [2, 2], join: 12, cropX: 130, cells: S4, width: 140, split: 0.66 },
   'bush-flower': { file: 'props/bushes-flowering.png', cells: S4, width: 62 },
   'bush-green': { file: 'props/bushes-green.png', cells: S4, width: 58 },
   wild: { file: 'props/flowers-wild.png', cells: S4, width: 52 },
@@ -93,9 +93,9 @@ export const ZONE_OF = {
   hill: ['b-carpenter', 'b-mine', 'b-lotus', 'b-pavilion', 'b-hotspring', 'b-icecave', 'waterfall'],
   ranch: ['b-ranch', 'b-barn2', 'b-stable', 'b-poultry', 'b-silo', 'b-arena'],
   room: ['r-bed', 'r-nightstand', 'r-shelf', 'r-fridge', 'r-stovetop', 'r-table', 'r-tv', 'r-lantern', 'r-calendar', 'r-window', 'r-kitchenwall', 'r-flowerpot', 'r-mat', 'r-slippers', 'r-stove', 'r-diner', 'r-crates-a', 'r-crates-b', 'r-jars', 'r-flowers', 'r-garlands', 'r-lotus-stand', 'r-forge', 'r-anvil', 'r-toolwall', 'r-coal', 'r-grind', 'r-workbench', 'r-planks', 'r-lumber', 'r-saws', 'r-sacks', 'r-feed', 'r-cans', 'r-medshelf', 'r-bar', 'r-counter', 'r-cafe', 'r-altar', 'r-books', 'r-studio', 'r-ward', 'r-cross', 'r-nests', 'r-eggs'],
-  beach: ['b-beach', 'b-boat', 'mangrove', 'egret', 'crab', 'shell-a', 'shell-b', 'shell-c', 'shell-d', 'starfish', 'coconut-basket', 'coconut-crate'],
+  beach: ['b-beach', 'b-boat', 'egret', 'crab', 'shell-a', 'shell-b', 'shell-c', 'shell-d', 'starfish', 'coconut-basket'],
 }
-export const RETIRED = ['house', 'watergate', 'palm-a', 'tree-yellow', 'tree-small', 'bridge-h', 'bridge-h.front', 'bush-pink', 'bush-pink2', 'lotus-a', 'lotus-b', 'crop-cabbage', 'crop-eggplant', 'crop-corn', 'crop-tomato', ...Object.keys(SHEETS_V3)]
+export const RETIRED = ['mangrove', 'coconut-crate', 'r-altar', 'r-garlands', 'r-lotus-stand', 'fallen-a', 'fallen-b', 'house', 'watergate', 'palm-a', 'tree-yellow', 'tree-small', 'bridge-h', 'bridge-h.front', 'bush-pink', 'bush-pink2', 'lotus-a', 'lotus-b', 'crop-cabbage', 'crop-eggplant', 'crop-corn', 'crop-tomato', ...Object.keys(SHEETS_V3)]
 export const SLOT_HEIGHT = {
   house: 250, barn: 230, coop: 160, gatehut: 150, koon: 236,
   // ชิ้นใน art-made ที่สัดส่วนต่างจากของเดิม

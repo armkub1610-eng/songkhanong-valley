@@ -139,6 +139,32 @@ const dir = new URL('../art-made/props/', import.meta.url)
 mkdirSync(dir, { recursive: true })
 for (const [name, url] of out) writeFileSync(new URL(`${name}.png`, dir), Buffer.from(url.split(',')[1], 'base64'))
 console.log(out.map(([n, , w, h]) => `${n} ${w}x${h}`).join(' · '))
+// ต้นไม้ชั่วคราวจากเมเปิล v4 (trees-kun 4 ฤดู): แผ่น 2×2 แบบเดียวกับไฟล์ต้นไม้ v3 ต่างกันที่ด้านและเฉดเขียว
+const TREES = { 'trees-mango': [false, [1, 1, 1]], 'trees-nipa': [true, [0.84, 0.96, 0.8]], 'trees-coconut': [true, [0.95, 1, 0.9]], 'trees-bamboo': [false, [0.7, 0.88, 0.78]] }
+const trees = Object.entries(TREES).filter(([k]) => !only || only.includes(k))
+if (trees.length) {
+  const seasons = ['spring', 'summer', 'autumn', 'winter'].map((s) => dataUrl(need(`props/trees-kun-${s}.png`)))
+  const made = await page.evaluate(async ({ trees, seasons }) => {
+    const [CW, CH, X, Y, W, H] = [380, 350, 384, 50, 904, 840] // ช่องละ 380×350 · ตัวต้นในภาพต้นฉบับ (ไม่รวมคนยืนเทียบ)
+    const imgs = await Promise.all(seasons.map(async (u) => { const i = new Image(); i.src = u; await i.decode(); return i }))
+    return trees.map(([name, [flip, tone]]) => {
+      const c = Object.assign(document.createElement('canvas'), { width: CW * 2 + 160, height: CH * 2 }), g = c.getContext('2d', { willReadFrequently: true })
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height)
+      imgs.forEach((im, i) => {
+        const [x, y] = [160 + (i % 2) * CW, Math.floor(i / 2) * CH]
+        g.save(); g.translate(x + CW / 2, y + 12); if (flip) g.scale(-1, 1)
+        g.drawImage(im, X, Y, W, H, -W * 0.2, 0, W * 0.4, H * 0.4); g.restore()
+        if (i > 1) return
+        const d = g.getImageData(x, y, CW, CH)
+        for (let k = 0; k < d.data.length; k += 4) { const [r, q, b] = d.data.subarray(k, k + 3); if (q > r * 0.88 && q > b + 24) for (let n = 0; n < 3; n++) d.data[k + n] *= tone[n] }
+        g.putImageData(d, x, y)
+      })
+      return [name, c.toDataURL('image/png')]
+    })
+  }, { trees, seasons })
+  for (const [name, url] of made) writeFileSync(new URL(`${name}.png`, dir), Buffer.from(url.split(',')[1], 'base64'))
+  console.log(trees.map(([k]) => k).join(' · '))
+}
 if (sheet) {
   await page.setContent(`<body style="margin:0;background:#c84fc8;display:flex;flex-wrap:wrap;gap:8px;font:14px sans-serif">${out.map(([n, u, w, h]) => `<div><img src="${u}" style="image-rendering:pixelated;height:${Math.min(420, h * 3)}px"><br>${n}</div>`).join('')}`)
   await page.screenshot({ path: sheet, fullPage: true })

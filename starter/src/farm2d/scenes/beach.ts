@@ -5,7 +5,6 @@ import { bush, flatOne, glow, house, Land, makeScene, rock, sceneColliders, thin
 
 const BOUNDS = box(-36, -22, 34, 24)
 const DECKS = [box(1.7, 7, 4.3, 18.4), box(8, -6.6, 14, -5.3), box(-22.8, 8, -19.2, 12)]
-const mangrove = (x: number, z: number): Prop => ({ sprite: 'mangrove', at: [x, z], foot: [1.6, 0.6], fade: true, sway: 0.7, shadow: 'none' })
 const props: Prop[] = [
   house('b-beach', -13, -3, 15, 5),
   { sprite: 'b-boat', at: [10.2, 15.6], bob: 1, shadow: 'none' },
@@ -14,9 +13,9 @@ const props: Prop[] = [
   thing('coconut-basket', -20.6, -1.6, 1.3, 0.5),
   thing('umbrella', -3, 3.4, 2.1, 0.7), thing('umbrella', -27, 3.6, 2.1, 0.7), thing('bench', -8, 5.4, 1.6, 0.4),
   ...([[-23.6, -3], [-30.6, 0.6], [-4.4, -2.4], [-33, 6], [5.4, 2.4], [-23.4, 5.4], [-28.6, -7], [6, -9]] as At[]).map(([x, z]) => tree('coconut', x, z)),
-  ...([[17.4, -9.6], [22.6, -11.4], [28.4, -9.4], [19, -1.4], [30, -2.4], [25.4, 3.4], [16.8, 5.4], [31, 5.6]] as At[]).map(([x, z]) => mangrove(x, z)),
+  ...([[17.4, -9.6], [22.6, -11.4], [28.4, -9.4], [19, -1.4], [30, -2.4], [25.4, 3.4], [16.8, 5.4], [31, 5.6]] as At[]).map(([x, z], i) => tree(i % 2 ? 'nipa' : 'bamboo', x, z)),
   ...([[14.6, -10.6], [32, -12]] as At[]).map(([x, z]) => tree('nipa', x, z)),
-  { sprite: 'egret', at: [12, -4.4], shadow: 'none' }, { sprite: 'egret', at: [12.6, 3.2], shadow: 'none' }, { sprite: 'egret', at: [11.4, 5.4], shadow: 'none' },
+  { sprite: 'egret', at: [10.7, -2.6], shadow: 'none' }, { sprite: 'egret', at: [10.9, 2.2], shadow: 'none' }, { sprite: 'egret', at: [9.9, 5.4], shadow: 'none' },
   ...([[17, -4.4], [21.4, 1.8], [27.4, -5.6], [22.8, 7], [29.6, 1.6]] as At[]).map(([x, z]): Prop => ({ sprite: 'crab', at: [x, z], flat: true, shadow: 'none' })),
   ...([[-31, 9], [-26, 8.2], [-16, 8.8], [-13, 7.4], [-9.4, 9], [-5.6, 8], [-1, 8.8], [6.6, 8.4], [-18, 5.6], [-29, 6.4], [0.4, 5.6], [-10.6, 3.6]] as At[]).map(([x, z], i) => flatOne(['shell-a', 'shell-d', 'starfish', 'shell-c', 'shell-b'][i % 5], x, z)),
   ...([[-21.6, -3.6], [-5.2, -3.4], [-22.4, -7.4], [-4, -7], [3.6, -5], [5.4, -4], [-1.4, -8], [6.6, -13], [-6, -11.4], [-14, -11.6], [-22, -11.4], [-30, -10.6], [-33, -3.6]] as At[]).map(([x, z], i) => bush(['bush-flower', 'bush-yellow', 'bush-flower', 'wild'][i % 4], x, z)),
