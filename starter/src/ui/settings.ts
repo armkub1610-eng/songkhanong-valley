@@ -25,13 +25,15 @@ export interface Settings {
   reduceMotion: boolean
   /** ระยะภาพฉาก 2D: −1 ไกล · 0 ปกติ · 1 ใกล้ */
   zoom: -1 | 0 | 1
+  /** แผนที่ย่อมุมขวาบน */
+  minimap: boolean
 }
 
 const KEY = 'songkhanong.settings.v2'
 /** เพลงเริ่มต้น: ครึ่งหนึ่งของเดิม (เดิม 0.6 · เจ้าของเกม 22 ธ.ค. 2026 ว่าเพลงดังและน่ารำคาญ) */
 export const MUSIC_DEFAULT = 0.3
 const OLD_MUSIC_DEFAULT = 0.6
-const DEFAULTS: Settings = { leftHanded: false, buttonScale: 1, buttonOpacity: 0.7, vibrate: true, music: MUSIC_DEFAULT, sfx: 0.8, musicOn: true, audioV: 1, voice: true, textSpeed: 'mid', hardAnimals: false, reduceMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false, zoom: 0 }
+const DEFAULTS: Settings = { minimap: true, leftHanded: false, buttonScale: 1, buttonOpacity: 0.7, vibrate: true, music: MUSIC_DEFAULT, sfx: 0.8, musicOn: true, audioV: 1, voice: true, textSpeed: 'mid', hardAnimals: false, reduceMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false, zoom: 0 }
 
 /** ค่าที่เก็บไว้ → ค่าตั้ง: ค่าเก่าที่ยังเป็นเพลงเริ่มต้นเดิม (ไม่เคยเลื่อน) ลดเหลือค่าใหม่ ระดับที่ผู้เล่นตั้งเองคงไว้ */
 export function readSettings(stored: unknown): Settings {
