@@ -50,7 +50,7 @@ export const hillScene = makeScene({
   lamps: [...glow(18, 13, 11), ...glow(22, -6, 9), ...glow(-16.5, 13.6, 8), ...glow(-23, -10, 8), [4.4, -5, 70, 80, 0xffb347, 0.7], [9.6, -5, 70, 80, 0xffb347, 0.7], [-27, 1.4, 60, 90, 0x9fd8ff, 0.4]],
   roamers: [['hen', [10, 5, 15, 8], 0.5, 0.6]],
   petals: [-14, 0.4],
-  smoke: [[5.4, -11], [8.4, -11.4]],
+  smoke: [[5.4, -8.6], [8.4, -8.9], [15.2, 7.6]],
   seed: 5151,
 })
 const { water, blocks } = sceneColliders(hillScene, DECKS)

@@ -87,7 +87,7 @@ export const PROPS: Prop[] = [
   { sprite: 'mailbox', at: [2.3, -0.2], foot: [0.2, 0.2], shadow: 'round' },
   { sprite: 'chest', at: [5.3, 0], foot: [0.5, 0.4], shadow: 'round' },
   { sprite: 'tap', at: [3.4, -0.5], foot: [0.3, 0.3], shadow: 'round' },
-  { sprite: 'doghouse', at: [5.6, 3.1], foot: [0.95, 0.8], shadow: 'round' },
+  { sprite: 'doghouse', at: [5.2, 3.1], foot: [1.5, 0.8], shadow: 'round' },
   { sprite: 'logs', at: [6, -2.4], foot: [0.8, 0.6], shadow: 'round' },
   { sprite: 'hay', at: [-20, -2.2], foot: [0.9, 0.6], shadow: 'round' },
   { sprite: 'bench', at: [4.9, 25.4], foot: [0.8, 0.4], shadow: 'round' },

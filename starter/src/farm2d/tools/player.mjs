@@ -44,7 +44,7 @@ const sheets = await page.evaluate(async (images) => {
     const bg = (i) => {
       const [r, gg, b] = [p[i * 4], p[i * 4 + 1], p[i * 4 + 2]]
       if (r > 222 && gg > 222 && b > 222) return true
-      return r > gg + 14 && r > b + 14 && r - b < 62 && Math.abs(gg - b) < 22 && r > 88 && r < 215 // เงามัวใต้เท้า
+      return r > gg + 14 && r > b + 14 && r - b < 76 && Math.abs(gg - b) < 22 && r > 88 && r < 215 // เงามัวใต้เท้า
     }
     const seen = new Uint8Array(N)
     const q = []
@@ -53,7 +53,16 @@ const sheets = await page.evaluate(async (images) => {
       const i = q.pop()
       for (const j of [i - 1, i + 1, i - W, i + W]) if (j >= 0 && j < N && !seen[j] && bg(j)) { seen[j] = 1; q.push(j) }
     }
-    // ช่องขาวเล็กที่ถูกล้อม (ใต้รักแร้ ระหว่างขา) เฉพาะก้อนขาวล้วน 12–900 px ที่ไม่อยู่บนหน้า
+    // ช่องขาวที่แขนขากับเครื่องมือล้อมไว้: ลบก้อนขาวล้วนที่ใหญ่กว่าตาขาว
+    const pure = (i) => !seen[i] && Math.min(p[i * 4], p[i * 4 + 1], p[i * 4 + 2]) > 238
+    const done = new Uint8Array(N)
+    for (let i = 0; i < N; i++) {
+      if (done[i] || !pure(i)) continue
+      const hole = [i]
+      done[i] = 1
+      for (let n = 0; n < hole.length; n++) for (const j of [hole[n] - 1, hole[n] + 1, hole[n] - W, hole[n] + W]) if (j >= 0 && j < N && !done[j] && pure(j)) { done[j] = 1; hole.push(j) }
+      if (hole.length > 250) for (const j of hole) seen[j] = 1
+    }
     for (let i = 0; i < N; i++) if (seen[i]) p[i * 4 + 3] = 0
     g.putImageData(d, 0, 0)
     src[k] = c

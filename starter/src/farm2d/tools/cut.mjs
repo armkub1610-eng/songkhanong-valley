@@ -26,17 +26,19 @@ const CUTS = [...v3.filter((c) => !RETIRED.includes(c.name)), ...BASE.filter((c)
 // อาคารโปร่งที่มีช่องทะลุจริง: ลบก้อนขาวเฉพาะในกรอบเหล่านี้ (สัดส่วนของภาพ x0 y0 x1 y1) — อาคารอื่นมีของสีขาวจริง เช่น ธง ผนัง สิงห์ วัว
 const ALL = [[0, 0, 1, 1]]
 const OPEN = {
-  'b-library': ALL, 'b-smith': ALL, 'b-niam': ALL, 'b-market': [[0, 0, 0.09, 1], [0.91, 0, 1, 1]],
-  'b-lotus': [[0.08, 0.5, 0.92, 0.84]], 'b-pavilion': [[0.08, 0.45, 0.92, 0.78]],
-  'b-barn2': [[0.04, 0.36, 0.17, 0.85], [0.2, 0.48, 0.62, 0.59], [0.62, 0.4, 1, 0.66]],
-  'b-poultry': [[0, 0.28, 0.17, 0.72], [0.58, 0.28, 0.7, 0.72]],
-  'b-beach': [[0.62, 0.38, 0.92, 0.72]], 'b-boat': [[0.04, 0.22, 0.8, 0.53]],
+  gatehut: [[0.7, 0, 1, 0.45]], coop: [[0, 0.7, 1, 1]],
+  'b-hall': [[0.05, 0.4, 0.3, 0.9], [0.7, 0.4, 0.95, 0.9]], 'b-temple': [[0.4, 0.1, 0.6, 0.4]],
+  'b-clinic': [[0, 0.35, 0.2, 0.7], [0.8, 0.35, 1, 0.7]], 'b-florist': [[0, 0.3, 0.2, 0.75], [0.85, 0.3, 1, 0.75]], 'b-kitchen': [[0, 0.3, 0.2, 0.75], [0.8, 0.3, 1, 0.75]],
+  'b-market': [[0, 0.25, 0.3, 0.75], [0.3, 0.3, 0.4, 0.5], [0.62, 0.3, 1, 0.75]], 'b-ranch': [[0, 0.3, 0.2, 0.9], [0.85, 0.3, 1, 0.9]],
+  'b-lotus': [[0.15, 0.3, 0.85, 0.72]], 'b-pavilion': [[0.1, 0.25, 0.9, 0.7]], 'b-hotspring': [[0, 0.35, 0.25, 0.75], [0.75, 0.35, 1, 0.75]],
+  'b-arena': [[0.2, 0.2, 0.36, 0.55], [0.64, 0.2, 0.8, 0.55]], 'b-beach': [[0, 0.25, 0.3, 0.65], [0.7, 0.25, 1, 0.65]], 'b-boat': ALL, 'b-pier': ALL,
 }
 for (const [name, slot] of Object.entries(SLOTS_V3)) {
   const b = art(slot.file)
   if (!b) { console.log('ไม่พบ', slot.file); continue }
   images[name] = dataUrl(b)
-  const cut = { name, src: name, whole: true, width: slot.width, holes: slot.holes, gaps: OPEN[name] && 220, gapIn: OPEN[name], bg: ['white', 'paper'], minIsland: 400 }
+  if (slot.stamp) images[slot.stamp.file] = dataUrl(need(slot.stamp.file))
+  const cut = { name, src: name, whole: true, width: slot.width, holes: slot.holes, gaps: OPEN[name] && 220, gapIn: OPEN[name], bg: ['white', 'paper'], minIsland: slot.min ?? 400, inpaint: slot.inpaint, stamp: slot.stamp }
   const i = CUTS.findIndex((c) => c.name === name)
   if (i < 0) CUTS.push(cut)
   else CUTS[i] = cut
@@ -134,9 +136,13 @@ const slice = async ({ cuts, images }) => {
         }
         const ink = new Uint16Array(S.w)
         for (let y = cy0; y < cy1; y++) for (let x = cut.cropX ?? 0; x < S.w; x++) { const i = (y * S.w + x) * 4; if (dark(i)) ink[x]++ }
-        const runs = []
-        for (let x = 0; x < S.w; x++) if (ink[x] > 2) { const r = runs.at(-1); if (r && x - r[1] < (cut.join ?? (ny > 1 ? 40 : 26))) r[1] = x; else runs.push([x, x]) }
-        const big = runs.filter((r) => r[1] - r[0] > 50)
+        // ภาพแต่ละชุดเว้นช่องไม่เท่ากัน: ถ้าช่องติดกันเกินไป ลดระยะเชื่อมจนนับได้ครบ
+        let big = []
+        for (let join = cut.join ?? (ny > 1 ? 40 : 26); join >= 4 && big.length < nx; join -= 2) {
+          const runs = []
+          for (let x = 0; x < S.w; x++) if (ink[x] > 2) { const r = runs.at(-1); if (r && x - r[1] < join) r[1] = x; else runs.push([x, x]) }
+          big = runs.filter((r) => r[1] - r[0] > 50)
+        }
         if (big.length !== nx) throw new Error(cut.src + ' ช่อง ' + JSON.stringify(big))
         const i = cut.cell % nx
         if (cut.scale0) cut.scale0 = Math.min(cut.scale0, cut.fit ? cut.fit[1] / (big[cut.fit[0]][1] - big[cut.fit[0]][0]) : 1)
@@ -184,6 +190,17 @@ const slice = async ({ cuts, images }) => {
           const o = ((y - y0) * W + (x - x0)) * 4
           px[o] = f[s]; px[o + 1] = f[s + 1]; px[o + 2] = f[s + 2]
         }
+    }
+    if (cut.stamp) {
+      // แปะภาพเล็กจากไฟล์อื่น (พื้นขาวและเงาจางโปร่ง) ลงบนชิ้นงาน
+      const { file, crop: [sx, sy, sw, sh], at, scale } = cut.stamp
+      const f = src[file].g.getImageData(sx, sy, sw, sh).data
+      for (let y = 0; y < sh * scale; y++) for (let x = 0; x < sw * scale; x++) {
+        const s = (Math.floor(y / scale) * sw + Math.floor(x / scale)) * 4
+        const [r, g, b] = [f[s], f[s + 1], f[s + 2]]
+        if (Math.max(r, g, b) - Math.min(r, g, b) < 44 && L(r, g, b) > 130) continue
+        px.set([r, g, b], ((at[1] + y - y0) * W + at[0] + x - x0) * 4)
+      }
     }
     if (cut.planks) {
       // ผนังไม้มืดด้านในอาคาร (แทนสัตว์ที่วาดติดมากับภาพ)
@@ -415,7 +432,7 @@ const groups = Array.from({ length: JOBS }, () => [])
 ;[...new Set(wanted.map((c) => c.src))].forEach((s, i) => groups[i % JOBS].push(...wanted.filter((c) => c.src === s)))
 const parts = await Promise.all(groups.filter((g) => g.length).map(async (cuts) => {
   const p = await browser.newPage()
-  const r = await p.evaluate(slice, { cuts, images: Object.fromEntries([...new Set(cuts.map((c) => c.src))].map((k) => [k, images[k]])) })
+  const r = await p.evaluate(slice, { cuts, images: Object.fromEntries([...new Set(cuts.flatMap((c) => (c.stamp ? [c.src, c.stamp.file] : [c.src])))].map((k) => [k, images[k]])) })
   await p.close()
   return r
 }))

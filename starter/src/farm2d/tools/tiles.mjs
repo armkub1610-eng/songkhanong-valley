@@ -69,6 +69,24 @@ const out = await page.evaluate(async ({ images, GROUND, EDGES, SLOTS }) => {
         for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) { const o = ((ty + y * 6 + j) * s.W + tx + x * 6 + i) * 4; const v = [s.d[o], s.d[o + 1], s.d[o + 2]]; if (far(v, b) < far(v, a)) q++ }
         m[y * 32 + x] = q > 17 ? 1 : 0
       }
+      // ลายพื้นหยาบทำให้มีจุดหลง: เสียงข้างมากรอบตัว แล้วกลับสีก้อนเล็กที่ไม่ติดผืนหลัก
+      for (let k = 0; k < 3; k++) {
+        const old = m.slice()
+        for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+          let n = 0, c = 0
+          for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const [u, v] = [x + i, y + j]; if (u >= 0 && v >= 0 && u < 32 && v < 32) { n++; c += old[v * 32 + u] } }
+          m[y * 32 + x] = c * 2 > n ? 1 : c * 2 < n ? 0 : old[y * 32 + x]
+        }
+      }
+      const seen = new Uint8Array(1024)
+      const comps = []
+      for (let i = 0; i < 1024; i++) if (!seen[i]) {
+        const q = [i]; seen[i] = 1
+        for (let k = 0; k < q.length; k++) { const u = q[k] % 32; for (const j of [u ? q[k] - 1 : -1, u < 31 ? q[k] + 1 : -1, q[k] - 32, q[k] + 32]) if (j >= 0 && j < 1024 && !seen[j] && m[j] === m[i]) { seen[j] = 1; q.push(j) } }
+        comps.push(q)
+      }
+      for (const v of [0, 1]) { const own = comps.filter((q) => m[q[0]] === v).sort((p, q) => q.length - p.length).slice(1); for (const q of own) for (const i of q) m[i] = 2 + (1 - v) }
+      for (let i = 0; i < 1024; i++) if (m[i] > 1) m[i] -= 2
       // แผ่นบางแผ่นสลับพื้นแรกกับพื้นที่สอง: หาช่องจากมุมจริงของรูป
       const slot = SLOTS.indexOf(m[2 * 32 + 2] | (m[2 * 32 + 29] << 1) | (m[29 * 32 + 29] << 2) | (m[29 * 32 + 2] << 3))
       if (slot < 0 || done.has(slot)) throw new Error(`${k} รูปที่ ${t} ช่อง ${slot}`)

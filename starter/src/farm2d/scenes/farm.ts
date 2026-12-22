@@ -35,6 +35,5 @@ export const farmScene: Scene = {
   doors: [],
   field: FIELD_BOX,
   petals: KOON,
-  smoke: [[3.8, -6.3]],
   seed: 20261221,
 }
