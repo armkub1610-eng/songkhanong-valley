@@ -4,6 +4,7 @@
 import { Application, Container, Graphics, Sprite, TextureSource, TilingSprite, type Texture } from 'pixi.js'
 import type * as THREE from 'three'
 import { COLOR, DAYLIGHT, LIT, LOOK2D, NIGHT_WASH, WEATHER_LOOK } from '../../data/look2d'
+import { FARM_AIM } from '../../data/controls'
 import { FIELD } from '../../data/farm'
 import type { Doorway } from '../../render/doorway'
 import { cellOf } from '../../sim/field'
@@ -33,7 +34,7 @@ export interface FarmFrame {
   player: Actor & { /** ของที่ชูอยู่เหนือหัว */ held: { key: string; url: () => string; grow: number } | null }
   others: Actor[]
   items: { key: string; url: () => string; x: number; z: number }[]
-  target: { x: number; z: number; kind: string; size: number; lift: number } | null
+  target: { x: number; z: number; kind: string; /** กรอบเป็นช่อง [กว้าง, สูง] */ box: [number, number]; lift: number } | null
   bubble: { name: string; x: number; z: number; t: number } | null
   talking: boolean
 }
@@ -432,8 +433,8 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
   bubble.anchor.set(0.5, 1)
   over.addChild(bubble)
   const itemSprites = new Map<string, { s: Sprite; shadow: Sprite }>()
-  const target = new Sprite(frame('target').texture)
-  target.anchor.set(0.5)
+  const target = new Graphics()
+  let targetKey = ''
   marks.addChild(target)
   const arrow = place('arrow', 0, 0)
   over.addChild(arrow)
@@ -920,9 +921,20 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
       target.visible = !!tg && tg.kind === 'plot'
       arrow.visible = !!tg && tg.kind !== 'plot'
       if (tg) {
-        target.scale.set(Math.max(1, tg.size))
+        // กรอบสี่เหลี่ยมเต็มช่อง: เส้นสว่างมีขอบเข้มสองด้าน เห็นชัดทั้งบนดินและหญ้า
+        const key = tg.box.join('x')
+        if (key !== targetKey) {
+          targetKey = key
+          const { color, edge, alpha, width: w } = FARM_AIM.outline
+          const [bw, bh] = [tg.box[0] * PX, tg.box[1] * PX]
+          target.clear()
+          for (const [inset, tone] of [[0, edge], [1, color], [1 + w, edge]] as const) {
+            const t = tone === color ? w : 1
+            const [x, y, iw, ih] = [-bw / 2 + inset, -bh / 2 + inset, bw - inset * 2, bh - inset * 2]
+            target.rect(x, y, iw, t).rect(x, y + ih - t, iw, t).rect(x, y + t, t, ih - t * 2).rect(x + iw - t, y + t, t, ih - t * 2).fill({ color: tone, alpha })
+          }
+        }
         target.position.set(Math.round(tg.x * PX), Math.round(tg.z * PX))
-        target.alpha = 0.75 + 0.25 * Math.sin(f.time * 5)
         arrow.position.set(Math.round(tg.x * PX) - 4, Math.round(tg.z * PX) - tg.lift + Math.round(Math.sin(f.time * 5) * 1.6))
       }
       const bb = f.bubble
