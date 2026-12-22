@@ -71,6 +71,9 @@ export const PEN_SLOTS = { origin: [-37.6, -3.5] as const, gap: [1.9, 1.1] as co
 const bush = (sprite: string, x: number, z: number): Prop => ({ sprite, at: [x, z], foot: [0.4, 0.22], sway: 0.6, shadow: 'round' })
 const tree = (sprite: string, x: number, z: number): Prop => ({ sprite, at: [x, z], foot: [0.26, 0.24], fade: true, sway: 1, shadow: 'tree' })
 const rock = (sprite: string, x: number, z: number): Prop => ({ sprite, at: [x, z], foot: [0.5, 0.32], shadow: 'round' })
+const thing = (sprite: string, x: number, z: number, w: number): Prop => ({ sprite, at: [x, z], foot: [w / 2, 0.4], shadow: 'round' })
+/** กอดอกไม้/กก: เดินผ่านได้ โยกตามลม */
+export const flower = (sprite: string, x: number, z: number): Prop => ({ sprite, at: [x, z], sway: 0.7, shadow: 'none' })
 
 export const PROPS: Prop[] = [
   // ---- อาคาร ----
@@ -80,13 +83,13 @@ export const PROPS: Prop[] = [
   { sprite: 'gatehut', at: HUT, solid: box(2.3, 9.4, 8.7, 10.8), sort: 10.8, fade: true, shadow: 'none' },
   { sprite: 'fishpond', at: [3.4, 18.9], solid: box(0.8, 15, 6, 18.7), sort: 18.6, shadow: 'none' },
   { sprite: 'boat', at: [9.7, 14.2], bob: 1, shadow: 'none' },
-  { sprite: 'umbrella', at: [-8, -0.9], foot: [0.6, 0.45], fade: true, shadow: 'round' },
+  { sprite: 'umbrella', at: [-8.8, -1], foot: [0.6, 0.45], fade: true, shadow: 'round' },
   { sprite: 'dock', at: [8.7, 21.9], flat: true, shadow: 'none' },
   // ---- ของใช้ ----
-  { sprite: 'shipbox', at: [-6, 0], foot: [0.6, 0.6], shadow: 'none' },
-  { sprite: 'mailbox', at: [2.3, -0.2], foot: [0.2, 0.2], shadow: 'round' },
-  { sprite: 'chest', at: [5.3, 0], foot: [0.5, 0.4], shadow: 'round' },
-  { sprite: 'tap', at: [3.4, -0.5], foot: [0.3, 0.3], shadow: 'round' },
+  { sprite: 'shipbox', at: [-5.1, 0.5], foot: [0.6, 0.6], shadow: 'none' },
+  { sprite: 'mailbox', at: [3.3, 0.5], foot: [0.2, 0.2], shadow: 'round' },
+  { sprite: 'chest', at: [6.3, -0.4], foot: [0.5, 0.4], shadow: 'round' },
+  { sprite: 'tap', at: [4.9, 0.4], foot: [0.3, 0.3], shadow: 'round' },
   { sprite: 'doghouse', at: [5.2, 3.1], foot: [1.5, 0.8], shadow: 'round' },
   { sprite: 'logs', at: [6, -2.4], foot: [0.8, 0.6], shadow: 'round' },
   { sprite: 'hay', at: [-20, -2.2], foot: [0.9, 0.6], shadow: 'round' },
@@ -104,13 +107,21 @@ export const PROPS: Prop[] = [
   tree('mango', -38.6, 6), tree('coconut', -38.6, 17.5), tree('mango', -38.5, 27.5),
   // ---- พุ่มไม้ ดอกไม้ หิน: ล้อมโคนอาคารและริมแปลง ----
   bush('bush-flower', -9.2, -2), bush('bush-yellow', -13, -2.3), bush('bush-flower', -6.5, -2.2), rock('rock-a', -12.8, -1.2),
-  bush('bush-flower', 5, 1.5), bush('bush-yellow', 5.6, -1.2), bush('bush-flower', 3.2, 2.3), bush('bush-gold', -17.5, -0.9),
+  bush('bush-flower', 6.4, 1.7), bush('bush-yellow', 5.9, -1.5), bush('bush-flower', 3.2, 2.3), bush('bush-gold', -17.5, -0.9),
   bush('bush-flower', -18, 1.9), rock('rock-b', -16.7, 2.2), bush('bush-flower', -20.6, -0.9), bush('bush-yellow', -30, -0.6),
   bush('bush-flower', -23, 2.2), bush('bush-gold', -27.4, 2.2), bush('bush-flower', -33.6, 2.3), rock('rock-a', -36.4, 2.3),
   bush('bush-yellow', -39.2, -1), bush('bush-gold', 6.2, 7), bush('bush-flower', 3, 7), rock('rock-b', 6, 12.4),
   bush('bush-flower', -0.9, 9.6), bush('bush-flower', 6.2, 14.4), bush('bush-gold', -0.9, 17.4), bush('bush-flower', 2.8, 22.4),
   rock('rock-a', 4.4, 28), bush('bush-yellow', 0.6, 27.6), bush('bush-flower', -38.4, 11.4), rock('rock-b', -38.4, 22.4),
   bush('bush-yellow', -30, 32.4), bush('bush-flower', -17.5, 32.5), bush('bush-flower', -6, 32.4), bush('bush-gold', -23.4, 32.6),
+  // ---- ของแต่งสวน v4: รังผึ้ง ถัง ดอกไม้ (ริมทาง ไม่ขวางทางเดิน ประตู หรือแปลง) ----
+  thing('hive-box', -12.6, -3.4, 1.2), thing('hive-box', -11.2, -4, 1.2), thing('hive-straw', -13.4, -4.6, 1.2),
+  thing('barrel', -20.6, -2.9, 0.8), thing('barrel', -30.9, -5.4, 0.8), thing('barrel-flower', -16.9, 2.6, 0.9), thing('barrel-flower', -34.6, 0, 0.9), thing('barrel', 2, 12.9, 0.8), thing('barrel-flower', 5.9, 9.3, 0.9),
+  thing('hydrangea', -12.4, 2.7, 1.2), thing('hydrangea', -25, 2.8, 1.2), thing('hydrangea', 6, -2.9, 1.2), thing('hydrangea', -21.8, -7, 1.2), thing('hydrangea', 5.6, 23.2, 1.2),
+  ...([['lupine', -8.4, 2.8], ['daisy', -9.7, 2.7], ['snapdragon', -14.6, 2.7], ['daisy', -19.6, 2.8], ['lupine', -22.2, 2.8], ['snapdragon', -28.6, 2.8], ['daisy', -31.4, 2.8], ['lupine', -34.8, 2.8], ['lupine', 3.7, 2.2], ['daisy', 4.6, 6.2], ['snapdragon', 5.9, 6.4],
+    ['daisy', -14.4, -3.4], ['lupine', -10.1, -4.6], ['snapdragon', -11.8, -5.3], ['daisy', -17.6, -4], ['lupine', -21.6, -3.4], ['daisy', -29.6, -6.4], ['lupine', 6.3, 17.2], ['daisy', 0.2, 23.4], ['snapdragon', 1.2, 24.4], ['lupine', 4, 26.6], ['daisy', 5.9, 26.4], ['snapdragon', 3, 31.4],
+    ['daisy', -36, 32.2], ['lupine', -33, 32.4], ['snapdragon', -26.6, 32.4], ['daisy', -20.4, 32.3], ['lupine', -12, 32.4], ['daisy', -8.8, 32.2], ['snapdragon', -2.4, 32.4], ['daisy', -38.8, 13], ['lupine', -38.9, 24]] as [string, number, number][]).map(([s, x, z]) => flower(s, x, z)),
+  ...([[-39.4, 4.2], [-39.5, 15.4], [-39.4, 30], [6.6, 16.2], [6.6, 27.4], [-28.4, 33], [-9.8, 33], [6.5, -3.6], [-24.6, -9.3], [-5.4, -9.4]] as [number, number][]).map(([x, z]) => flower('cattail', x, z)),
   // ---- ดอกไม้ป่าเป็นกอ: หน้าบ้าน ริมทาง ริมแปลง ----
   ...([[-4.4, 2.35], [-11.6, 2.4], [-20.6, 2.4], [-30.4, 2.4], [4.4, -3.4], [-0.9, 7.4], [6, 8.8], [-0.8, 13.4], [6.2, 21.8], [3.4, 29], [-38.6, 14.4], [-38.4, 25], [-13.4, -3.6], [-7.4, -3.4], [-21.4, -5], [-29.8, -5.4]] as [number, number][]).map(([x, z]): Prop => ({ sprite: 'wild', at: [x, z], sway: 0.5, shadow: 'none' })),
   bush('bush-green', -9.6, -3.4), bush('bush-green', 4.9, -7), bush('bush-green', -26.6, -7.6), bush('bush-green', -16.8, -5), bush('bush-green', 4.6, 23.6), bush('bush-green', -38.7, 9),

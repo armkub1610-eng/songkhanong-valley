@@ -1,7 +1,7 @@
 // โซน E หาดเลนปากคลอง: ร้านริมหาด หาดทราย ท่าเรือ เรือเร่ คลองแยก และหาดเลนโกงกาง (แบบจัดวาง 2d-v3/scenes/zone-e-beach.png)
 import type { ZoneData } from '../../world/types'
-import { box, type Prop } from '../layout'
-import { bush, flatOne, glow, house, Land, makeScene, rock, sceneColliders, thing, tree, zoneFrame, type At } from '../scene'
+import { box, flower, type Prop } from '../layout'
+import { bush, flatOne, glow, house, Land, makeScene, rail, rock, sceneColliders, thing, tree, zoneFrame, type At } from '../scene'
 
 const BOUNDS = box(-36, -22, 34, 24)
 const DECKS = [box(1.7, 7, 4.3, 18.4), box(8, -6.6, 14, -5.3), box(-22.8, 8, -19.2, 12)]
@@ -19,6 +19,14 @@ const props: Prop[] = [
   ...([[17, -4.4], [21.4, 1.8], [27.4, -5.6], [22.8, 7], [29.6, 1.6]] as At[]).map(([x, z]): Prop => ({ sprite: 'crab', at: [x, z], flat: true, shadow: 'none' })),
   ...([[-31, 9], [-26, 8.2], [-16, 8.8], [-13, 7.4], [-9.4, 9], [-5.6, 8], [-1, 8.8], [6.6, 8.4], [-18, 5.6], [-29, 6.4], [0.4, 5.6], [-10.6, 3.6]] as At[]).map(([x, z], i) => flatOne(['shell-a', 'shell-d', 'starfish', 'shell-c', 'shell-b'][i % 5], x, z)),
   ...([[-21.6, -3.6], [-5.2, -3.4], [-22.4, -7.4], [-4, -7], [3.6, -5], [5.4, -4], [-1.4, -8], [6.6, -13], [-6, -11.4], [-14, -11.6], [-22, -11.4], [-30, -10.6], [-33, -3.6]] as At[]).map(([x, z], i) => bush(['bush-flower', 'bush-yellow', 'bush-flower', 'wild'][i % 4], x, z)),
+  // ของแต่งสวน v4: รังผึ้งฟางหลังร้าน ถังข้างร้าน รั้ว ดอกไม้ และกกริมคลอง
+  ...rail(-29.4, -23.2, -6.8), ...rail(3, 7.4, -11.1),
+  thing('hive-straw', -26.6, -8.4, 1.2), thing('hive-straw', -25, -9, 1.2), thing('hive-straw', -26, -10, 1.2), thing('hive-straw', 5.2, -9, 1.2), thing('hive-straw', 4.2, -10.2, 1.2),
+  thing('barrel', -21.8, -5, 0.8), thing('barrel', -4.2, -4.6, 0.8), thing('barrel-flower', -21.8, -0.9, 0.9), thing('barrel-flower', -5.2, -0.4, 0.9), thing('barrel', 0.6, 6.8, 0.8), thing('barrel', 5.2, 7, 0.8), thing('barrel-flower', -0.4, -8.6, 0.9),
+  thing('hydrangea', -2.6, -5.6, 1.2), thing('hydrangea', -23.6, -5.6, 1.2), thing('hydrangea', 4.6, -7.6, 1.2), thing('hydrangea', -29.4, -7.6, 1.2),
+  ...([['daisy', -1.6, -6.4], ['lupine', -2.8, -7.4], ['daisy', -0.4, -10], ['snapdragon', -1.6, -11], ['daisy', -5, -9], ['lupine', -8.4, -9.4], ['daisy', -11.4, -10], ['snapdragon', -16.8, -10], ['daisy', -19.6, -9], ['lupine', -23.6, -9.6], ['daisy', -27.8, -9.6], ['lupine', -28.2, -11],
+    ['daisy', 3.6, -8.4], ['lupine', 6, -7.6], ['daisy', 6.4, -10.2], ['snapdragon', 3.4, -11.6], ['daisy', 4, -3.4], ['lupine', 6.6, -3.6], ['daisy', 7.4, -4.2], ['daisy', -26.6, -5.8], ['snapdragon', -31, -7], ['lupine', -33, -8], ['daisy', -32, -2.6], ['lupine', 3.8, -13.4], ['daisy', -2, -13.4], ['daisy', 15.4, -12.6], ['lupine', 14.6, -13.6]] as [string, number, number][]).map(([s, x, z]) => flower(s, x, z)),
+  ...([[9, -13], [8.8, -10.6], [8.8, -8], [8.9, -3], [9, 0.6], [8.6, 3.4], [13.2, -10], [13.2, -2.4], [13, 1.6], [12.6, 6], [13.4, 9.4], [-33.6, 10.8], [-31.8, 11.2], [-15.4, 11], [-13.6, 11.2], [18, 9.4], [24, 9], [30, 9.4]] as At[]).map(([x, z]) => flower('cattail', x, z)),
   rock('rock-a', -24.6, -0.6), rock('rock-b', 6.6, 4.8), rock('rock-a', -32.6, 9.4), rock('rock-b', 7.4, 0.6), rock('rock-a', 15, -8),
 ]
 export const beachScene = makeScene({

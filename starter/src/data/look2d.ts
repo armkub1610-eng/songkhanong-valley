@@ -22,6 +22,26 @@ export const COLOR = {
   road: 0xfdca57, sand: 0xffefd1, roof: 0xc96536, wood: 0xa86437, woodShadow: 0x633d2b, sky: 0x85dcff, ink: 0x3a2a26,
 } as const
 
+/** ของที่เปลี่ยนตามฤดู [ผลิ ร้อน ร่วง หนาว]: null = ไม่วาดในฤดูนั้น · ใบเมเปิลร่วงมีเฉพาะใบไม้ร่วง */
+export const SEASONAL: Record<string, (string | null)[]> = {
+  'small@0': [null, null, 'small@0', null],
+  'small@1': [null, null, 'small@1', null],
+  lupine: ['lupine', 'lupine', 'lupine', null],
+  daisy: ['daisy', 'daisy', 'daisy', null],
+  snapdragon: ['snapdragon', 'snapdragon', 'snapdragon', null],
+  hydrangea: ['hydrangea', 'hydrangea', 'hydrangea', 'bush-green'],
+  // หน้าหนาวไม่มีดอกบาน: พุ่มเหลือใบเคลือบน้ำแข็ง บัวหลบใต้น้ำ ดอกหญ้าในสนามไม่มี
+  lotus: ['lotus', 'lotus', 'lotus', null],
+  'lotus-c': ['lotus-c', 'lotus-c', 'lotus-c', null],
+  'bush-flower': ['bush-flower', 'bush-flower', 'bush-flower', 'bush-green'],
+  'bush-yellow': ['bush-yellow', 'bush-yellow', 'bush-yellow', null],
+  'bush-gold': ['bush-gold', 'bush-gold', 'bush-gold', null],
+  wild: ['wild', 'wild', 'wild', null],
+  'decor@1': ['decor@1', 'decor@1', 'decor@1', null],
+  'decor@2': ['decor@2', 'decor@2', 'decor@2', null],
+  'barrel-flower': ['barrel-flower', 'barrel-flower', 'barrel-flower', 'barrel'],
+}
+
 /** สีหญ้า 5 ระดับ (มืด → สว่าง) ต่อฤดู: ใบไม้ผลิ ร้อน ใบไม้ร่วง หนาว (เข้ากับ 2d-v3/tiles/seasons-grass.png) */
 export const GRASS: [number, number, number, number, number][] = [
   [0x4c7b10, 0x80a013, 0xa5b60f, 0xbcc80e, 0xdce03a],

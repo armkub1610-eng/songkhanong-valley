@@ -164,5 +164,11 @@ export const bush = (sprite: string, x: number, z: number): Prop => ({ sprite, a
 export const tree = (sprite: string, x: number, z: number): Prop => ({ sprite, at: [x, z], foot: [0.4, 0.3], fade: true, sway: 1, shadow: 'tree' })
 export const rock = (sprite: string, x: number, z: number): Prop => ({ sprite, at: [x, z], foot: [0.6, 0.4], shadow: 'round' })
 export const thing = (sprite: string, x: number, z: number, w: number, d = 0.4): Prop => ({ sprite, at: [x, z], foot: [w / 2, d], shadow: 'round' })
+/** รั้วประดับแนวนอน (ไม่ใช่รั้วคอก จึงไม่มีประตู): ท่อนรั้วจริงต่อกัน กันเดินทะลุทั้งแนว */
+export const rail = (x0: number, x1: number, z: number): Prop[] => {
+  const n = Math.max(1, Math.round((x1 - x0) / 2.19))
+  const w = (x1 - x0) / n
+  return Array.from({ length: n }, (_, i) => ({ sprite: `fence@${i % 5 === 1 ? 2 : i % 5 === 3 ? 3 : 0}`, at: [x0 + w * (i + 0.5), z], foot: [w / 2, 0.2], shadow: 'none' }))
+}
 export const flatOne = (sprite: string, x: number, z: number): Prop => ({ sprite, at: [x, z], flat: true, shadow: 'none' })
 export const lily = (x: number, z: number, small = false): Prop => ({ sprite: small ? 'lotus-c' : 'lotus', at: [x, z], flat: true, bob: 0.6, shadow: 'none' })
