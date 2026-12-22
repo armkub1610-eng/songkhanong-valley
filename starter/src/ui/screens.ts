@@ -1,6 +1,9 @@
 // หน้าจอในเมนู: เมนูรวม สมุดชาวบ้าน ปฏิทิน สรุปฟาร์ม ของที่ส่ง พยากรณ์อากาศ และหน้าเริ่มเกม
 // ทุกหน้ารับข้อมูลที่คำนวณแล้ว วาดเป็น DOM อย่างเดียว ไม่แตะสถานะเกม
 import { FESTIVALS } from '../data/festivals'
+import { FESTIVAL_RULE } from '../data/festivalRules'
+import { ZONES } from '../data/town'
+import { FESTIVALS } from '../data/festivals'
 import { CALENDAR, SEASONS, SEASON_NAME, WEEKDAY_NAME, type Season } from '../data/calendar'
 import { GIFT_PREFS, GIFT_REACTION, type GiftLevel } from '../data/gifts'
 import { VILLAGERS } from '../data/town'
@@ -176,7 +179,13 @@ export function renderCalendar(
   }
   const list = el('div', { testid: 'cal-list' })
   for (const d of days) {
-    if (d.festival) list.append(el('p', {}, [el('i', { className: 'cal-fest' }), ` ${d.day} · ${d.festival}`]))
+    if (d.festival) {
+      // บอกว่าไปที่ไหน กี่โมง (เจ้าของถาม 22 ธ.ค. 2026 14:45)
+      const f = FESTIVALS.find((x) => x.season === s.season && x.day === d.day)
+      const rule = f && FESTIVAL_RULE[f.id]
+      const where = rule ? `${ZONES[rule.zone].name} · ${rule.hours.map((h) => `${String(h % 24).padStart(2, '0')}:00`).join('–')}` : ''
+      list.append(el('p', {}, [el('i', { className: 'cal-fest' }), ` ${d.day} · ${d.festival}`, ...(where ? [el('small', { className: 'cal-where', textContent: `ที่${where}` })] : [])]))
+    }
     if (d.birthdays.length) list.append(el('p', {}, [el('i', { className: 'cal-birth' }), ` ${d.day} · วันเกิด${d.birthdays.join(' และ')}`]))
   }
   body.append(tabs, el('div', { className: 'cal-page' }, [grid, list]))
