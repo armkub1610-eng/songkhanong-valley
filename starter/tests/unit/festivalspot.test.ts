@@ -10,7 +10,8 @@ describe('จุดร่วมงานเทศกาล', () => {
     it(`โซน ${key}`, () => {
       const zone = getZone(ZONES[key].id)
       const [x, z] = FESTIVAL_SPOT[key]
-      expect(isWalkable(zone, x, z)).toBe(true)
+      // ที่ว่างรอบจุดอย่างน้อย 1 เมตร (ต้นไม้ที่ย้ายมาใหม่ต้องไม่ขึ้นทับ)
+      for (const dx of [-1, 0, 1]) for (const dz of [-1, 0, 1]) expect(isWalkable(zone, x + dx, z + dz), `${dx},${dz}`).toBe(true)
       for (const m of zone.markers ?? []) if (m.action) expect(Math.hypot(m.at[0] - x, m.at[1] - z), m.key).toBeGreaterThan(1.5)
     })
 })

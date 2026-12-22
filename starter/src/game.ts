@@ -14,7 +14,7 @@ import { BAG_SIZES, BASKET, ITEMS, START_KIT, baseItem, foodId, itemName } from 
 import { FIXED_DT, PLAYER } from './data/player'
 import { CONTENT } from './data/content'
 import { FESTIVALS } from './data/festivals'
-import { GIFT_REACTION, GIFT_REPEAT, GIFT_WRAP, PLAYER_NAME_DEFAULT, type Bubble, type Face } from './data/gifts'
+import { JEWELRY, GIFT_REACTION, GIFT_REPEAT, GIFT_WRAP, PLAYER_NAME_DEFAULT, type Bubble, type Face } from './data/gifts'
 import { sceneOf } from './farm2d/scenes'
 import { SHIPPING, SHOPS, SHOP_DISPLAY, SHOP_STOCK, MEAL_ICON } from './data/shops'
 import { BUILDING, VILLAGER, ZONES } from './data/town'
@@ -115,6 +115,9 @@ import type { Ctx } from './systems/ctx'
 import { createDailyScreens } from './systems/daily'
 import { createFestivalScreens } from './systems/festival'
 import { createWineScreens } from './systems/wine'
+import { createLotusScreens } from './systems/lotus'
+import { createFamilyScreens } from './systems/family'
+import { craftJewelry } from './sim/social'
 import { createWorkshopScreens, digCellNear, digFind, digSpots } from './systems/workshop'
 import { barrelState, hasCellar, wineOf } from './sim/wine'
 import { setCellar } from './world/farm2dZone'
@@ -492,7 +495,7 @@ export async function createGame(opts: GameOptions = {}) {
   const thumbs = { get: (category: string, id: string, options?: { level: number }) => (options && category === 'tools' ? barArt(id, options.level) : '') || artV3(category, id) || assets.icon(category, id) || (category === 'seeds' && assets.icon('harvest', id)) || ownThumbs.get(category, id) }
   /** หมวดและ id ใน registry ของของชิ้นหนึ่ง */
   const assetOf = (itemId: string): [string, string] =>
-    itemId === GIFT_WRAP.id ? ['tools', 'gift'] : ITEMS[itemId]?.kind === 'crop' || ITEMS[itemId]?.kind === 'flower' ? ['harvest', itemId] : ITEMS[itemId]?.kind === 'food' ? ['food', itemId.slice(5)] : ITEMS[itemId]?.kind === 'pantry' || ITEMS[itemId]?.kind === 'material' ? ['supplies', itemId] : ITEMS[itemId]?.kind === 'forage' ? ['forage', itemId] : ITEMS[itemId]?.kind === 'ore' ? ['ore', itemId] : ITEMS[itemId]?.kind === 'fish' ? ['fish', itemId.slice(5).replace(/-[ml]$/, '')] : ITEMS[itemId]?.kind === 'product' || ITEMS[itemId]?.kind === 'wine' ? ['products', baseItem(itemId)] : itemId === BASKET.id ? ['gear', itemId] : ITEMS[itemId]?.kind === 'seed' ? ['seeds', itemId.replace('seed:', '')] : ['props', itemId]
+    itemId === GIFT_WRAP.id ? ['tools', 'gift'] : itemId === JEWELRY.id ? ['ore', JEWELRY.ore] : ITEMS[itemId]?.kind === 'crop' || ITEMS[itemId]?.kind === 'flower' ? ['harvest', itemId] : ITEMS[itemId]?.kind === 'food' ? ['food', itemId.slice(5)] : ITEMS[itemId]?.kind === 'pantry' || ITEMS[itemId]?.kind === 'material' ? ['supplies', itemId] : ITEMS[itemId]?.kind === 'forage' ? ['forage', itemId] : ITEMS[itemId]?.kind === 'ore' ? ['ore', itemId] : ITEMS[itemId]?.kind === 'fish' ? ['fish', itemId.slice(5).replace(/-[ml]$/, '')] : ITEMS[itemId]?.kind === 'product' || ITEMS[itemId]?.kind === 'wine' ? ['products', baseItem(itemId)] : itemId === BASKET.id ? ['gear', itemId] : ITEMS[itemId]?.kind === 'seed' ? ['seeds', itemId.replace('seed:', '')] : ['props', itemId]
   /** เบ็ดอยู่หมวด gear ใน registry เครื่องมืออื่นอยู่หมวด tools */
   const toolAsset = (id: string): [string, string] => (id === 'rod' ? ['gear', 'rod'] : ['tools', id])
   const toolLook = (id: string) => ({ level: levelOf(state.gather, id) })
@@ -935,6 +938,8 @@ export async function createGame(opts: GameOptions = {}) {
   const daily = createDailyScreens(ctx)
   const fair = createFestivalScreens(ctx, () => playerName())
   const ores = createWorkshopScreens(ctx)
+  const lotus = createLotusScreens(ctx)
+  const family = createFamilyScreens(ctx)
   const cellar = createWineScreens(ctx, () => syncCellar())
   /** ห้องบ่มไวน์ในฟาร์มตามเซฟ: ภาพถังเปลี่ยนตามสถานะ (ตัวชนเปลี่ยนเมื่อเพิ่งสร้างเสร็จ) */
   let cellarKey = ''
@@ -1484,6 +1489,8 @@ export async function createGame(opts: GameOptions = {}) {
         el('p', { textContent: `ลึกสุดที่เคยลง: ${deepest ? `ชั้น ${deepest}` : 'ยังไม่เคย'} · ค้อนทุบหิน จอบขุดปากหลุมลงชั้นถัดไป ในเหมืองเวลาหยุดเดิน` }),
         actionRow(startFloors(deepest).map((f) => ({ id: `mine-${f}`, label: `เริ่มชั้น ${f}`, run: () => enterMine(mine, f) }))),
       )
+      const cave = mine === 'tide' ? lotus.caveButton() : null
+      if (cave) body.append(ctx.row([cave]))
       if (mine === 'yard') body.append(actionRow([{ id: 'mine-ores', label: `ขายแร่ให้${VILLAGER.hin.name}`, run: () => ores.openOres(() => openMineGate(mine)) }]))
     })
     hud.setModal(true)
@@ -1701,10 +1708,28 @@ export async function createGame(opts: GameOptions = {}) {
         },
       },
     }
+    const jewelry: Card = {
+      id: 'jewelry',
+      icon: thumbs.get(...assetOf(JEWELRY.id)),
+      name: JEWELRY.name,
+      note: `${itemName(JEWELRY.ore)} 1 (มี ${countItem(inv(), JEWELRY.ore)}) · ${JEWELRY.fee} เหรียญ · ให้เป็นของขวัญ`,
+      button: {
+        label: 'สั่งทำ',
+        enabled: countItem(inv(), JEWELRY.ore) > 0 && state.money >= JEWELRY.fee,
+        run: () => {
+          const next = craftJewelry(toGameState())
+          if (!next) return hud.toast('แร่หรือเงินไม่พอ หรือกระเป๋าเต็ม')
+          ctx.adopt(next)
+          sound.sfx('hammer')
+          hud.toast(`ได้${JEWELRY.name}`)
+          openSmith()
+        },
+      },
+    }
     panel.open('โรงตีเหล็กแบรม · งานสั่งทำ', (body) => {
       const status = g.job ? `กำลังทำ${label(g.job.tool)} อีก ${g.job.done - state.clock.dayIndex} วัน` : `เงิน ${state.money} เหรียญ · ทำครั้งละชิ้น ชิ้นละ ${UPGRADE_DAYS} วัน`
       body.append(backButton(() => openShop('smith'), '‹ ร้าน'), el('p', { textContent: status, testid: 'smith-job' }))
-      renderCards(body, [smelting, ...upgrades, ...machines])
+      renderCards(body, [smelting, jewelry, ...upgrades, ...machines])
     })
     hud.setModal(true)
   }
@@ -2991,6 +3016,7 @@ export async function createGame(opts: GameOptions = {}) {
     if (!id) return
     if (SHOP_STOCK[id] && SHOPS[id]) return openShop(id)
     if (id === 'mine') return openMineGate('yard')
+    if (id === 'lotus') return lotus.open()
     if (id === 'pier' && !ownsTool('rod')) return giveRod()
     if (id === 'library') {
       const r = readCookbook(state.home, state.clock.dayIndex)
@@ -3381,12 +3407,13 @@ export async function createGame(opts: GameOptions = {}) {
     hud.toast(
       reason === 'collapse'
         ? `หมดสติ… ตื่นที่คลินิก เสียค่ารักษา ${report.fee} เหรียญ`
-        : `${formatDate(report.dayIndex)} · ${WEATHER_NAME[report.weather]}${grew}${wilt}${lost}${sold}${forged}${work}${parcel}${herdNews}${report.greenhouseBroke ? ' · พายุพัดเรือนกระจกพัง ซ่อมกับช่างไม้ได้' : ''}${fair.morningNote()}${daily.morningNote()}`,
+        : `${formatDate(report.dayIndex)} · ${WEATHER_NAME[report.weather]}${grew}${wilt}${lost}${sold}${forged}${work}${parcel}${herdNews}${report.greenhouseBroke ? ' · พายุพัดเรือนกระจกพัง ซ่อมกับช่างไม้ได้' : ''}${lotus.morningNote(report.spirits)}${family.morningNote(report.family)}${fair.morningNote()}${daily.morningNote()}`,
     )
     // ฉากของเช้านี้: งานแต่ง แล้วตามด้วยผลประเมิน (ถ้าตรงวัน)
     const wedding = report.family.wedding
     if (wedding) openWedding(wedding, report.verdict ? openVerdict : undefined)
     else if (report.verdict) openVerdict()
+    else if (report.family.child === 'born') family.openChild()
     else if (report.family.child === 'ill') openChildIll()
     else if (report.family.child === 'well' && report.family.well) openChildWell(report.family.well)
     else if (childIll(toGameState())) hud.toast(illText(toGameState(), T.stillIll))
@@ -3420,6 +3447,7 @@ export async function createGame(opts: GameOptions = {}) {
       row.append(b)
       body.append(row)
       if (childIll(toGameState())) body.append(actionRow([{ id: 'child-care', label: 'ดูแลลูก', run: () => openChildIll() }]))
+      else if (family.hasChild()) body.append(actionRow([{ id: 'child-open', label: `เล่นกับ${state.life.family.child?.name || 'ลูก'}`, run: () => family.openChild() }]))
       if (!zone.indoor)
         body.append(
           actionRow([
