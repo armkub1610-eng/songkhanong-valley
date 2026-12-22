@@ -41,6 +41,7 @@ export function renderMap(
     const tile = el('span', { className: 'map-tile' })
     Object.assign(tile.style, { position: 'absolute', left: `${x0}%`, top: `${y0}%`, width: `${x1 - x0}%`, height: `${y1 - y0}%`, borderRadius: '6px', boxShadow: '0 0 0 3px #7a4a22', backgroundColor: '#b9d67f', backgroundSize: '100% 100%' })
     void opts.art?.(key)?.then((url) => (tile.style.backgroundImage = `url("${url}")`))
+    tile.addEventListener('click', () => onSelect(key)) // แตะที่ภาพก็ได้ ไม่ต้องแตะชื่อพอดี
     grid.append(tile)
   }
   if (opts.player) {
@@ -57,6 +58,7 @@ export function renderMap(
     ])
     b.style.left = `${(MAP_AREA[z.key][0] + MAP_AREA[z.key][2]) / 2}%`
     b.style.top = `${MAP_AREA[z.key][3]}%`
+    Object.assign(b.style, { fontSize: '11px', padding: '0 3px', whiteSpace: 'nowrap', minWidth: '0', minHeight: '24px' }) // 4 คอลัมน์: ชื่อยาวต้องไม่ทับกัน
     b.lastElementChild!.remove() // บนภาพแสดงแค่ชื่อ (จุดแดงบอกตำแหน่งแล้ว)
     b.setAttribute('aria-pressed', String(z.key === selected))
     if (z.here) b.dataset.here = '1'
