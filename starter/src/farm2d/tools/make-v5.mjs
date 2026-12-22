@@ -189,8 +189,23 @@ const out = await page.evaluate(() => {
     for (let k = 0; k <= 12; k++) { const x = 13 + k * 4.6; curve(g, [[x, 12], [x + 3, 28], [x + Math.sin(k) * 4, 45 + Math.sin(k * 0.9) * 5]], '#4d6f6a', 1.1); curve(g, [[x, 12], [x - 4, 28], [x + Math.cos(k) * 4, 44 + Math.sin(k * 0.9) * 5]], '#86a89c', 1) }
     for (let k = 0; k < 6; k++) curve(g, [[13, 17 + k * 5], [40, 22 + k * 5], [69, 17 + k * 5]], '#6d8f86', 0.9); for (let k = 0; k < 6; k++) { const x = 15 + k * 10.4; oval(g, x, 46 + (k % 2) * 3, 3.2, 3.2, '#7c1a22'); oval(g, x - 0.4, 45.6 + (k % 2) * 3, 2.3, 2.3, ['#e0483a', '#f0b62c'][k % 2]) }
   })
+  /** กอหญ้าเนินทราย รวงอ่อน */
+  const dune = (s) => pixels(58, 44, (g) => {
+    setSeed(720); const c = [['#5d6a2c', '#93a047', '#c3c96a', '#ecebA8'], ['#55652a', '#869a40', '#b6c15e', '#e2e596'], ['#7a5a22', '#b08a38', '#d8b45a', '#f6e09a'], ['#6f7c84', '#9fb0b6', '#cfdde0', '#ffffff']][s]
+    oval(g, 29, 40, 22, 3.4, 'rgba(150,104,48,.45)')
+    for (let k = 0; k < 46; k++) { const a = -1.57 + (rnd() - 0.5) * 1.9, l = 17 + rnd() * 17 * (1 - Math.abs(a + 1.57) * 0.35); blade(g, 29 + (rnd() - 0.5) * 22, 40, a, l, 3, c[1 + Math.floor(rnd() * 2.4)], c[0]) }
+    for (let k = 0; k < 6; k++) { const x = 12 + k * 7, y = 9 + (k % 3) * 4; curve(g, [[29 + (x - 29) * 0.5, 34], [x, y + 8]], c[1], 1); for (let j = 0; j < 4; j++) oval(g, x + (j % 2 ? 1 : -1), y + j * 2.4, 1.5, 2, j % 2 ? c[2] : c[3]) }
+  })
+  /** ผักบุ้งทะเลเลื้อยบนทราย (แบน) */
+  const beachvine = (s) => pixels(92, 50, (g) => {
+    setSeed(730); const c = [['#24502a', '#3b7f34', '#6bb044', '#a6d860'], ['#1d4828', '#2f7030', '#569c3c', '#92cc52'], ['#55501c', '#87812a', '#b3a83c', '#dccf66'], ['#4a6660', '#789a90', '#a9c4ba', '#eef6f4']][s]
+    const A = [...Array(7)].map((_, k) => [[46, 27], [46 + Math.cos(k * 0.9) * 22, 26 + Math.sin(k * 0.9) * 13 + 4], [46 + Math.cos(k * 0.9 + 0.35) * 42, 25 + Math.sin(k * 0.9 + 0.35) * 21]])
+    for (const a of A) curve(g, a, '#7a4a2c', 1.6)
+    for (const a of A) for (let t = 0.12; t <= 1; t += 0.13) { const q = (i) => (1 - t) ** 2 * a[0][i] + 2 * t * (1 - t) * a[1][i] + t * t * a[2][i], [x, y] = [q(0) + (rnd() - 0.5) * 5, q(1) + (rnd() - 0.5) * 4]; oval(g, x, y, 4.4, 3.4, c[0]); oval(g, x - 1.2, y - 0.4, 2.2, 2.3, c[2]); oval(g, x + 1.4, y - 0.2, 2.1, 2.2, c[1]); oval(g, x - 1.6, y - 1.1, 1, 0.8, c[3]) }
+    if (s < 2) for (const [x, y] of [[22, 15], [40, 33], [58, 16], [71, 31], [30, 38], [48, 9]]) { oval(g, x, y, 4.4, 4, '#6d2a78'); oval(g, x, y - 0.3, 3.5, 3.1, '#d77fd6'); oval(g, x, y, 1.7, 1.5, '#fbe0f6') }
+  })
   const one = { stairs: stairs(), signpost: signpost(), medallion: medallion(), balustrade: balustrade(), 'stone-lantern': lantern(), footbath: footbath(), mushrooms: mushrooms(), telescope: telescope(), cairn: cairn(), moonstone: moonstone(), trough: trough(), towel: towel(), sandcastle: castle(), 'net-rack': nets(), 'notice-board': board(), 'stage-small': stage() }
-  const S4 = [0, 1, 2, 3], sheets = { cliff: S4.map(cliff), hedge: S4.map(hedge), planter: S4.map(planter), arch: S4.map(arch), leafpile: S4.map(leafpile), clover: S4.map(clover) }
+  const S4 = [0, 1, 2, 3], sheets = { cliff: S4.map(cliff), hedge: S4.map(hedge), planter: S4.map(planter), arch: S4.map(arch), leafpile: S4.map(leafpile), clover: S4.map(clover), dune: S4.map(dune), beachvine: S4.map(beachvine) }
   return [...Object.entries(one).map(([n, c]) => [n, c, [trim(c)]]), ...Object.entries(sheets).map(([n, l]) => [n, strip(l), l.map(trim)])].map(([n, c, t]) => { const u = up(c); return [n, u.toDataURL('image/png'), u.width, t] })
 })
 for (const [n, u] of out) writeFileSync(new URL(`../art-made/props/${n}.png`, import.meta.url), Buffer.from(u.split(',')[1], 'base64'))

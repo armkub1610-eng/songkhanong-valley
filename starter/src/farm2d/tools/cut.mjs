@@ -13,7 +13,9 @@ const GROW = 64 / 56
 const outDir = new URL('../assets/', import.meta.url)
 mkdirSync(outDir, { recursive: true })
 const sheetPath = process.argv[2]
-const only = process.argv[3]?.replace('only=', '').split(',')
+const only = process.argv[3]?.startsWith('only=') ? process.argv[3].slice(5).split(',') : undefined
+/** zone=<atlas>: ตัดและเขียนเฉพาะ atlas นั้น (เร็วกว่าทั้งชุดมาก) */
+const onlyZone = process.argv[3]?.startsWith('zone=') ? process.argv[3].slice(5) : undefined
 const images = {}
 for (const [k, p] of Object.entries({ ...SOURCES, ...SOURCES_V3 })) {
   const b = art(p)
@@ -55,7 +57,7 @@ for (const [name, s] of Object.entries(SHEETS_V3)) {
   const b = art(s.file)
   if (!b) { console.log('ไม่พบ', s.file); continue }
   images[s.file] = dataUrl(b)
-  s.cells.forEach((cell, i) => CUTS.push({ name: `${name}@${i}`, src: s.file, whole: true, cell, grid: s.grid, join: s.join, cropX: s.cropX, scale0: s.scale, fit: s.fit, width: s.width, splitAt: s.split, clean: s.clean, bg: s.clean ? [] : ['white', 'paper'], paperFrom: 0.72, minIsland: 120, gaps: s.clean ? undefined : s.split ? 14 : 40 }))
+  s.cells.forEach((cell, i) => CUTS.push({ name: `${name}@${i}`, src: s.file, whole: true, cell, grid: s.grid, join: s.join, cropX: s.cropX, scale0: s.scale, fit: s.fit, width: s.width, splitAt: s.split, clean: s.clean, outline: s.outline, bg: s.clean ? [] : ['white', 'paper'], paperFrom: 0.72, minIsland: 120, gaps: s.clean ? undefined : s.split ? 14 : 40 }))
 }
 /** ภาพเดี่ยวของชิ้นนี้ ถ้าวางไว้ใน 2 โฟลเดอร์ย่อย ภาพชุดใหม่กว่าชนะ */
 const swap = (name) => SWAP_DIRS.map((d) => find(`${d}/${name}.png`)).filter(Boolean).sort((a, b) => folderRank(a.path) - folderRank(b.path))[0]
@@ -442,7 +444,8 @@ const slice = async ({ cuts, images }) => {
   }
   return sprites
 }
-const wanted = only ? CUTS.filter((c) => only.includes(c.name)) : CUTS
+const zoneOf = (n) => Object.entries(ZONE_OF).find(([, list]) => list.some((x) => n === x || n.startsWith(x + '@') || n.startsWith(x + '.')))?.[0] ?? 'atlas'
+const wanted = only ? CUTS.filter((c) => only.includes(c.name)) : onlyZone ? CUTS.filter((c) => zoneOf(c.name) === onlyZone) : CUTS
 // ชิ้นจากภาพเดียวกันอยู่หน้าเดียวกัน จะได้ถอดรหัสภาพครั้งเดียว
 const JOBS = 4
 const groups = Array.from({ length: JOBS }, () => [])
@@ -458,7 +461,6 @@ const baseOf = (n) => (rank.has(n) ? n : n.replace(/\.(top|base)$/, ''))
 const placeholders = wanted.filter((c) => c.placeholder).map((c) => c.name)
 const page = await browser.newPage({ viewport: { width: 2048, height: 1200 } })
 await page.setContent('<body style="margin:0"></body>')
-const zoneOf = (n) => Object.entries(ZONE_OF).find(([, list]) => list.some((x) => n === x || n.startsWith(x + '@') || n.startsWith(x + '.')))?.[0] ?? 'atlas'
 const pack = (sprites) => page.evaluate(async ({ sprites, placeholders }) => {
   document.body.replaceChildren()
   for (const sp of sprites) { sp.img = new Image(); sp.img.src = sp.url; await sp.img.decode() }

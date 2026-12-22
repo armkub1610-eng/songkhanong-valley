@@ -12,6 +12,8 @@ import { isSeed } from '../../sim/crops'
 import { visualStage, type PlotState } from '../../sim/plot'
 import { footOf, type Prop } from '../layout'
 import { Land, type Scene } from '../scene'
+import { clearSpots, forestProps } from '../forest'
+import { getZone } from '../../world/zones'
 import { sceneOf } from '../scenes'
 import { burst, createLife, createParticles, createWanderer, rand, type Burst } from './life'
 import { clipTexture, frame, fromCanvas, hasFrame, hasSheet, itemTexture, loadArt, roofShadow, sheet, treeShadow, winterArt } from './sheets'
@@ -347,19 +349,7 @@ export async function createFarm2d(host: HTMLElement, before: Element | null): P
   }
   // แนวต้นไม้ฝั่งนอก + พุ่มไม้และกอหญ้าโปรยบนเกาะ (seed คงที่: หน้าตาเดิมทุกครั้ง)
   const rng = seeded(scene.seed)
-  const forest = scene.forest
-  for (let z = BOUNDS.z0 + 1; z < BOUNDS.z1 + 1.5; z += 2.1)
-    for (let x = BOUNDS.x0; x < BOUNDS.x1 + 1; x += 2.6) {
-      const [px, pz] = [x + rng() * 1.7 - 0.8, z + rng() * 1.3 - 0.6]
-      const d = scene.woods(px, pz)
-      const pick = Math.floor(rng() * forest.length)
-      if (d < 0) {
-        // ชายป่า: ดอกไม้เตี้ยเป็นระยะ
-        if (d > -2.6 && scene.path(px, pz) > 0.15 && scene.depth(px, pz) > 0.5 && scene.land(px, pz) === Land.grass && rng() < 0.6) addProp({ sprite: rng() < 0.5 ? 'bush-flower' : 'wild', at: [px, pz], sway: 0.6, shadow: 'round' })
-        continue
-      }
-      addProp({ sprite: forest[pick], at: [px, pz], sway: 1, shadow: forest[pick].startsWith('bush') || forest[pick].startsWith('rock') ? 'round' : 'tree', foot: [0.5, 0.4] })
-    }
+  for (const p of forestProps(scene, rng, scene.room ? [] : clearSpots(getZone(scene.id)))) addProp(p)
   const blocked = scene.props.map(footOf).filter((b) => !!b)
   flowerSpots = []
   const F = scene.field
