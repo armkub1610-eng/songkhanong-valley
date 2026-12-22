@@ -20,11 +20,17 @@ const pots = [put('r-flowerpot', -1.9, 3.8, 0.9, 0.4), put('r-flowerpot', 1.9, 3
 const wood: RoomLook = { wall: 'wood', floor: 'wood' }
 const plaster: RoomLook = { wall: 'plaster', floor: 'tile' }
 
-/** โต๊ะวางของขายกลางร้าน: เดินไปหยิบแล้วจ่ายเงิน (เจ้าของสั่ง 22 ธ.ค. 2026 11:43) */
-const TABLES: Record<string, [x: number, z: number][]> = { grocery: [[-3.1, 0.7], [3.1, 0.7], [-3.1, 2.9], [3.1, 2.9]], florist: [[-3.1, 0.7], [-3.1, 2.9]] }
-const table = ([x, z]: [number, number]): Item => put('r-table', x, z, 2.7, 0.9)
-/** จุดวางของบนโต๊ะ เรียงซ้ายไปขวา โต๊ะละ 3 ชิ้น */
-export const displaySlots = (shop: string): [x: number, z: number][] => (TABLES[shop] ?? []).flatMap(([x, z]) => [-0.85, 0, 0.85].map((d): [number, number] => [x + d, z]))
+/** ชั้นวางของสี่เหลี่ยมซ้ายขวา ช่องละชิ้น 2 แถวหันหลังชนกัน (เจ้าของสั่ง 22 ธ.ค. 2026 11:50): x กลางชั้น, z แถวแรก, จำนวนแถว */
+interface Shelf { x: number; z: number; rows: number }
+export const SHELF = { col: 0.42, row: 0.75, half: 0.86 } as const
+const SHELVES: Record<string, Shelf[]> = { grocery: [{ x: -3.2, z: -0.5, rows: 5 }, { x: 3.2, z: -0.5, rows: 5 }], florist: [{ x: -3.2, z: -0.2, rows: 3 }] }
+const shelf = ({ x, z, rows }: Shelf): Item => {
+  const front = z + (rows - 1) * SHELF.row + 0.36
+  return { sprite: `shop-shelf-${rows}`, at: [x, front], solid: box(x - SHELF.half, z - 0.4, x + SHELF.half, front), sort: z - 0.4, shadow: 'none' }
+}
+/** จุดวางของ เรียงซ้ายไปขวา บนลงล่าง ทีละชั้น */
+export const displaySlots = (shop: string): [x: number, z: number][] =>
+  (SHELVES[shop] ?? []).flatMap(({ x, z, rows }) => Array.from({ length: rows * 2 }, (_, i): [number, number] => [x + (i % 2 ? SHELF.col : -SHELF.col), z + Math.floor(i / 2) * SHELF.row]))
 
 /** ของไทยที่ยังไม่มีภาพแทนแบบบ้านไร่: ซ่อนไว้จนกว่าจะมีไฟล์ใหม่ (docs/ART_MISSING.md) */
 const HIDDEN = new Set(['r-altar', 'r-garlands', 'r-lotus-stand', 'coconut-crate'])
@@ -40,8 +46,8 @@ const ROOMS: Record<string, { look: RoomLook; items: Item[]; lamps?: Lamp[] }> =
   temple: { look: plaster, items: [{ ...put('r-altar', 0, -2.6, 2, 0.9) }, hang('r-window', -3.1, 0.8), hang('r-window', 3.1, 0.8), put('r-lotus-stand', -3.2, -2.9, 2.8, 0.6), put('r-lotus-stand', 3.2, -2.9, 2.8, 0.6), put('pot-pink', -1.4, -2.4, 0.7, 0.3), put('pot-pink', 1.4, -2.4, 0.7, 0.3), lay('r-mat', -1.6, 0.8), lay('r-mat', 1.6, 0.8), lay('r-mat', -1.6, 1.9), lay('r-mat', 1.6, 1.9), ...pots] },
   library: { look: wood, items: [...[-3.6, -1.1, 1.4, 3.9].flatMap((x) => [hang('r-books', x, 1.35), hang('r-books', x, 0.3)]), counter(), put('r-table', -3, 2, 2.7, 1.2), put('r-table', 3, 2, 2.7, 1.2), mat, ...pots] },
   kitchen: { look: wood, items: [hang('r-kitchenwall', -0.4, 1.1), hang('r-window', 3, 0.85), put('r-stove', -3.4, -2.8, 2, 0.8), counter(), put('r-crates-a', 3.4, -2.9, 3, 0.6), put('r-diner', -3.1, 1.2, 2, 0.9), put('r-diner', 3.1, 1.2, 2, 0.9), put('r-diner', -3.4, 3.4, 2, 0.8), put('r-diner', 3.4, 3.4, 2, 0.8), mat] },
-  florist: { look: { wall: 'pink', floor: 'tile' }, items: [hang('r-garlands', 0, 0.5), put('r-flowers', -3.3, -2.7, 3, 0.7), put('r-lotus-stand', 3.3, -2.8, 2.9, 0.6), counter(), ...TABLES.florist.map(table), put('r-flowers', 3.2, 2.2, 3, 0.7), mat, ...pots] },
-  grocery: { look: wood, items: [hang('r-jars', -3.6, 0.5), hang('r-jars', -1.4, 0.5), hang('r-jars', 0.8, 0.5), hang('r-medshelf', 3.2, 0.5), counter(), ...TABLES.grocery.map(table), put('r-sacks', 3.6, -2.6, 1.8, 0.7), mat] },
+  florist: { look: { wall: 'pink', floor: 'tile' }, items: [hang('r-garlands', 0, 0.5), put('r-flowers', -3.3, -2.7, 3, 0.7), put('r-lotus-stand', 3.3, -2.8, 2.9, 0.6), counter(), ...SHELVES.florist.map(shelf), put('r-flowers', 3.2, 2.2, 3, 0.7), mat, ...pots] },
+  grocery: { look: wood, items: [hang('r-jars', -3.6, 0.5), hang('r-jars', -1.4, 0.5), hang('r-jars', 0.8, 0.5), hang('r-medshelf', 3.2, 0.5), counter(), ...SHELVES.grocery.map(shelf), put('r-sacks', 3.6, -2.6, 1.8, 0.7), mat] },
   chief: { look: plaster, items: [hang('r-window', 0, 0.85), hang('r-calendar', -2.8, 1.2), hang('r-lantern', 3, 1.2), put('r-shelf', 0, -3.2, 2.6, 0.5), counter('r-table'), put('r-tv', -3.8, 1.8, 2.2, 1), put('r-fridge', 4.3, -3.1, 0.9, 0.6), put('bench', 3.6, 1.8, 1.6, 0.4), mat, lay('r-slippers', -1.2, 3.6), ...pots] },
   smith: { look: { wall: 'wood', floor: 'stone' }, items: [hang('r-toolwall', -0.2, 0.8), put('r-forge', 3.6, -2.9, 2.6, 0.9), counter(), put('r-coal', 1.8, -3, 1.2, 0.5), put('r-anvil', 3, 1.6, 1.4, 0.6), put('r-grind', -3.8, 1.8, 1.5, 0.6), put('r-lumber', -4.2, -2.9, 1.2, 0.6), mat], lamps: [[3.6, -3.4, 30, 90, 0xff7a2a, 0.9]] },
   market: { look: wood, items: [hang('r-garlands', 3.2, 0.5), hang('r-jars', -3.4, 0.5), hang('r-jars', -1, 0.5), counter(), put('r-crates-b', -3, 1.6, 3.5, 0.7), put('r-crates-a', 3.1, 1.6, 3.2, 0.7), put('r-eggs', -4, -2.8, 1.6, 0.6), mat] },

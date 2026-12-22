@@ -82,3 +82,12 @@ export const MEAL_ICON: Record<string, string> = {
 
 /** กล่องส่งของ (5.5): ชิดมาเก็บ 17:00 ทุกวัน เว้นวันเทศกาล */
 export const SHIPPING = { pickupMinute: 17 * 60, collector: 'แจ็ค' } as const
+
+/** ของบนชั้นวางในร้าน เรียงตามช่อง (ซ้าย→ขวา บน→ล่าง ชั้นซ้ายแล้วชั้นขวา) — เมล็ดครบทุกฤดู นอกฤดูวางโชว์จาง ๆ */
+export const SHOP_DISPLAY: Record<string, string[]> = {
+  grocery: [
+    'seed:radish', 'seed:morningglory', 'seed:cucumber', 'seed:strawberry', 'seed:chili', 'seed:tomato', 'seed:corn', 'seed:pumpkin', 'paste', 'giftwrap',
+    'bag', 'basket', 'seed:eggplant', 'seed:lemongrass', 'seed:carrot', 'seed:spinach', 'flour', 'oil',
+  ],
+  florist: ['seed:marigold', 'seed:zinnia', 'seed:jasmine', 'seed:sunflower', 'seed:butterflypea', 'seed:ixora'],
+}

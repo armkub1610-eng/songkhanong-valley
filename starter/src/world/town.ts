@@ -204,10 +204,8 @@ export function interiorZone(buildingId: string): ZoneData {
   const b = BUILDING[buildingId]
   if (!b) throw new RangeError(`ไม่พบอาคาร ${buildingId}`)
   // คนในอาคารยืนที่หัวเคาน์เตอร์และมุมห้อง (เดินเข้าไปคุยได้ ไม่ถูกเคาน์เตอร์กั้น)
-  const slots: [number, number][] = [
-    [2.5, -1.5],
-    [-2.6, -0.6],
-  ]
+  // ร้านค้า: เจ้าของยืนประจำหลังเคาน์เตอร์ คนช่วยอยู่ข้างเคาน์เตอร์ (ครัวกับโรงไก่ ของตั้งชิดเคาน์เตอร์ เดินเข้าหลังไม่ได้)
+  const slots: [number, number][] = b.kind === 'shop' && b.id !== 'kitchen' && b.id !== 'coop' ? [[0, -2.9], [2.7, -1.6]] : [[2.5, -1.5], [-2.6, -0.6]]
   return {
     id: `${INTERIOR_PREFIX}${b.id}`,
     name: b.name,
